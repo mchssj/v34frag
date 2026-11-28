@@ -6,9 +6,16 @@ import { AccountsTab } from "../components/AccountsTab"
 import { AuthImageTab } from "../components/AuthImageTab"
 import { emailAccountsOptions, hitsOptions } from "../api/queries"
 import { EmailDomainsTab } from "../components/EmailDomainsTab"
+import { VpnTab } from "../components/VpnTab"
 import { WordsTab } from "../components/WordsTab"
 
-export const USER_TABS = ["accounts", "words", "emails", "login"] as const
+export const USER_TABS = [
+  "accounts",
+  "words",
+  "emails",
+  "vpn",
+  "login",
+] as const
 export type UserTab = (typeof USER_TABS)[number]
 
 export function AdminUsersPage({
@@ -28,7 +35,7 @@ export function AdminUsersPage({
     <section className="flex flex-col gap-5">
       <AdminHeader
         title="Usuarios"
-        subtitle="Las cuentas con las que la gente entra a la web: alias, rol y VIP. Las palabras que nadie puede usar en su alias ni en un equipo, los correos temporales con los que no se puede registrar y la imagen de la pantalla de inicio de sesión."
+        subtitle="Las cuentas con las que la gente entra a la web: alias, rol y VIP. Las palabras que nadie puede usar en su alias ni en un equipo, los correos temporales con los que no se puede registrar, el freno de VPN y la imagen de la pantalla de inicio de sesión."
       />
       <AdminTabs
         label="Secciones de Usuarios"
@@ -46,6 +53,7 @@ export function AdminUsersPage({
             label: "Correos bloqueados",
             badge: emailAccounts.data?.total,
           },
+          { key: "vpn", label: "VPN" },
           { key: "login", label: "Inicio de sesión" },
         ]}
       />
@@ -58,6 +66,7 @@ export function AdminUsersPage({
         />
       )}
       {tab === "login" && <AuthImageTab />}
+      {tab === "vpn" && <VpnTab />}
       {tab === "emails" && (
         <EmailDomainsTab
           onOpenAccount={(a) => {

@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Chip, PanelSection, warnText } from "../../components/ui"
 import { fmtDate } from "../../lib/format"
+import { VPN_LABEL } from "../../lib/vpn"
 import {
   RangeExceptionsList,
   keyOf,
@@ -161,6 +162,7 @@ export function BanIpsSection({
                     <Chip key={s}>{s === "web" ? "Web" : "Servidor"}</Chip>
                   ))}
                   {c.banned && <Chip tone="danger">Baneada</Chip>}
+                  {c.vpn && <Chip tone="warn">{VPN_LABEL[c.vpn]}</Chip>}
                   <span className="text-xs text-muted-foreground">
                     última vez el {fmtDate(c.last_seen_at)}
                   </span>

@@ -25,6 +25,7 @@ function gotrue(route: Route) {
     if (url.includes('/rest/v1/rpc/email_domain_blocked')) return Response.json(false);
     // Y la IP (replanteo 149): no está baneada; registrar la IP de la cuenta no devuelve nada.
     if (url.includes('/rest/v1/rpc/request_ip_banned')) return Response.json(false);
+    if (url.includes('/rest/v1/rpc/vpn_block_log')) return Response.json(false);
     if (url.includes('/rest/v1/rpc/account_ip_seen')) return new Response(null, { status: 204 });
     return new Response('no simulado: ' + url, { status: 599 });
   });
@@ -102,6 +103,18 @@ describe('POST /auth/signup', () => {
     const res = await post('/auth/signup', { email: 'a@b.co', password: 'secreta1', tag: 'Tag1' });
     expect(res.status).toBe(403);
     expect((await json(res)).error.message).toContain('desde esta conexión');
+    expect(fetch.mock.calls.some(([u]) => String(u).includes('/auth/v1/signup'))).toBe(false);
+  });
+
+  it('VPN con el freno activo (replanteo 165): 403 VPN_BLOCKED, registra el intento y no crea la cuenta', async () => {
+    const fetch = gotrue((url) => (url.includes('/rest/v1/rpc/vpn_block_log') ? Response.json(true) : undefined));
+    const res = await post('/auth/signup', { email: 'a@b.co', password: 'secreta1', tag: 'Tag1' });
+    expect(res.status).toBe(403);
+    const body = await json(res);
+    expect(body.error.code).toBe('VPN_BLOCKED');
+    expect(body.error.message).toContain('Desactiva la VPN o el proxy para crear una cuenta');
+    const log = fetch.mock.calls.find(([u]) => String(u).includes('/rest/v1/rpc/vpn_block_log'))!;
+    expect(JSON.parse(String((log[1] as RequestInit).body))).toEqual({ p_action: 'signup' });
     expect(fetch.mock.calls.some(([u]) => String(u).includes('/auth/v1/signup'))).toBe(false);
   });
 

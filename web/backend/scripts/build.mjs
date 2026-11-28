@@ -21,6 +21,7 @@ await build({
     'notify-tick': 'scripts/notify-tick.mts',
     'mm-worker': 'scripts/mm-worker.mts',
     'anticheat-tick': 'scripts/anticheat-tick.mts',
+    'vpn-tick': 'scripts/vpn-tick.mts',
   },
   outdir: 'dist',
   outExtension: { '.js': '.mjs' },

@@ -16,6 +16,8 @@ Si tu email ya tiene una cuenta, la web te avisa: inicia sesión con él o toca 
 
 Usa un correo propio, como Gmail u Outlook. No aceptamos **correos temporales** (los que se crean por unos minutos): si usas uno, la web te pide otro.
 
+Crea la cuenta sin VPN ni proxy. Si la web te dice "Desactiva la VPN o el proxy para crear una cuenta", desactívala y vuelve a probar. Si no usas ninguna y te sale el aviso, escríbenos por Discord.
+
 Tu alias es tu nombre en toda la web: el ranking, los planteles y el chat. Cuando vinculas tu SteamID con `!claim`, también es tu nombre en nuestros servidores (ver [Jugar en el servidor](/help/jugador/jugar-en-el-servidor)). Empiezas con 1000 de ELO.
 
 ## 2. Confirmar tu correo

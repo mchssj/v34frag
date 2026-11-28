@@ -143,6 +143,7 @@ const FLAGS: { flag: DemoFlag; label: string }[] = [
   { flag: "serversBusy", label: "Servidores ocupados" },
   { flag: "season", label: "Cierre de temporada" },
   { flag: "noAgent", label: "Sin anticheat" },
+  { flag: "vpnBlocked", label: "Con VPN (freno activo)" },
   { flag: "notVip", label: "Sin VIP" },
 ]
 

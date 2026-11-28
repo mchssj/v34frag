@@ -294,6 +294,16 @@ describe("PlayPage (con la demo)", () => {
     expect(await searchButton()).toBeDisabled()
   })
 
+  it("con la conexión frenada por VPN no deja buscar y dice qué hacer", async () => {
+    const { controls } = setup()
+    await screen.findByText("tu.nick")
+    await act(async () => controls.setFlag("vpnBlocked", true))
+    expect(
+      await screen.findByText(/Desactiva la VPN o el proxy para buscar partida/)
+    ).toBeInTheDocument()
+    expect(await searchButton()).toBeDisabled()
+  })
+
   it("sin el agente no deja buscar; apagado en el admin, sí", async () => {
     const { controls, source } = setup()
     await screen.findByText("tu.nick")

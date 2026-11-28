@@ -49,7 +49,7 @@ Desde el detalle del baneo:
 
 En el detalle de un baneo activo, un admin ve la sección **IPs y rangos**. Sirve para frenar a quien se crea cuentas nuevas para seguir jugando.
 
-- **IPs que usó:** las de los servidores (por sus SteamID) y las de la web (al iniciar sesión y entrar a la cola). Si otra ficha o cuenta usó la misma IP, aparece en amarillo.
+- **IPs que usó:** las de los servidores (por sus SteamID) y las de la web (al iniciar sesión y entrar a la cola). Si otra ficha o cuenta usó la misma IP, aparece en amarillo. Si la IP es de una VPN, un datacenter o un relevo de privacidad, lo dice al lado (**VPN**, **Datacenter** o **Relevo (WARP o iCloud)**).
 - Al lado de cada IP eliges **Esta IP**, `x.y.z.*` (un rango `/24`) o `x.y.*.*` (un rango `/16`). Muchas conexiones cambian de IP pero repiten los primeros números: un rango las cubre.
 - También puedes escribir otra IP o rango en **Otra IP o rango** y tocar **Revisar**. Como mucho, `/16`.
 - Antes de confirmar, la web te muestra **a quién más afecta**: los jugadores de CMLeague que usaron alguna IP de ese rango. Cada uno tiene una casilla **Exceptuar**: los que no están baneados vienen marcados y siguen buscando partida desde ahí. Desmarca a quien creas que es otra cuenta del baneado.
@@ -69,6 +69,10 @@ Si no sabes quién es, entra con cuentas sin ficha o quieres cortar un rango sin
 En la misma pestaña están los que se pusieron así y los `!banip` del juego: ahí les sumas o sacas excepciones y los levantas con la **X**.
 
 > **Ojo:** con una VPN o los datos del celular la persona cambia de IP. Es una barrera más, no la única.
+
+## Alguien no puede jugar por la VPN
+
+Si un jugador escribe que la web le dice "Desactiva la VPN o el proxy", es el freno de VPN. Pídele que la desactive y vuelva a probar. Si dice que no usa ninguna (a veces la conexión de una empresa o de una universidad parece una), pásale el caso a un admin: solo un admin puede darle una excepción.
 
 ## Los baneos del soporte
 

@@ -1,0 +1,9 @@
+CMLeague 2.9.82 --  Changelog
+
+CUENTAS Y MATCHMAKING
+
+- Para frenar a los baneados que vuelven con otra cuenta, la web empieza a revisar si te conectas desde una VPN, un proxy o un servidor en la nube.
+- Por ahora solo lo revisa: no le cambia nada a nadie.
+- Más adelante no se va a poder crear una cuenta ni buscar partida desde una VPN o un proxy. Te vamos a avisar antes.
+- iCloud Private Relay (iPhone y Mac) y la app 1.1.1.1 de Cloudflare van a seguir funcionando.
+- Si no usas VPN y la web te dice que la desactives, escríbenos por Discord.

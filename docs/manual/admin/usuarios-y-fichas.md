@@ -1,6 +1,6 @@
 ---
 titulo: Usuarios, roles y fichas
-resumen: Las cuentas (alias, rol, VIP, streamer), las palabras bloqueadas, los correos temporales bloqueados, las fichas de jugador y los pedidos de SteamID.
+resumen: Las cuentas (alias, rol, VIP, streamer), las palabras bloqueadas, los correos temporales bloqueados, el freno de VPN, las fichas de jugador y los pedidos de SteamID.
 orden: 7
 ---
 
@@ -56,6 +56,10 @@ En **Correos bloqueados** están los dominios de correo con los que nadie se pue
 - Para bloquear uno, escribe el dominio (`anonmart.com`) y, si quieres, un motivo, y toca **Bloquear**. Desde ese momento, quien intente registrarse con ese correo ve un aviso y tiene que usar otro.
 - Si un dominio de la lista pública es un correo real (por ejemplo, el de una universidad), toca **Desbloquear**: queda **Permitido** y no se vuelve a bloquear cuando se actualiza la lista. Con **Volver a bloquear** lo deshaces.
 - Abajo ves las **cuentas que ya usan un correo bloqueado**: se crearon antes del bloqueo y siguen funcionando. Con **Ver cuenta** la abres en **Cuentas** y, si corresponde, baneas su ficha.
+
+## VPN
+
+En **VPN** está el freno de VPN y proxies: las cuentas que usaron la web desde una VPN o un datacenter quedan marcadas, y se puede impedir que creen cuentas o busquen partida desde ahí. Cómo se usa: [Frenar las VPN y los proxies](/help/admin/vpn).
 
 ## Imagen del inicio de sesión
 

@@ -206,6 +206,7 @@ export function PlayBar({
               (state.anticheat.required && state.anticheat.status !== "ok") ||
               !!state.ban ||
               !!state.block_reason ||
+              !!state.vpn_blocked ||
               join.isPending
             }
             onClick={() => {
@@ -234,6 +235,12 @@ export function PlayBar({
         {state.block_reason && (
           <span className="text-center text-xs text-destructive">
             {state.block_reason}
+          </span>
+        )}
+        {state.vpn_blocked && !state.block_reason && (
+          <span role="alert" className="text-center text-xs text-destructive">
+            Desactiva la VPN o el proxy para buscar partida. Si crees que es un
+            error, escríbenos por Discord.
           </span>
         )}
       </div>

@@ -442,6 +442,8 @@ export type MmState = {
   season: { ends_at: string; queue_closes_at: string } | null
   /** Por qué no puede entrar (sin ficha, sin SteamID, sanción…); null = puede. */
   block_reason: string | null
+  /** (replanteo 165) La conexión está frenada por VPN, proxy o datacenter. Solo viene en el estado completo. */
+  vpn_blocked?: boolean
 }
 
 /** Evento del socket: solo el tipo y la sala; el estado se vuelve a pedir por REST. */

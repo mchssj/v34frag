@@ -94,6 +94,14 @@ const RETENTION: [string, string][] = [
     "Intentos de canjear un código que no existe: fecha, IP y los primeros 4 caracteres",
     "30 días",
   ],
+  [
+    "La IP con la que usas la web, con la marca de VPN, proxy o datacenter si la tiene",
+    "90 días",
+  ],
+  [
+    "Intentos frenados por VPN o proxy (cuenta, IP, qué intentaste y la lista)",
+    "90 días",
+  ],
   ["Amigos y solicitudes de amistad", "Mientras tengas la cuenta"],
   ["Visitas a perfiles", "30 días"],
   [
@@ -236,8 +244,8 @@ const SECTIONS: LegalSection[] = [
             frenar ataques), para detectar evasión de baneos y cuentas
             duplicadas, para aplicar los baneos (al conectarte, el servidor
             consulta con la web si tu SteamID o tu IP están baneados) y para
-            decidir si tu cuenta tiene que usar CMLeague Anticheat (si
-            comparte IP con una cuenta baneada).
+            decidir si tu cuenta tiene que usar CMLeague Anticheat (si comparte
+            IP con una cuenta baneada).
           </li>
           <li>
             <strong>La IP con la que usas la web</strong>, al iniciar sesión, al
@@ -245,7 +253,15 @@ const SECTIONS: LegalSection[] = [
             primera y la última vez. Solo la ven los administradores, se usa
             para detectar cuentas duplicadas, aplicar baneos por IP y decidir si
             tu cuenta tiene que usar CMLeague Anticheat, y se borra a los 90
-            días.
+            días. También la comparamos con listas públicas de VPN, proxies y
+            datacenters, dentro de nuestro servidor y sin mandarla a nadie: si
+            coincide, tu cuenta queda marcada (solo lo ven los administradores)
+            y la marca se borra con la IP.
+          </li>
+          <li>
+            Si la web te frena por usar una VPN o un proxy, el intento: tu
+            cuenta (si ya la tienes), la IP, qué intentaste y en qué lista
+            estaba. Solo lo ven los administradores y se borra a los 90 días.
           </li>
           <li>
             Los avisos que haces con <code>!calladmin</code> y los baneos o

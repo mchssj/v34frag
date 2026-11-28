@@ -1,0 +1,33 @@
+# Listas de VPN, datacenters y relevos (plan docs/bitacora/2026-11-28-bloqueo-vpn). Lo lanza cmleague-vpn.timer.
+# Baja las listas públicas (sale por HTTPS: el firewall del VPS solo filtra lo que entra) y las carga en la base.
+[Unit]
+Description=CMLeague: listas de VPN
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/srv/cmleague/api/current/vpn-tick.mjs
+
+[Service]
+Type=oneshot
+User=cmleague
+Group=cmleague
+WorkingDirectory=/srv/cmleague/api/current
+EnvironmentFile=/etc/cmleague/season.env
+ExecStart=/usr/bin/node --enable-source-maps /srv/cmleague/api/current/vpn-tick.mjs
+TimeoutStartSec=600
+MemoryMax=512M
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ReadOnlyPaths=/srv/cmleague
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+SystemCallArchitectures=native

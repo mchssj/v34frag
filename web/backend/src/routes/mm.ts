@@ -49,11 +49,14 @@ async function withGame(c: C, game: GameRef) {
 }
 
 const state = async (c: C) => {
-  const s = mustHave(await c.var.sb.rpc('mm_my_state' as never)) as { lobby?: { match?: GameRef | null } | null };
+  // vpn_blocked (replanteo 165): la conexión está frenada por VPN, para que Jugar lo muestre sin tener que probar.
+  const [st, vpn] = await Promise.all([c.var.sb.rpc('mm_my_state' as never), c.var.sb.rpc('request_vpn_blocked' as never)]);
+  const s = mustHave(st) as { lobby?: { match?: GameRef | null } | null };
+  if (vpn.error) logError(c, new Error(`request_vpn_blocked: ${vpn.error.code} ${vpn.error.message}`));
   const game = s.lobby?.match;
   if (game?.game_id) await withGame(c, game);
   // server_now: las cuentas regresivas de la web se corrigen con el reloj del servidor (el de cada PC puede ir corrido).
-  return c.json({ ...s, server_now: new Date().toISOString() } as never, 200);
+  return c.json({ ...s, vpn_blocked: vpn.data === true, server_now: new Date().toISOString() } as never, 200);
 };
 const body = <T>(c: C) => (c.req as unknown as { valid(t: 'json'): T }).valid('json');
 const param = (c: C) => (c.req as unknown as { valid(t: 'param'): { id: string } }).valid('param').id;
@@ -67,6 +70,22 @@ const withIpSeen = (handler: (c: C) => Promise<Response>) => async (c: C) => {
   const r = await c.var.sb.rpc('account_ip_seen' as never);
   if (r.error) logError(c, new Error(`account_ip_seen: ${r.error.code} ${r.error.message}`));
   return handler(c);
+};
+
+/**
+ * Si la base frenó la acción por VPN (replanteo 165, V6501), deja el intento en el registro: el error del trigger
+ * deshace la transacción y la base no lo puede guardar sola.
+ */
+const vpnLogged = (what: 'queue' | 'party' | 'accept', handler: (c: C) => Promise<Response>) => async (c: C) => {
+  try {
+    return await handler(c);
+  } catch (e) {
+    if (e instanceof AppError && e.code === 'VPN_BLOCKED') {
+      const r = await c.var.sb.rpc('vpn_block_log' as never, { p_action: what } as never);
+      if (r.error) logError(c, new Error(`vpn_block_log: ${r.error.code} ${r.error.message}`));
+    }
+    throw e;
+  }
 };
 
 /** El estado liviano (mm_my_live): la cola, la sala, el grupo y los contadores. */
@@ -157,10 +176,10 @@ add(route('get', '/api/v1/mm/games/{id}/room', { summary: 'La sala de una partid
   if (room?.match?.game_id) await withGame(c, room.match);
   return c.json((room ?? null) as never, 200);
 });
-add(route('post', '/api/v1/mm/queue', { summary: 'Entrar a la cola', request: jsonBody(Join) }), withIpSeen(action('mm_join', (c) => {
+add(route('post', '/api/v1/mm/queue', { summary: 'Entrar a la cola', request: jsonBody(Join) }), vpnLogged('queue', withIpSeen(action('mm_join', (c) => {
   const b = body<{ mode: string; region?: string | null }>(c);
   return { p_mode: b.mode, p_region: b.region ?? null };
-}, 'live')));
+}, 'live'))));
 add(route('delete', '/api/v1/mm/queue', { summary: 'Salir de la cola' }), action('mm_leave', undefined, 'live'));
 
 // Aviso de la cola en Discord (replanteo 57). La base decide si se puede (en la cola, uno cada 15 min; el staff siempre) y
@@ -195,13 +214,13 @@ add(replaceRoute('post', 'Entrar como reemplazo: devuelve el estado con la sala'
   await rpc(c, 'mm_replace_take', { p_token: token(c) });
   return liveState(c);
 });
-add(route('post', '/api/v1/mm/lobby/accept', { summary: 'Aceptar la partida' }), action('mm_accept', undefined, 'live'));
+add(route('post', '/api/v1/mm/lobby/accept', { summary: 'Aceptar la partida' }), vpnLogged('accept', action('mm_accept', undefined, 'live')));
 add(route('post', '/api/v1/mm/lobby/decline', { summary: 'Rechazar la partida' }), action('mm_decline', undefined, 'live'));
 
 add(route('post', '/api/v1/mm/party/invites', { summary: 'Invitar al grupo', request: jsonBody(PlayerBody) }),
-  action('mm_party_invite', (c) => ({ p_player: body<{ player_id: string }>(c).player_id }), 'live'));
+  vpnLogged('party', action('mm_party_invite', (c) => ({ p_player: body<{ player_id: string }>(c).player_id }), 'live')));
 add(route('post', '/api/v1/mm/party/invites/{id}/accept', { summary: 'Aceptar una invitación', request: { params: IdParam } }),
-  action('mm_party_respond', (c) => ({ p_invite: param(c), p_accept: true }), 'live'));
+  vpnLogged('party', action('mm_party_respond', (c) => ({ p_invite: param(c), p_accept: true }), 'live')));
 add(route('post', '/api/v1/mm/party/invites/{id}/decline', { summary: 'Rechazar una invitación', request: { params: IdParam } }),
   action('mm_party_respond', (c) => ({ p_invite: param(c), p_accept: false }), 'live'));
 add(route('delete', '/api/v1/mm/party', { summary: 'Salir del grupo' }), action('mm_party_leave', undefined, 'live'));

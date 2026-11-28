@@ -32,3 +32,7 @@ Toca un baneo de la lista para ver el detalle. **Cambiar** y **Levantar** solo a
 - **Levantar:** escribe el motivo (es obligatorio) y confirma. El baneo no se borra: queda en la lista como levantado.
 
 > **Ojo:** todo lo que haces como soporte queda registrado, y los moderadores y admins lo revisan.
+
+## Alguien no puede jugar por la VPN
+
+Si un jugador escribe que la web le dice "Desactiva la VPN o el proxy", no es un baneo: es el freno de VPN. Pídele que la desactive y vuelva a probar. Si dice que no usa ninguna (a veces la conexión de una empresa o de una universidad parece una), pásale el caso a un admin: solo un admin puede darle una excepción.

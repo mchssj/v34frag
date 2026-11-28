@@ -11,6 +11,7 @@ El matchmaking arma partidas con jugadores de un nivel parecido al tuyo, elige e
 - Confirma tu correo: sin eso no puedes jugar.
 - No necesitas tener tu SteamID vinculado: lo haces con `!claim` en el chat de tu primera partida (ver [Vincular tu SteamID](/help/jugador/vincular-steamid)).
 - Si tienes una sanción del matchmaking o un baneo en los servidores, la web te lo dice en lugar del botón.
+- Desactiva la VPN o el proxy. Desde una VPN, un proxy o un servidor en la nube, la web puede no dejarte buscar partida, unirte a un grupo ni aceptar una: te dice "Desactiva la VPN o el proxy para buscar partida". Los relevos de privacidad, como iCloud Private Relay o la app 1.1.1.1, sí funcionan. Si no usas ninguna y te sale el aviso, escríbenos por Discord.
 
 ## 1. Buscar
 

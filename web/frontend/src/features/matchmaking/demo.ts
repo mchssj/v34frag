@@ -178,7 +178,13 @@ const imageOf = (name: string) => (name === "de_cache" ? null : demoArt(name))
 
 /** Escenarios que la demo deja prender para ver cada aviso de Jugar. */
 export type DemoFlag =
-  "captain" | "newcomer" | "serversBusy" | "season" | "noAgent" | "notVip"
+  | "captain"
+  | "newcomer"
+  | "serversBusy"
+  | "season"
+  | "noAgent"
+  | "notVip"
+  | "vpnBlocked"
 const ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"
 const SECOND = 1000
 
@@ -254,6 +260,7 @@ export function createDemoSource({
     season: false,
     noAgent: false,
     notVip: false,
+    vpnBlocked: false,
   }
   let reports: MmAdminReport[] = []
   let bans: MmAdminBan[] = []
@@ -1114,6 +1121,7 @@ export function createDemoSource({
     block_reason: flags.newcomer
       ? "Te faltan 2 mixes para jugar matchmaking"
       : null,
+    vpn_blocked: flags.vpnBlocked,
   })
 
   const source: MmSource = {

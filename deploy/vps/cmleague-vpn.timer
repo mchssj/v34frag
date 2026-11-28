@@ -1,0 +1,11 @@
+# Una vez por día, a una hora de poco juego. Persistent: si el VPS estaba apagado a la hora, corre apenas arranca.
+[Unit]
+Description=CMLeague: listas de VPN una vez por día
+
+[Timer]
+OnCalendar=*-*-* 09:20:00 UTC
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

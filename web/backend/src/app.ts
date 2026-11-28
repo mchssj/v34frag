@@ -19,6 +19,7 @@ import { anticheatStaff } from './routes/anticheat-staff';
 import { adminPlayers } from './routes/admin-players';
 import { adminEmailDomains } from './routes/admin-email-domains';
 import { adminBanIps } from './routes/admin-ban-ips';
+import { adminVpn } from './routes/admin-vpn';
 import { adminServers } from './routes/admin-servers';
 import { adminTeams } from './routes/admin-teams';
 import { auth } from './routes/auth';
@@ -120,6 +121,7 @@ export function createApp(options: AppOptions = {}) {
   app.route('/', adminPlayers);
   app.route('/', adminEmailDomains); // (replanteo 148) correos temporales bloqueados
   app.route('/', adminBanIps); // (replanteo 149) baneo por IP
+  app.route('/', adminVpn); // (replanteo 165) freno de VPN
   app.route('/', adminTeams);
   app.route('/', adminServers);
   app.route('/', adminDemos);

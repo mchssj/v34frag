@@ -35,6 +35,8 @@ export type ApiErrorCode =
   | "CODE_VIP_LIFETIME"
   | "CODE_NO_PLAYER"
   | "CODE_BANNED"
+  // (replanteo 165) Conexión por VPN, proxy o datacenter con el freno activo.
+  | "VPN_BLOCKED"
   | "NETWORK"
 
 export type FieldIssue = { path: string; message: string }
@@ -100,6 +102,7 @@ const KNOWN_CODES = new Set<string>([
   "CODE_VIP_LIFETIME",
   "CODE_NO_PLAYER",
   "CODE_BANNED",
+  "VPN_BLOCKED",
 ])
 
 const CODE_BY_STATUS: Record<number, ApiErrorCode> = {
@@ -245,6 +248,11 @@ export function errorMessage(
       )
     case "CODE_BANNED":
       return e.message || "Con un baneo vigente no puedes canjear códigos."
+    case "VPN_BLOCKED":
+      return (
+        e.message ||
+        "Desactiva la VPN o el proxy. Si crees que es un error, escríbenos por Discord."
+      )
     // Mensajes escritos para el usuario por el backend.
     case "BUSINESS_RULE":
     case "CONFLICT":

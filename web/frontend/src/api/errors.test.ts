@@ -90,6 +90,23 @@ describe("errorMessage", () => {
     expect(errorMessage(e)).toBe("Email o contraseña incorrectos.")
   })
 
+  it("VPN_BLOCKED (replanteo 165): reconoce el código y muestra qué hacer", () => {
+    const e = errorFromResponse(res(403), {
+      error: {
+        code: "VPN_BLOCKED",
+        message:
+          "Desactiva la VPN o el proxy para crear una cuenta. Si crees que es un error, escríbenos por Discord.",
+      },
+    })
+    expect(e.code).toBe("VPN_BLOCKED")
+    expect(errorMessage(e)).toMatch(/para crear una cuenta/)
+    expect(
+      errorMessage(
+        new ApiError({ status: 403, code: "VPN_BLOCKED", message: "" })
+      )
+    ).toMatch(/^Desactiva la VPN o el proxy/)
+  })
+
   it("muestra tal cual el mensaje de las reglas de negocio", () => {
     const e = new ApiError({
       status: 400,

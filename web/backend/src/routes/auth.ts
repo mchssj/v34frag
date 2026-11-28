@@ -218,6 +218,12 @@ export const auth = createRouter()
     if (ipBan.data === true) {
       throw new AppError(403, 'FORBIDDEN', 'No puedes crear una cuenta desde esta conexión. Si crees que es un error, escríbenos por Discord.');
     }
+    // VPN, proxy o datacenter (replanteo 165): con el freno activo, deja el intento en el registro y devuelve si frenó.
+    const vpn = await anonClient(cfg, forwardedIp(c)).rpc('vpn_block_log' as never, { p_action: 'signup' } as never);
+    if (vpn.error) throw fromPostgrest(vpn.error);
+    if (vpn.data === true) {
+      throw new AppError(403, 'VPN_BLOCKED', 'Desactiva la VPN o el proxy para crear una cuenta. Si crees que es un error, escríbenos por Discord.');
+    }
     // Correos temporales (replanteo 148): la base los rechaza igual (trigger en auth.users); esto da un error claro.
     const blocked = await anonClient(cfg, forwardedIp(c)).rpc('email_domain_blocked' as never, { p_email: email } as never);
     if (blocked.error) throw fromPostgrest(blocked.error);

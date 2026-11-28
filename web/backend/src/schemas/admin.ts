@@ -310,6 +310,7 @@ export const IpCandidate = z
     last_seen_at: z.string(),
     others: z.array(Other).openapi({ description: 'Otras fichas o cuentas que usaron la misma IP' }),
     banned: z.boolean().openapi({ description: 'Ya está baneada (sola o dentro de un rango)' }),
+    vpn: z.enum(['vpn', 'datacenter', 'relevo']).nullable().openapi({ description: '(replanteo 165) Cae en una lista de VPN, datacenters o relevos de privacidad' }),
   })
   .openapi('IpCandidate');
 export const IpCandidateQuery = listQuery(['last_seen_at'], { sort: 'last_seen_at', order: 'desc' }).extend({

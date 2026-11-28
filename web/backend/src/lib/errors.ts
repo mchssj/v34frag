@@ -40,6 +40,8 @@ export type ErrorCode =
   | 'CODE_VIP_LIFETIME'
   | 'CODE_NO_PLAYER'
   | 'CODE_BANNED'
+  // (replanteo 165) Freno de VPN: la web muestra qué hacer.
+  | 'VPN_BLOCKED'
   | 'INTERNAL';
 
 export class AppError extends Error {
@@ -119,6 +121,9 @@ export function fromPostgrest(err: PostgrestLikeError): AppError {
     // (replanteo 92) Publicar una PCW es para VIP.
     case 'V8901':
       return new AppError(403, 'VIP_REQUIRED', err.message);
+    // (replanteo 165) Conexión por VPN, proxy o datacenter con el freno activo.
+    case 'V6501':
+      return new AppError(403, 'VPN_BLOCKED', err.message);
     // (replanteo 104) Límite de cambios de bloqueo en 7 días; el detail trae next_change_at.
     case 'V8904':
       return new AppError(409, 'CONFLICT', err.message, jsonObject(err.details));

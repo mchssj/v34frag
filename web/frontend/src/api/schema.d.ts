@@ -11784,6 +11784,540 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/vpn/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Estado del freno de VPN
+         * @description El modo (`marcar` o `frenar`), si se frenan los relevos y cómo quedó cada lista en la última carga del timer.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Estado */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VpnStatus"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /**
+         * Cambiar el freno de VPN
+         * @description `frenar` no deja crear cuentas, entrar a la cola, unirse a un grupo ni aceptar una partida desde una VPN, un proxy o un datacenter. Los relevos solo con `block_relays`.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["VpnConfigBody"];
+                };
+            };
+            responses: {
+                /** @description Estado nuevo */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VpnStatus"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/vpn/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Números para decidir el paso a frenar
+         * @description En los últimos 7 y 14 días: cuántas cuentas usaron la web, cuántas quedaron marcadas en cada categoría y cuántos intentos se frenaron.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Números */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VpnStats"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/vpn/exceptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Excepciones del freno de VPN */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Página, desde 1 */
+                    page?: number;
+                    /** @description Elementos por página (máximo 100) */
+                    per?: number;
+                    /** @description Campo de orden: `created_at`, `alias` */
+                    sort?: "created_at" | "alias";
+                    /** @description `asc` o `desc` */
+                    order?: "asc" | "desc";
+                    /** @description Busca en el alias */
+                    q?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Excepciones */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VpnExceptionList"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Exceptuar una ficha o una cuenta
+         * @description Puede usar el matchmaking desde una VPN. Al crear una cuenta no hay excepción posible (todavía no hay cuenta).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["VpnExceptionBody"];
+                };
+            };
+            responses: {
+                /** @description La excepción */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreatedId"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/vpn/exceptions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Sacar una excepción */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Hecho */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/vpn/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cuentas marcadas por VPN
+         * @description Una fila por cuenta e IP de la web que cayó en una lista. La marca queda 90 días, aunque la lista cambie.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Página, desde 1 */
+                    page?: number;
+                    /** @description Elementos por página (máximo 100) */
+                    per?: number;
+                    /** @description Campo de orden: `last_seen_at`, `first_seen_at`, `alias` */
+                    sort?: "last_seen_at" | "first_seen_at" | "alias";
+                    /** @description `asc` o `desc` */
+                    order?: "asc" | "desc";
+                    /** @description Busca en el alias */
+                    q?: string;
+                    /** @description `vpn`: proveedor de VPN. `datacenter`: hosting o nube (incluye proxies). `relevo`: Cloudflare WARP o iCloud Private Relay */
+                    category?: "vpn" | "datacenter" | "relevo";
+                    /** @description Con o sin excepción */
+                    excepted?: "true" | "false";
+                    /** @description Vistas desde esta fecha */
+                    from?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Cuentas */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VpnAccountList"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/vpn/blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Intentos frenados por VPN
+         * @description Los de los últimos 90 días.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Página, desde 1 */
+                    page?: number;
+                    /** @description Elementos por página (máximo 100) */
+                    per?: number;
+                    /** @description Campo de orden: `created_at` */
+                    sort?: "created_at";
+                    /** @description `asc` o `desc` */
+                    order?: "asc" | "desc";
+                    /** @description Busca en el alias */
+                    q?: string;
+                    /** @description `signup`: crear una cuenta. `queue`: entrar a la cola. `party`: unirse a un grupo o armarlo. `accept`: aceptar una partida */
+                    action?: "signup" | "queue" | "party" | "accept";
+                    /** @description `vpn`: proveedor de VPN. `datacenter`: hosting o nube (incluye proxies). `relevo`: Cloudflare WARP o iCloud Private Relay */
+                    category?: "vpn" | "datacenter" | "relevo";
+                    /** @description Desde esta fecha */
+                    from?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Intentos */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VpnBlockList"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/teams": {
         parameters: {
             query?: never;
@@ -31451,6 +31985,555 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/anticheat/required": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A quién se le exige el anticheat
+         * @description El ajuste guardado y sus números, sobre las cuentas activas en los últimos 30 días.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Ajuste */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AcRequiredConfig"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /**
+         * Cambiar a quién se le exige el anticheat
+         * @description `none` apaga "Anticheat obligatorio" del matchmaking (la cola y los servidores que toman salas); `all` y `risk` lo prenden. Llega a los servidores en la próxima revisión de cada jugador (al entrar y cada minuto). Queda registrado.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AcRequiredBody"];
+                };
+            };
+            responses: {
+                /** @description Ajuste */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AcRequiredConfig"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/anticheat/required/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Vista previa: los números con otros valores, sin guardarlos */
+        get: {
+            parameters: {
+                query: {
+                    /** @description `none` (nadie), `all` (todos) o `risk` (solo las cuentas en riesgo) */
+                    who: "none" | "all" | "risk";
+                    min_matches?: number | null;
+                    ip_enabled: "true" | "false";
+                    ip_days: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Números */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AcRequiredSummary"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/anticheat/required/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cuentas que necesitan el anticheat, o las de una lista */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Página, desde 1 */
+                    page?: number;
+                    /** @description Elementos por página (máximo 100) */
+                    per?: number;
+                    /** @description Campo de orden: `nick`, `matches`, `last_active` */
+                    sort?: "nick" | "matches" | "last_active";
+                    /** @description `asc` o `desc` */
+                    order?: "asc" | "desc";
+                    /** @description Parte del nick o del correo */
+                    q?: string;
+                    reason?: "manual" | "all" | "few_matches" | "banned_ip" | "ip_exception";
+                    /** @description Solo las cuentas de esa lista (activas o no) */
+                    list?: "require" | "exempt";
+                    /** @description Con el agente vinculado (true) o sin vincular (false) */
+                    linked?: "true" | "false";
+                    /** @description Activas en los últimos N días. 0: todas */
+                    active_days?: number | null;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Cuentas */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["AcRequiredAccount"][];
+                            /** @description Total con los filtros aplicados */
+                            total: number;
+                            page: number;
+                            per: number;
+                            sort: string;
+                            /** @enum {string} */
+                            order: "asc" | "desc";
+                        };
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/anticheat/required/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Buscar una cuenta para agregarla a una lista
+         * @description Por nick, correo o SteamID. Hasta 10.
+         */
+        get: {
+            parameters: {
+                query: {
+                    q: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Cuentas */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["AcRequiredSearchResult"][];
+                        };
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/anticheat/required/accounts/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Poner una cuenta en Siempre se le pide o en Nunca se le pide
+         * @description Una cuenta está en una lista o en la otra: si estaba en la otra, se mueve. Nunca se le pide no evita lo que expulsa siempre (AC-3, AC-4 y AC-5). Queda registrado.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    userId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AcRequiredOverrideBody"];
+                };
+            };
+            responses: {
+                /** @description Hecho */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** Sacar una cuenta de su lista */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    userId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Hecho */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/anticheat/required/players/{playerId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Si la cuenta de una ficha necesita el anticheat y por qué */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    playerId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Estado */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AcPlayerRequired"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/anticheat/servers": {
         parameters: {
             query?: never;
@@ -35149,6 +36232,11 @@ export interface components {
             }[];
             /** @description Ya está baneada (sola o dentro de un rango) */
             banned: boolean;
+            /**
+             * @description (replanteo 165) Cae en una lista de VPN, datacenters o relevos de privacidad
+             * @enum {string|null}
+             */
+            vpn: "vpn" | "datacenter" | "relevo" | null;
         };
         IpRangeAccountList: {
             items: components["schemas"]["IpRangeAccount"][];
@@ -35275,6 +36363,147 @@ export interface components {
             player_id?: string;
             /** Format: uuid */
             user_id?: string;
+        };
+        VpnStatus: {
+            /**
+             * @description `marcar`: solo marca las cuentas. `frenar`: además no deja crear cuentas ni usar el matchmaking
+             * @enum {string}
+             */
+            mode: "marcar" | "frenar";
+            /** @description Con `frenar`, frena también los relevos */
+            block_relays: boolean;
+            updated_at: string;
+            updated_by_alias: string | null;
+            sources: components["schemas"]["VpnSource"][];
+        };
+        VpnSource: {
+            source: string;
+            /**
+             * @description `vpn`: proveedor de VPN. `datacenter`: hosting o nube (incluye proxies). `relevo`: Cloudflare WARP o iCloud Private Relay
+             * @enum {string}
+             */
+            category: "vpn" | "datacenter" | "relevo";
+            ranges: number;
+            /** @description La última carga que cambió los rangos */
+            updated_at: string | null;
+            /** @description La última vez que el timer la bajó */
+            checked_at: string;
+            /** @description `ok` o por qué quedó como estaba */
+            status: string;
+        };
+        VpnConfigBody: {
+            /**
+             * @description `marcar`: solo marca las cuentas. `frenar`: además no deja crear cuentas ni usar el matchmaking
+             * @enum {string}
+             */
+            mode: "marcar" | "frenar";
+            block_relays: boolean;
+        };
+        VpnStats: {
+            7: components["schemas"]["VpnStatsPeriod"];
+            14: components["schemas"]["VpnStatsPeriod"];
+        };
+        VpnStatsPeriod: {
+            /** @description Cuentas que usaron la web */
+            accounts: number;
+            /** @description De ellas, las marcadas en cada categoría */
+            marked: {
+                [key: string]: number;
+            };
+            /** @description Intentos frenados */
+            blocks: number;
+        };
+        VpnExceptionList: {
+            items: components["schemas"]["VpnException"][];
+            /** @description Total con los filtros aplicados */
+            total: number;
+            page: number;
+            per: number;
+            sort: string;
+            /** @enum {string} */
+            order: "asc" | "desc";
+        };
+        VpnException: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            player_id: string | null;
+            /** Format: uuid */
+            user_id: string | null;
+            alias: string | null;
+            note: string | null;
+            created_at: string;
+            created_by_alias: string | null;
+        };
+        VpnExceptionBody: {
+            /** Format: uuid */
+            player_id?: string;
+            /** Format: uuid */
+            user_id?: string;
+            note?: string;
+        };
+        VpnAccountList: {
+            items: components["schemas"]["VpnAccount"][];
+            /** @description Total con los filtros aplicados */
+            total: number;
+            page: number;
+            per: number;
+            sort: string;
+            /** @enum {string} */
+            order: "asc" | "desc";
+        };
+        VpnAccount: {
+            /** Format: uuid */
+            user_id: string;
+            /** Format: uuid */
+            player_id: string | null;
+            alias: string | null;
+            ip: string;
+            /**
+             * @description `vpn`: proveedor de VPN. `datacenter`: hosting o nube (incluye proxies). `relevo`: Cloudflare WARP o iCloud Private Relay
+             * @enum {string}
+             */
+            category: "vpn" | "datacenter" | "relevo";
+            source: string;
+            first_seen_at: string;
+            last_seen_at: string;
+            times: number;
+            /** @description Tiene una excepción (por la cuenta o por la ficha) */
+            excepted: boolean;
+        };
+        VpnBlockList: {
+            items: components["schemas"]["VpnBlock"][];
+            /** @description Total con los filtros aplicados */
+            total: number;
+            page: number;
+            per: number;
+            sort: string;
+            /** @enum {string} */
+            order: "asc" | "desc";
+        };
+        VpnBlock: {
+            id: number;
+            /**
+             * Format: uuid
+             * @description `null`: al crear una cuenta
+             */
+            user_id: string | null;
+            /** Format: uuid */
+            player_id: string | null;
+            alias: string | null;
+            ip: string;
+            /**
+             * @description `signup`: crear una cuenta. `queue`: entrar a la cola. `party`: unirse a un grupo o armarlo. `accept`: aceptar una partida
+             * @enum {string}
+             */
+            action: "signup" | "queue" | "party" | "accept";
+            /**
+             * @description `vpn`: proveedor de VPN. `datacenter`: hosting o nube (incluye proxies). `relevo`: Cloudflare WARP o iCloud Private Relay
+             * @enum {string}
+             */
+            category: "vpn" | "datacenter" | "relevo";
+            source: string;
+            created_at: string;
         };
         AdminTeamCreate: {
             name: string;
@@ -39572,6 +40801,108 @@ export interface components {
                 created_at: string;
                 resolved_at: string | null;
             }[];
+        };
+        AcRequiredConfig: {
+            /**
+             * @description `none` (nadie), `all` (todos) o `risk` (solo las cuentas en riesgo)
+             * @enum {string}
+             */
+            who: "none" | "all" | "risk";
+            /**
+             * @description El último elegido entre all y risk (se conserva con none)
+             * @enum {string}
+             */
+            scope: "all" | "risk";
+            /** @description Cuentas nuevas: con menos de N partidas. 0: apagado */
+            min_matches: number;
+            ip_enabled: boolean;
+            ip_days: number;
+            summary: components["schemas"]["AcRequiredSummary"];
+        };
+        AcRequiredSummary: {
+            /** @description Cuentas activas en los últimos `active_days` días (web, servidores o agente) */
+            active: number;
+            active_days: number;
+            /** @description Cuántas de ellas lo necesitan */
+            required: number;
+            /** @description Cuántas de las que lo necesitan tienen el agente vinculado */
+            linked: number;
+            few_matches: number;
+            /** @description Por compartir IP con un baneado o tener una excepción a un baneo por IP */
+            banned_ip: number;
+            manual: number;
+            /** @description Cuentas en Siempre se le pide (activas o no) */
+            require_list: number;
+            /** @description Cuentas en Nunca se le pide (activas o no) */
+            exempt_list: number;
+        };
+        AcRequiredBody: {
+            /**
+             * @description `none` (nadie), `all` (todos) o `risk` (solo las cuentas en riesgo)
+             * @enum {string}
+             */
+            who: "none" | "all" | "risk";
+            min_matches: number;
+            ip_enabled: boolean;
+            ip_days: number;
+        };
+        AcRequiredAccount: {
+            /** Format: uuid */
+            user_id: string;
+            /** Format: uuid */
+            player_id: string | null;
+            /** @description El nick de la ficha o, sin ficha, el correo */
+            nick: string;
+            no_profile: boolean;
+            required: boolean;
+            reasons: ("manual" | "all" | "few_matches" | "banned_ip" | "ip_exception")[];
+            matches: number;
+            matches_left: number | null;
+            /** @enum {string|null} */
+            list: "require" | "exempt" | null;
+            note: string | null;
+            expires_at: string | null;
+            list_at: string | null;
+            created_by: string | null;
+            linked: boolean;
+            agent_seen_at: string | null;
+            last_active: string | null;
+        };
+        AcRequiredSearchResult: {
+            /** Format: uuid */
+            user_id: string;
+            nick: string;
+            no_profile: boolean;
+            matches: number;
+            /** @enum {string|null} */
+            list: "require" | "exempt" | null;
+            linked: boolean;
+        };
+        AcRequiredOverrideBody: {
+            /**
+             * @description `require` (Siempre se le pide) o `exempt` (Nunca se le pide)
+             * @enum {string}
+             */
+            kind: "require" | "exempt";
+            note?: string;
+            /** Format: date-time */
+            expires_at?: string | null;
+        };
+        AcPlayerRequired: {
+            has_account: boolean;
+            /** Format: uuid */
+            user_id?: string;
+            /** @description "Anticheat obligatorio" prendido */
+            on?: boolean;
+            required?: boolean;
+            reasons?: ("manual" | "all" | "few_matches" | "banned_ip" | "ip_exception")[];
+            matches?: number;
+            matches_left?: number | null;
+            /** @enum {string|null} */
+            list?: "require" | "exempt" | null;
+            note?: string | null;
+            expires_at?: string | null;
+            linked?: boolean;
         };
         AcServerPolicy: {
             /** Format: uuid */

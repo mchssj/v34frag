@@ -101,7 +101,11 @@
     comparte IP con una cuenta baneada).</li>
     <li><strong>La IP con la que usas la web</strong>, al iniciar sesión, al renovar la sesión y al entrar a la cola del
     matchmaking, con la primera y la última vez. Solo la ven los administradores, se usa para detectar cuentas duplicadas,
-    aplicar baneos por IP y decidir si tu cuenta tiene que usar CMLeague Anticheat, y se borra a los 90 días.</li>
+    aplicar baneos por IP y decidir si tu cuenta tiene que usar CMLeague Anticheat, y se borra a los 90 días. También la
+    comparamos con listas públicas de VPN, proxies y datacenters, dentro de nuestro servidor y sin mandarla a nadie: si
+    coincide, tu cuenta queda marcada (solo lo ven los administradores) y la marca se borra con la IP.</li>
+    <li>Si la web te frena por usar una VPN o un proxy, el intento: tu cuenta (si ya la tienes), la IP, qué intentaste y en
+    qué lista estaba. Solo lo ven los administradores y se borra a los 90 días.</li>
     <li>Los avisos que haces con <code>!calladmin</code> y los baneos o sanciones que recibas.</li>
   </ul>
 
@@ -248,6 +252,8 @@
     <tr><td>Avatares y fondos de miniperfil que subiste</td><td>Hasta que los borres o se saquen por una denuncia, o hasta que borres la cuenta; el registro del pago, mientras tengas la cuenta</td></tr>
     <tr><td>Códigos de sorteos que canjeaste</td><td>Mientras tengas la cuenta</td></tr>
     <tr><td>Intentos de canjear un código que no existe: fecha, IP y los primeros 4 caracteres</td><td>30 días</td></tr>
+    <tr><td>La IP con la que usas la web, con la marca de VPN, proxy o datacenter si la tiene</td><td>90 días</td></tr>
+    <tr><td>Intentos frenados por VPN o proxy (cuenta, IP, qué intentaste y la lista)</td><td>90 días</td></tr>
     <tr><td>Amigos y solicitudes de amistad</td><td>Mientras tengas la cuenta</td></tr>
     <tr><td>Visitas a perfiles</td><td>30 días</td></tr>
     <tr><td>Historial de bloqueos del matchmaking (a quién bloqueaste y desbloqueaste)</td><td>90 días</td></tr>
