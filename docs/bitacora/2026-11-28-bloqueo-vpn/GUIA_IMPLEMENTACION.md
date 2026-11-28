@@ -2,7 +2,7 @@
 
 ## Estado
 
-Implementado y probado en local el 2026-11-28, en el worktree `v34frag-vpn` (rama `feat/bloqueo-vpn`, desde `origin/main` `8f220040`). **Sin commit y sin desplegar.** Falta: commits en las tres ramas, el `165` en producción, la API y la web, el timer, y el último paso (Caddy).
+En `main` desde el 2026-11-28 (`d866f4f4`), **sin desplegar**. Falta: el `165` en producción, la API y la web, el timer, y el último paso (Caddy).
 
 ## Archivos
 
@@ -33,7 +33,7 @@ Implementado y probado en local el 2026-11-28, en el worktree `v34frag-vpn` (ram
 
 ## Despliegue (pendiente)
 
-1. **Commits** (cuando Daniel lo pida), en `main`. El plan pedía también `feat/frontend-fase-1` y `feat/mm-claim-en-sala`, pero ninguna de las dos tiene el baneo por IP (`149`, `150`, `routes/admin-ban-ips.ts`), del que depende todo esto: como la `163`, no se puede llevar sola. Si antes aparece otro replanteo `165`, se corre al siguiente.
+1. **Commit** en `main`: hecho el 2026-11-28 (`d866f4f4`). El plan pedía también `feat/frontend-fase-1` y `feat/mm-claim-en-sala`, pero ninguna de las dos tiene el baneo por IP (`149`, `150`, `routes/admin-ban-ips.ts`), del que depende todo esto: como la `163`, no se puede llevar sola. Si antes aparece otro replanteo `165`, se corre al siguiente.
 2. **Base:** respaldo, y la prueba contra producción con `rollback` (como supabase_admin):
    ```bash
    { echo 'begin;'; grep -vE '^(begin|commit);' supabase/replanteo/165_bloqueo_vpn.sql; grep -v '^rollback;' docs/bitacora/2026-11-28-bloqueo-vpn/pruebas/prueba_165.sql; echo 'rollback;'; } | psql …

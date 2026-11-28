@@ -4,6 +4,8 @@ reset role;
 do $$
 declare v_admin uuid; u_a uuid; p_a uuid; u_b uuid; r jsonb; n int; c text; s jsonb;
 begin
+  -- auth.uid() prefiere la forma vieja (claim.sub) si otra prueba la dejó puesta en la transacción.
+  perform set_config('request.jwt.claim.sub', '', true);
   select id into v_admin from profiles where role = 'admin' limit 1;
   select pl.user_id, pl.id into u_a, p_a from players pl where pl.user_id is not null order by pl.id limit 1;
   select u.id into u_b from auth.users u where u.id <> u_a and u.id <> v_admin limit 1;
