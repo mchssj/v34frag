@@ -3,13 +3,13 @@
 Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-11-28** (solo la sección del anticheat).
 
 
-## CMLeague Anticheat (2026-10-30 a 2026-11-28): desplegado, menos los servidores
+## CMLeague Anticheat (2026-10-30 a 2026-11-28): desplegado
 
 - **Qué es:** el anticheat completo de Kyan (agente, API, panel, Bridge, `cml_aimstats` y las migraciones `156` a `159`) más lo que pidió Daniel el 2026-11-27: el EAC de ClientMod prohibido (`AC-6`), expulsión desde que se entra, 1 minuto para el `!claim` y los servidores del matchmaking siguiendo a **Anticheat obligatorio** (migración `160`). Detalle: [`2026-11-27-anticheat-sin-eac`](bitacora/2026-11-27-anticheat-sin-eac/) y las carpetas del anticheat del 2026-10-30 y del 2026-11-27.
 - **Desplegado el 2026-11-28** (detalle en la [guía](bitacora/2026-11-27-anticheat-sin-eac/GUIA_IMPLEMENTACION.md)): respaldo `20261128T203419Z`; base `156` a `161` (la `161`, vincular el agente sin el SteamID: [`2026-11-28-anticheat-vincular-sin-steamid`](bitacora/2026-11-28-anticheat-vincular-sin-steamid/)); API `5c427d52b728` con `AC_API_SECRET` y `AC_HWID_SALT`; web `6acc34f9fdb3` (página **Anticheat** con la descarga); `cmleague-anticheat.timer`; 72 firmas de ClientMod; agente 0.6.0 en `descargas.cmleague.lat/anticheat/` con su hash. `main` en GitHub está en `5c427d52`.
-- **Anticheat obligatorio está prendido** desde la tarde del 2026-11-28 (lo prendieron desde el panel, y #2 quedó en **Siempre**). Por ahora solo lo pide la cola: el Bridge todavía no está en los servidores.
+- **Anticheat obligatorio está prendido** desde la tarde del 2026-11-28 (lo prendieron desde el panel, y #2 quedó en **Siempre**). El Bridge 1.4.1 y `cml_aimstats` se subieron a #1, #2 y #3 a las 22:06 UTC y entran en el próximo cambio de mapa de cada uno.
 - **Falta:**
-  1. **Servidores #1, #2 y #3** (paso 7 de la guía), en la misma tanda y sin un mix en curso: Bridge **1.4.1** (90 segundos para el `!claim`), `cml_aimstats` 1.0.1, `cml_anticheat.cfg` (con la clave y el token de cada uno), `cml_aimstats.cfg` y `cml_ac_mix` en `live.cfg`, `warmup.cfg` y `end.cfg`.
+  1. Después del próximo cambio de mapa de **#1, #2 y #3**: confirmar en el log de SourceMod que cargaron `cml_anticheat_bridge` 1.4.1 y `cml_aimstats` 1.0.1, sin errores.
   2. Publicar el changelog 2.9.79 y quitar "En preparación" de `/terminos` y `/privacidad` (pasos 8 y 10).
   3. En la base, solo #1 y #3 tienen `mm_enabled`: revisar si #2 toma salas (hoy lo exige por su modo **Siempre** del panel).
   4. El worktree `v34frag` (`main` local) quedó atrás de `origin/main`, con cambios sin commit de otra sesión (KACR `162`, anticheat por riesgo `163`): al commitearlos, traer `origin/main` antes del push (chocan las filas de `docs/bitacora/README.md` y `supabase/replanteo/README.md`).

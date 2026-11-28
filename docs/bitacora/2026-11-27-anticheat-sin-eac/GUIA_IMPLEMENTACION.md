@@ -71,7 +71,9 @@ Con 2 o 3 jugadores en la cola y un mix en vivo en el #3, que siguió sin cortes
 | 21:4x | Web `6acc34f9fdb3`: página **Anticheat** con la descarga (menú, cuenta y Jugar) | `/anticheat` 200 |
 | 21:5x | Base `161` ([`2026-11-28-anticheat-vincular-sin-steamid`](../2026-11-28-anticheat-vincular-sin-steamid/)) y API `5c427d52b728` | Un jugador no podía vincular el agente sin el SteamID ni jugar sin el agente |
 
-Falta el paso 7 (servidores, con el Bridge **1.4.1**), el 8 (changelog) y el 10 (términos).
+| 22:06 | Paso 7 en **#1, #2 y #3**, por la API del panel ([`pruebas/desplegar_servidores.py`](pruebas/desplegar_servidores.py)), sin salas abiertas (la del #3 se había cancelado) y con el último evento del reporter de cada uno en un cierre de partida: `cml_anticheat_bridge.smx` **1.4.1**, `cml_aimstats.smx` 1.0.1, `cfg/sourcemod/cml_anticheat.cfg` (con `csstv_api_key` y `csstv_server_token` de cada uno), `cml_aimstats.cfg`, y `cml_ac_mix` al final de `cfg/csstv/live.cfg` (1), `warmup.cfg` y `end.cfg` (0), con copia `.antes_ac` de esos tres. Los tres tienen `system2.ext.so` | Cada archivo comparado después de subirlo; los tres siguen en `running`. Se cargan en el próximo cambio de mapa: no se recargó nada |
+
+Falta el paso 8 (changelog) y el 10 (términos), y mirar el log de cada servidor después de su próximo cambio de mapa (que el Bridge 1.4.1 y `cml_aimstats` cargaron).
 
 ## Despliegue (pendiente)
 
