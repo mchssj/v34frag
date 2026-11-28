@@ -11,6 +11,7 @@
  * 1.4.0 (Daniel, 2026-11-27): un minuto de gracia desde que entra para quien no tiene el SteamID vinculado (no_profile, para
  * que escriba !claim, y se lo revisa a los segundos de escribirlo) y para quien no tiene SteamID (AC-0). AC-0 expulsa también
  * fuera de un mix si la base dijo que el servidor está en Siempre (always en la respuesta).
+ * 1.4.1 (Daniel, 2026-11-28): 90 segundos para el !claim (CLAIM_GRACE). El de AC-0 sigue en un minuto (JOIN_GRACE).
  * No recopila procesos ni capturas: eso es de la aplicación. Una base sin política para este servidor responde allow.
  */
 #pragma semicolon 1
@@ -19,11 +20,12 @@
 #include <sourcemod>
 #include <system2>
 
-#define PLUGIN_VERSION "1.4.0"
+#define PLUGIN_VERSION "1.4.1"
 #define KICK_GRACE     20.0
 #define RECHECK        60.0
 #define STALE_SECONDS  300
 #define JOIN_GRACE     60
+#define CLAIM_GRACE    90
 
 public Plugin myinfo =
 {
@@ -91,10 +93,10 @@ public void OnClientPostAdminCheck(int client)
 		Check(client);
 }
 
-// Segundos que le quedan del minuto de gracia desde que entró (0: ya pasó).
-int GraceLeft(int client)
+// Segundos que le quedan de la gracia desde que entró (0: ya pasó): JOIN_GRACE, o CLAIM_GRACE para el !claim.
+int GraceLeft(int client, int grace = JOIN_GRACE)
 {
-	int left = JOIN_GRACE - (GetTime() - g_iJoinedAt[client]);
+	int left = grace - (GetTime() - g_iJoinedAt[client]);
 	return left > 0 ? left : 0;
 }
 
@@ -312,13 +314,13 @@ void Enforce(int client, const char[] why, const char[] code = "AC-1", bool alwa
 		KickClient(client, "CMLeague Anticheat no te deja jugar (%s). Si crees que es un error, habla con el staff", code);
 }
 
-// SteamID sin vincular (no_profile): no se sabe de quién es, así que tampoco si tiene el anticheat. Un minuto desde que entró
-// para que escriba !claim (Daniel, 2026-11-27); el aviso dice qué hacer, como AC-0 y AC-6. Pasado el minuto, AC-1.
+// SteamID sin vincular (no_profile): no se sabe de quién es, así que tampoco si tiene el anticheat. 90 segundos desde que entró
+// para que escriba !claim (Daniel, 2026-11-28; antes un minuto); el aviso dice qué hacer, como AC-0 y AC-6. Pasado eso, AC-1.
 void EnforceClaim(int client)
 {
 	if (MixesOpen())
 		return;
-	int left = GraceLeft(client);
+	int left = GraceLeft(client, CLAIM_GRACE);
 	if (left > 0)
 	{
 		if (!g_bClaimNoticed[client])

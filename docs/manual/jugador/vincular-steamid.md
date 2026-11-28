@@ -17,7 +17,7 @@ No hace falta vincularlo antes de jugar: lo haces en tu primera partida.
 
 > **Ojo:** el código dura 10 minutos y se usa una sola vez. Si se vence, genera otro. Puedes generar hasta 5 por hora.
 
-> **Ojo:** en los servidores que exigen CMLeague Anticheat tienes **1 minuto** desde que entras para escribir el `!claim`. Si no, el servidor te saca y tienes que volver a entrar (ver [Jugar con CMLeague Anticheat](/help/jugador/anticheat)).
+> **Ojo:** en los servidores que exigen CMLeague Anticheat tienes **90 segundos** desde que entras para escribir el `!claim`. Si no, el servidor te saca y tienes que volver a entrar (ver [Jugar con CMLeague Anticheat](/help/jugador/anticheat)).
 
 ## Si ya jugabas antes de vincular
 

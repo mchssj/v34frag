@@ -103,7 +103,7 @@ Si una cuenta usa una PC **parecida** a una baneada, pero no la misma, no se ban
 | Código | Qué pasó | Expulsa |
 |---|---|---|
 | `AC-0` | El servidor no pudo leer su SteamID. Le da 1 minuto desde que entró, porque Steam a veces tarda | Según el modo del servidor |
-| `AC-1` | No tiene el anticheat abierto y vinculado, o no responde, o juega desde otra IP. También si su SteamID no está vinculado: ahí le pide el `!claim` y le da 1 minuto desde que entró | Según el modo del servidor |
+| `AC-1` | No tiene el anticheat abierto y vinculado, o no responde, o juega desde otra IP. También si su SteamID no está vinculado: ahí le pide el `!claim` y le da 90 segundos desde que entró (Bridge 1.4.1) | Según el modo del servidor |
 | `AC-2` | El anticheat no ve el juego en esa PC | Según el modo del servidor |
 | `AC-3` | Tiene abierto un `hl2.exe`: solo se juega con ClientMod | Siempre, aunque abras los mixes con `sm_ac_open` |
 | `AC-4` | Su anticheat está modificado o es una versión vieja | Siempre |

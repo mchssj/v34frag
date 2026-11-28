@@ -16,7 +16,9 @@ Tiene que estar abierto **en la misma PC donde juegas**.
 
 ## Si todavía no vinculaste tu SteamID
 
-El servidor sabe que el anticheat es tuyo por tu SteamID, así que tiene que estar vinculado a tu cuenta (ver [Vincular tu SteamID](/help/jugador/vincular-steamid)). Si entras con uno que no lo está, por ejemplo en tu primera partida o desde otra PC, el servidor te avisa en el chat y tienes **1 minuto** desde que entraste para escribir el `!claim` que te muestra la sala. Apenas lo escribes, el servidor te vuelve a revisar. Si no lo escribes en ese minuto, te saca con `AC-1`.
+Puedes vincular el anticheat con tu cuenta aunque todavía no tengas el SteamID: queda en tu cuenta y ya puedes buscar partida. El SteamID lo vinculas después, en tu primera partida.
+
+El servidor sabe que el anticheat es tuyo por tu SteamID, así que tiene que estar vinculado a tu cuenta (ver [Vincular tu SteamID](/help/jugador/vincular-steamid)). Si entras con uno que no lo está, por ejemplo en tu primera partida o desde otra PC, el servidor te avisa en el chat y tienes **90 segundos** desde que entraste para escribir el `!claim` que te muestra la sala. Apenas lo escribes, el servidor te vuelve a revisar. Si no lo escribes en ese tiempo, te saca con `AC-1`.
 
 ## ClientMod, sin su anticheat
 

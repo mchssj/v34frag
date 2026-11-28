@@ -72,7 +72,7 @@ Todo junto con lo de Kyan, y **en este orden**. Si se prende "Anticheat obligato
    - Si Defender lo marca o lo pone en cuarentena (el jugador ve `AC-1`), mandar el `.exe` como falso positivo al portal de Microsoft Security Intelligence.
    - Si pasa seguido, comprar el certificado: Microsoft Artifact Signing (unos 10 USD al mes; confirmar que acepta el país) o Certum Standard Code Signing en la nube (unos 170 € al año, a nombre de una persona con su documento). En ese caso, **primero se firma y después se calcula el hash**: firmar cambia el archivo.
 7. **Servidores #1, #2 y #3**, en la misma tanda, por SFTP (`SFTP_CSS_*_MVZG`) y **sin un mix en curso**:
-   - `addons/sourcemod/plugins/cml_anticheat_bridge.smx` y `cml_aimstats.smx`.
+   - `addons/sourcemod/plugins/cml_anticheat_bridge.smx` (1.4.1 desde el 2026-11-28: 90 segundos para el `!claim`, [`2026-11-28-anticheat-vincular-sin-steamid`](../2026-11-28-anticheat-vincular-sin-steamid/)) y `cml_aimstats.smx`.
    - `cfg/sourcemod/cml_anticheat.cfg`, de la plantilla `server/cfg/sourcemod/cml_anticheat.cfg`: ya trae `cml_ac_api_url "https://db.cmleague.lat/rest/v1/rpc/"`; en cada servidor se pegan `cml_ac_api_key` (la anon, la misma de `csstv_api_key`) y `cml_ac_server_token` (el mismo `csstv_server_token` de cada uno).
    - `cfg/sourcemod/cml_aimstats.cfg`, la plantilla tal cual (`cml_aim_snap "25.0"`).
    - `cfg/csstv/live.cfg` con `cml_ac_mix 1` al final.
