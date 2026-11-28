@@ -1,0 +1,8 @@
+CMLeague 2.9.81 --  Changelog
+
+ANTICHEAT
+
+- El staff ahora puede pedir CMLeague Anticheat a todos o solo a algunas cuentas, por ejemplo a las cuentas nuevas hasta que completen cierta cantidad de partidas.
+- Si tu cuenta lo necesita, en Jugar te avisa. Si es por ser nueva, te dice cuántas partidas te faltan para jugar sin él.
+- Si no lo necesitas, juegas sin él. Si lo abres igual, quedas protegido como el resto.
+- Por ahora se sigue pidiendo a todos, como hasta hoy.

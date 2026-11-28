@@ -1,7 +1,18 @@
 # Pendientes
 
-Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-11-28** (solo la sección del anticheat).
+Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-11-28** (el anticheat y a quién se le exige).
 
+
+## A quién se le exige el anticheat (2026-11-28): desplegado
+
+- **Qué es:** en Administración › Anticheat › **Quién lo necesita** el staff elige **Nadie**, **Todos** o **Solo las cuentas en riesgo**. En riesgo están las cuentas con menos de N partidas, las que comparten IP con un baneado y las de "Siempre se le pide". La lista "Nunca se le pide" saca a una cuenta. Detalle: [`2026-11-28-anticheat-por-riesgo`](bitacora/2026-11-28-anticheat-por-riesgo/GUIA_IMPLEMENTACION.md).
+- **Desplegado el 2026-11-28:** respaldo `20261128T223758Z`, base `163` (probada antes contra producción con `rollback`, 32 de 32), y API y web `d6d301f5699e`. Quedó en **Todos**, como estaba (Daniel). Los servidores no cambian (el Bridge 1.4.1 sirve).
+- **Falta:**
+  1. Mirar la pestaña con una cuenta admin real. No se probó en el navegador.
+  2. Cuando Daniel lo decida, pasar a **Solo las cuentas en riesgo**. Con N = 10, hoy serían 80 de las 159 cuentas activas por pocas partidas y 3 por la IP.
+  3. Publicar el changelog 2.9.81.
+  4. La `163` no va a `feat/frontend-fase-1` ni a `feat/mm-claim-en-sala`: no tienen el anticheat (`156` a `161`).
+  5. El worktree `v34frag` (`main` local) sigue atrás de `origin/main` y con los cambios de KACR sin commit. Al commitearlos, traer `origin/main` antes: chocan las filas de `docs/bitacora/README.md`, `supabase/replanteo/README.md` y esta página. Allí quedó una copia vieja de `docs/bitacora/2026-11-28-anticheat-por-riesgo/PLAN.md` sin commit, que es la misma de esta rama.
 
 ## CMLeague Anticheat (2026-10-30 a 2026-11-28): desplegado
 
