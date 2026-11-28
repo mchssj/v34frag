@@ -107,6 +107,13 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         icon: MonitorDownIcon,
         launcher: true,
       },
+      // La descarga de CMLeague Anticheat (docs/bitacora/2026-11-27-anticheat-sin-eac).
+      {
+        key: "anticheat",
+        label: "Anticheat",
+        to: "/anticheat",
+        icon: ShieldCheckIcon,
+      },
     ],
   },
   {

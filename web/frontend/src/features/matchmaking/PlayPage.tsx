@@ -7,6 +7,7 @@ import {
   CalendarClockIcon,
   LogOutIcon,
   MonitorDownIcon,
+  ShieldCheckIcon,
   ShieldAlertIcon,
   ClockIcon,
   Volume2Icon,
@@ -297,6 +298,13 @@ function GroupView({ state, socketUp }: { state: MmState; socketUp: boolean }) {
               Launcher para Windows
             </Link>
           )}
+          <Link
+            to="/anticheat"
+            className="inline-flex items-center gap-1.5 text-[13px] font-medium hover:text-primary"
+          >
+            <ShieldCheckIcon aria-hidden className="size-4" />
+            Anticheat para Windows
+          </Link>
           <ConnectionChip up={socketUp} />
           <SoundButton />
           <SoundSettingsDialog

@@ -52,6 +52,7 @@ import { Route as AppAdminServersRouteImport } from './routes/_app/admin.servers
 import { Route as AppAdminShopRouteImport } from './routes/_app/admin.shop'
 import { Route as AppAdminTeamsRouteImport } from './routes/_app/admin.teams'
 import { Route as AppAdminUsersRouteImport } from './routes/_app/admin.users'
+import { Route as AppAnticheatIndexRouteImport } from './routes/_app/anticheat.index'
 import { Route as AppAnticheatVincularRouteImport } from './routes/_app/anticheat.vincular'
 import { Route as AppEventsIndexRouteImport } from './routes/_app/events.index'
 import { Route as AppEventsIdRouteImport } from './routes/_app/events.$id'
@@ -296,6 +297,11 @@ const AppAdminUsersRoute = AppAdminUsersRouteImport.update({
   path: '/users',
   getParentRoute: () => AppAdminRoute,
 } as any)
+const AppAnticheatIndexRoute = AppAnticheatIndexRouteImport.update({
+  id: '/anticheat/',
+  path: '/anticheat/',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppAnticheatVincularRoute = AppAnticheatVincularRouteImport.update({
   id: '/anticheat/vincular',
   path: '/anticheat/vincular',
@@ -506,6 +512,7 @@ export interface FileRoutesByFullPath {
   '/season/$number': typeof AppSeasonNumberRoute
   '/teams/$id': typeof AppTeamsIdRoute
   '/tierlists/$id': typeof AppTierlistsIdRoute
+  '/anticheat/': typeof AppAnticheatIndexRoute
   '/events/': typeof AppEventsIndexRoute
   '/help/': typeof AppHelpIndexRoute
   '/matches/': typeof AppMatchesIndexRoute
@@ -578,6 +585,7 @@ export interface FileRoutesByTo {
   '/season/$number': typeof AppSeasonNumberRoute
   '/teams/$id': typeof AppTeamsIdRoute
   '/tierlists/$id': typeof AppTierlistsIdRoute
+  '/anticheat': typeof AppAnticheatIndexRoute
   '/events': typeof AppEventsIndexRoute
   '/help': typeof AppHelpIndexRoute
   '/matches': typeof AppMatchesIndexRoute
@@ -654,6 +662,7 @@ export interface FileRoutesById {
   '/_app/season/$number': typeof AppSeasonNumberRoute
   '/_app/teams/$id': typeof AppTeamsIdRoute
   '/_app/tierlists/$id': typeof AppTierlistsIdRoute
+  '/_app/anticheat/': typeof AppAnticheatIndexRoute
   '/_app/events/': typeof AppEventsIndexRoute
   '/_app/help/': typeof AppHelpIndexRoute
   '/_app/matches/': typeof AppMatchesIndexRoute
@@ -729,6 +738,7 @@ export interface FileRouteTypes {
     | '/season/$number'
     | '/teams/$id'
     | '/tierlists/$id'
+    | '/anticheat/'
     | '/events/'
     | '/help/'
     | '/matches/'
@@ -801,6 +811,7 @@ export interface FileRouteTypes {
     | '/season/$number'
     | '/teams/$id'
     | '/tierlists/$id'
+    | '/anticheat'
     | '/events'
     | '/help'
     | '/matches'
@@ -876,6 +887,7 @@ export interface FileRouteTypes {
     | '/_app/season/$number'
     | '/_app/teams/$id'
     | '/_app/tierlists/$id'
+    | '/_app/anticheat/'
     | '/_app/events/'
     | '/_app/help/'
     | '/_app/matches/'
@@ -1215,6 +1227,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminUsersRouteImport
       parentRoute: typeof AppAdminRoute
     }
+    '/_app/anticheat/': {
+      id: '/_app/anticheat/'
+      path: '/anticheat'
+      fullPath: '/anticheat/'
+      preLoaderRoute: typeof AppAnticheatIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/anticheat/vincular': {
       id: '/_app/anticheat/vincular'
       path: '/anticheat/vincular'
@@ -1515,6 +1534,7 @@ interface AppRouteChildren {
   AppSeasonNumberRoute: typeof AppSeasonNumberRoute
   AppTeamsIdRoute: typeof AppTeamsIdRoute
   AppTierlistsIdRoute: typeof AppTierlistsIdRoute
+  AppAnticheatIndexRoute: typeof AppAnticheatIndexRoute
   AppEventsIndexRoute: typeof AppEventsIndexRoute
   AppHelpIndexRoute: typeof AppHelpIndexRoute
   AppMatchesIndexRoute: typeof AppMatchesIndexRoute
@@ -1548,6 +1568,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSeasonNumberRoute: AppSeasonNumberRoute,
   AppTeamsIdRoute: AppTeamsIdRoute,
   AppTierlistsIdRoute: AppTierlistsIdRoute,
+  AppAnticheatIndexRoute: AppAnticheatIndexRoute,
   AppEventsIndexRoute: AppEventsIndexRoute,
   AppHelpIndexRoute: AppHelpIndexRoute,
   AppMatchesIndexRoute: AppMatchesIndexRoute,

@@ -5,6 +5,7 @@ import {
   LogOutIcon,
   MonitorDownIcon,
   PencilIcon,
+  ShieldCheckIcon,
   SlidersHorizontalIcon,
   UserRoundIcon,
 } from "lucide-react"
@@ -141,6 +142,12 @@ export function AccountMenu({
                 </Link>
               </DropdownMenuItem>
             )}
+            <DropdownMenuItem asChild className="h-8 gap-2">
+              <Link to="/anticheat" onClick={onNavigate}>
+                <ShieldCheckIcon aria-hidden />
+                Descargar el anticheat
+              </Link>
+            </DropdownMenuItem>
             <ThemeRow />
             <DropdownMenuSeparator />
             <DropdownMenuItem
