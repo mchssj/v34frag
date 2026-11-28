@@ -403,3 +403,49 @@ export function useRemoveBanIpException() {
     onSuccess: () => touchedIps(qc),
   })
 }
+
+// Bloqueos de KACR por reconexión (replanteo 162): duran 1 minuto, así que la lista se pide cada 10 s.
+export type ConnBlockStatus = "active" | "lifted" | "expired" | "all"
+export const CONN_BLOCKS_PER = 25
+
+export function connBlocksOptions(f: {
+  status: ConnBlockStatus
+  server?: string
+  q?: string
+  page: number
+}) {
+  return queryOptions({
+    queryKey: ["admin", "conn-blocks", f] as const,
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET("/api/v1/admin/conn-blocks", {
+          params: {
+            query: {
+              status: f.status,
+              server: f.server,
+              q: f.q,
+              page: f.page,
+              per: CONN_BLOCKS_PER,
+            },
+          },
+          signal,
+        })
+      ),
+    placeholderData: keepPreviousData,
+    refetchInterval: 10_000,
+  })
+}
+
+export function useLiftConnBlock() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) =>
+      unwrap(
+        api.POST("/api/v1/admin/conn-blocks/{id}/lift", {
+          params: { path: { id } },
+        })
+      ),
+    onSettled: () =>
+      qc.invalidateQueries({ queryKey: ["admin", "conn-blocks"] as const }),
+  })
+}

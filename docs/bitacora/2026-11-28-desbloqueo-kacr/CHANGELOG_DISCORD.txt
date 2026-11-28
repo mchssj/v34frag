@@ -1,0 +1,5 @@
+CMLeague 2.9.80 --  Changelog
+
+SERVIDORES
+- Si haces muchos retry seguidos, el servidor te bloquea la entrada por 1 minuto. Ahora el staff (soporte, moderadores y admins) te lo puede quitar en el momento, desde la web o desde el juego, y entras enseguida.
+- Si te pasa, pídeselo al staff en el Discord con tu nick y espera a que te avise antes de volver a conectar. Conecta una sola vez: si vuelves a hacer varios retry seguidos, te bloquea de nuevo.

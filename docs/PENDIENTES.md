@@ -1,14 +1,14 @@
 # Pendientes
 
-Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-11-28** (el anticheat, a quién se le exige y el freno de VPN).
+Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-11-28** (el anticheat, a quién se le exige, el freno de VPN y los bloqueos de KACR).
 
 
-## Frenar las VPN y los proxies (2026-11-28): implementado y probado en local, sin commit ni despliegue
+## Frenar las VPN y los proxies (2026-11-28): en `main`, sin desplegar
 
 - **Qué es:** la web compara la IP con listas públicas de VPN, datacenters y relevos (un timer del VPS las baja una vez por día). Primero **marca** las cuentas; después, cuando Daniel lo active en Administración › Usuarios › **VPN**, **frena** crear cuenta, cola, grupo y aceptar. Los relevos (WARP, iCloud) no se frenan salvo que se active. Detalle: [`2026-11-28-bloqueo-vpn`](bitacora/2026-11-28-bloqueo-vpn/DOCUMENTACION.md).
-- **Dónde está:** worktree `v34frag-vpn`, rama `feat/bloqueo-vpn` (desde `origin/main` `8f220040`), sin commit. Replanteo `165`, API, timer, web, manual y legales. Pruebas: base con `rollback` en la copia local (también con las listas reales), API 750, web 920.
+- **Dónde está:** en `main` (`d866f4f4`), sin desplegar. Replanteo `165`, API, timer, web, manual y legales. Pruebas: base con `rollback` en la copia local (también con las listas reales), API 750, web 920.
 - **Falta** (pasos en la [guía](bitacora/2026-11-28-bloqueo-vpn/GUIA_IMPLEMENTACION.md)):
-  1. Commit en `main`. No va a `feat/frontend-fase-1` ni a `feat/mm-claim-en-sala`: no tienen el baneo por IP (`149` y `150`).
+  1. No va a `feat/frontend-fase-1` ni a `feat/mm-claim-en-sala`: no tienen el baneo por IP (`149` y `150`).
   2. Respaldo, prueba del `165` contra producción con `rollback` y aplicarlo. Queda en **marcar**.
   3. API y web, sin salas en curso.
   4. Timer: `cmleague-vpn.service` y `.timer`, y `VPN_NEVER` (las IPs del VPS) en `/etc/cmleague/season.env`; una corrida a mano.
@@ -16,6 +16,17 @@ Todo lo que se planteó o se empezó y todavía no está terminado o desplegado.
   6. Dos semanas en marcar; Daniel decide si pasa a frenar y ese día se le quita "En preparación" a `/terminos`. Publicar el changelog 2.9.82.
   7. **Caddy (último):** cerrar `/auth/v1/signup` de `db.cmleague.lat` para lo que no venga de la API. Falta que Daniel confirme que la web vieja (`index.html` de la raíz) no está publicada en otro hosting, como GitHub Pages.
 - **Decidido (Daniel, 2026-11-28):** **tomar un reemplazo** (`mm_replace_take`) no pasa por el freno de VPN ni por el de la IP baneada, y se deja así.
+
+## Levantar los bloqueos de KACR por reconexión (2026-11-28): en `main`, sin desplegar
+
+- **Qué es:** KACR (`kacr_client_antispamconnect "15"`) le bloquea la IP 1 minuto a quien vuelve a conectar antes de 15 s (muchos `retry`). El 2026-11-28 había 48 casos en el `KACR.log` del #1, 13 en el del #2 y 8 en el del #3. Ahora soporte, moderadores y admins lo levantan desde Administración › Baneos › **Bloqueos por reconexión** o con `!desbloquear`. Detalle: [`2026-11-28-desbloqueo-kacr`](bitacora/2026-11-28-desbloqueo-kacr/GUIA_IMPLEMENTACION.md).
+- **Hecho:** replanteo `162` probado sobre la copia local con `rollback`, reporter 2.13.0 compilado, API y web con pruebas, manual y privacidad.
+- **Falta:**
+  1. Commit en `feat/frontend-fase-1` (en `main` desde el 2026-11-28).
+  2. Probar el `162` contra producción con `rollback` y aplicarlo; API y web.
+  3. Probar el reporter en el servidor local (que KACR dispare el anotado y que `removeip` deje entrar).
+  4. Subir la 2.13.0 a **#1, #2 y #3** en la misma tanda, sin mixes en curso (`pruebas/desplegar.py`), y probar con una persona después del cambio de mapa.
+  5. Publicar el changelog 2.9.80.
 
 ## A quién se le exige el anticheat (2026-11-28): desplegado
 
@@ -26,7 +37,6 @@ Todo lo que se planteó o se empezó y todavía no está terminado o desplegado.
   2. Cuando Daniel lo decida, pasar a **Solo las cuentas en riesgo**. Con N = 10, hoy serían 80 de las 159 cuentas activas por pocas partidas y 3 por la IP.
   3. Publicar el changelog 2.9.81.
   4. La `163` no va a `feat/frontend-fase-1` ni a `feat/mm-claim-en-sala`: no tienen el anticheat (`156` a `161`).
-  5. El worktree `v34frag` (`main` local) sigue atrás de `origin/main` y con los cambios de KACR sin commit. Al commitearlos, traer `origin/main` antes: chocan las filas de `docs/bitacora/README.md`, `supabase/replanteo/README.md` y esta página. Allí quedó una copia vieja de `docs/bitacora/2026-11-28-anticheat-por-riesgo/PLAN.md` sin commit, que es la misma de esta rama.
 
 ## CMLeague Anticheat (2026-10-30 a 2026-11-28): desplegado
 

@@ -38,7 +38,7 @@
 #include <adminmenu>
 #define REQUIRE_PLUGIN
 
-#define PLUGIN_VERSION "2.12.1"
+#define PLUGIN_VERSION "2.13.0"
 // Prefijo de los mensajes: [<csstv_chat_tag>] en verde. Se usa siempre como argumento "%s".
 char g_sTag[32] = "CMLeague";
 char g_sPrefix[48] = "\x04[CMLeague]\x01";
@@ -155,6 +155,7 @@ int g_iMatchLinkSideA;         // equipo de la partida de la web (1 o 2) que es 
 #include "csstv/whois.inc"
 #include "csstv/webnick.inc"
 #include "csstv/bans.inc"
+#include "csstv/connblocks.inc"
 #include "csstv/tips.inc"
 #include "csstv/ips.inc"
 #include "csstv/autoready.inc"
@@ -238,6 +239,7 @@ public void OnPluginStart()
 	Whois_Init();
 	WebNick_Init();
 	Bans_Init();
+	ConnBlocks_Init();
 	Tips_Init();
 	Clips_Init();
 }
@@ -336,6 +338,7 @@ public void OnClientDisconnect(int client)
 	Clips_OnLeave(client);   // antes de Stats_ClientLeave: puede dejar a un compañero en clutch
 	Stats_ClientLeave(client);
 	Maps_OnClientDisconnect(client);
+	ConnBlocks_OnClientDisconnect(client);
 }
 
 // ---------------------------------------------------------------------------

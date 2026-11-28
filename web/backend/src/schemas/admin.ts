@@ -401,3 +401,28 @@ export const BanIpExceptionBody = z
   .refine((v) => (v.player_id === undefined) !== (v.user_id === undefined), { message: 'Una ficha (`player_id`) o una cuenta (`user_id`)' })
   .openapi('BanIpExceptionBody');
 export const CreatedId = z.object({ id: z.uuid() }).openapi('CreatedId');
+
+// Bloqueos de KACR por reconexión (replanteo 162, docs/bitacora/2026-11-28-desbloqueo-kacr).
+export const CONN_BLOCK_STATUS = ['active', 'lifted', 'expired'] as const;
+export const ConnBlock = z
+  .object({
+    id: z.uuid(),
+    server_id: z.uuid(),
+    server_name: z.string(),
+    ip: z.string().openapi({ description: 'Entera para moderadores y admins; el soporte la ve enmascarada (`181.21.x.x`)' }),
+    nick: z.string().nullable(),
+    steam_id: z.string().nullable().openapi({ description: 'SteamID64, si ya lo tenía validado al conectar' }),
+    blocked_at: z.string(),
+    expires_at: z.string(),
+    lifted_at: z.string().nullable(),
+    lifted_by_name: z.string().nullable(),
+    lifted_via: z.enum(['web', 'server']).nullable(),
+    status: z.enum(CONN_BLOCK_STATUS),
+  })
+  .openapi('ConnBlock');
+export const ConnBlockQuery = listQuery(['blocked_at', 'expires_at'], { sort: 'blocked_at', order: 'desc' }).extend({
+  status: z.enum([...CONN_BLOCK_STATUS, 'all']).default('active').openapi({ description: '`active` (por defecto), `lifted`, `expired` o `all`' }),
+  server: z.uuid().optional().openapi({ description: 'Solo los de este servidor' }),
+  q: z.string().trim().max(60).optional().openapi({ description: 'Nick, IP o SteamID64' }),
+});
+export const ConnBlockList = Envelope(ConnBlock).openapi('ConnBlockList');

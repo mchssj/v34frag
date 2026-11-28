@@ -17,6 +17,7 @@ export const SUPPORT_ACTION_LABEL: Record<SupportActionKind, string> = {
   cover_remove: "Portadas quitadas",
   tierlist_comment_delete: "Comentarios de tierlists borrados",
   tierlist_report: "Denuncias de tierlists resueltas",
+  conn_block_lift: "Bloqueos por reconexión levantados",
 }
 
 const str = (v: unknown) => (typeof v === "string" ? v : "")
@@ -62,6 +63,8 @@ export function supportActionText(
       return t.decision === "delete"
         ? `borró ${t.target === "comment" ? "un comentario denunciado de una tierlist" : "una tierlist denunciada"} de ${who}`
         : `descartó una denuncia de una tierlist de ${who}`
+    case "conn_block_lift":
+      return `levantó el bloqueo por reconexión de ${who}${t.via === "server" ? " desde el juego" : ""}`
   }
 }
 

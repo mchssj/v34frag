@@ -72,6 +72,10 @@ const RETENTION: [string, string][] = [
   ["Cada conexión a un servidor (IP, fecha y nick)", "90 días"],
   ["Intentos de conexión por IP", "90 días"],
   [
+    "Bloqueos del anticheat por reconectar rápido (IP, nick, servidor y quién lo levantó); el soporte ve la IP a medias",
+    "30 días",
+  ],
+  [
     "Ajustes internos del reparto de equipos del matchmaking",
     "Hasta que vencen (30 días por defecto, 180 como máximo); su historial, un año",
   ],

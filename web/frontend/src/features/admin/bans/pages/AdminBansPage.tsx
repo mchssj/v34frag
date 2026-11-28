@@ -45,6 +45,7 @@ import {
 import { BanDialog } from "../components/BanDialog"
 import { BanPanel } from "../components/BanPanel"
 import { ServerIpBansPanel } from "../components/ServerIpBansPanel"
+import { ConnBlocksPanel } from "../components/ConnBlocksPanel"
 import { SupportActivityPanel } from "../components/SupportActivityPanel"
 import {
   CommentReportsPanel,
@@ -187,6 +188,7 @@ export function AdminBansPage({
     tab === "tierlists" ||
     tab === "images" ||
     tab === "ips" ||
+    tab === "conn" ||
     tab === "support"
       ? undefined
       : tab
@@ -318,6 +320,7 @@ export function AdminBansPage({
           ...(canPermanent
             ? [{ key: "ips" as const, label: "IPs sin ficha" }]
             : []),
+          { key: "conn", label: "Bloqueos por reconexión" },
           ...(seesActivity
             ? [{ key: "support" as const, label: "Actividad del soporte" }]
             : []),
@@ -334,6 +337,8 @@ export function AdminBansPage({
         <MediaReportsPanel />
       ) : tab === "ips" ? (
         <ServerIpBansPanel />
+      ) : tab === "conn" ? (
+        <ConnBlocksPanel servers={servers} />
       ) : tab === "mm" ? (
         <MmSourceContext value={apiMmSource}>
           <p className="text-[13px] leading-relaxed text-muted-foreground">

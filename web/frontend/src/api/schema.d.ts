@@ -12318,6 +12318,162 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/conn-blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Los bloqueos de KACR por reconexión
+         * @description De los últimos 30 días, en todos los servidores. Por defecto, los vigentes (duran 1 minuto).
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Página, desde 1 */
+                    page?: number;
+                    /** @description Elementos por página (máximo 100) */
+                    per?: number;
+                    /** @description Campo de orden: `blocked_at`, `expires_at` */
+                    sort?: "blocked_at" | "expires_at";
+                    /** @description `asc` o `desc` */
+                    order?: "asc" | "desc";
+                    /** @description `active` (por defecto), `lifted`, `expired` o `all` */
+                    status?: "active" | "lifted" | "expired" | "all";
+                    /** @description Solo los de este servidor */
+                    server?: string;
+                    /** @description Nick, IP o SteamID64 */
+                    q?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Bloqueos */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ConnBlockList"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/conn-blocks/{id}/lift": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Levantar un bloqueo de KACR
+         * @description El servidor hace `removeip` en menos de 5 s. Si ya venció o ya lo levantaron, 400.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Levantado */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/teams": {
         parameters: {
             query?: never;
@@ -15358,7 +15514,7 @@ export interface paths {
                     order?: "asc" | "desc";
                     /** @description La cuenta de soporte (su id de usuario) */
                     actor?: string;
-                    action?: "ban" | "ban_update" | "ban_lift" | "clip_reprocess" | "clip_approve" | "clip_reject" | "photo_remove" | "logo_remove" | "comment_delete" | "comment_report" | "penalty_lift" | "cover_remove" | "tierlist_comment_delete" | "tierlist_report";
+                    action?: "ban" | "ban_update" | "ban_lift" | "clip_reprocess" | "clip_approve" | "clip_reject" | "photo_remove" | "logo_remove" | "comment_delete" | "comment_report" | "penalty_lift" | "cover_remove" | "tierlist_comment_delete" | "tierlist_report" | "conn_block_lift";
                     /** @description Desde (incluido) */
                     from?: string;
                     /** @description Hasta (sin incluir) */
@@ -36505,6 +36661,36 @@ export interface components {
             source: string;
             created_at: string;
         };
+        ConnBlockList: {
+            items: components["schemas"]["ConnBlock"][];
+            /** @description Total con los filtros aplicados */
+            total: number;
+            page: number;
+            per: number;
+            sort: string;
+            /** @enum {string} */
+            order: "asc" | "desc";
+        };
+        ConnBlock: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            server_id: string;
+            server_name: string;
+            /** @description Entera para moderadores y admins; el soporte la ve enmascarada (`181.21.x.x`) */
+            ip: string;
+            nick: string | null;
+            /** @description SteamID64, si ya lo tenía validado al conectar */
+            steam_id: string | null;
+            blocked_at: string;
+            expires_at: string;
+            lifted_at: string | null;
+            lifted_by_name: string | null;
+            /** @enum {string|null} */
+            lifted_via: "web" | "server" | null;
+            /** @enum {string} */
+            status: "active" | "lifted" | "expired";
+        };
         AdminTeamCreate: {
             name: string;
             tag: string;
@@ -37197,7 +37383,7 @@ export interface components {
         SupportAction: {
             id: number;
             /** @enum {string} */
-            action: "ban" | "ban_update" | "ban_lift" | "clip_reprocess" | "clip_approve" | "clip_reject" | "photo_remove" | "logo_remove" | "comment_delete" | "comment_report" | "penalty_lift" | "cover_remove" | "tierlist_comment_delete" | "tierlist_report";
+            action: "ban" | "ban_update" | "ban_lift" | "clip_reprocess" | "clip_approve" | "clip_reject" | "photo_remove" | "logo_remove" | "comment_delete" | "comment_report" | "penalty_lift" | "cover_remove" | "tierlist_comment_delete" | "tierlist_report" | "conn_block_lift";
             created_at: string;
             /** @description La ficha de quien lo hizo (null si ya no tiene) */
             actor: {

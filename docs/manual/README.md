@@ -112,7 +112,8 @@ Todo plugin nuevo, y todo comando nuevo o cambiado de un plugin, documenta su us
 |---|---|---|
 | Cualquier jugador | Ninguno | `jugador/comandos-en-el-servidor.md` (y, si cambia cómo se juega, `jugador/jugar-en-el-servidor.md`); deathmatch, retake y 2v2 en `jugador/otros-modos.md` |
 | El capitán del equipo en el juego | Ninguno, pero solo le responde al capitán | `capitan/comandos-en-el-servidor.md` |
+| Soporte, moderador y admin según el rol de la web (la base lo decide por el SteamID, sin permiso en el servidor) | Ninguno | La página de `soporte/` de esa tarea y una fila en `moderador/comandos-en-el-servidor.md` (hoy solo `!desbloquear`, [`2026-11-28-desbloqueo-kacr`](../bitacora/2026-11-28-desbloqueo-kacr/)) |
 | Moderador (grupo `Moderador`) | `b`, `c`, `d`, `f` o `j` | `moderador/comandos-en-el-servidor.md` |
 | Admin | Los demás (`g`, `m`, `z`…) o un override que lo pase a uno de ellos | `admin/comandos-en-el-servidor.md` |
 
-Los comandos de depuración (los que solo existen en las builds de prueba) no van. Organizador, soporte, streamer y dueño de un servidor externo no tienen comandos en el juego.
+Los comandos de depuración (los que solo existen en las builds de prueba) no van. Organizador, streamer y dueño de un servidor externo no tienen comandos en el juego. El soporte solo tiene `!desbloquear`.
