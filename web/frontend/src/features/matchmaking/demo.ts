@@ -1095,6 +1095,7 @@ export function createDemoSource({
     anticheat: {
       required: config.require_anticheat,
       status: flags.noAgent ? "no_agent" : "ok",
+      matches_left: null,
     },
     ban: banned() ? { until: banned()!.until, reason: banned()!.reason } : null,
     newcomer: flags.newcomer ? { mixes_left: 2, days_left: 0 } : null,

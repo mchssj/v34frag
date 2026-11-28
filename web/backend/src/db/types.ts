@@ -8369,6 +8369,30 @@ isOneToOne: false
 "ac_admin_set_server_policy":
 { Args: { "p_mode": string,"p_server": string }; Returns: Json
                            },
+"ac_admin_required_get":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"ac_admin_required_preview":
+{ Args: { "p_days": number,"p_ip": boolean,"p_min": number,"p_who": string }; Returns: Json
+                           },
+"ac_admin_set_required":
+{ Args: { "p_days": number,"p_ip": boolean,"p_min": number,"p_who": string }; Returns: Json
+                           },
+"ac_admin_required_accounts":
+{ Args: { "p_active_days"?: number,"p_limit"?: number,"p_linked"?: boolean,"p_list"?: string,"p_offset"?: number,"p_order"?: string,"p_q"?: string,"p_reason"?: string,"p_sort"?: string }; Returns: Json
+                           },
+"ac_admin_required_set":
+{ Args: { "p_expires"?: string,"p_kind": string,"p_note"?: string,"p_user": string }; Returns: Json
+                           },
+"ac_admin_required_remove":
+{ Args: { "p_user": string }; Returns: boolean
+                           },
+"ac_admin_required_player":
+{ Args: { "p_player": string }; Returns: Json
+                           },
+"ac_admin_required_search":
+{ Args: { "p_q": string }; Returns: Json
+                           },
 "ac_admin_set_agent_config":
 { Args: { "p": Json }; Returns: Json
                            },

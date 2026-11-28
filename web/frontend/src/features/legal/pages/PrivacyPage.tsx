@@ -234,15 +234,18 @@ const SECTIONS: LegalSection[] = [
             nick con que te conectaste, y la cantidad de intentos de conexión de
             cada IP. Se usa para la seguridad de los servidores (por ejemplo,
             frenar ataques), para detectar evasión de baneos y cuentas
-            duplicadas, y para aplicar los baneos: al conectarte, el servidor
-            consulta con la web si tu SteamID o tu IP están baneados.
+            duplicadas, para aplicar los baneos (al conectarte, el servidor
+            consulta con la web si tu SteamID o tu IP están baneados) y para
+            decidir si tu cuenta tiene que usar CMLeague Anticheat (si
+            comparte IP con una cuenta baneada).
           </li>
           <li>
             <strong>La IP con la que usas la web</strong>, al iniciar sesión, al
             renovar la sesión y al entrar a la cola del matchmaking, con la
             primera y la última vez. Solo la ven los administradores, se usa
-            para detectar cuentas duplicadas y aplicar baneos por IP, y se borra
-            a los 90 días.
+            para detectar cuentas duplicadas, aplicar baneos por IP y decidir si
+            tu cuenta tiene que usar CMLeague Anticheat, y se borra a los 90
+            días.
           </li>
           <li>
             Los avisos que haces con <code>!calladmin</code> y los baneos o

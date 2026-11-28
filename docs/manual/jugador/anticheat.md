@@ -1,10 +1,19 @@
 ---
 titulo: Jugar con CMLeague Anticheat
-resumen: Instalar y vincular el anticheat, jugar con ClientMod sin su EAC y qué hacer con cada código del servidor.
+resumen: Cuándo lo necesitas, instalarlo y vincularlo, jugar con ClientMod sin su EAC y qué hacer con cada código del servidor.
 orden: 17
 ---
 
 Los servidores de CMLeague pueden exigir **CMLeague Anticheat**, una aplicación para Windows que tienes que tener abierta mientras juegas. Si un servidor la exige y no la tienes, te avisa en el chat y te saca a los 20 segundos.
+
+## Cuándo lo necesitas
+
+El staff decide si el anticheat es obligatorio para todos o solo para algunas cuentas. Si es solo para algunas, lo necesitas cuando:
+
+- **Tu cuenta es nueva:** hasta que completes cierta cantidad de partidas. En [Jugar](/play) te dice cuántas te faltan.
+- **El staff lo decidió para tu cuenta.**
+
+Si lo necesitas, en [Jugar](/play) te avisa y no puedes buscar partida hasta tenerlo abierto y vinculado. Si no lo necesitas, juegas sin él, y si lo abres igual, quedas protegido como el resto.
 
 ## Instalarlo y vincularlo
 

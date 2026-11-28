@@ -1,12 +1,44 @@
 ---
 titulo: Anticheat
-resumen: Revisar las sesiones, las marcas y la evidencia, buscar un programa entre todos los jugadores, cargar firmas, elegir qué servidores lo exigen, configurar el agente y banear una máquina.
+resumen: Elegir a quién se le exige, revisar las sesiones, las marcas y la evidencia, buscar un programa entre todos los jugadores, cargar firmas, elegir qué servidores lo exigen, configurar el agente y banear una máquina.
 orden: 11
 ---
 
-El anticheat se maneja en Administración › [Anticheat](/admin/anticheat). Tiene cinco pestañas: **Sesiones**, **Marcas**, **Firmas y hashes**, **Servidores** y **Agente**.
+El anticheat se maneja en Administración › [Anticheat](/admin/anticheat). Tiene seis pestañas: **Quién lo necesita**, **Sesiones**, **Marcas**, **Firmas y hashes**, **Servidores** y **Agente**.
 
 > **Ojo:** nada de lo que ves acá se le cuenta a un jugador. Ni qué revisa el agente, ni qué marca, ni qué firmas hay cargadas. Con esa información, un cheater busca cómo esquivarlo. Al jugador solo le llega un código (la tabla está al final).
+
+## Elegir a quién se le exige
+
+En **Quién lo necesita**, arriba de todo, una frase dice si el anticheat es obligatorio y para quiénes, con los números de ahora. Por ejemplo: "El anticheat es obligatorio para 83 de las 159 cuentas activas: 80 cuentas con menos de 10 partidas, 3 que comparten IP con un baneado y 0 en Siempre se le pide". Cuentan las cuentas activas en los últimos 30 días (en la web, en los servidores o con el agente). Debajo dice cuántas de ellas ya tienen el agente vinculado.
+
+En **¿A quién se le exige el anticheat?** eliges una de tres opciones. Vale para la cola del matchmaking y para los servidores:
+
+- **Nadie**: se juega sin el anticheat. Es lo mismo que tener apagado "Anticheat obligatorio" en Matchmaking.
+- **Todos**: nadie entra a la cola ni juega en los servidores sin el anticheat abierto y vinculado, menos las cuentas de **Nunca se le pide**. Es la opción de entrada.
+- **Solo las cuentas en riesgo**: lo necesitan las cuentas que cumplen algún motivo, cada uno con su interruptor:
+  - **Cuentas nuevas**: las que tienen menos de las partidas que elijas (cuentan las de todos los SteamID de su ficha). A ellas, Jugar les dice cuántas les faltan.
+  - **Comparten IP con un baneado**: las que en los últimos días que elijas usaron la misma IP que una ficha con un baneo activo, en la web, en los servidores o con el agente. También las que tienen una excepción a un baneo por IP. La IP tiene que ser la misma, no del mismo rango.
+  - Y siempre, las de **Siempre se le pide**.
+
+Mientras cambias algo, abajo aparece **Con estos cambios: N cuentas lo necesitan (hoy: M)**, con la frase nueva, antes de guardar. **Guardar** pide confirmación si cambias la opción o si el número cambia mucho. Le llega a la cola en el momento y a los servidores en la próxima revisión de cada jugador (al entrar y cada minuto). Queda registrado quién lo cambió.
+
+A una cuenta que no lo necesita, el servidor la deja jugar sin el agente. Si lo abre igual, queda con su sesión como las demás. `AC-3`, `AC-4` y `AC-5` expulsan a todos, lo necesiten o no. Un SteamID que no está vinculado a ninguna cuenta lo necesita siempre.
+
+> **Ojo:** al jugador no se le dice por qué lo necesita, salvo que sea por tener pocas partidas. Si pregunta, dile que el staff lo pide para su cuenta, nunca que comparte IP con alguien.
+
+### Las dos listas
+
+- **Siempre se le pide**: aunque tenga partidas y ninguna IP en común con un baneado. Sirve con un jugador reportado o que volvió de un baneo.
+- **Nunca se le pide**: aunque sea nueva, comparta IP o esté elegido **Todos**. Sirve con un hermano de un baneado, un cibercafé o alguien de confianza que recién llega.
+
+Con **Agregar cuenta** la buscas por nick, correo o SteamID, eliges la lista, escribes una nota (opcional, la ve solo el staff) y hasta cuándo (sin vencimiento, 7, 30 o 90 días). Una cuenta está en una lista o en la otra: si la agregas a la otra, se mueve. **Quitar** la saca. Al vencer, deja de contar sola.
+
+### Las cuentas que lo necesitan
+
+Debajo de las listas están las cuentas que lo necesitan con lo guardado, con el motivo de cada una, sus partidas, si tiene el agente vinculado y su última actividad. Filtras por motivo, por agente vinculado o no, por actividad (los últimos 30 días, 7 o todas) y por nick o correo, y ordenas por nick, por menos partidas o por última actividad. **Nunca se le pide**, en cada fila, la pone en esa lista.
+
+En la ficha de cada jugador (Administración › [Jugadores](/admin/players)), la sección **Anticheat** dice si su cuenta lo necesita y por qué, con los botones para ponerla en una lista o sacarla.
 
 ## Revisar una sesión
 
@@ -61,7 +93,9 @@ Para que se marquen los archivos del juego modificados, tienen que estar cargado
 
 En **Servidores** está cada servidor activo con su modo.
 
-Los **servidores que toman salas del matchmaking** (hoy #1, #2 y #3) no se cambian acá: siguen a **Anticheat obligatorio** de Administración › [Matchmaking](/admin/matchmaking). Prendido, están en **Siempre**; apagado, en **No lo exige**. En la fila dice "Lo decide el matchmaking". Así la cola y el servidor piden lo mismo.
+Los **servidores que toman salas del matchmaking** (hoy #1, #2 y #3) no se cambian acá: siguen a **¿A quién se le exige el anticheat?** de **Quién lo necesita**. Con **Todos** o **Solo las cuentas en riesgo** están en **Siempre**; con **Nadie**, en **No lo exige**. En la fila dice "Lo decide el matchmaking". Así la cola y el servidor piden lo mismo.
+
+En cualquier servidor en **Siempre**, a quién se le exige es lo de **Quién lo necesita**: con **Solo las cuentas en riesgo**, el servidor deja jugar sin el agente a quien no lo necesita.
 
 En los demás lo cambias con el menú de cada fila:
 
@@ -110,6 +144,6 @@ Si una cuenta usa una PC **parecida** a una baneada, pero no la misma, no se ban
 | `AC-5` | Su PC está baneada | Siempre |
 | `AC-6` | Abrió ClientMod con su anticheat (EAC), que no se puede usar en nuestros servidores | Según el modo del servidor |
 
-"Según el modo del servidor" es en cualquier momento con **Siempre**, y nunca con **No lo exige**. Antes de expulsar, el servidor le avisa en el chat y le da 20 segundos.
+"Según el modo del servidor" es en cualquier momento con **Siempre**, y nunca con **No lo exige**. Con **Solo las cuentas en riesgo**, solo a las cuentas que lo necesitan. Antes de expulsar, el servidor le avisa en el chat y le da 20 segundos.
 
 Si un jugador te pregunta por un código, dile qué hacer (cerrar el otro juego, actualizar el anticheat, abrirlo y vincularlo, apagar el EAC de ClientMod), **nunca qué detectó ni cómo**. El motivo exacto está en su sesión. Al jugador le explica los códigos [Jugar con CMLeague Anticheat](/help/jugador/anticheat).

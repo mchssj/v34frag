@@ -426,8 +426,13 @@ export type MmState = {
     level: number
     level_resets_at: string | null
   }
-  /** Anticheat: si la cola lo exige y cómo está el agente de quien mira. */
-  anticheat: { required: boolean; status: "ok" | "no_agent" | "stale" }
+  /** Anticheat: si la cola se lo exige a quien mira (todos o solo las cuentas en riesgo) y cómo está su agente. */
+  anticheat: {
+    required: boolean
+    status: "ok" | "no_agent" | "stale"
+    /** (replanteo 163) Solo lo necesita por ser una cuenta nueva: partidas que le faltan para jugar sin él. */
+    matches_left?: number | null
+  }
   /** Exclusión del matchmaking por un reporte. */
   ban: { until: string; reason: string } | null
   /** Cuenta nueva: lo que le falta para poder jugar; null = ya puede. */

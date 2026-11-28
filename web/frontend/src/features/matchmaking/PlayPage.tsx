@@ -173,7 +173,9 @@ export function PlayPage() {
                 <span>
                   {state.anticheat.status === "stale"
                     ? "Tu agente dejó de responder. Ábrelo de nuevo en esta PC."
-                    : "Abre CMLeague Anticheat en tu PC y vincula esta cuenta."}{" "}
+                    : state.anticheat.matches_left
+                      ? `Te faltan ${state.anticheat.matches_left} ${state.anticheat.matches_left === 1 ? "partida" : "partidas"} para jugar sin el anticheat. Hasta entonces, abre CMLeague Anticheat en tu PC y vincula esta cuenta.`
+                      : "Abre CMLeague Anticheat en tu PC y vincula esta cuenta."}{" "}
                   <a
                     href={ANTICHEAT.downloadUrl}
                     className="font-medium underline underline-offset-4"

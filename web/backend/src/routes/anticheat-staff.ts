@@ -4,7 +4,7 @@ import { must, mustHave, notFound } from '../lib/db';
 import { createRouter } from '../lib/router';
 import { IdParam } from '../schemas/admin';
 import { bearer, errorResponses, json } from '../schemas/common';
-import { Envelope, envelope, listQuery } from '../lib/list';
+import { Envelope, boolParam, envelope, listQuery } from '../lib/list';
 
 // Anticheat, panel del staff (plan docs/bitacora/2026-11-27-anticheat-deteccion, replanteos 157 y 158): marcas, buscar un hash,
 // firmas, configuración del agente y ban por máquina. Solo admins (ac_can_review), y cada lectura queda en ac_admin_actions.
@@ -132,6 +132,106 @@ const ServerQuery = listQuery(['name', 'mode', 'updated_at'] as const, { sort: '
 });
 const ServerModeBody = z.object({ mode: SettableMode }).openapi('AcServerModeBody');
 
+// A quién se le exige el anticheat (replanteo 163, plan docs/bitacora/2026-11-28-anticheat-por-riesgo). who: none ("Anticheat
+// obligatorio" del matchmaking apagado), all (todos menos Nunca se le pide) o risk (solo las cuentas en riesgo).
+const Who = z.enum(['none', 'all', 'risk']).openapi({ description: '`none` (nadie), `all` (todos) o `risk` (solo las cuentas en riesgo)' });
+const Reason = z.enum(['manual', 'all', 'few_matches', 'banned_ip', 'ip_exception']);
+const RequiredSummary = z
+  .object({
+    active: z.number().int().openapi({ description: 'Cuentas activas en los últimos `active_days` días (web, servidores o agente)' }),
+    active_days: z.number().int(),
+    required: z.number().int().openapi({ description: 'Cuántas de ellas lo necesitan' }),
+    linked: z.number().int().openapi({ description: 'Cuántas de las que lo necesitan tienen el agente vinculado' }),
+    few_matches: z.number().int(),
+    banned_ip: z.number().int().openapi({ description: 'Por compartir IP con un baneado o tener una excepción a un baneo por IP' }),
+    manual: z.number().int(),
+    require_list: z.number().int().openapi({ description: 'Cuentas en Siempre se le pide (activas o no)' }),
+    exempt_list: z.number().int().openapi({ description: 'Cuentas en Nunca se le pide (activas o no)' }),
+  })
+  .openapi('AcRequiredSummary');
+const RequiredConfig = z
+  .object({
+    who: Who,
+    scope: z.enum(['all', 'risk']).openapi({ description: 'El último elegido entre all y risk (se conserva con none)' }),
+    min_matches: z.number().int().openapi({ description: 'Cuentas nuevas: con menos de N partidas. 0: apagado' }),
+    ip_enabled: z.boolean(),
+    ip_days: z.number().int(),
+    summary: RequiredSummary,
+  })
+  .openapi('AcRequiredConfig');
+const RequiredBody = z
+  .object({
+    who: Who,
+    min_matches: z.number().int().min(0).max(500),
+    ip_enabled: z.boolean(),
+    ip_days: z.number().int().min(1).max(90),
+  })
+  .openapi('AcRequiredBody');
+const PreviewQuery = z.object({
+  who: Who,
+  min_matches: z.coerce.number().int().min(0).max(500),
+  ip_enabled: z.enum(['true', 'false']).transform((v) => v === 'true'),
+  ip_days: z.coerce.number().int().min(1).max(90),
+});
+const RequiredAccount = z
+  .object({
+    user_id: z.uuid(),
+    player_id: z.uuid().nullable(),
+    nick: z.string().openapi({ description: 'El nick de la ficha o, sin ficha, el correo' }),
+    no_profile: z.boolean(),
+    required: z.boolean(),
+    reasons: z.array(Reason),
+    matches: z.number().int(),
+    matches_left: z.number().int().nullable(),
+    list: z.enum(['require', 'exempt']).nullable(),
+    note: z.string().nullable(),
+    expires_at: z.string().nullable(),
+    list_at: z.string().nullable(),
+    created_by: z.string().nullable(),
+    linked: z.boolean(),
+    agent_seen_at: z.string().nullable(),
+    last_active: z.string().nullable(),
+  })
+  .openapi('AcRequiredAccount');
+const AccountsQuery = listQuery(['nick', 'matches', 'last_active'] as const, { sort: 'nick', order: 'asc' }).extend({
+  q: z.string().trim().max(64).optional().openapi({ description: 'Parte del nick o del correo' }),
+  reason: Reason.optional(),
+  list: z.enum(['require', 'exempt']).optional().openapi({ description: 'Solo las cuentas de esa lista (activas o no)' }),
+  linked: boolParam('Con el agente vinculado (true) o sin vincular (false)'),
+  active_days: z.coerce.number().int().min(0).max(365).default(30).openapi({ description: 'Activas en los últimos N días. 0: todas' }),
+});
+const UserParam = z.object({ userId: z.uuid() });
+const PlayerParam = z.object({ playerId: z.uuid() });
+const OverrideBody = z
+  .object({
+    kind: z.enum(['require', 'exempt']).openapi({ description: '`require` (Siempre se le pide) o `exempt` (Nunca se le pide)' }),
+    note: z.string().trim().max(300).optional(),
+    expires_at: z.iso.datetime({ offset: true }).nullable().optional(),
+  })
+  .openapi('AcRequiredOverrideBody');
+const SearchQuery = z.object({ q: z.string().trim().min(2).max(64) });
+const SearchResult = z
+  .object({
+    user_id: z.uuid(), nick: z.string(), no_profile: z.boolean(), matches: z.number().int(),
+    list: z.enum(['require', 'exempt']).nullable(), linked: z.boolean(),
+  })
+  .openapi('AcRequiredSearchResult');
+const PlayerRequired = z
+  .object({
+    has_account: z.boolean(),
+    user_id: z.uuid().optional(),
+    on: z.boolean().optional().openapi({ description: '"Anticheat obligatorio" prendido' }),
+    required: z.boolean().optional(),
+    reasons: z.array(Reason).optional(),
+    matches: z.number().int().optional(),
+    matches_left: z.number().int().nullable().optional(),
+    list: z.enum(['require', 'exempt']).nullable().optional(),
+    note: z.string().nullable().optional(),
+    expires_at: z.string().nullable().optional(),
+    linked: z.boolean().optional(),
+  })
+  .openapi('AcPlayerRequired');
+
 const BanMachineBody = z.object({ reason: z.string().trim().min(3).max(200) }).openapi('AcBanMachineBody');
 const LiftBody = z.object({ reason: z.string().trim().max(200).optional() }).openapi('AcLiftMachineBody');
 const ExceptionBody = z.object({ user_id: z.uuid(), note: z.string().trim().max(200).optional() }).openapi('AcMachineExceptionBody');
@@ -235,7 +335,114 @@ const serverSet = createRoute({
   responses: { 200: { description: 'Servidor', ...json(ServerPolicy) }, ...errorResponses(400, 401, 403, 404) },
 });
 
+const requiredGet = createRoute({
+  method: 'get', path: '/api/v1/admin/anticheat/required', tags: ['Admin'], security: bearer, middleware: [requireUser, requireAdmin] as const,
+  summary: 'A quién se le exige el anticheat',
+  description: 'El ajuste guardado y sus números, sobre las cuentas activas en los últimos 30 días.',
+  responses: { 200: { description: 'Ajuste', ...json(RequiredConfig) }, ...errorResponses(401, 403) },
+});
+const requiredPreview = createRoute({
+  method: 'get', path: '/api/v1/admin/anticheat/required/preview', tags: ['Admin'], security: bearer, middleware: [requireUser, requireAdmin] as const,
+  summary: 'Vista previa: los números con otros valores, sin guardarlos',
+  request: { query: PreviewQuery },
+  responses: { 200: { description: 'Números', ...json(RequiredSummary) }, ...errorResponses(400, 401, 403) },
+});
+const requiredSet = createRoute({
+  method: 'put', path: '/api/v1/admin/anticheat/required', tags: ['Admin'], security: bearer, middleware: [requireUser, requireAdmin] as const,
+  summary: 'Cambiar a quién se le exige el anticheat',
+  description: '`none` apaga "Anticheat obligatorio" del matchmaking (la cola y los servidores que toman salas); `all` y `risk` lo prenden. Llega a los servidores en la próxima revisión de cada jugador (al entrar y cada minuto). Queda registrado.',
+  request: { body: { required: true, ...json(RequiredBody) } },
+  responses: { 200: { description: 'Ajuste', ...json(RequiredConfig) }, ...errorResponses(400, 401, 403) },
+});
+const requiredAccounts = createRoute({
+  method: 'get', path: '/api/v1/admin/anticheat/required/accounts', tags: ['Admin'], security: bearer, middleware: [requireUser, requireAdmin] as const,
+  summary: 'Cuentas que necesitan el anticheat, o las de una lista',
+  request: { query: AccountsQuery },
+  responses: { 200: { description: 'Cuentas', ...json(Envelope(RequiredAccount)) }, ...errorResponses(400, 401, 403) },
+});
+const requiredSearch = createRoute({
+  method: 'get', path: '/api/v1/admin/anticheat/required/search', tags: ['Admin'], security: bearer, middleware: [requireUser, requireAdmin] as const,
+  summary: 'Buscar una cuenta para agregarla a una lista',
+  description: 'Por nick, correo o SteamID. Hasta 10.',
+  request: { query: SearchQuery },
+  responses: { 200: { description: 'Cuentas', ...json(z.object({ items: z.array(SearchResult) })) }, ...errorResponses(400, 401, 403) },
+});
+const requiredOverride = createRoute({
+  method: 'put', path: '/api/v1/admin/anticheat/required/accounts/{userId}', tags: ['Admin'], security: bearer, middleware: [requireUser, requireAdmin] as const,
+  summary: 'Poner una cuenta en Siempre se le pide o en Nunca se le pide',
+  description: 'Una cuenta está en una lista o en la otra: si estaba en la otra, se mueve. Nunca se le pide no evita lo que expulsa siempre (AC-3, AC-4 y AC-5). Queda registrado.',
+  request: { params: UserParam, body: { required: true, ...json(OverrideBody) } },
+  responses: { 204: { description: 'Hecho' }, ...errorResponses(400, 401, 403, 404) },
+});
+const requiredRemove = createRoute({
+  method: 'delete', path: '/api/v1/admin/anticheat/required/accounts/{userId}', tags: ['Admin'], security: bearer, middleware: [requireUser, requireAdmin] as const,
+  summary: 'Sacar una cuenta de su lista',
+  request: { params: UserParam },
+  responses: { 204: { description: 'Hecho' }, ...errorResponses(400, 401, 403, 404) },
+});
+const requiredPlayer = createRoute({
+  method: 'get', path: '/api/v1/admin/anticheat/required/players/{playerId}', tags: ['Admin'], security: bearer, middleware: [requireUser, requireAdmin] as const,
+  summary: 'Si la cuenta de una ficha necesita el anticheat y por qué',
+  request: { params: PlayerParam },
+  responses: { 200: { description: 'Estado', ...json(PlayerRequired) }, ...errorResponses(400, 401, 403, 404) },
+});
+
 export const anticheatStaff = createRouter();
+
+anticheatStaff.openapi(requiredGet, async (c) => {
+  const r = mustHave(await c.var.sb.rpc('ac_admin_required_get'));
+  return c.json(r as never, 200);
+});
+
+anticheatStaff.openapi(requiredPreview, async (c) => {
+  const q = c.req.valid('query');
+  const r = mustHave(await c.var.sb.rpc('ac_admin_required_preview', { p_who: q.who, p_min: q.min_matches, p_ip: q.ip_enabled, p_days: q.ip_days }));
+  return c.json(r as never, 200);
+});
+
+anticheatStaff.openapi(requiredSet, async (c) => {
+  const b = c.req.valid('json');
+  const r = mustHave(await c.var.sb.rpc('ac_admin_set_required', { p_who: b.who, p_min: b.min_matches, p_ip: b.ip_enabled, p_days: b.ip_days }));
+  return c.json(r as never, 200);
+});
+
+anticheatStaff.openapi(requiredAccounts, async (c) => {
+  const q = c.req.valid('query');
+  const r = mustHave(
+    await c.var.sb.rpc('ac_admin_required_accounts', {
+      ...(q.q ? { p_q: q.q } : {}), ...(q.reason ? { p_reason: q.reason } : {}), ...(q.list ? { p_list: q.list } : {}),
+      ...(q.linked !== undefined ? { p_linked: q.linked } : {}),
+      p_active_days: (q.active_days === 0 ? null : q.active_days) as never,
+      p_sort: q.sort, p_order: q.order, p_limit: q.per, p_offset: (q.page - 1) * q.per,
+    }),
+  ) as { items: z.infer<typeof RequiredAccount>[]; total: number };
+  return c.json(envelope(r.items, r.total, q), 200);
+});
+
+anticheatStaff.openapi(requiredSearch, async (c) => {
+  const items = mustHave(await c.var.sb.rpc('ac_admin_required_search', { p_q: c.req.valid('query').q }));
+  return c.json({ items: items as never[] }, 200);
+});
+
+anticheatStaff.openapi(requiredOverride, async (c) => {
+  const b = c.req.valid('json');
+  must(
+    await c.var.sb.rpc('ac_admin_required_set', {
+      p_user: c.req.valid('param').userId, p_kind: b.kind, ...(b.note ? { p_note: b.note } : {}), ...(b.expires_at ? { p_expires: b.expires_at } : {}),
+    }),
+  );
+  return c.body(null, 204);
+});
+
+anticheatStaff.openapi(requiredRemove, async (c) => {
+  if (!must(await c.var.sb.rpc('ac_admin_required_remove', { p_user: c.req.valid('param').userId }))) throw notFound('esa cuenta en una lista');
+  return c.body(null, 204);
+});
+
+anticheatStaff.openapi(requiredPlayer, async (c) => {
+  const r = mustHave(await c.var.sb.rpc('ac_admin_required_player', { p_player: c.req.valid('param').playerId }));
+  return c.json(r as never, 200);
+});
 
 anticheatStaff.openapi(servers, async (c) => {
   const q = c.req.valid('query');

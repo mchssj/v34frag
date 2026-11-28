@@ -63,6 +63,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { PlayerRequired } from "@/features/admin/anticheat/RequiredTab"
 
 const COLUMNS: DataColumn<PlayerSummary>[] = [
   {
@@ -588,6 +589,7 @@ function FichaForm({
         )}
       </PanelSection>
 
+      {p.has_account && <PlayerRequired playerId={p.id} />}
       <SteamIds p={p} onGoUnlinked={onGoUnlinked} onOpen={onOpen} />
       <Ips p={p} onOpen={onOpen} />
       <Medals playerId={p.id} />

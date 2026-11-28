@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useQuery } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
 import { Controller, useForm, useWatch, type Control } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
@@ -135,6 +136,8 @@ function Form({ initial }: { initial: MmAdminConfig }) {
     save.mutateAsync(
       {
         ...v,
+        // "Anticheat obligatorio" no se manda: lo cambia Anticheat › Quién lo necesita (mm_set_config conserva el valor).
+        require_anticheat: undefined as unknown as boolean,
         penalty_ladder: v.penalty_ladder.split(",").map((x) => Number(x)),
       },
       {
@@ -164,23 +167,23 @@ function Form({ initial }: { initial: MmAdminConfig }) {
             </label>
           )}
         />
-        <Controller
-          control={c}
-          name="require_anticheat"
-          render={({ field }) => (
-            <label className="flex items-start gap-3 text-sm">
-              <Switch checked={field.value} onCheckedChange={field.onChange} />
-              <span className="flex flex-col">
-                Anticheat obligatorio
-                <span className="text-xs text-muted-foreground">
-                  Sin el agente activo no se entra a la cola, y los servidores
-                  que toman salas lo exigen desde que el jugador entra (en
-                  menos de un minuto después de cambiarlo).
-                </span>
-              </span>
-            </label>
-          )}
-        />
+        {/* (replanteo 163) A quién se le exige el anticheat se elige en Anticheat › Quién lo necesita: un solo lugar. */}
+        <div className="flex flex-wrap items-start justify-between gap-3 rounded-lg border px-3 py-2.5 text-sm">
+          <span className="flex flex-col">
+            <span className="font-medium">
+              Anticheat:{" "}
+              {initial.require_anticheat ? "obligatorio" : "no obligatorio"}
+            </span>
+            <span className="text-xs text-muted-foreground">
+              Si es obligatorio y para quiénes (todos o solo las cuentas en
+              riesgo) se elige en Anticheat › Quién lo necesita. Vale para la
+              cola y para los servidores que toman salas.
+            </span>
+          </span>
+          <Button asChild variant="outline" size="sm">
+            <Link to="/admin/anticheat">Cambiar</Link>
+          </Button>
+        </div>
         <Controller
           control={c}
           name="modes"

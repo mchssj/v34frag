@@ -327,3 +327,139 @@ export const addMachineException = (sessionId: string, userId: string, note: str
     method: "POST",
     body: JSON.stringify({ user_id: userId, ...(note.trim() ? { note: note.trim() } : {}) }),
   })
+// A quién se le exige el anticheat (replanteo 163, plan docs/bitacora/2026-11-28-anticheat-por-riesgo).
+// who: none ("Anticheat obligatorio" del matchmaking apagado), all (todos menos Nunca se le pide) o risk (solo en riesgo).
+export type AcWho = "none" | "all" | "risk"
+export type AcRequiredReason = "manual" | "all" | "few_matches" | "banned_ip" | "ip_exception"
+export type AcRequiredList = "require" | "exempt"
+
+export type AcRequiredSummary = {
+  active: number
+  active_days: number
+  required: number
+  linked: number
+  few_matches: number
+  banned_ip: number
+  manual: number
+  require_list: number
+  exempt_list: number
+}
+
+export type AcRequiredSettings = { who: AcWho; min_matches: number; ip_enabled: boolean; ip_days: number }
+export type AcRequiredConfig = AcRequiredSettings & { scope: "all" | "risk"; summary: AcRequiredSummary }
+
+export type AcRequiredAccount = {
+  user_id: string
+  player_id: string | null
+  nick: string
+  no_profile: boolean
+  required: boolean
+  reasons: AcRequiredReason[]
+  matches: number
+  matches_left: number | null
+  list: AcRequiredList | null
+  note: string | null
+  expires_at: string | null
+  list_at: string | null
+  created_by: string | null
+  linked: boolean
+  agent_seen_at: string | null
+  last_active: string | null
+}
+
+export type AcRequiredSearchResult = {
+  user_id: string
+  nick: string
+  no_profile: boolean
+  matches: number
+  list: AcRequiredList | null
+  linked: boolean
+}
+
+export type AcPlayerRequired = {
+  has_account: boolean
+  user_id?: string
+  on?: boolean
+  required?: boolean
+  reasons?: AcRequiredReason[]
+  matches?: number
+  matches_left?: number | null
+  list?: AcRequiredList | null
+  note?: string | null
+  expires_at?: string | null
+  linked?: boolean
+}
+
+export const REQUIRED_KEY = ["admin", "anticheat", "required"] as const
+
+export const requiredConfigOptions = () =>
+  queryOptions({
+    queryKey: [...REQUIRED_KEY, "config"],
+    queryFn: () => call<AcRequiredConfig>("/api/v1/admin/anticheat/required"),
+  })
+
+export const requiredPreviewOptions = (s: AcRequiredSettings, enabled: boolean) =>
+  queryOptions({
+    queryKey: [...REQUIRED_KEY, "preview", s.who, s.min_matches, s.ip_enabled, s.ip_days],
+    queryFn: () =>
+      call<AcRequiredSummary>(
+        `/api/v1/admin/anticheat/required/preview?who=${s.who}&min_matches=${s.min_matches}&ip_enabled=${s.ip_enabled}&ip_days=${s.ip_days}`
+      ),
+    enabled,
+  })
+
+export const setRequired = (s: AcRequiredSettings) =>
+  call<AcRequiredConfig>("/api/v1/admin/anticheat/required", { method: "PUT", body: JSON.stringify(s) })
+
+export type AcRequiredAccountsQuery = {
+  list?: AcRequiredList
+  reason?: AcRequiredReason
+  linked?: boolean
+  q?: string
+  activeDays: number
+  sort: "nick" | "matches" | "last_active"
+  order: "asc" | "desc"
+  page: number
+  per?: number
+}
+
+export const requiredAccountsOptions = (q: AcRequiredAccountsQuery) =>
+  queryOptions({
+    queryKey: [...REQUIRED_KEY, "accounts", q],
+    queryFn: () => {
+      const p = new URLSearchParams({
+        page: String(q.page),
+        per: String(q.per ?? 20),
+        sort: q.sort,
+        order: q.order,
+        active_days: String(q.activeDays),
+      })
+      if (q.list) p.set("list", q.list)
+      if (q.reason) p.set("reason", q.reason)
+      if (q.linked !== undefined) p.set("linked", String(q.linked))
+      if (q.q) p.set("q", q.q)
+      return call<{ items: AcRequiredAccount[]; total: number; page: number; per: number }>(
+        `/api/v1/admin/anticheat/required/accounts?${p.toString()}`
+      )
+    },
+  })
+
+export const requiredSearchOptions = (q: string) =>
+  queryOptions({
+    queryKey: [...REQUIRED_KEY, "search", q],
+    queryFn: () =>
+      call<{ items: AcRequiredSearchResult[] }>(`/api/v1/admin/anticheat/required/search?q=${encodeURIComponent(q)}`),
+    enabled: q.trim().length >= 2,
+  })
+
+export const setRequiredList = (userId: string, b: { kind: AcRequiredList; note?: string; expires_at?: string | null }) =>
+  call<undefined>(`/api/v1/admin/anticheat/required/accounts/${userId}`, { method: "PUT", body: JSON.stringify(b) })
+
+export const removeRequiredList = (userId: string) =>
+  call<undefined>(`/api/v1/admin/anticheat/required/accounts/${userId}`, { method: "DELETE" })
+
+export const playerRequiredOptions = (playerId: string) =>
+  queryOptions({
+    queryKey: [...REQUIRED_KEY, "player", playerId],
+    queryFn: () => call<AcPlayerRequired>(`/api/v1/admin/anticheat/required/players/${playerId}`),
+  })

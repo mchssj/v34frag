@@ -38,6 +38,7 @@ import {
   SignaturesTab,
   severityTone,
 } from "@/features/admin/anticheat/AdminAnticheatTools"
+import { RequiredTab } from "@/features/admin/anticheat/RequiredTab"
 import {
   AdminHeader,
   AdminTabs,
@@ -155,10 +156,10 @@ function Card({ children }: { children: ReactNode }) {
   )
 }
 
-type Tab = "sessions" | "flags" | "signatures" | "servers" | "agent"
+type Tab = "required" | "sessions" | "flags" | "signatures" | "servers" | "agent"
 
 export function AdminAnticheatPage() {
-  const [tab, setTab] = useState<Tab>("sessions")
+  const [tab, setTab] = useState<Tab>("required")
   const [hash, setHash] = useState<string | undefined>()
   // Un hash de la evidencia lleva a "Firmas y hashes" con la búsqueda hecha.
   const openHash = (sha: string) => {
@@ -178,6 +179,7 @@ export function AdminAnticheatPage() {
           value={tab}
           onChange={setTab}
           tabs={[
+            { key: "required", label: "Quién lo necesita" },
             { key: "sessions", label: "Sesiones" },
             { key: "flags", label: "Marcas" },
             { key: "signatures", label: "Firmas y hashes" },
@@ -185,6 +187,7 @@ export function AdminAnticheatPage() {
             { key: "agent", label: "Agente" },
           ]}
         />
+        {tab === "required" && <RequiredTab />}
         {tab === "sessions" && <Sessions />}
         {tab === "flags" && <FlagsTab />}
         {tab === "signatures" && <SignaturesTab hash={hash} />}

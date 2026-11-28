@@ -188,6 +188,12 @@ const SECTIONS: LegalSection[] = [
             segundos. Expulsarte no es una sanción.
           </li>
           <li>
+            La liga puede exigirla a todos o solo a algunas cuentas: las que
+            tienen pocas partidas, las relacionadas con una cuenta sancionada
+            (por ejemplo, porque comparten conexión) y las que decida el staff.
+            Si tu cuenta la necesita, te lo dice Jugar.
+          </li>
+          <li>
             En esos servidores tienes que abrir ClientMod{" "}
             <strong>sin su anticheat (EAC)</strong>: se apaga en CM Launcher.
             Tampoco puedes tener abierto otro juego que corra como{" "}
