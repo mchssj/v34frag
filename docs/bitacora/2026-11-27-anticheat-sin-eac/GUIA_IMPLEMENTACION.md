@@ -55,6 +55,24 @@ Implementado en la rama `kyan/ac` (worktree `v34frag-ac`) el 2026-11-27 y llevad
 - **Para repetir la prueba local:** el servidor de pruebas con `+ip 26.228.23.45` (Radmin), y con `+clientport 27006 +tv_port 27025` si ClientMod ya está abierto: el juego toma el 27005 y el 27020, y con los mismos puertos no se puede entrar ("Retrying"). El agente de pruebas, con `--portable`: sin él se ofrece a instalarse, y la copia instalada se abre sin `--api` y apunta a la API real.
 - Las pruebas de integración del anticheat (`test/integration/anticheat.test.ts`): escriben en la base local.
 
+## Despliegue hecho (2026-11-28)
+
+Con 2 o 3 jugadores en la cola y un mix en vivo en el #3, que siguió sin cortes. **Anticheat obligatorio** quedó apagado; después lo prendieron desde el panel.
+
+| Hora (UTC) | Paso | Resultado |
+|---|---|---|
+| 20:34 | Respaldo (`cmleague-respaldar`) | `20261128T203419Z`, en el VPS y en R2 (198 tablas) |
+| 20:36 | `main` hasta `f958e287` (avance rápido desde `feat/anticheat`) | |
+| 20:37 | Base: `156` a `160` como `supabase_admin` | 19 tablas `ac_*`, `ac_server_rule`, `bans.evades` |
+| 20:40 | `AC_API_SECRET` y `AC_HWID_SALT` en `/etc/cmleague/api.env` (generados en el VPS) y su hash en `ac_config.api_secret_hash`; firmas de ClientMod; `cmleague-anticheat.timer` | El hash coincide; 72 firmas; el timer corre a las 07:30 UTC |
+| 20:41 | API `f958e2874c8a` | `/api/health` ok; `POST /api/v1/anticheat/link` responde 201 |
+| 20:43 | Web `f958e2874c8a` | `/anticheat/vincular` 200 |
+| 20:45 | Agente 0.6.0 (`f527137d…27aafc`) en `anticheat/0.6.0/` y `anticheat/` del R2 `cmleague-descargas` (lo subió Daniel por el panel; la llave del `.env` no tiene permiso en ese bucket); `agent_hashes` y `agent_latest` por SQL | Las dos URLs dan el mismo hash; Cloudflare no lo guarda (`DYNAMIC`), así que el link fijo no necesita `no-cache` |
+| 21:4x | Web `6acc34f9fdb3`: página **Anticheat** con la descarga (menú, cuenta y Jugar) | `/anticheat` 200 |
+| 21:5x | Base `161` ([`2026-11-28-anticheat-vincular-sin-steamid`](../2026-11-28-anticheat-vincular-sin-steamid/)) y API `5c427d52b728` | Un jugador no podía vincular el agente sin el SteamID ni jugar sin el agente |
+
+Falta el paso 7 (servidores, con el Bridge **1.4.1**), el 8 (changelog) y el 10 (términos).
+
 ## Despliegue (pendiente)
 
 Todo junto con lo de Kyan, y **en este orden**. Si se prende "Anticheat obligatorio" antes de que los jugadores tengan el agente, la cola no deja entrar a nadie y los servidores expulsan a todos.
