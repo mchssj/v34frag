@@ -1332,7 +1332,7 @@ pub fn open_window(app: &tauri::AppHandle) {
     let bg = crate::BACKGROUND;
     if let Ok(w) = WebviewWindowBuilder::new(app, "clips", WebviewUrl::App("clips.html".into()))
         .title("Clips de CMLeague")
-        .inner_size(1100.0, 760.0)
+        .inner_size(1200.0, 800.0)
         .min_inner_size(760.0, 520.0)
         .theme(Some(tauri::Theme::Dark))
         .background_color(tauri::window::Color(bg.0, bg.1, bg.2, 255))

@@ -4,237 +4,434 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Clips de CMLeague</title>
-    <!-- Clips: la grabación de los últimos segundos y la galería. Todo queda en esta PC (Videos\CMLeague Clips). -->
+    <!-- Clips: la grabación de los últimos segundos y la galería. Todo queda en esta PC (Videos\CMLeague Clips).
+         El estilo sigue a la web (Inter, fondo neutro, naranja de CMLeague). Inter: SIL Open Font License, fonts/. -->
     <style>
+      @font-face { font-family: "Inter"; src: url("fonts/inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
       :root {
         color-scheme: dark;
         --bg: #0a0a0a;
+        --side: #111111;
         --card: #171717;
-        --line: #262626;
+        --card-2: #1c1c1c;
+        --hover: #222222;
+        --line: rgb(255 255 255 / 0.08);
+        --line-2: rgb(255 255 255 / 0.14);
         --text: #fafafa;
         --muted: #a1a1a1;
+        --faint: #6b6b6b;
         --primary: #ff6900;
+        --primary-soft: rgb(255 105 0 / 0.14);
         --danger: #ff6467;
-        --ok: #05df72;
+        --danger-soft: rgb(255 100 103 / 0.12);
+        --ok: #2fd07a;
+        --ok-soft: rgb(47 208 122 / 0.12);
+        --r: 10px;
+        --r-lg: 14px;
       }
       * { box-sizing: border-box; }
-      body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; }
-      main { padding: 20px; display: grid; gap: 16px; }
-      header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-      header img { width: 36px; height: 36px; }
-      h1 { font-size: 18px; margin: 0; }
-      h3 { margin: 0; font-size: 15px; }
-      .grow { flex: 1; }
-      .muted { color: var(--muted); }
-      section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-      section h2 { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0; padding: 12px 16px 4px; }
-      label.row, div.row { display: flex; gap: 12px; align-items: center; padding: 10px 16px; }
-      label.row { cursor: pointer; }
-      .row + .row { border-top: 1px solid var(--line); }
-      .row .txt { flex: 1; display: grid; }
-      .row small { color: var(--muted); }
-      input[type=checkbox] { appearance: none; width: 38px; height: 22px; border-radius: 99px; background: var(--line); position: relative; cursor: pointer; flex: none; transition: background .15s; }
-      input[type=checkbox]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--text); transition: transform .15s; }
-      input[type=checkbox]:checked { background: var(--primary); }
-      input[type=checkbox]:checked::after { transform: translateX(16px); background: #0a0a0a; }
-      :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-      select, input[type=text], input[type=number] { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font: inherit; }
-      button { background: var(--line); color: var(--text); border: 0; border-radius: 8px; padding: 8px 14px; font: inherit; cursor: pointer; }
-      button.primary { background: var(--primary); color: #0a0a0a; font-weight: 600; }
-      button.danger { color: var(--danger); }
-      button:disabled { opacity: .5; cursor: default; }
-      .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; font-size: 13px; }
-      .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
-      .chip.rec .dot { background: var(--danger); animation: blink 1.2s infinite; }
-      .chip.wait .dot { background: var(--primary); }
-      @keyframes blink { 50% { opacity: .3; } }
-      #msg { position: sticky; top: 0; z-index: 2; margin: -20px -20px 0; padding: 10px 20px; background: var(--card); border-bottom: 1px solid var(--line); }
-      #msg:empty { display: none; }
-      #msg.err { background: #2a1414; }
-      .tabs { display: flex; gap: 4px; }
-      .tabs button[aria-selected=true] { background: var(--primary); color: #0a0a0a; font-weight: 600; }
-      .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 12px 16px; }
-      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; padding: 0 16px 16px; }
-      .clip { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; cursor: pointer; text-align: left; padding: 0; display: grid; }
-      .clip:hover, .clip[aria-current=true] { border-color: var(--primary); }
-      .thumb { aspect-ratio: 16 / 9; background: #111 center / cover no-repeat; position: relative; }
-      .thumb .badge { position: absolute; left: 6px; top: 6px; background: #000c; border-radius: 6px; padding: 1px 6px; font-size: 12px; font-weight: 600; }
-      .thumb .dur { position: absolute; right: 6px; bottom: 6px; background: #000c; border-radius: 6px; padding: 1px 6px; font-size: 12px; }
-      .thumb .star { position: absolute; right: 6px; top: 4px; color: var(--primary); font-size: 16px; }
-      .clip .info { padding: 8px 10px; display: grid; gap: 2px; }
-      .clip .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
-      .clip small { color: var(--muted); }
-      .empty { padding: 24px 16px; color: var(--muted); }
-      .player { display: grid; gap: 10px; padding: 16px; }
-      video { width: 100%; max-height: 52vh; background: #000; border-radius: 8px; }
-      .inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-      .inline input[type=text] { flex: 1; min-width: 160px; }
-      input.time { width: 90px; }
-      code { background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: 0 4px; }
-      input[type=range] { accent-color: var(--primary); width: 180px; }
-      output { min-width: 56px; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
-      .applist { border-top: 1px solid var(--line); }
-      .applist label.row { padding-left: 32px; }
-      .applist .playing { color: var(--ok); font-size: 12px; }
+      html, body { height: 100%; }
+      body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 "Inter", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
       [hidden] { display: none !important; }
-      kbd.key { background: var(--bg); border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 7px; padding: 4px 10px; font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1.2; min-width: 56px; text-align: center; }
-      kbd.key.wait { border-color: var(--primary); color: var(--primary); }
-      /* Que nada (los reproductores de la prueba del micrófono) ensanche la página más que la ventana. */
-      main > *, section, .row .txt { min-width: 0; }
-      #mic-test-result { flex-wrap: wrap; }
-      audio { max-width: 100%; }
-      input[type=checkbox]:disabled { opacity: .55; cursor: default; }
-      kbd { background: var(--bg); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; font: inherit; font-size: 11px; }
+      :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+      ::-webkit-scrollbar { width: 10px; height: 10px; }
+      ::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 99px; border: 3px solid var(--bg); }
+      ::-webkit-scrollbar-track { background: transparent; }
+      .i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .i-sm { width: 15px; height: 15px; }
+      .muted { color: var(--muted); }
+      .grow { flex: 1; }
+      code, kbd { font-family: "Cascadia Mono", Consolas, ui-monospace, monospace; }
+      code { background: var(--card-2); border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; font-size: 12.5px; }
+      kbd { background: var(--card-2); border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; font-size: 11.5px; }
+
+      /* Armado: barra lateral + contenido */
+      .app { display: grid; grid-template-columns: 228px minmax(0, 1fr); height: 100vh; }
+      .side { background: var(--side); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 16px 12px; gap: 4px; min-height: 0; }
+      .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 16px; }
+      .brand img { width: 30px; height: 30px; }
+      .brand b { font-size: 15px; letter-spacing: -0.01em; display: block; line-height: 1.1; }
+      .brand span { font-size: 12px; color: var(--muted); }
+      .nav-label { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 12px 10px 4px; }
+      .nav { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border-radius: 8px; border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 500; cursor: pointer; text-align: left; }
+      .nav:hover { background: var(--hover); color: var(--text); }
+      .nav[aria-current=page] { background: var(--primary-soft); color: var(--text); }
+      .nav[aria-current=page] .i { color: var(--primary); }
+      .nav .count { margin-left: auto; font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+      .side-foot { margin-top: auto; padding: 12px 10px 4px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+      .meter { height: 6px; border-radius: 99px; background: #262626; overflow: hidden; }
+      .meter > div { height: 100%; width: 0; background: var(--primary); border-radius: 99px; transition: width .3s; }
+      .meter.over > div { background: var(--danger); }
+      .side-foot small { color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; gap: 8px; }
+
+      .main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+      .top { display: flex; align-items: center; gap: 10px; padding: 14px 28px; border-bottom: 1px solid var(--line); flex-wrap: wrap; row-gap: 10px; }
+      .top > div:first-child { min-width: 0; }
+      .top h1 { font-size: 18px; margin: 0; letter-spacing: -0.015em; font-weight: 650; }
+      .top p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+      .scroll { overflow-y: auto; flex: 1; min-height: 0; }
+      .page { padding: 24px 28px 40px; display: grid; gap: 16px; max-width: 1180px; }
+      .page-head h2 { margin: 0; font-size: 20px; letter-spacing: -0.015em; font-weight: 650; }
+      .page-head p { margin: 4px 0 0; color: var(--muted); }
+
+      /* Estado y botones */
+      .status { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 10px; border-radius: 99px; background: var(--card); border: 1px solid var(--line); font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+      .status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+      .status.rec { color: var(--text); border-color: rgb(255 100 103 / 0.35); background: var(--danger-soft); }
+      .status.rec .dot { background: var(--danger); box-shadow: 0 0 0 0 rgb(255 100 103 / .6); animation: pulse 1.6s infinite; }
+      .status.wait .dot { background: var(--primary); }
+      .status.ok .dot { background: var(--ok); }
+      @keyframes pulse { 70% { box-shadow: 0 0 0 7px rgb(255 100 103 / 0); } 100% { box-shadow: 0 0 0 0 rgb(255 100 103 / 0); } }
+      .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--card); color: var(--text); font: inherit; font-weight: 550; cursor: pointer; white-space: nowrap; transition: background .12s, border-color .12s; }
+      .btn:hover { background: var(--hover); }
+      .btn:disabled { opacity: .45; cursor: default; }
+      .btn.primary { background: var(--primary); border-color: var(--primary); color: #0a0a0a; }
+      .btn.primary:hover { background: #ff7a1f; }
+      .btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+      .btn.ghost:hover { background: var(--hover); color: var(--text); }
+      .btn.danger { color: var(--danger); }
+      .btn.danger:hover { background: var(--danger-soft); }
+      .btn.icon { width: 36px; padding: 0; }
+      .btn.sm { height: 30px; padding: 0 10px; font-size: 13px; }
+      .btn kbd { background: rgb(0 0 0 / .18); border-color: rgb(0 0 0 / .25); color: inherit; }
+      .master { display: inline-flex; align-items: center; gap: 10px; height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--card); cursor: pointer; font-weight: 550; }
+
+      /* Interruptor */
+      input[type=checkbox].sw { appearance: none; width: 40px; height: 22px; border-radius: 99px; background: #3a3a3a; position: relative; cursor: pointer; flex: none; margin: 0; transition: background .15s; }
+      input[type=checkbox].sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fafafa; transition: transform .18s; box-shadow: 0 1px 2px rgb(0 0 0 / .4); }
+      input[type=checkbox].sw:checked { background: var(--primary); }
+      input[type=checkbox].sw:checked::after { transform: translateX(18px); }
+      input[type=checkbox].sw:disabled { opacity: .5; cursor: default; }
+
+      /* Avisos */
+      .callout { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-radius: var(--r-lg); border: 1px solid rgb(255 105 0 / .35); background: linear-gradient(0deg, var(--primary-soft), var(--primary-soft)), var(--card); }
+      .callout .i { color: var(--primary); width: 22px; height: 22px; }
+      .callout b { display: block; }
+      .callout small { color: var(--muted); }
+      #msg { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 50; max-width: min(620px, calc(100vw - 40px)); padding: 10px 16px; border-radius: 10px; background: #262626; border: 1px solid var(--line-2); box-shadow: 0 10px 30px rgb(0 0 0 / .45); font-weight: 500; }
+      #msg:empty { display: none; }
+      #msg.err { background: #2b1616; border-color: rgb(255 100 103 / .4); color: #ffd6d6; }
+
+      /* Galería */
+      .toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+      .chip { height: 30px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line-2); background: transparent; color: var(--muted); font: inherit; font-size: 13px; font-weight: 550; cursor: pointer; }
+      .chip:hover { color: var(--text); background: var(--hover); }
+      .chip[aria-pressed=true] { background: var(--text); border-color: var(--text); color: #0a0a0a; }
+      select, input[type=text], input[type=number] { height: 36px; background: var(--card); color: var(--text); border: 1px solid var(--line-2); border-radius: 8px; padding: 0 10px; font: inherit; }
+      select:hover, input[type=text]:hover, input[type=number]:hover { border-color: rgb(255 255 255 / .22); }
+      select { padding-right: 8px; cursor: pointer; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+      .clip { display: grid; gap: 0; padding: 0; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; cursor: pointer; color: inherit; font: inherit; transition: border-color .15s, transform .15s, box-shadow .15s; }
+      .clip:hover { border-color: var(--line-2); transform: translateY(-2px); box-shadow: 0 12px 28px rgb(0 0 0 / .35); }
+      .thumb { position: relative; aspect-ratio: 16 / 9; background: #141414 center / cover no-repeat; display: grid; place-items: center; }
+      .thumb.none::before { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 80% at 30% 20%, #1f1f1f, #111); }
+      .thumb .ph { position: relative; color: #3a3a3a; width: 34px; height: 34px; }
+      .thumb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgb(0 0 0 / .55)); }
+      .thumb .play { position: absolute; z-index: 1; width: 46px; height: 46px; border-radius: 50%; background: rgb(0 0 0 / .55); backdrop-filter: blur(4px); display: grid; place-items: center; opacity: 0; transform: scale(.9); transition: opacity .15s, transform .15s; }
+      .thumb .play .i { fill: #fff; stroke: none; width: 18px; height: 18px; margin-left: 3px; }
+      .clip:hover .thumb .play { opacity: 1; transform: none; }
+      .badge { position: absolute; z-index: 1; left: 10px; top: 10px; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .02em; background: rgb(0 0 0 / .65); }
+      .badge.k3k { color: #ffd27a; } .badge.k4k { color: #ffb15c; } .badge.kace { color: #ff6900; background: rgb(255 105 0 / .18); } .badge.kclutch { color: #7dd3fc; }
+      .dur { position: absolute; z-index: 1; right: 10px; bottom: 10px; padding: 1px 7px; border-radius: 6px; background: rgb(0 0 0 / .7); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+      .fav { position: absolute; z-index: 1; right: 10px; top: 8px; color: var(--primary); }
+      .fav .i { fill: var(--primary); stroke: var(--primary); }
+      .clip .info { padding: 12px 14px 14px; display: grid; gap: 3px; }
+      .clip .t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .clip .meta { color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .empty { border: 1px dashed var(--line-2); border-radius: var(--r-lg); padding: 48px 24px; display: grid; justify-items: center; text-align: center; gap: 10px; }
+      .empty .ring { width: 56px; height: 56px; border-radius: 50%; background: var(--primary-soft); display: grid; place-items: center; color: var(--primary); }
+      .empty .ring .i { width: 26px; height: 26px; }
+      .empty h3 { margin: 4px 0 0; font-size: 16px; }
+      .empty p { margin: 0; color: var(--muted); max-width: 440px; }
+      .steps { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+      .steps span { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 99px; background: var(--card); border: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+      .steps b { width: 20px; height: 20px; border-radius: 50%; background: var(--card-2); border: 1px solid var(--line-2); display: inline-grid; place-items: center; font-size: 11.5px; color: var(--text); }
+
+      /* Ventana del clip */
+      dialog#player-card { width: min(1000px, calc(100vw - 48px)); max-height: calc(100vh - 48px); padding: 0; border: 1px solid var(--line-2); border-radius: 16px; background: var(--card); color: var(--text); box-shadow: 0 30px 80px rgb(0 0 0 / .6); overflow: auto; }
+      dialog#player-card::backdrop { background: rgb(0 0 0 / .72); backdrop-filter: blur(3px); }
+      .pl-video { background: #000; display: block; width: 100%; max-height: 62vh; }
+      .pl-body { padding: 16px 18px 18px; display: grid; gap: 14px; }
+      .pl-title { display: flex; gap: 8px; align-items: center; }
+      .pl-title input { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; background: transparent; border-color: transparent; }
+      .pl-title input:hover, .pl-title input:focus { background: var(--bg); border-color: var(--line-2); }
+      .pl-meta { color: var(--muted); font-size: 13px; padding: 0 10px; }
+      .pl-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+      .pl-close { position: absolute; top: 12px; right: 12px; z-index: 2; background: rgb(0 0 0 / .55); border: 0; color: #fff; border-radius: 50%; width: 34px; height: 34px; display: grid; place-items: center; cursor: pointer; }
+      .pl-close:hover { background: rgb(0 0 0 / .8); }
+
+      /* Configuración */
+      .group { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+      .group > header { padding: 14px 18px 10px; }
+      .group > header h3 { margin: 0; font-size: 14.5px; font-weight: 650; }
+      .group > header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+      .row { display: flex; gap: 20px; align-items: center; padding: 14px 18px; border-top: 1px solid var(--line); }
+      label.row { cursor: pointer; }
+      label.row:hover { background: rgb(255 255 255 / .015); }
+      .row .txt { flex: 1; display: grid; gap: 2px; min-width: 0; }
+      .row .txt > span:first-child, .row .txt > b { font-weight: 550; }
+      .row small { color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+      .ctl { display: flex; align-items: center; gap: 10px; flex: none; }
+      .row.sub { padding-left: 34px; background: rgb(0 0 0 / .12); }
+      .seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 9px; background: var(--bg); border: 1px solid var(--line-2); }
+      .seg button { height: 28px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font: inherit; font-size: 13px; font-weight: 550; cursor: pointer; white-space: nowrap; }
+      .seg button:hover { color: var(--text); }
+      .seg button[aria-pressed=true] { background: var(--card-2); color: var(--text); box-shadow: 0 0 0 1px var(--line-2), 0 1px 2px rgb(0 0 0 / .4); }
+      .seg button .tag { color: var(--primary); font-size: 11px; margin-left: 4px; }
+      /* Barra con su valor, rellena hasta donde está */
+      input[type=range] { -webkit-appearance: none; appearance: none; width: 200px; height: 6px; border-radius: 99px; background: linear-gradient(90deg, var(--primary) var(--p, 50%), #333 var(--p, 50%)); cursor: pointer; }
+      input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #fafafa; border: 0; box-shadow: 0 0 0 4px rgb(255 105 0 / .25), 0 1px 3px rgb(0 0 0 / .5); }
+      output { min-width: 58px; height: 28px; padding: 0 8px; border-radius: 7px; background: var(--bg); border: 1px solid var(--line); display: inline-grid; place-items: center; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--text); }
+      kbd.key { font-family: inherit; display: inline-grid; place-items: center; min-width: 64px; height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line-2); border-bottom-width: 3px; background: var(--card-2); font-size: 14px; font-weight: 700; letter-spacing: .02em; }
+      kbd.key.wait { border-color: var(--primary); color: var(--primary); animation: blink 1s infinite; }
+      @keyframes blink { 50% { opacity: .55; } }
+      .applist .row { padding-top: 10px; padding-bottom: 10px; }
+      .app-ico { width: 30px; height: 30px; border-radius: 8px; background: var(--card-2); border: 1px solid var(--line); display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--muted); flex: none; }
+      .live { color: var(--ok); }
+      .live::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); margin-right: 6px; vertical-align: 1px; }
+      /* La esquina de la cámara, sobre un monitor dibujado */
+      .corners { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 172px; aspect-ratio: 16 / 9; padding: 8px; border-radius: 10px; background: linear-gradient(135deg, #1b1b1b, #121212); border: 1px solid var(--line-2); }
+      .corners button { border: 1px dashed rgb(255 255 255 / .12); border-radius: 6px; background: transparent; cursor: pointer; position: relative; }
+      .corners button:hover { border-color: rgb(255 255 255 / .3); }
+      .corners button[aria-pressed=true] { border: 0; background: var(--primary); box-shadow: 0 0 0 3px rgb(255 105 0 / .25); }
+      .test { display: flex; gap: 16px; flex-wrap: wrap; padding: 14px 18px 16px; border-top: 1px solid var(--line); background: rgb(0 0 0 / .12); }
+      .test > div { display: grid; gap: 6px; }
+      .test small { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+      audio { height: 36px; max-width: 100%; }
+      .disk-big { display: grid; gap: 10px; padding: 18px; border-top: 1px solid var(--line); }
+      .disk-big .num { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+      .disk-big .meter { height: 10px; }
+
+      @media (max-width: 860px) {
+        .app { grid-template-columns: 64px minmax(0, 1fr); }
+        .brand div, .nav span, .nav .count, .nav-label, .side-foot small { display: none; }
+        .brand { justify-content: center; padding: 4px 0 12px; }
+        .nav { justify-content: center; padding: 10px 0; }
+        .side-foot { padding: 10px 4px; }
+        .top, .page { padding-left: 18px; padding-right: 18px; }
+        .row { flex-wrap: wrap; }
+        input[type=range] { width: 150px; }
+      }
     </style>
   </head>
   <body>
-    <main>
-      <p class="msg" id="msg" role="status" aria-live="polite"></p>
-      <header>
-        <img src="logo.svg" alt="" />
-        <div>
-          <h1>Clips</h1>
-          <div class="muted">Aprieta <b id="key-hint">F8</b> en el juego y se guardan los últimos <b id="secs-hint">30 segundos</b>. Todo queda en esta PC.</div>
+    <!-- Íconos (Lucide, ISC). -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></symbol>
+      <symbol id="i-video" viewBox="0 0 24 24"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
+      <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></symbol>
+      <symbol id="i-cam" viewBox="0 0 24 24"><circle cx="12" cy="10" r="8"/><circle cx="12" cy="10" r="3"/><path d="M7 22h10"/><path d="M12 22v-4"/></symbol>
+      <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+      <symbol id="i-drive" viewBox="0 0 24 24"><line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+      <symbol id="i-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    </svg>
+
+    <div class="app">
+      <aside class="side">
+        <div class="brand"><img src="logo.svg" alt="" /><div><b>Clips</b><span>CMLeague</span></div></div>
+        <button class="nav" data-nav="gallery" aria-current="page"><svg class="i"><use href="#i-grid"/></svg><span>Galería</span><span class="count" id="count-nav"></span></button>
+        <div class="nav-label">Configuración</div>
+        <button class="nav" data-nav="rec"><svg class="i"><use href="#i-video"/></svg><span>Grabación</span></button>
+        <button class="nav" data-nav="audio"><svg class="i"><use href="#i-volume"/></svg><span>Audio</span></button>
+        <button class="nav" data-nav="mic"><svg class="i"><use href="#i-mic"/></svg><span>Micrófono</span></button>
+        <button class="nav" data-nav="cam"><svg class="i"><use href="#i-cam"/></svg><span>Cámara</span></button>
+        <button class="nav" data-nav="auto"><svg class="i"><use href="#i-zap"/></svg><span>Automáticos</span></button>
+        <button class="nav" data-nav="disk"><svg class="i"><use href="#i-drive"/></svg><span>Almacenamiento</span></button>
+        <div class="side-foot">
+          <div class="meter" id="disk-meter"><div id="disk-bar"></div></div>
+          <small><span id="disk">–</span><span id="disk-limit"></span></small>
         </div>
-        <span class="grow"></span>
-        <span class="chip" id="chip"><span class="dot"></span><span id="chip-text">–</span></span>
-        <label class="chip" style="cursor:pointer">Grabar clips <input type="checkbox" id="enabled" /></label>
-        <button id="save-now" class="primary" title="Lo mismo que la tecla">Guardar clip</button>
-        <button id="editor" title="El editor de clips, con pistas, fundidos y exportar">Abrir el editor</button>
-        <button id="folder">Abrir carpeta</button>
-      </header>
+      </aside>
 
-      <section id="setup" hidden>
-        <h2>Primera vez</h2>
-        <div class="row">
-          <span class="txt">Con la cámara o los filtros del micrófono, el launcher usa ffmpeg (unos 140 MB, se baja una sola vez desde descargas.cmleague.lat y se verifica antes de usarlo). Sin eso, graba sin bajar nada.<small id="setup-msg"></small></span>
-          <button id="install" class="primary">Bajar y prender</button>
+      <div class="main">
+        <header class="top">
+          <div>
+            <h1>Clips</h1>
+            <p><kbd id="key-hint">F8</kbd> guarda los últimos <b id="secs-hint">30 segundos</b></p>
+          </div>
+          <span class="grow"></span>
+          <span class="status" id="chip"><span class="dot"></span><span id="chip-text">–</span></span>
+          <label class="master" title="Graba sola mientras ClientMod está abierto">Grabar clips <input type="checkbox" class="sw" id="enabled" /></label>
+          <button id="save-now" class="btn primary" title="Lo mismo que la tecla"><svg class="i i-sm"><use href="#i-rec"/></svg>Guardar clip</button>
+          <button id="editor" class="btn" title="El editor de clips: pistas, fundidos, velocidad y exportar"><svg class="i i-sm"><use href="#i-edit"/></svg>Editor</button>
+          <button id="folder" class="btn icon" title="Abrir la carpeta de clips" aria-label="Abrir la carpeta de clips"><svg class="i"><use href="#i-folder"/></svg></button>
+        </header>
+
+        <div class="scroll">
+          <div class="page" style="padding-bottom:0" id="setup" hidden>
+            <div class="callout">
+              <svg class="i"><use href="#i-down"/></svg>
+              <div class="grow"><b>Falta bajar ffmpeg</b><small>Con la cámara o los filtros del micrófono, el launcher usa ffmpeg (unos 140 MB, una sola vez, desde descargas.cmleague.lat, verificado antes de usarlo). Sin eso, graba sin bajar nada. <span id="setup-msg"></span></small></div>
+              <button id="install" class="btn primary">Bajar y prender</button>
+            </div>
+          </div>
+
+          <!-- Galería -->
+          <section class="page" data-page="gallery">
+            <div class="toolbar">
+              <div class="chips" id="f-kind" role="group" aria-label="Tipo de clip">
+                <button class="chip" data-kind="" aria-pressed="true">Todos</button>
+                <button class="chip" data-kind="fav" aria-pressed="false">Favoritos</button>
+                <button class="chip" data-kind="manual" aria-pressed="false">Con la tecla</button>
+                <button class="chip" data-kind="3k" aria-pressed="false">3K</button>
+                <button class="chip" data-kind="4k" aria-pressed="false">4K</button>
+                <button class="chip" data-kind="ace" aria-pressed="false">ACE</button>
+                <button class="chip" data-kind="clutch" aria-pressed="false">Clutch</button>
+              </div>
+              <span class="grow"></span>
+              <select id="f-map" aria-label="Mapa"><option value="">Todos los mapas</option></select>
+              <span class="muted" id="count"></span>
+            </div>
+            <div class="grid" id="grid"></div>
+            <div class="empty" id="empty" hidden>
+              <div class="ring"><svg class="i"><use href="#i-video"/></svg></div>
+              <h3 id="empty-title">Todavía no hay clips</h3>
+              <p id="empty-text">Graba sola mientras juegas: cuando pase algo bueno, aprieta la tecla y se guardan los últimos segundos.</p>
+              <div class="steps" id="empty-steps"><span><b>1</b>Prende <strong>Grabar clips</strong></span><span><b>2</b>Abre ClientMod</span><span><b>3</b>Aprieta <kbd id="empty-key">F8</kbd></span></div>
+            </div>
+          </section>
+
+          <!-- Grabación -->
+          <section class="page" data-page="rec" hidden>
+            <div class="page-head"><h2>Grabación</h2><p>Cuánto se guarda, con qué calidad y con qué tecla.</p></div>
+            <div class="group">
+              <header><h3>El clip</h3><p id="secs-info">Los últimos segundos que se guardan.</p></header>
+              <div class="row"><span class="txt"><span>Duración</span><small>Lo que se guarda al apretar la tecla.</small></span>
+                <span class="ctl"><select data-key="seconds" data-num aria-label="Duración del clip">
+                  <option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option>
+                  <option value="60">1 min</option><option value="90">1 min 30 s</option><option value="120">2 min</option><option value="180">3 min</option>
+                  <option value="240">4 min</option><option value="300">5 min</option>
+                </select></span></div>
+              <div class="row"><span class="txt"><span>Calidad</span><small>"Hasta 1080p" graba tu monitor tal cual si es de 1080p o menos: lo más liviano.</small></span>
+                <span class="ctl"><span class="seg" data-key="resolution" role="group" aria-label="Calidad"><button data-v="720">720p</button><button data-v="1080">Hasta 1080p</button><button data-v="native">Monitor</button></span></span></div>
+              <div class="row"><span class="txt"><span>Cuadros por segundo</span><small>120 solo sirve con un monitor de 120 Hz o más.</small></span>
+                <span class="ctl"><span class="seg" data-key="fps" data-num role="group" aria-label="Cuadros por segundo"><button data-v="30">30</button><button data-v="60">60</button><button data-v="120">120</button></span></span></div>
+              <div class="row"><span class="txt"><span>Monitor</span><small>El que tiene el juego. 1 es el principal.</small></span>
+                <span class="ctl"><span class="seg" data-key="monitor" data-num role="group" aria-label="Monitor"><button data-v="0">1</button><button data-v="1">2</button><button data-v="2">3</button><button data-v="3">4</button></span></span></div>
+            </div>
+            <div class="group">
+              <header><h3>Guardar</h3><p>Funciona con el juego abierto, aunque esté en pantalla completa.</p></header>
+              <div class="row"><span class="txt"><span>Tecla para guardar</span><small id="hotkey-info">Toca <b>Cambiar</b> y aprieta la tecla, una combinación (Alt+F10) o un botón lateral del mouse. Esc cancela.</small></span>
+                <span class="ctl"><kbd id="hotkey-now" class="key">F8</kbd><button id="hotkey-set" class="btn sm">Cambiar</button></span></div>
+              <label class="row"><span class="txt"><span>Sonido al guardar</span><small>Un "bip" corto, para saber que se guardó sin salir del juego.</small></span><input type="checkbox" class="sw" data-key="sound" /></label>
+              <label class="row"><span class="txt"><span>Sacar lo que no es el juego</span><small>Con la cámara o los filtros del micrófono: al guardar, saca los ratos con Alt+Tab (de 1 s o más).</small></span><input type="checkbox" class="sw" data-key="cut_alt_tab" /></label>
+            </div>
+          </section>
+
+          <!-- Audio -->
+          <section class="page" data-page="audio" hidden>
+            <div class="page-head"><h2>Audio</h2><p>El juego se graba siempre. Puedes sumar otras apps.</p></div>
+            <div class="group">
+              <header><h3>Juego</h3><p>ClientMod. En Windows 10 anteriores a 2020 se graba todo lo que suena en la PC.</p></header>
+              <div class="row"><span class="txt"><span>Volumen del juego</span></span>
+                <span class="ctl"><input type="range" min="0" max="200" step="5" data-key="game_volume" data-num aria-label="Volumen del juego" /><output data-for="game_volume"></output></span></div>
+            </div>
+            <div class="group">
+              <header style="display:flex;gap:12px;align-items:flex-start"><div class="grow"><h3>Otras apps</h3><p>Tu llamada de Discord, la música, el navegador. Aparecen las que están usando el audio ahora. <b>Ojo:</b> sin cámara ni filtros del micrófono, al elegir cualquiera se graba todo lo que suena en la PC menos el juego.</p></div>
+                <button id="refresh-sources" class="btn sm"><svg class="i i-sm"><use href="#i-refresh"/></svg>Actualizar</button></header>
+              <div id="apps" class="applist"></div>
+              <div class="row"><span class="txt"><span>Volumen de las apps</span></span>
+                <span class="ctl"><input type="range" min="0" max="200" step="5" data-key="apps_volume" data-num aria-label="Volumen de las apps" /><output data-for="apps_volume"></output></span></div>
+            </div>
+          </section>
+
+          <!-- Micrófono -->
+          <section class="page" data-page="mic" hidden>
+            <div class="page-head"><h2>Micrófono</h2><p>Tu voz, mezclada con el juego, con supresión de ruido.</p></div>
+            <div class="group">
+              <label class="row"><span class="txt"><span>Grabar el micrófono</span><small>Con los filtros prendidos, se graba con ffmpeg.</small></span><input type="checkbox" class="sw" data-key="mic" /></label>
+              <div class="row" data-needs="mic"><span class="txt"><span>Micrófono</span></span><span class="ctl"><select id="mic-device" aria-label="Micrófono" style="max-width:300px"></select></span></div>
+              <div class="row" data-needs="mic"><span class="txt"><span>Volumen</span></span>
+                <span class="ctl"><input type="range" min="0" max="200" step="5" data-key="mic_volume" data-num aria-label="Volumen del micrófono" /><output data-for="mic_volume"></output></span></div>
+            </div>
+            <div class="group" data-needs="mic">
+              <header><h3>Filtros</h3><p>Para que se oiga tu voz y no el ventilador, el teclado o el escritorio.</p></header>
+              <div class="row"><span class="txt"><span>Supresión de ruido</span><small><b>Con IA</b> (RNNoise) es la que mejor deja solo la voz.</small></span>
+                <span class="ctl"><span class="seg" data-key="mic_noise" role="group" aria-label="Supresión de ruido"><button data-v="off">Apagada</button><button data-v="normal">Normal</button><button data-v="fuerte">Fuerte</button><button data-v="ia">Con IA</button></span></span></div>
+              <label class="row"><span class="txt"><span>Cortar graves</span><small>Saca los golpes al escritorio y el zumbido eléctrico.</small></span><input type="checkbox" class="sw" data-key="mic_highpass" /></label>
+              <label class="row"><span class="txt"><span>Puerta de ruido</span><small>Silencia el micrófono mientras no hablas.</small></span><input type="checkbox" class="sw" data-key="mic_gate" /></label>
+              <div class="row sub" data-needs="mic mic_gate"><span class="txt"><span>Umbral</span><small>Más bajo: deja pasar voces suaves. Más alto: corta más ruido.</small></span>
+                <span class="ctl"><input type="range" min="-70" max="-10" step="1" data-key="mic_gate_db" data-num aria-label="Umbral de la puerta" /><output data-for="mic_gate_db" data-unit=" dB"></output></span></div>
+              <label class="row"><span class="txt"><span>Compresor</span><small>Empareja lo que dices bajo con lo que gritas, para que no sature.</small></span><input type="checkbox" class="sw" data-key="mic_compressor" /></label>
+              <div class="row"><span class="txt"><span>Probar el micrófono</span><small id="mic-test-msg">Graba 5 segundos y escuchas cómo queda, sin y con los filtros.</small></span><span class="ctl"><button id="mic-test" class="btn sm"><svg class="i i-sm"><use href="#i-mic"/></svg>Probar</button></span></div>
+              <div class="test" id="mic-test-result" hidden>
+                <div><small>Sin filtros</small><audio id="mic-a" controls></audio></div>
+                <div><small>Con filtros</small><audio id="mic-b" controls></audio></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Cámara -->
+          <section class="page" data-page="cam" hidden>
+            <div class="page-head"><h2>Cámara</h2><p>Tu cámara en una esquina del clip: webcam, DroidCam, la cámara virtual de OBS.</p></div>
+            <div class="group">
+              <label class="row"><span class="txt"><span>Cámara en el clip</span><small>Usa un poco más el procesador (unos 10 % a 1080p60) y se graba con ffmpeg.</small></span><input type="checkbox" class="sw" data-key="camera" id="camera-on" /></label>
+              <div class="row"><span class="txt"><span>Cámara</span><small id="camera-msg">Si no aparece la tuya, conéctala (o abre DroidCam) y toca Actualizar en Audio.</small></span><span class="ctl"><select id="camera-device" aria-label="Cámara" style="max-width:300px"></select></span></div>
+              <div class="row" data-needs="camera"><span class="txt"><span>Esquina</span><small>En CS:S, el HUD ocupa las esquinas de abajo; arriba a la derecha tapa el killfeed.</small></span>
+                <span class="ctl"><span class="seg corners" data-key="camera_position" role="group" aria-label="Esquina de la cámara"><button data-v="arriba-izq" aria-label="Arriba a la izquierda"></button><button data-v="arriba-der" aria-label="Arriba a la derecha"></button><button data-v="abajo-izq" aria-label="Abajo a la izquierda"></button><button data-v="abajo-der" aria-label="Abajo a la derecha"></button></span></span></div>
+              <div class="row" data-needs="camera"><span class="txt"><span>Tamaño</span></span>
+                <span class="ctl"><input type="range" min="10" max="40" step="1" data-key="camera_size" data-num aria-label="Tamaño de la cámara" /><output data-for="camera_size" data-unit=" %"></output></span></div>
+              <label class="row" data-needs="camera"><span class="txt"><span>Espejar</span><small>Como te ves en las videollamadas.</small></span><input type="checkbox" class="sw" data-key="camera_mirror" /></label>
+              <div class="row"><span class="txt"><span>Probar la cámara</span><small>Saca una foto con la cámara elegida.</small></span><span class="ctl"><button id="camera-test" class="btn sm"><svg class="i i-sm"><use href="#i-cam"/></svg>Probar</button></span></div>
+              <div class="test" id="camera-test-result" hidden><img id="camera-img" alt="Foto de prueba de la cámara" style="max-width:340px;border-radius:10px;border:1px solid var(--line)" /></div>
+            </div>
+          </section>
+
+          <!-- Automáticos -->
+          <section class="page" data-page="auto" hidden>
+            <div class="page-head"><h2>Clips automáticos</h2><p>Se guardan solos, sin apretar nada.</p></div>
+            <div class="group">
+              <label class="row"><span class="txt"><span>3K, 4K y ACE</span><small>Cuando haces 3 kills o más seguidas (menos de 20 s entre una y otra).</small></span><input type="checkbox" class="sw" data-key="auto_multikill" /></label>
+              <label class="row"><span class="txt"><span>Clutch</span><small>Cuando ganas un 1 vs 2 o más en los servidores de CMLeague.</small></span><input type="checkbox" class="sw" data-key="auto_clutch" /></label>
+              <div class="row"><span class="txt"><small id="auto-info">Los automáticos leen la consola del juego: el launcher agrega <code>-condebug</code> a clientmod.ini (se saca al apagarlos). Se activa la próxima vez que abras ClientMod.</small></span></div>
+            </div>
+          </section>
+
+          <!-- Almacenamiento -->
+          <section class="page" data-page="disk" hidden>
+            <div class="page-head"><h2>Almacenamiento</h2><p>Tus clips quedan en <code>Videos\CMLeague Clips</code>.</p></div>
+            <div class="group">
+              <header style="display:flex;gap:12px;align-items:flex-start"><div class="grow"><h3>Espacio usado</h3><p>No se borra nada solo: te avisamos y tú eliges qué borrar.</p></div>
+                <button class="btn sm" id="folder-2"><svg class="i i-sm"><use href="#i-folder"/></svg>Abrir carpeta</button></header>
+              <div class="disk-big"><span class="num" id="disk-num">–</span><div class="meter" id="disk-meter-2"><div id="disk-bar-2"></div></div><small class="muted" id="disk-of"></small></div>
+              <div class="row"><span class="txt"><span>Avisar al pasar</span><small>Te avisa una vez, cuando tus clips ocupan más que esto.</small></span>
+                <span class="ctl"><input type="number" data-key="disk_warn_gb" data-num min="1" max="2000" style="width:90px" aria-label="Límite en GB" /> GB</span></div>
+            </div>
+          </section>
         </div>
-      </section>
-
-      <nav class="tabs" role="tablist">
-        <button role="tab" aria-selected="true" data-tab="gallery">Galería</button>
-        <button role="tab" aria-selected="false" data-tab="config">Configuración</button>
-        <span class="grow"></span>
-        <span class="muted" id="disk"></span>
-      </nav>
-
-      <div id="tab-gallery">
-        <section id="player-card" hidden>
-          <div class="player">
-            <video id="video" controls preload="metadata"></video>
-            <div class="inline">
-              <input type="text" id="title" maxlength="80" aria-label="Nombre del clip" />
-              <button id="rename">Renombrar</button>
-              <button id="fav">☆ Favorito</button>
-              <button id="delete" class="danger">Borrar</button>
-            </div>
-            <div class="inline">
-              <button id="edit-clip" class="primary">Editar en el editor</button>
-              <small class="muted">Recortar, unir clips, fundidos, velocidad y exportar: se abre el editor de clips con este clip.</small>
-            </div>
-          </div>
-        </section>
-
-        <section>
-          <div class="filters">
-            <select id="f-kind" aria-label="Tipo">
-              <option value="">Todos</option>
-              <option value="fav">Favoritos</option>
-              <option value="manual">Con la tecla</option>
-              <option value="3k">3K</option>
-              <option value="4k">4K</option>
-              <option value="ace">ACE</option>
-              <option value="clutch">Clutch</option>
-            </select>
-            <select id="f-map" aria-label="Mapa"><option value="">Todos los mapas</option></select>
-            <span class="grow"></span>
-            <span class="muted" id="count"></span>
-          </div>
-          <div class="grid" id="grid"></div>
-          <div class="empty" id="empty" hidden>Todavía no hay clips. Prende los clips, abre ClientMod y aprieta la tecla.</div>
-        </section>
       </div>
+    </div>
 
-      <div id="tab-config" hidden>
-        <section>
-          <h2>Grabación</h2>
-          <div class="row"><span class="txt">Duración del clip<small id="secs-info">Los últimos segundos que se guardan.</small></span>
-            <select data-key="seconds" data-num>
-              <option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option>
-              <option value="60">1 min</option><option value="90">1 min 30 s</option><option value="120">2 min</option><option value="180">3 min</option>
-              <option value="240">4 min</option><option value="300">5 min</option>
-            </select></div>
-          <div class="row"><span class="txt">Calidad<small>"Hasta 1080p" graba tu monitor tal cual si es de 1080p o menos (lo más liviano). Bajar a 720p pasa la imagen por la CPU.</small></span>
-            <select data-key="resolution"><option value="1080">Hasta 1080p</option><option value="720">720p</option><option value="native">Monitor completo</option></select></div>
-          <div class="row"><span class="txt">Cuadros por segundo<small>120 solo sirve si tu monitor es de 120 Hz o más: si no, se repiten cuadros y el clip pesa más sin verse mejor.</small></span>
-            <select data-key="fps" data-num><option value="120">120</option><option value="60">60</option><option value="30">30</option></select></div>
-          <div class="row"><span class="txt">Monitor<small>El que tiene el juego. 1 es el principal.</small></span>
-            <select data-key="monitor" data-num><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option></select></div>
-          <div class="row"><span class="txt">Tecla para guardar<small id="hotkey-info">Toca <b>Cambiar</b> y aprieta la tecla, una combinación (Alt+F10, Ctrl+Shift+K) o un botón lateral del mouse. Esc cancela.</small></span>
-            <span class="inline"><kbd id="hotkey-now" class="key">F8</kbd><button id="hotkey-set">Cambiar</button></span></div>
-          <label class="row"><span class="txt">Sonido al guardar<small>Un "bip" corto, para saber que se guardó sin salir del juego.</small></span><input type="checkbox" data-key="sound" /></label>
-          <label class="row"><span class="txt">Sacar lo que no es el juego<small>Sigue grabando si haces Alt+Tab, y al guardar el clip saca los ratos en que el juego no estaba al frente (de 1 segundo o más).</small></span><input type="checkbox" data-key="cut_alt_tab" /></label>
-        </section>
-
-        <section>
-          <h2>Audio del juego y de las apps</h2>
-          <div class="row"><span class="txt">Juego<small>ClientMod se graba siempre. En Windows 10 anteriores a 2020 se graba todo lo que suena en la PC.</small></span>
-            <span class="inline"><input type="range" min="0" max="200" step="5" data-key="game_volume" data-num aria-label="Volumen del juego" /><output data-for="game_volume"></output></span></div>
-          <div class="row"><span class="txt">Otras apps<small>Elige qué más se graba: Discord, Chrome, Spotify… Aparecen las que están usando el audio ahora; abre la app y toca <b>Actualizar</b> si falta. <b>Ojo:</b> sin cámara ni filtros del micrófono, al elegir cualquiera se graba todo lo que suena en la PC menos el juego.</small></span>
-            <button id="refresh-sources">Actualizar</button></div>
-          <div id="apps" class="applist"></div>
-          <div class="row"><span class="txt">Volumen de las apps</span>
-            <span class="inline"><input type="range" min="0" max="200" step="5" data-key="apps_volume" data-num aria-label="Volumen de las apps" /><output data-for="apps_volume"></output></span></div>
-        </section>
-
-        <section>
-          <h2>Micrófono</h2>
-          <label class="row"><span class="txt">Grabar el micrófono<small>Tu voz, mezclada con el juego.</small></span><input type="checkbox" data-key="mic" /></label>
-          <div class="row" data-needs="mic"><span class="txt">Micrófono</span><select id="mic-device" aria-label="Micrófono"></select></div>
-          <div class="row" data-needs="mic"><span class="txt">Volumen</span>
-            <span class="inline"><input type="range" min="0" max="200" step="5" data-key="mic_volume" data-num aria-label="Volumen del micrófono" /><output data-for="mic_volume"></output></span></div>
-          <div class="row" data-needs="mic"><span class="txt">Supresión de ruido<small>Saca el ventilador, el teclado y el ruido de fondo. <b>Con IA</b> (RNNoise) es la que mejor deja solo la voz.</small></span>
-            <select data-key="mic_noise" aria-label="Supresión de ruido"><option value="off">Apagada</option><option value="normal">Normal</option><option value="fuerte">Fuerte</option><option value="ia">Con IA</option></select></div>
-          <label class="row" data-needs="mic"><span class="txt">Cortar graves<small>Saca los golpes al escritorio y el zumbido eléctrico.</small></span><input type="checkbox" data-key="mic_highpass" /></label>
-          <label class="row" data-needs="mic"><span class="txt">Puerta de ruido<small>Silencia el micrófono mientras no hablas.</small></span><input type="checkbox" data-key="mic_gate" /></label>
-          <div class="row" data-needs="mic mic_gate"><span class="txt">Umbral de la puerta<small>Más bajo: deja pasar voces más suaves. Más alto: corta más ruido.</small></span>
-            <span class="inline"><input type="range" min="-70" max="-10" step="1" data-key="mic_gate_db" data-num aria-label="Umbral de la puerta" /><output data-for="mic_gate_db" data-unit=" dB"></output></span></div>
-          <label class="row" data-needs="mic"><span class="txt">Compresor<small>Empareja lo que dices bajo con lo que gritas, para que no sature.</small></span><input type="checkbox" data-key="mic_compressor" /></label>
-          <div class="row" data-needs="mic"><span class="txt">Probar micrófono<small id="mic-test-msg">Graba 5 segundos y escuchas cómo queda, sin y con los filtros.</small></span><button id="mic-test">Probar</button></div>
-          <div class="row" id="mic-test-result" hidden>
-            <span class="inline"><span class="muted">Sin filtros</span><audio id="mic-a" controls></audio></span>
-            <span class="inline"><span class="muted">Con filtros</span><audio id="mic-b" controls></audio></span>
-          </div>
-        </section>
-
-        <section>
-          <h2>Cámara</h2>
-          <label class="row"><span class="txt">Cámara en el clip<small>Tu cámara en una esquina del video: webcam, DroidCam, la cámara virtual de OBS… Usa un poco más de CPU (unos 10 % a 1080p60).</small></span><input type="checkbox" data-key="camera" id="camera-on" /></label>
-          <div class="row"><span class="txt">Cámara<small id="camera-msg">Si no aparece la tuya, conéctala (o abre DroidCam) y toca Actualizar arriba.</small></span><select id="camera-device" aria-label="Cámara"></select></div>
-          <div class="row" data-needs="camera"><span class="txt">Posición<small>En CS:S, el HUD ocupa las esquinas de abajo: arriba a la derecha tapa el killfeed.</small></span>
-            <select data-key="camera_position" aria-label="Posición"><option value="abajo-der">Abajo a la derecha</option><option value="abajo-izq">Abajo a la izquierda</option><option value="arriba-der">Arriba a la derecha</option><option value="arriba-izq">Arriba a la izquierda</option></select></div>
-          <div class="row" data-needs="camera"><span class="txt">Tamaño</span>
-            <span class="inline"><input type="range" min="10" max="40" step="1" data-key="camera_size" data-num aria-label="Tamaño de la cámara" /><output data-for="camera_size" data-unit=" %"></output></span></div>
-          <label class="row" data-needs="camera"><span class="txt">Espejar<small>Como te ves en las videollamadas.</small></span><input type="checkbox" data-key="camera_mirror" /></label>
-          <div class="row"><span class="txt">Probar cámara<small>Saca una foto con la cámara elegida.</small></span><button id="camera-test">Probar</button></div>
-          <div class="row" id="camera-test-result" hidden><img id="camera-img" alt="Foto de prueba de la cámara" style="max-width:320px;border-radius:8px" /></div>
-        </section>
-
-        <section>
-          <h2>Clips automáticos</h2>
-          <label class="row"><span class="txt">3K, 4K y ACE<small>Guarda solo cuando haces 3 kills o más seguidas (menos de 20 s entre una y otra).</small></span><input type="checkbox" data-key="auto_multikill" /></label>
-          <label class="row"><span class="txt">Clutch<small>Guarda solo cuando ganas un 1 vs 2 o más en los servidores de CMLeague.</small></span><input type="checkbox" data-key="auto_clutch" /></label>
-          <div class="row"><span class="txt"><small id="auto-info">Los automáticos leen la consola del juego: el launcher agrega <code>-condebug</code> a clientmod.ini (se saca al apagarlos). Se activa la próxima vez que abras ClientMod.</small></span></div>
-        </section>
-
-        <section>
-          <h2>Disco</h2>
-          <div class="row"><span class="txt">Avisar al pasar<small>No se borra nada solo: te avisa y tú eliges qué borrar.</small></span>
-            <span class="inline"><input type="number" data-key="disk_warn_gb" data-num min="1" max="2000" style="width:90px" /> GB</span></div>
-        </section>
+    <!-- El clip abierto -->
+    <dialog id="player-card" aria-label="Clip">
+      <div style="position:relative">
+        <button class="pl-close" id="pl-close" aria-label="Cerrar"><svg class="i"><use href="#i-x"/></svg></button>
+        <video id="video" class="pl-video" controls preload="metadata"></video>
       </div>
-    </main>
+      <div class="pl-body">
+        <div class="pl-title"><input type="text" id="title" maxlength="80" aria-label="Nombre del clip" title="Toca para cambiar el nombre" /><button id="rename" class="btn sm">Guardar nombre</button></div>
+        <div class="pl-meta" id="pl-meta"></div>
+        <div class="pl-actions">
+          <button id="edit-clip" class="btn primary"><svg class="i i-sm"><use href="#i-edit"/></svg>Editar en el editor</button>
+          <button id="fav" class="btn"><svg class="i i-sm"><use href="#i-star"/></svg><span>Favorito</span></button>
+          <span class="grow"></span>
+          <button id="delete" class="btn danger"><svg class="i i-sm"><use href="#i-trash"/></svg>Borrar</button>
+        </div>
+      </div>
+    </dialog>
+
+    <p id="msg" role="status" aria-live="polite"></p>
 
     <script>
       ;(() => {
@@ -252,7 +449,7 @@
       const say = (text, err = false) => {
         const m = $("msg")
         m.textContent = text
-        m.className = err ? "msg err" : "msg"
+        m.className = err ? "err" : ""
         clearTimeout(msgTimer)
         if (!err && text) msgTimer = setTimeout(() => (m.textContent = ""), 4000)
       }
@@ -268,7 +465,7 @@
 
       // Lo que pesa como mucho un clip, con el mismo bitrate que usa el launcher (media::bitrate_kbps): de video, más
       // 160 kbit/s de audio. Con el juego quieto pesa bastante menos.
-      function sizeHint(cfg) {
+      function sizeHint(cfg, onDisk) {
         const h = cfg.resolution === "720" ? 720 : cfg.resolution === "native" ? 1440 : 1080
         const base = h <= 720 ? 8000 : h <= 1080 ? 12000 : 20000
         const kbps = (cfg.fps <= 30 ? base * 0.6 : cfg.fps <= 60 ? base : base * 1.6) + 160
@@ -276,7 +473,9 @@
         const clip = mb(cfg.seconds)
         const ring = mb(Math.ceil(cfg.seconds / 2) * 2 + 6)
         const fmt = (m) => (m >= 1000 ? `${(m / 1000).toFixed(1)} GB` : `${m} MB`)
-        return `Cada clip pesa hasta ${fmt(clip)}. Mientras graba, el launcher usa hasta ${fmt(ring)} de disco para los últimos segundos (se reusa, no crece).`
+        return onDisk
+          ? `Cada clip pesa hasta ${fmt(clip)}. Mientras graba, usa hasta ${fmt(ring)} de disco para los últimos segundos (se reusa, no crece).`
+          : `Cada clip pesa hasta ${fmt(clip)}. Mientras graba, guarda los últimos segundos en la memoria (hasta ${fmt(ring)}), sin escribir en el disco.`
       }
 
       // --- Tecla para guardar: se toma apretándola ---
@@ -370,14 +569,19 @@
         $("secs-hint").textContent =
           cfg.seconds < 60 ? `${cfg.seconds} segundos` : [mins && `${mins} min`, secs && `${secs} s`].filter(Boolean).join(" ")
         for (const el of document.querySelectorAll("[data-key]")) {
-          if (document.activeElement === el) continue
           const v = cfg[el.dataset.key]
+          if (el.classList.contains("seg")) {
+            for (const b of el.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.v === String(v)))
+            continue
+          }
+          if (document.activeElement === el) continue
           if (el.type === "checkbox") el.checked = !!v
           else el.value = String(v)
         }
         updateOutputs()
+        $("empty-key").textContent = cfg.hotkey
         if (!capturing) $("hotkey-now").textContent = cfg.hotkey
-        $("secs-info").textContent = sizeHint(cfg)
+        $("secs-info").textContent = sizeHint(cfg, s.needs_ffmpeg)
         for (const row of document.querySelectorAll("[data-needs]")) row.hidden = !row.dataset.needs.split(" ").every((k) => cfg[k])
         if (document.activeElement !== $("mic-device")) $("mic-device").value = cfg.mic_device || ""
         if (document.activeElement !== $("camera-device")) $("camera-device").value = cfg.camera_device || ""
@@ -392,13 +596,23 @@
         else if (s.game_open) [text, cls] = ["Arrancando…", "wait"]
         else [text, cls] = ["Esperando a ClientMod", "wait"]
         $("chip-text").textContent = text
-        chip.className = `chip ${cls}`
+        chip.className = `status ${cls}`
         $("save-now").disabled = !s.recording || s.saving
         $("setup").hidden = !s.needs_ffmpeg || (s.ffmpeg_ready && !s.download)
         $("install").disabled = !!s.download
         $("setup-msg").textContent = s.download || ""
-        $("disk").textContent = `${fmtSize(s.disk_bytes)} en clips` + (s.disk_over ? ` · pasaste los ${cfg.disk_warn_gb} GB` : "")
-        $("disk").style.color = s.disk_over ? "var(--danger)" : ""
+        // El disco: en la barra lateral y en Almacenamiento.
+        const pct = Math.min(100, (s.disk_bytes / (cfg.disk_warn_gb * 1e9)) * 100)
+        for (const [m, b] of [["disk-meter", "disk-bar"], ["disk-meter-2", "disk-bar-2"]]) {
+          $(b).style.width = `${Math.max(pct, s.disk_bytes ? 1.5 : 0)}%`
+          $(m).classList.toggle("over", s.disk_over)
+        }
+        $("disk").textContent = `${fmtSize(s.disk_bytes)} en clips`
+        $("disk-limit").textContent = `de ${cfg.disk_warn_gb} GB`
+        $("disk-num").textContent = fmtSize(s.disk_bytes)
+        $("disk-of").textContent = s.disk_over
+          ? `Pasaste los ${cfg.disk_warn_gb} GB: borra los clips que no quieras.`
+          : `${Math.round(pct)} % de los ${cfg.disk_warn_gb} GB con que te avisamos.`
         if (s.error && $("msg").textContent !== s.error) say(s.error, true)
         const auto = cfg.auto_multikill || cfg.auto_clutch
         let info = "Los automáticos leen la consola del juego: el launcher agrega -condebug a clientmod.ini (se saca al apagarlos)."
@@ -439,6 +653,18 @@
         for (const o of document.querySelectorAll("output[data-for]")) {
           const el = document.querySelector(`[data-key=${o.dataset.for}]`)
           o.textContent = `${el.value}${o.dataset.unit ?? " %"}`
+          const p = ((Number(el.value) - Number(el.min)) / (Number(el.max) - Number(el.min))) * 100
+          el.style.setProperty("--p", `${p}%`)
+        }
+      }
+      // Los controles segmentados: guardan al tocar una opción.
+      for (const seg of document.querySelectorAll(".seg[data-key]")) {
+        for (const b of seg.querySelectorAll("button")) {
+          b.addEventListener("click", () => {
+            const v = seg.dataset.num !== undefined ? Number(b.dataset.v) : b.dataset.v
+            for (const x of seg.querySelectorAll("button")) x.setAttribute("aria-pressed", String(x === b))
+            saveSettings({ [seg.dataset.key]: v })
+          })
         }
       }
       for (const el of document.querySelectorAll("input[type=range]")) el.addEventListener("input", updateOutputs)
@@ -451,24 +677,30 @@
         const row = (exe, checked, note, disabled) => {
           const l = document.createElement("label")
           l.className = "row"
+          const ico = document.createElement("span")
+          ico.className = "app-ico"
+          ico.textContent = exe.replace(/\.exe$/i, "").slice(0, 2).toUpperCase()
           const t = document.createElement("span")
           t.className = "txt"
-          t.textContent = exe
+          const name = document.createElement("span")
+          name.textContent = exe.replace(/\.exe$/i, "")
+          t.append(name)
           if (note) {
             const sm = document.createElement("small")
             sm.textContent = note
-            if (note === "sonando ahora") sm.className = "playing"
+            if (note === "sonando ahora") sm.className = "live"
             t.append(sm)
           }
           const c = document.createElement("input")
           c.type = "checkbox"
+          c.className = "sw"
           c.checked = checked
           c.disabled = disabled
           c.addEventListener("change", () => {
             const others = cfg.apps.filter((a) => a.toLowerCase() !== exe.toLowerCase())
             saveSettings({ apps: c.checked ? [...others, exe] : others })
           })
-          l.append(t, c)
+          l.append(ico, t, c)
           box.append(l)
         }
         if (sources.game_exe) row(sources.game_exe, true, "El juego: se graba siempre", true)
@@ -591,13 +823,13 @@
       })
       $("folder").addEventListener("click", () => invoke("clips_open_folder").catch((e) => say(errText(e), true)))
 
-      for (const b of document.querySelectorAll("[data-tab]")) {
-        b.addEventListener("click", () => {
-          for (const x of document.querySelectorAll("[data-tab]")) x.setAttribute("aria-selected", String(x === b))
-          $("tab-gallery").hidden = b.dataset.tab !== "gallery"
-          $("tab-config").hidden = b.dataset.tab !== "config"
-        })
+      function showPage(name) {
+        for (const b of document.querySelectorAll("[data-nav]")) b.toggleAttribute("aria-current", b.dataset.nav === name), b.dataset.nav === name && b.setAttribute("aria-current", "page")
+        for (const p of document.querySelectorAll("[data-page]")) p.hidden = p.dataset.page !== name
+        document.querySelector(".scroll").scrollTop = 0
       }
+      for (const b of document.querySelectorAll("[data-nav]")) b.addEventListener("click", () => showPage(b.dataset.nav))
+      $("folder-2").addEventListener("click", () => $("folder").click())
 
       // --- Galería ---
       async function loadList() {
@@ -618,8 +850,16 @@
         else if (current) current = clips.find((c) => c.file === current.file)
       }
 
+      let kindFilter = ""
+      for (const c of document.querySelectorAll("#f-kind .chip")) {
+        c.addEventListener("click", () => {
+          kindFilter = c.dataset.kind
+          for (const x of document.querySelectorAll("#f-kind .chip")) x.setAttribute("aria-pressed", String(x === c))
+          renderGrid()
+        })
+      }
       function renderGrid() {
-        const kind = $("f-kind").value
+        const kind = kindFilter
         const map = $("f-map").value
         const list = clips.filter((c) => (kind === "fav" ? c.favorite : !kind || c.kind === kind) && (!map || c.map === map))
         const grid = $("grid")
@@ -629,18 +869,21 @@
           b.className = "clip"
           if (current && current.file === c.file) b.setAttribute("aria-current", "true")
           const th = document.createElement("div")
-          th.className = "thumb"
+          th.className = c.thumb ? "thumb" : "thumb none"
           if (c.thumb) th.style.backgroundImage = `url("${thumbUrl(c.file)}")`
+          else th.insertAdjacentHTML("beforeend", `<svg class="i ph"><use href="#i-video"/></svg>`)
+          th.insertAdjacentHTML("beforeend", `<span class="play"><svg class="i"><use href="#i-play"/></svg></span>`)
           const label = KIND[c.kind]
-          if (label) th.insertAdjacentHTML("beforeend", `<span class="badge"></span>`), (th.lastChild.textContent = label)
-          if (c.favorite) th.insertAdjacentHTML("beforeend", `<span class="star" aria-label="Favorito">★</span>`)
+          if (label) th.insertAdjacentHTML("beforeend", `<span class="badge k${c.kind}"></span>`), (th.lastChild.textContent = label)
+          if (c.favorite) th.insertAdjacentHTML("beforeend", `<span class="fav" aria-label="Favorito"><svg class="i i-sm"><use href="#i-star"/></svg></span>`)
           if (c.duration) th.insertAdjacentHTML("beforeend", `<span class="dur"></span>`), (th.lastChild.textContent = fmtDur(c.duration))
           const info = document.createElement("div")
           info.className = "info"
           const t = document.createElement("span")
           t.className = "t"
           t.textContent = c.title
-          const sm = document.createElement("small")
+          const sm = document.createElement("span")
+          sm.className = "meta"
           sm.textContent = [fmtDate(c.created), c.map, fmtSize(c.size)].filter(Boolean).join(" · ")
           info.append(t, sm)
           b.append(th, info)
@@ -648,21 +891,25 @@
           grid.append(b)
         }
         $("empty").hidden = list.length > 0
-        $("empty").textContent = clips.length ? "Ningún clip con esos filtros." : "Todavía no hay clips. Prende los clips, abre ClientMod y aprieta la tecla."
-        $("count").textContent = `${list.length} de ${clips.length}`
+        $("empty-title").textContent = clips.length ? "Ningún clip con esos filtros" : "Todavía no hay clips"
+        $("empty-text").textContent = clips.length
+          ? "Prueba con otro tipo o con todos los mapas."
+          : "Graba sola mientras juegas: cuando pase algo bueno, aprieta la tecla y se guardan los últimos segundos."
+        $("empty-steps").hidden = clips.length > 0
+        $("count").textContent = clips.length ? `${list.length} de ${clips.length}` : ""
+        $("count-nav").textContent = clips.length || ""
       }
-      $("f-kind").addEventListener("change", renderGrid)
       $("f-map").addEventListener("change", renderGrid)
 
       function openPlayer(c) {
         current = c
-        $("player-card").hidden = false
         const v = $("video")
         v.src = clipUrl(c.file)
         $("title").value = c.title
-        $("fav").textContent = c.favorite ? "★ Favorito" : "☆ Favorito"
-        renderGrid()
-        $("player-card").scrollIntoView({ behavior: "smooth", block: "start" })
+        $("pl-meta").textContent = [fmtDate(c.created), c.map, KIND[c.kind] || "Con la tecla", fmtDur(c.duration), fmtSize(c.size)].filter(Boolean).join(" · ")
+        setFav(c.favorite)
+        if (!$("player-card").open) $("player-card").showModal()
+        v.play().catch(() => undefined)
       }
 
       function closePlayer() {
@@ -671,8 +918,17 @@
         v.pause()
         v.removeAttribute("src")
         v.load()
-        $("player-card").hidden = true
+        if ($("player-card").open) $("player-card").close()
       }
+      const setFav = (on) => {
+        $("fav").querySelector("span").textContent = on ? "En favoritos" : "Favorito"
+        $("fav").querySelector("svg").style.fill = on ? "var(--primary)" : "none"
+        $("fav").querySelector("svg").style.stroke = on ? "var(--primary)" : ""
+      }
+      $("pl-close").addEventListener("click", closePlayer)
+      $("player-card").addEventListener("close", () => current && closePlayer())
+      // Clic afuera del contenido: cerrar.
+      $("player-card").addEventListener("click", (e) => e.target === $("player-card") && closePlayer())
 
       $("rename").addEventListener("click", async () => {
         if (!current) return
@@ -690,7 +946,7 @@
         try {
           await invoke("clips_favorite", { file: current.file, on: !current.favorite })
           current.favorite = !current.favorite
-          $("fav").textContent = current.favorite ? "★ Favorito" : "☆ Favorito"
+          setFav(current.favorite)
           loadList()
         } catch (e) {
           say(errText(e), true)
