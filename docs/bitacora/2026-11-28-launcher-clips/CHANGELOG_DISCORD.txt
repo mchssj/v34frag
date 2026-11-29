@@ -8,7 +8,8 @@ Ahora el launcher graba tus jugadas, como Medal o ShadowPlay. Todo queda en tu P
 - Con ClientMod abierto, aprieta F8 y se guardan los últimos 30 segundos, con el audio del juego. Suena un bip para que sepas que se guardó.
 - Si quieres, se guardan solos tus 3K, 4K, ACE y los clutch que ganes en nuestros servidores.
 - En la galería ves tus clips, los recortas, les cambias el nombre, marcas favoritos y filtras por mapa o por tipo.
-- Puedes elegir la duración, la calidad y la tecla.
+- Clips de 15 segundos a 5 minutos, a 30, 60 o 120 fps.
+- La tecla la eliges apretándola: cualquier F, una combinación como Alt+F10 o un botón lateral del mouse.
 - El audio del juego se graba siempre, y puedes sumar otras apps: tu llamada de Discord, la música, el navegador.
 - Tu micrófono, con supresión de ruido (también con IA), puerta de ruido, compresor y volumen. Con Probar micrófono te escuchas sin y con los filtros antes de jugar.
 - Tu cámara en una esquina del clip: webcam, DroidCam, la cámara virtual de OBS. Eliges la esquina, el tamaño y si va espejada.

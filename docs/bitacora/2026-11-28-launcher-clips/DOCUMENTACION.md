@@ -50,13 +50,13 @@ Con la imagen en la GPU no hay copia a la CPU. Escalar (monitor de más de 1080p
 | **720p** | Siempre a 720p | 8 Mbit/s |
 | **Monitor completo** | El monitor tal cual | 20 Mbit/s por encima de 1080p |
 
-A 30 fps, el 60 % de esos valores.
+A 30 fps, el 60 % de esos valores; a 120 fps, el 160 %. 120 fps solo sirve con un monitor de 120 Hz o más: con uno de 60 Hz, `ddagrab` repite cuadros (`dup_frames`) y el clip pesa más sin verse mejor.
 
 > En esta build de ffmpeg, `scale_d3d11` y `scale_cuda` no aceptan la salida de `ddagrab`: por eso escalar pasa por la CPU.
 
 ## Guardar un clip
 
-1. **F8** (o la tecla elegida, de F1 a F12, Insert, Home, PageUp, PageDown, End, Pause o ScrollLock). Se lee con `GetAsyncKeyState` cada 50 ms: no se "roba" la tecla al juego ni se instala un hook de teclado. Solo funciona con el juego abierto.
+1. **F8** o la tecla elegida. Se elige apretándola en la ventana (**Cambiar**): F1 a F24, Insert, Delete, Home, End, PageUp, PageDown, Pause, ScrollLock, el teclado numérico, la rueda y los botones laterales del mouse (Mouse3, Mouse4 y Mouse5), y letras y números solo combinados con Ctrl, Alt o Shift (solos se apretarían jugando). Se guarda como `Ctrl+Alt+Shift+Tecla` (`Hotkey::parse`). Se lee con `GetAsyncKeyState` cada 50 ms, con sus modificadores: no se "roba" la tecla al juego ni se instala un hook de teclado. Solo funciona con el juego abierto.
 2. Se espera a que termine el segmento en curso (hasta 2 s) y se toman los que cubren los últimos N segundos.
 3. `ffmpeg -f concat … -c copy -movflags +faststart` al `.mp4`, y la miniatura de la mitad del clip en `.miniaturas\`.
 4. Nombre: `fecha hora mapa tipo.mp4` (por ejemplo `2026-11-28 19-55-09 de_dust2 4K.mp4`). El mapa sale de la web (si está en una partida del matchmaking) o de la línea "Map: …" de la consola.
@@ -178,11 +178,11 @@ Los clips copiados a mano a la carpeta aparecen igual, como "con la tecla" y sin
 | Opción | De fábrica |
 |---|---|
 | Grabar clips | No (al prenderlo se baja ffmpeg) |
-| Duración del clip | 30 s (de 10 a 120) |
+| Duración del clip | 30 s (de 10 s a 5 min) |
 | Calidad | Hasta 1080p |
-| Cuadros por segundo | 60 |
+| Cuadros por segundo | 60 (30, 60 o 120) |
 | Monitor | 1 (el principal) |
-| Tecla para guardar | F8 |
+| Tecla para guardar | F8 (se elige apretándola) |
 | Sonido al guardar | Sí |
 | Audio del juego | Siempre (volumen 100 %) |
 | Otras apps | Ninguna (volumen 100 %) |

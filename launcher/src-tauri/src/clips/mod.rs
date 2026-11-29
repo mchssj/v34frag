@@ -29,11 +29,11 @@ use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 pub struct ClipSettings {
     /// Grabar mientras ClientMod está abierto. Apagado de fábrica: al prenderlo se baja ffmpeg.
     pub enabled: bool,
-    /// Segundos de cada clip (10 a 120).
+    /// Segundos de cada clip (10 a 300: hasta 5 minutos).
     pub seconds: u32,
     /// `1080` (de fábrica: el monitor, hasta 1080p), `720` o `native` (el monitor tal cual).
     pub resolution: String,
-    /// 60 o 30.
+    /// 30, 60 o 120.
     pub fps: u32,
     /// El audio del juego. Se graba siempre que haya audio (ver `has_audio`); esto solo queda por compatibilidad con
     /// la configuración de antes.
@@ -125,15 +125,16 @@ impl Default for ClipSettings {
 impl ClipSettings {
     /// Lo que no tenga sentido vuelve a un valor válido.
     fn normalized(mut self) -> Self {
-        self.seconds = self.seconds.clamp(10, 120);
+        self.seconds = self.seconds.clamp(10, 300);
         if !matches!(self.resolution.as_str(), "1080" | "720" | "native") {
             self.resolution = "1080".into();
         }
-        if self.fps != 30 {
+        if !matches!(self.fps, 30 | 60 | 120) {
             self.fps = 60;
         }
-        if hotkey_code(&self.hotkey).is_none() {
-            self.hotkey = "F8".into();
+        match Hotkey::parse(&self.hotkey) {
+            Ok(k) => self.hotkey = k.name(),
+            Err(_) => self.hotkey = "F8".into(),
         }
         self.disk_warn_gb = self.disk_warn_gb.clamp(1, 2000);
         self.monitor = self.monitor.min(7);
@@ -206,26 +207,99 @@ impl ClipSettings {
     }
 }
 
-/// Teclas que se pueden usar para guardar (código virtual de Windows).
-pub fn hotkey_code(name: &str) -> Option<i32> {
-    let n = name.trim().to_ascii_uppercase();
-    if let Some(f) = n.strip_prefix('F') {
-        if let Ok(i) = f.parse::<i32>() {
-            if (1..=12).contains(&i) {
-                return Some(0x70 + i - 1);
-            }
+/// La tecla (o combinación) para guardar un clip: `F8`, `Alt+F10`, `Ctrl+Shift+K`, `Mouse5`… La ventana de Clips la
+/// toma apretándola.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Hotkey {
+    pub ctrl: bool,
+    pub alt: bool,
+    pub shift: bool,
+    /// Nombre de la tecla (`F8`, `K`, `Num5`, `Mouse5`…) y su código virtual de Windows.
+    pub key: String,
+    pub vk: i32,
+}
+
+/// Código virtual de Windows de cada tecla que se puede usar.
+fn key_vk(k: &str) -> Option<(String, i32)> {
+    let up = k.trim().to_ascii_uppercase();
+    if let Some(n) = up.strip_prefix('F').and_then(|f| f.parse::<i32>().ok()) {
+        return (1..=24).contains(&n).then(|| (format!("F{n}"), 0x70 + n - 1));
+    }
+    if let Some(n) = up.strip_prefix("NUM").and_then(|f| f.parse::<i32>().ok()) {
+        return (0..=9).contains(&n).then(|| (format!("Num{n}"), 0x60 + n));
+    }
+    if up.len() == 1 {
+        let c = up.as_bytes()[0];
+        if c.is_ascii_uppercase() || c.is_ascii_digit() {
+            return Some((up.clone(), c as i32));
         }
     }
-    Some(match n.as_str() {
-        "INSERT" => 0x2D,
-        "HOME" => 0x24,
-        "PAGEUP" => 0x21,
-        "PAGEDOWN" => 0x22,
-        "END" => 0x23,
-        "PAUSE" => 0x13,
-        "SCROLLLOCK" => 0x91,
+    let (name, vk) = match up.as_str() {
+        "INSERT" => ("Insert", 0x2D),
+        "DELETE" => ("Delete", 0x2E),
+        "HOME" => ("Home", 0x24),
+        "END" => ("End", 0x23),
+        "PAGEUP" => ("PageUp", 0x21),
+        "PAGEDOWN" => ("PageDown", 0x22),
+        "PAUSE" => ("Pause", 0x13),
+        "SCROLLLOCK" => ("ScrollLock", 0x91),
+        "MOUSE3" => ("Mouse3", 0x04),
+        "MOUSE4" => ("Mouse4", 0x05),
+        "MOUSE5" => ("Mouse5", 0x06),
         _ => return None,
-    })
+    };
+    Some((name.to_string(), vk))
+}
+
+impl Hotkey {
+    /// `Ctrl+Alt+Shift+Tecla`, en cualquier orden y sin importar mayúsculas.
+    pub fn parse(s: &str) -> Result<Hotkey, String> {
+        let mut k = Hotkey { ctrl: false, alt: false, shift: false, key: String::new(), vk: 0 };
+        let parts: Vec<&str> = s.split('+').map(|p| p.trim()).filter(|p| !p.is_empty()).collect();
+        let Some((last, mods)) = parts.split_last() else { return Err("Elige una tecla.".into()) };
+        for m in mods {
+            match m.to_ascii_lowercase().as_str() {
+                "ctrl" | "control" => k.ctrl = true,
+                "alt" => k.alt = true,
+                "shift" | "mayús" => k.shift = true,
+                _ => return Err(format!("No conozco la tecla «{m}».")),
+            }
+        }
+        let (key, vk) = key_vk(last).ok_or_else(|| format!("No se puede usar «{last}». Prueba con F1 a F24, una combinación con Ctrl, Alt o Shift, o un botón lateral del mouse."))?;
+        // Una letra o un número solos se apretarían jugando (y la tecla no se le saca al juego): con Ctrl, Alt o Shift sí.
+        if key.len() == 1 && !(k.ctrl || k.alt || k.shift) {
+            return Err(format!("«{key}» sola la usas jugando: combínala con Ctrl, Alt o Shift, o usa F1 a F24 o un botón del mouse."));
+        }
+        k.key = key;
+        k.vk = vk;
+        Ok(k)
+    }
+
+    pub fn name(&self) -> String {
+        let mut s = String::new();
+        if self.ctrl {
+            s.push_str("Ctrl+");
+        }
+        if self.alt {
+            s.push_str("Alt+");
+        }
+        if self.shift {
+            s.push_str("Shift+");
+        }
+        s.push_str(&self.key);
+        s
+    }
+
+    /// Si está apretada ahora (la tecla y sus modificadores).
+    pub fn down(&self) -> bool {
+        const VK_SHIFT: i32 = 0x10;
+        const VK_CONTROL: i32 = 0x11;
+        const VK_MENU: i32 = 0x12;
+        key_down(self.vk)
+            && (!self.ctrl || key_down(VK_CONTROL))
+            && (!self.alt || key_down(VK_MENU))
+            && (!self.shift || key_down(VK_SHIFT))
+    }
 }
 
 fn config_file(app: &tauri::AppHandle) -> Option<PathBuf> {
@@ -676,6 +750,7 @@ pub fn start(app: &tauri::AppHandle) {
         let mut last_tail = Instant::now();
         let mut game_pid: Option<u32> = None;
         let mut settings = load(&app);
+        let mut hotkey = Hotkey::parse(&settings.hotkey).ok();
         let mut key_was_down = false;
         let mut tail: Option<Tail> = None;
         let mut me: Option<String> = None;
@@ -686,6 +761,7 @@ pub fn start(app: &tauri::AppHandle) {
             if now.duration_since(last_check) >= Duration::from_secs(2) {
                 last_check = now;
                 settings = load(&app);
+                hotkey = Hotkey::parse(&settings.hotkey).ok();
                 game_pid = game_window_pid();
                 manage(&app, &settings, game_pid);
                 // Consola: solo con la grabación andando.
@@ -709,7 +785,7 @@ pub fn start(app: &tauri::AppHandle) {
                 continue;
             }
             // F8 (o la tecla elegida): al apretarla, no mientras se mantiene.
-            let down = hotkey_code(&settings.hotkey).is_some_and(key_down);
+            let down = hotkey.as_ref().is_some_and(|k| k.down());
             if down && !key_was_down {
                 save_clip(&app, "manual", "");
             }
@@ -886,6 +962,8 @@ pub fn clips_state(app: tauri::AppHandle) -> ClipsState {
 #[tauri::command]
 pub fn clips_settings_set(app: tauri::AppHandle, settings: ClipSettings) -> Result<ClipSettings, String> {
     let before = load(&app);
+    // Una tecla que no se puede usar se avisa (normalized la cambiaría a F8 sin decir nada).
+    Hotkey::parse(&settings.hotkey)?;
     let mut s = settings.normalized();
     s.condebug_added = before.condebug_added;
     let auto = s.auto_multikill || s.auto_clutch;
@@ -1251,12 +1329,26 @@ mod tests {
 
     #[test]
     fn teclas() {
-        assert_eq!(hotkey_code("F8"), Some(0x77));
-        assert_eq!(hotkey_code("f1"), Some(0x70));
-        assert_eq!(hotkey_code("F12"), Some(0x7B));
-        assert_eq!(hotkey_code("F13"), None);
-        assert_eq!(hotkey_code("Insert"), Some(0x2D));
-        assert_eq!(hotkey_code("A"), None);
+        let k = |s: &str| Hotkey::parse(s).map(|h| (h.name(), h.vk));
+        assert_eq!(k("F8"), Ok(("F8".into(), 0x77)));
+        assert_eq!(k("f1"), Ok(("F1".into(), 0x70)));
+        assert_eq!(k("F24"), Ok(("F24".into(), 0x87)));
+        assert!(k("F25").is_err());
+        assert_eq!(k("insert"), Ok(("Insert".into(), 0x2D)));
+        assert_eq!(k("Mouse5"), Ok(("Mouse5".into(), 0x06)));
+        assert_eq!(k("num7"), Ok(("Num7".into(), 0x67)));
+        // Combinaciones, en cualquier orden: siempre se guardan como Ctrl+Alt+Shift+Tecla.
+        assert_eq!(k("alt + f10"), Ok(("Alt+F10".into(), 0x79)));
+        assert_eq!(k("Shift+Ctrl+k"), Ok(("Ctrl+Shift+K".into(), 0x4B)));
+        assert_eq!(k("Alt+5"), Ok(("Alt+5".into(), 0x35)));
+        // Una letra o un número solos, no (se apretarían jugando).
+        assert!(k("A").is_err());
+        assert!(k("5").is_err());
+        assert!(k("Win+F8").is_err());
+        assert!(k("").is_err());
+        assert!(k("Espacio").is_err());
+        let h = Hotkey::parse("Ctrl+Alt+Shift+F9").unwrap();
+        assert!(h.ctrl && h.alt && h.shift);
     }
 
     #[test]
@@ -1264,7 +1356,11 @@ mod tests {
         let s: ClipSettings = serde_json::from_str(r#"{"enabled": true, "seconds": 500, "resolution": "4k", "fps": 144, "hotkey": "Q"}"#).unwrap();
         let s = s.normalized();
         assert!(s.enabled);
-        assert_eq!(s.seconds, 120);
+        // Hasta 5 minutos.
+        assert_eq!(s.seconds, 300);
+        let s120: ClipSettings = serde_json::from_str(r#"{"fps": 120, "hotkey": "alt+mouse5"}"#).unwrap();
+        let s120 = s120.normalized();
+        assert_eq!((s120.fps, s120.hotkey.as_str()), (120, "Alt+Mouse5"));
         assert_eq!(s.resolution, "1080");
         assert_eq!(s.fps, 60);
         assert_eq!(s.hotkey, "F8");

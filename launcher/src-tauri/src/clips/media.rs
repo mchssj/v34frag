@@ -64,7 +64,12 @@ pub fn bitrate_kbps(height: u32, fps: u32) -> u32 {
         721..=1080 => 12_000,
         _ => 20_000,
     };
-    if fps <= 30 { base * 6 / 10 } else { base }
+    match fps {
+        0..=30 => base * 6 / 10,
+        31..=60 => base,
+        // 120 fps: el doble de cuadros, pero cada uno cambia menos que el anterior.
+        _ => base * 16 / 10,
+    }
 }
 
 /// La cadena de filtros del video: captura y, si hace falta, el paso por la CPU para escalar o para el codificador.
@@ -528,6 +533,16 @@ pub async fn download_ffmpeg(dest: &Path, progress: impl Fn(u64, Option<u64>)) -
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bitrates() {
+        assert_eq!(bitrate_kbps(1080, 60), 12_000);
+        assert_eq!(bitrate_kbps(1080, 30), 7_200);
+        assert_eq!(bitrate_kbps(1080, 120), 19_200);
+        assert_eq!(bitrate_kbps(720, 120), 12_800);
+        // 5 minutos: 150 segmentos más 3 de margen.
+        assert_eq!(wrap_for(300), 153);
+    }
 
     #[test]
     fn tamanos() {

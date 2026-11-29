@@ -54,11 +54,11 @@ En **Clips › Configuración**:
 
 | Opción | Qué hace | De fábrica |
 |---|---|---|
-| Duración del clip | Cuántos segundos se guardan | 30 s |
+| Duración del clip | Cuánto se guarda, de 15 segundos a 5 minutos. Al lado ves cuánto pesa cada clip | 30 s |
 | Calidad | **Hasta 1080p** es lo más liviano. **720p** ocupa menos lugar. **Monitor completo** si tienes un monitor de más de 1080p | Hasta 1080p |
-| Cuadros por segundo | 60 o 30 | 60 |
+| Cuadros por segundo | 30, 60 o 120. 120 solo vale la pena si tu monitor es de 120 Hz o más | 60 |
 | Monitor | El que tiene el juego, si tienes más de uno | 1 |
-| Tecla para guardar | De F1 a F12, Insert, Home, PageUp, PageDown, End, Pause o ScrollLock | F8 |
+| Tecla para guardar | Toca **Cambiar** y aprieta la que quieras: una tecla (F1 a F24, Insert, Home…), una combinación (Alt+F10, Ctrl+Shift+K) o un botón lateral del mouse. Esc cancela. Una letra o un número solos no se pueden, porque los usas jugando | F8 |
 | Sonido al guardar | El "bip" | Sí |
 | Avisar al pasar | Te avisa cuando tus clips ocupan más de esos GB. No borra nada | 10 GB |
 
