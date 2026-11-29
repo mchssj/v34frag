@@ -56,7 +56,31 @@ static bool Sleep_(DWORD ms) {
 
 static void OpenWeb(const std::wstring& url) {
     if (g_noBrowser || (url.rfind(L"https://", 0) != 0 && url.rfind(L"http://", 0) != 0)) return;
-    ShellExecuteW(nullptr, L"open", url.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+    // Sin esto, un navegador ya abierto abre la pestaña detrás de todo y parece que no pasó nada.
+    AllowSetForegroundWindow(ASFW_ANY);
+    INT_PTR r = (INT_PTR)ShellExecuteW(nullptr, L"open", url.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+    // Sin navegador predeterminado (o con la asociación rota), se prueba por el Explorador.
+    if (r <= 32) r = (INT_PTR)ShellExecuteW(nullptr, L"open", L"explorer.exe", (L"\"" + url + L"\"").c_str(), nullptr, SW_SHOWNORMAL);
+    if (r <= 32) {
+        Log(L"no se pudo abrir el navegador: " + std::to_wstring(r));
+        // La página no deja escribir el código: se copia el link entero para pegarlo a mano.
+        bool copied = false;
+        if (OpenClipboard(nullptr)) {
+            EmptyClipboard();
+            size_t bytes = (url.size() + 1) * sizeof(wchar_t);
+            if (HGLOBAL h = GlobalAlloc(GMEM_MOVEABLE, bytes)) {
+                memcpy(GlobalLock(h), url.c_str(), bytes);
+                GlobalUnlock(h);
+                copied = SetClipboardData(CF_UNICODETEXT, h) != nullptr;
+                if (!copied) GlobalFree(h);
+            }
+            CloseClipboard();
+        }
+        Update([copied](UiState& s) {
+            s.detail = copied ? L"No se pudo abrir el navegador. Copiamos el link: pégalo en la barra de direcciones."
+                              : L"No se pudo abrir el navegador. Ábrelo y entra a cmleague.lat para aprobar el código.";
+        });
+    }
 }
 
 void AcNotice(const wchar_t* text) {

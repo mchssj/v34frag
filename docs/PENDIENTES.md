@@ -3,6 +3,15 @@
 Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-11-28** (el anticheat, a quién se le exige, el freno de VPN y los bloqueos de KACR).
 
 
+## Agente 0.6.1: "Abrir la web otra vez" (2026-11-28): desplegado
+
+- **Qué es:** un jugador tocaba **Abrir la web otra vez** y no se abría nada. La 0.6.1 pone el navegador al frente, prueba por el Explorador y, si igual falla, le copia el link. Detalle: [`2026-11-28-anticheat-abrir-la-web`](bitacora/2026-11-28-anticheat-abrir-la-web/GUIA_IMPLEMENTACION.md).
+- **Desplegado:** `.exe` en `anticheat/0.6.1/` y `anticheat/` del R2 (hash `d6739780…544205`, lo subió Daniel) y `ac_config` con el hash y `agent_latest` en 0.6.1. El manual ya estaba en `/help` (API `f4ca86fa9b57`). Los vinculados se actualizan solos; el del reporte lo baja de nuevo.
+- **Falta:**
+  1. Publicar el changelog 2.9.83.
+  2. Sacar el hash de la 0.6.0 de `agent_hashes` cuando nadie la use.
+  3. Que el jugador del reporte confirme que ahora se le abre la web.
+
 ## Frenar las VPN y los proxies (2026-11-28): en `main`, sin desplegar
 
 - **Qué es:** la web compara la IP con listas públicas de VPN, datacenters y relevos (un timer del VPS las baja una vez por día). Primero **marca** las cuentas; después, cuando Daniel lo active en Administración › Usuarios › **VPN**, **frena** crear cuenta, cola, grupo y aceptar. Los relevos (WARP, iCloud) no se frenan salvo que se active. Detalle: [`2026-11-28-bloqueo-vpn`](bitacora/2026-11-28-bloqueo-vpn/DOCUMENTACION.md).

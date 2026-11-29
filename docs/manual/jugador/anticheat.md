@@ -18,7 +18,7 @@ Si lo necesitas, en [Jugar](/play) te avisa y no puedes buscar partida hasta ten
 ## Instalarlo y vincularlo
 
 1. Bájalo desde [Anticheat](/anticheat), en el menú de la izquierda (también en el menú de tu cuenta y arriba en [Jugar](/play), con **Anticheat para Windows**), con **Descargar para Windows**, y ábrelo: se instala solo. La primera vez te pide que aceptes los términos y la política de privacidad. Si Windows dice "Windows protegió tu PC", toca **Más información** y después **Ejecutar de todas formas**.
-2. Toca **Vincular con cmleague.lat**. Se abre la web con un código: confírmalo con tu cuenta.
+2. Toca **Vincular con cmleague.lat**. Se abre la web con un código: confírmalo con tu cuenta. Si no la ves, toca **Abrir la web otra vez**. Si tu PC no puede abrir el navegador, el anticheat te copia el link: pégalo en la barra de direcciones.
 3. Listo. Desde ahí, ábrelo antes de jugar y déjalo abierto hasta terminar. Si dice **Todo listo para jugar**, puedes entrar al servidor.
 
 Tiene que estar abierto **en la misma PC donde juegas**.

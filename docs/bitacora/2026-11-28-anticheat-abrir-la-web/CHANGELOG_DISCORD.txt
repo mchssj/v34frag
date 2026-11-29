@@ -1,0 +1,6 @@
+CMLeague 2.9.83 --  Changelog
+
+CMLeague Anticheat 0.6.1
+
+- Si al tocar "Vincular con cmleague.lat" o "Abrir la web otra vez" no se abría nada, ya está arreglado: la web se abre adelante de todo. Si tu PC igual no puede abrir el navegador, el anticheat te copia el link para que lo pegues.
+- Si ya lo tienes vinculado, se actualiza solo. Si no pudiste vincularlo, bájalo de nuevo desde Anticheat en la web y ábrelo.
