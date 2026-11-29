@@ -1,0 +1,22 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "clips",
+  "description": "La ventana de Clips (página local clips.html): la grabación, su configuración y la galería de la carpeta Videos\\CMLeague Clips. La web no tiene estos comandos ni puede leer los clips (el protocolo clip:// solo responde a esta ventana).",
+  "windows": ["clips"],
+  "permissions": [
+    "allow-clips-state",
+    "allow-clips-settings-set",
+    "allow-clips-install",
+    "allow-clips-list",
+    "allow-clips-rename",
+    "allow-clips-favorite",
+    "allow-clips-delete",
+    "allow-clips-trim",
+    "allow-clips-open-folder",
+    "allow-clips-save-now",
+    "allow-clips-sources",
+    "allow-clips-mic-test",
+    "allow-clips-camera-test",
+    "allow-settings-open"
+  ]
+}

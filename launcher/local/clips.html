@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Clips de CMLeague</title>
+    <!-- Clips: la grabación de los últimos segundos y la galería. Todo queda en esta PC (Videos\CMLeague Clips). -->
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0a0a0a;
+        --card: #171717;
+        --line: #262626;
+        --text: #fafafa;
+        --muted: #a1a1a1;
+        --primary: #ff6900;
+        --danger: #ff6467;
+        --ok: #05df72;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; }
+      main { padding: 20px; display: grid; gap: 16px; }
+      header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+      header img { width: 36px; height: 36px; }
+      h1 { font-size: 18px; margin: 0; }
+      h3 { margin: 0; font-size: 15px; }
+      .grow { flex: 1; }
+      .muted { color: var(--muted); }
+      section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+      section h2 { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0; padding: 12px 16px 4px; }
+      label.row, div.row { display: flex; gap: 12px; align-items: center; padding: 10px 16px; }
+      label.row { cursor: pointer; }
+      .row + .row { border-top: 1px solid var(--line); }
+      .row .txt { flex: 1; display: grid; }
+      .row small { color: var(--muted); }
+      input[type=checkbox] { appearance: none; width: 38px; height: 22px; border-radius: 99px; background: var(--line); position: relative; cursor: pointer; flex: none; transition: background .15s; }
+      input[type=checkbox]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--text); transition: transform .15s; }
+      input[type=checkbox]:checked { background: var(--primary); }
+      input[type=checkbox]:checked::after { transform: translateX(16px); background: #0a0a0a; }
+      :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+      select, input[type=text], input[type=number] { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font: inherit; }
+      button { background: var(--line); color: var(--text); border: 0; border-radius: 8px; padding: 8px 14px; font: inherit; cursor: pointer; }
+      button.primary { background: var(--primary); color: #0a0a0a; font-weight: 600; }
+      button.danger { color: var(--danger); }
+      button:disabled { opacity: .5; cursor: default; }
+      .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; font-size: 13px; }
+      .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+      .chip.rec .dot { background: var(--danger); animation: blink 1.2s infinite; }
+      .chip.wait .dot { background: var(--primary); }
+      @keyframes blink { 50% { opacity: .3; } }
+      #msg { position: sticky; top: 0; z-index: 2; margin: -20px -20px 0; padding: 10px 20px; background: var(--card); border-bottom: 1px solid var(--line); }
+      #msg:empty { display: none; }
+      #msg.err { background: #2a1414; }
+      .tabs { display: flex; gap: 4px; }
+      .tabs button[aria-selected=true] { background: var(--primary); color: #0a0a0a; font-weight: 600; }
+      .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 12px 16px; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; padding: 0 16px 16px; }
+      .clip { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; cursor: pointer; text-align: left; padding: 0; display: grid; }
+      .clip:hover, .clip[aria-current=true] { border-color: var(--primary); }
+      .thumb { aspect-ratio: 16 / 9; background: #111 center / cover no-repeat; position: relative; }
+      .thumb .badge { position: absolute; left: 6px; top: 6px; background: #000c; border-radius: 6px; padding: 1px 6px; font-size: 12px; font-weight: 600; }
+      .thumb .dur { position: absolute; right: 6px; bottom: 6px; background: #000c; border-radius: 6px; padding: 1px 6px; font-size: 12px; }
+      .thumb .star { position: absolute; right: 6px; top: 4px; color: var(--primary); font-size: 16px; }
+      .clip .info { padding: 8px 10px; display: grid; gap: 2px; }
+      .clip .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+      .clip small { color: var(--muted); }
+      .empty { padding: 24px 16px; color: var(--muted); }
+      .player { display: grid; gap: 10px; padding: 16px; }
+      video { width: 100%; max-height: 52vh; background: #000; border-radius: 8px; }
+      .inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+      .inline input[type=text] { flex: 1; min-width: 160px; }
+      input.time { width: 90px; }
+      code { background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: 0 4px; }
+      input[type=range] { accent-color: var(--primary); width: 180px; }
+      output { min-width: 56px; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+      .applist { border-top: 1px solid var(--line); }
+      .applist label.row { padding-left: 32px; }
+      .applist .playing { color: var(--ok); font-size: 12px; }
+      [hidden] { display: none !important; }
+      /* Que nada (los reproductores de la prueba del micrófono) ensanche la página más que la ventana. */
+      main > *, section, .row .txt { min-width: 0; }
+      #mic-test-result { flex-wrap: wrap; }
+      audio { max-width: 100%; }
+      input[type=checkbox]:disabled { opacity: .55; cursor: default; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      <header>
+        <img src="logo.svg" alt="" />
+        <div>
+          <h1>Clips</h1>
+          <div class="muted">Aprieta <b id="key-hint">F8</b> en el juego y se guardan los últimos <b id="secs-hint">30</b> segundos. Todo queda en esta PC.</div>
+        </div>
+        <span class="grow"></span>
+        <span class="chip" id="chip"><span class="dot"></span><span id="chip-text">–</span></span>
+        <label class="chip" style="cursor:pointer">Grabar clips <input type="checkbox" id="enabled" /></label>
+        <button id="save-now" class="primary" title="Lo mismo que la tecla">Guardar clip</button>
+        <button id="folder">Abrir carpeta</button>
+      </header>
+
+      <section id="setup" hidden>
+        <h2>Primera vez</h2>
+        <div class="row">
+          <span class="txt">Para grabar, el launcher usa ffmpeg (unos 140 MB, se baja una sola vez desde descargas.cmleague.lat y se verifica antes de usarlo).<small id="setup-msg"></small></span>
+          <button id="install" class="primary">Bajar y prender</button>
+        </div>
+      </section>
+
+      <nav class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="gallery">Galería</button>
+        <button role="tab" aria-selected="false" data-tab="config">Configuración</button>
+        <span class="grow"></span>
+        <span class="muted" id="disk"></span>
+      </nav>
+
+      <div id="tab-gallery">
+        <section id="player-card" hidden>
+          <div class="player">
+            <video id="video" controls preload="metadata"></video>
+            <div class="inline">
+              <input type="text" id="title" maxlength="80" aria-label="Nombre del clip" />
+              <button id="rename">Renombrar</button>
+              <button id="fav">☆ Favorito</button>
+              <button id="delete" class="danger">Borrar</button>
+            </div>
+            <div class="inline">
+              <span class="muted">Recortar:</span>
+              <button id="mark-start">Inicio aquí</button>
+              <input type="number" class="time" id="t-start" min="0" step="0.1" aria-label="Inicio en segundos" />
+              <span class="muted">a</span>
+              <input type="number" class="time" id="t-end" min="0" step="0.1" aria-label="Fin en segundos" />
+              <button id="mark-end">Fin aquí</button>
+              <button id="trim">Guardar recorte</button>
+              <small class="muted">Se guarda como un clip nuevo; el original queda.</small>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <div class="filters">
+            <select id="f-kind" aria-label="Tipo">
+              <option value="">Todos</option>
+              <option value="fav">Favoritos</option>
+              <option value="manual">Con la tecla</option>
+              <option value="3k">3K</option>
+              <option value="4k">4K</option>
+              <option value="ace">ACE</option>
+              <option value="clutch">Clutch</option>
+            </select>
+            <select id="f-map" aria-label="Mapa"><option value="">Todos los mapas</option></select>
+            <span class="grow"></span>
+            <span class="muted" id="count"></span>
+          </div>
+          <div class="grid" id="grid"></div>
+          <div class="empty" id="empty" hidden>Todavía no hay clips. Prende los clips, abre ClientMod y aprieta la tecla.</div>
+        </section>
+      </div>
+
+      <div id="tab-config" hidden>
+        <section>
+          <h2>Grabación</h2>
+          <div class="row"><span class="txt">Duración del clip<small>Los últimos segundos que se guardan.</small></span>
+            <select data-key="seconds" data-num><option>15</option><option>20</option><option>30</option><option>45</option><option>60</option><option>90</option><option>120</option></select></div>
+          <div class="row"><span class="txt">Calidad<small>"Hasta 1080p" graba tu monitor tal cual si es de 1080p o menos (lo más liviano). Bajar a 720p pasa la imagen por la CPU.</small></span>
+            <select data-key="resolution"><option value="1080">Hasta 1080p</option><option value="720">720p</option><option value="native">Monitor completo</option></select></div>
+          <div class="row"><span class="txt">Cuadros por segundo</span>
+            <select data-key="fps" data-num><option value="60">60</option><option value="30">30</option></select></div>
+          <div class="row"><span class="txt">Monitor<small>El que tiene el juego. 1 es el principal.</small></span>
+            <select data-key="monitor" data-num><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option></select></div>
+          <div class="row"><span class="txt">Tecla para guardar<small>Funciona con el juego abierto, aunque esté en pantalla completa.</small></span>
+            <select data-key="hotkey" id="hotkey"></select></div>
+          <label class="row"><span class="txt">Sonido al guardar<small>Un "bip" corto, para saber que se guardó sin salir del juego.</small></span><input type="checkbox" data-key="sound" /></label>
+        </section>
+
+        <section>
+          <h2>Audio del juego y de las apps</h2>
+          <div class="row"><span class="txt">Juego<small>ClientMod se graba siempre. En Windows 10 anteriores a 2020 se graba todo lo que suena en la PC.</small></span>
+            <span class="inline"><input type="range" min="0" max="200" step="5" data-key="game_volume" data-num aria-label="Volumen del juego" /><output data-for="game_volume"></output></span></div>
+          <div class="row"><span class="txt">Otras apps<small>Elige qué más se graba: Discord, Chrome, Spotify… Aparecen las que están usando el audio ahora; abre la app y toca <b>Actualizar</b> si falta.</small></span>
+            <button id="refresh-sources">Actualizar</button></div>
+          <div id="apps" class="applist"></div>
+          <div class="row"><span class="txt">Volumen de las apps</span>
+            <span class="inline"><input type="range" min="0" max="200" step="5" data-key="apps_volume" data-num aria-label="Volumen de las apps" /><output data-for="apps_volume"></output></span></div>
+        </section>
+
+        <section>
+          <h2>Micrófono</h2>
+          <label class="row"><span class="txt">Grabar el micrófono<small>Tu voz, mezclada con el juego.</small></span><input type="checkbox" data-key="mic" /></label>
+          <div class="row" data-needs="mic"><span class="txt">Micrófono</span><select id="mic-device" aria-label="Micrófono"></select></div>
+          <div class="row" data-needs="mic"><span class="txt">Volumen</span>
+            <span class="inline"><input type="range" min="0" max="200" step="5" data-key="mic_volume" data-num aria-label="Volumen del micrófono" /><output data-for="mic_volume"></output></span></div>
+          <div class="row" data-needs="mic"><span class="txt">Supresión de ruido<small>Saca el ventilador, el teclado y el ruido de fondo. <b>Con IA</b> (RNNoise) es la que mejor deja solo la voz.</small></span>
+            <select data-key="mic_noise" aria-label="Supresión de ruido"><option value="off">Apagada</option><option value="normal">Normal</option><option value="fuerte">Fuerte</option><option value="ia">Con IA</option></select></div>
+          <label class="row" data-needs="mic"><span class="txt">Cortar graves<small>Saca los golpes al escritorio y el zumbido eléctrico.</small></span><input type="checkbox" data-key="mic_highpass" /></label>
+          <label class="row" data-needs="mic"><span class="txt">Puerta de ruido<small>Silencia el micrófono mientras no hablas.</small></span><input type="checkbox" data-key="mic_gate" /></label>
+          <div class="row" data-needs="mic mic_gate"><span class="txt">Umbral de la puerta<small>Más bajo: deja pasar voces más suaves. Más alto: corta más ruido.</small></span>
+            <span class="inline"><input type="range" min="-70" max="-10" step="1" data-key="mic_gate_db" data-num aria-label="Umbral de la puerta" /><output data-for="mic_gate_db" data-unit=" dB"></output></span></div>
+          <label class="row" data-needs="mic"><span class="txt">Compresor<small>Empareja lo que dices bajo con lo que gritas, para que no sature.</small></span><input type="checkbox" data-key="mic_compressor" /></label>
+          <div class="row" data-needs="mic"><span class="txt">Probar micrófono<small id="mic-test-msg">Graba 5 segundos y escuchas cómo queda, sin y con los filtros.</small></span><button id="mic-test">Probar</button></div>
+          <div class="row" id="mic-test-result" hidden>
+            <span class="inline"><span class="muted">Sin filtros</span><audio id="mic-a" controls></audio></span>
+            <span class="inline"><span class="muted">Con filtros</span><audio id="mic-b" controls></audio></span>
+          </div>
+        </section>
+
+        <section>
+          <h2>Cámara</h2>
+          <label class="row"><span class="txt">Cámara en el clip<small>Tu cámara en una esquina del video: webcam, DroidCam, la cámara virtual de OBS… Usa un poco más de CPU (unos 10 % a 1080p60).</small></span><input type="checkbox" data-key="camera" id="camera-on" /></label>
+          <div class="row"><span class="txt">Cámara<small id="camera-msg">Si no aparece la tuya, conéctala (o abre DroidCam) y toca Actualizar arriba.</small></span><select id="camera-device" aria-label="Cámara"></select></div>
+          <div class="row" data-needs="camera"><span class="txt">Posición<small>En CS:S, el HUD ocupa las esquinas de abajo: arriba a la derecha tapa el killfeed.</small></span>
+            <select data-key="camera_position" aria-label="Posición"><option value="abajo-der">Abajo a la derecha</option><option value="abajo-izq">Abajo a la izquierda</option><option value="arriba-der">Arriba a la derecha</option><option value="arriba-izq">Arriba a la izquierda</option></select></div>
+          <div class="row" data-needs="camera"><span class="txt">Tamaño</span>
+            <span class="inline"><input type="range" min="10" max="40" step="1" data-key="camera_size" data-num aria-label="Tamaño de la cámara" /><output data-for="camera_size" data-unit=" %"></output></span></div>
+          <label class="row" data-needs="camera"><span class="txt">Espejar<small>Como te ves en las videollamadas.</small></span><input type="checkbox" data-key="camera_mirror" /></label>
+          <div class="row"><span class="txt">Probar cámara<small>Saca una foto con la cámara elegida.</small></span><button id="camera-test">Probar</button></div>
+          <div class="row" id="camera-test-result" hidden><img id="camera-img" alt="Foto de prueba de la cámara" style="max-width:320px;border-radius:8px" /></div>
+        </section>
+
+        <section>
+          <h2>Clips automáticos</h2>
+          <label class="row"><span class="txt">3K, 4K y ACE<small>Guarda solo cuando haces 3 kills o más seguidas (menos de 20 s entre una y otra).</small></span><input type="checkbox" data-key="auto_multikill" /></label>
+          <label class="row"><span class="txt">Clutch<small>Guarda solo cuando ganas un 1 vs 2 o más en los servidores de CMLeague.</small></span><input type="checkbox" data-key="auto_clutch" /></label>
+          <div class="row"><span class="txt"><small id="auto-info">Los automáticos leen la consola del juego: el launcher agrega <code>-condebug</code> a clientmod.ini (se saca al apagarlos). Se activa la próxima vez que abras ClientMod.</small></span></div>
+        </section>
+
+        <section>
+          <h2>Disco</h2>
+          <div class="row"><span class="txt">Avisar al pasar<small>No se borra nada solo: te avisa y tú eliges qué borrar.</small></span>
+            <span class="inline"><input type="number" data-key="disk_warn_gb" data-num min="1" max="2000" style="width:90px" /> GB</span></div>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      ;(() => {
+      // En un bloque propio, como ajustes.html: Tauri ya define window.ipc.
+      const tauri = window.__TAURI_INTERNALS__
+      const $ = (id) => document.getElementById(id)
+      const LENTO = { clips_install: 900000, clips_trim: 120000, clips_mic_test: 30000, clips_sources: 30000, clips_camera_test: 30000 }
+      const invoke = (cmd, args) =>
+        Promise.race([
+          tauri.invoke(cmd, args),
+          new Promise((_, no) => setTimeout(() => no(new Error(`El launcher no respondió a ${cmd}.`)), LENTO[cmd] || 8000)),
+        ])
+      const errText = (e) => (typeof e === "string" ? e : (e && e.message) || String(e))
+      let msgTimer
+      const say = (text, err = false) => {
+        const m = $("msg")
+        m.textContent = text
+        m.className = err ? "msg err" : "msg"
+        clearTimeout(msgTimer)
+        if (!err && text) msgTimer = setTimeout(() => (m.textContent = ""), 4000)
+      }
+      window.addEventListener("unhandledrejection", (e) => say(`Error: ${errText(e.reason)}`, true))
+
+      // Windows sirve los protocolos propios como http://<nombre>.localhost.
+      const clipUrl = (file) => `http://clip.localhost/${encodeURIComponent(file)}`
+      const thumbUrl = (file) => `http://clip.localhost/miniatura/${encodeURIComponent(file)}`
+      const KIND = { manual: "", "3k": "3K", "4k": "4K", ace: "ACE", clutch: "CLUTCH" }
+      const fmtDur = (s) => (s == null ? "" : `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`)
+      const fmtSize = (b) => (b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : `${Math.round(b / 1e6)} MB`)
+      const fmtDate = (t) => new Date(t * 1000).toLocaleString("es", { dateStyle: "short", timeStyle: "short" })
+
+      const keys = ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "Insert", "Home", "PageUp", "PageDown", "End", "Pause", "ScrollLock"]
+      $("hotkey").innerHTML = keys.map((k) => `<option>${k}</option>`).join("")
+
+      let state = null
+      let clips = []
+      let current = null
+      let lastSaved = null
+
+      // --- Estado y configuración ---
+      function renderState(s) {
+        state = s
+        const cfg = s.settings
+        $("enabled").checked = cfg.enabled
+        $("key-hint").textContent = cfg.hotkey
+        $("secs-hint").textContent = cfg.seconds
+        for (const el of document.querySelectorAll("[data-key]")) {
+          if (document.activeElement === el) continue
+          const v = cfg[el.dataset.key]
+          if (el.type === "checkbox") el.checked = !!v
+          else el.value = String(v)
+        }
+        updateOutputs()
+        for (const row of document.querySelectorAll("[data-needs]")) row.hidden = !row.dataset.needs.split(" ").every((k) => cfg[k])
+        if (document.activeElement !== $("mic-device")) $("mic-device").value = cfg.mic_device || ""
+        if (document.activeElement !== $("camera-device")) $("camera-device").value = cfg.camera_device || ""
+        if (s.notice && $("msg").textContent !== s.notice && !s.error) say(s.notice, true)
+        if (sources) renderApps()
+        const chip = $("chip")
+        let text, cls
+        if (s.download) [text, cls] = [s.download, "wait"]
+        else if (!cfg.enabled) [text, cls] = ["Apagado", ""]
+        else if (!s.ffmpeg_ready) [text, cls] = ["Falta ffmpeg", "wait"]
+        else if (s.recording) [text, cls] = [s.saving ? "Guardando…" : "Grabando", "rec"]
+        else if (s.game_open) [text, cls] = ["Arrancando…", "wait"]
+        else [text, cls] = ["Esperando a ClientMod", "wait"]
+        $("chip-text").textContent = text
+        chip.className = `chip ${cls}`
+        $("save-now").disabled = !s.recording || s.saving
+        $("setup").hidden = s.ffmpeg_ready && !s.download
+        $("install").disabled = !!s.download
+        $("setup-msg").textContent = s.download || ""
+        $("disk").textContent = `${fmtSize(s.disk_bytes)} en clips` + (s.disk_over ? ` · pasaste los ${cfg.disk_warn_gb} GB` : "")
+        $("disk").style.color = s.disk_over ? "var(--danger)" : ""
+        if (s.error && $("msg").textContent !== s.error) say(s.error, true)
+        const auto = cfg.auto_multikill || cfg.auto_clutch
+        let info = "Los automáticos leen la consola del juego: el launcher agrega -condebug a clientmod.ini (se saca al apagarlos)."
+        if (auto) {
+          info += s.player_name ? ` Tu nombre en el juego: "${s.player_name}".` : " No encontré tu nombre en config.cfg de ClientMod."
+          info += s.console_log ? " La consola ya se está guardando." : " Se activa la próxima vez que abras ClientMod."
+        }
+        $("auto-info").textContent = info
+        if (s.last_saved && s.last_saved !== lastSaved) {
+          if (lastSaved !== null) say("Clip guardado.")
+          lastSaved = s.last_saved
+          loadList()
+        }
+      }
+
+      async function refresh() {
+        try {
+          renderState(await invoke("clips_state"))
+        } catch (e) {
+          say(errText(e), true)
+        }
+      }
+
+      async function saveSettings(patch) {
+        const next = { ...state.settings, ...patch }
+        try {
+          const s = await invoke("clips_settings_set", { settings: next })
+          state.settings = s
+          say("Guardado.")
+        } catch (e) {
+          say(errText(e), true)
+        }
+        refresh()
+      }
+
+      // --- Audio, micrófono y cámara ---
+      function updateOutputs() {
+        for (const o of document.querySelectorAll("output[data-for]")) {
+          const el = document.querySelector(`[data-key=${o.dataset.for}]`)
+          o.textContent = `${el.value}${o.dataset.unit ?? " %"}`
+        }
+      }
+      for (const el of document.querySelectorAll("input[type=range]")) el.addEventListener("input", updateOutputs)
+
+      let sources = null
+      function renderApps() {
+        const box = $("apps")
+        box.textContent = ""
+        const cfg = state.settings
+        const row = (exe, checked, note, disabled) => {
+          const l = document.createElement("label")
+          l.className = "row"
+          const t = document.createElement("span")
+          t.className = "txt"
+          t.textContent = exe
+          if (note) {
+            const sm = document.createElement("small")
+            sm.textContent = note
+            if (note === "sonando ahora") sm.className = "playing"
+            t.append(sm)
+          }
+          const c = document.createElement("input")
+          c.type = "checkbox"
+          c.checked = checked
+          c.disabled = disabled
+          c.addEventListener("change", () => {
+            const others = cfg.apps.filter((a) => a.toLowerCase() !== exe.toLowerCase())
+            saveSettings({ apps: c.checked ? [...others, exe] : others })
+          })
+          l.append(t, c)
+          box.append(l)
+        }
+        if (sources.game_exe) row(sources.game_exe, true, "El juego: se graba siempre", true)
+        else row("CMLauncher.exe", true, "El juego (ClientMod): se graba siempre", true)
+        const seen = new Set()
+        for (const a of sources.apps) {
+          seen.add(a.exe.toLowerCase())
+          row(a.exe, cfg.apps.some((x) => x.toLowerCase() === a.exe.toLowerCase()), a.playing ? "sonando ahora" : "", false)
+        }
+        // Las elegidas que ahora no están abiertas también se ven, para poder sacarlas.
+        for (const exe of cfg.apps) if (!seen.has(exe.toLowerCase())) row(exe, true, "No está abierta ahora", false)
+      }
+
+      async function loadSources() {
+        try {
+          sources = await invoke("clips_sources")
+        } catch (e) {
+          return say(errText(e), true)
+        }
+        const mic = $("mic-device")
+        mic.textContent = ""
+        mic.append(new Option("El predeterminado de Windows", ""))
+        for (const m of sources.mics) mic.append(new Option(m.name, m.id))
+        const cfg = state.settings
+        if (cfg.mic_device && !sources.mics.some((m) => m.id === cfg.mic_device)) mic.append(new Option("El elegido (no está conectado)", cfg.mic_device))
+        mic.value = cfg.mic_device || ""
+        const cam = $("camera-device")
+        cam.textContent = ""
+        cam.append(new Option(sources.cameras.length ? "Elige una cámara" : "No hay cámaras conectadas", ""))
+        for (const [name, alt] of sources.cameras) cam.append(new Option(name, alt))
+        if (cfg.camera_device && !sources.cameras.some(([, alt]) => alt === cfg.camera_device))
+          cam.append(new Option(`${cfg.camera_name || "La elegida"} (no está conectada)`, cfg.camera_device))
+        cam.value = cfg.camera_device || ""
+        renderApps()
+      }
+      $("refresh-sources").addEventListener("click", loadSources)
+      $("mic-device").addEventListener("change", () => saveSettings({ mic_device: $("mic-device").value || null }))
+      $("camera-device").addEventListener("change", () => {
+        const d = $("camera-device").value || null
+        saveSettings(d ? { camera_device: d } : { camera_device: null, camera: false })
+      })
+      $("camera-on").addEventListener("click", (e) => {
+        if (!state.settings.camera_device) {
+          e.preventDefault()
+          say("Primero elige una cámara.", true)
+        }
+      })
+
+      $("mic-test").addEventListener("click", async () => {
+        const b = $("mic-test")
+        b.disabled = true
+        $("mic-test-msg").textContent = "Habla: grabando 5 segundos…"
+        try {
+          await invoke("clips_mic_test", { settings: state.settings })
+          const t = Date.now()
+          $("mic-a").src = `http://clip.localhost/prueba/original.wav?t=${t}`
+          $("mic-b").src = `http://clip.localhost/prueba/filtrada.wav?t=${t}`
+          $("mic-test-result").hidden = false
+          $("mic-test-msg").textContent = "Listo. Escucha las dos y cambia los filtros si hace falta (después prueba de nuevo)."
+        } catch (e) {
+          $("mic-test-msg").textContent = errText(e)
+        } finally {
+          b.disabled = false
+        }
+      })
+
+      $("camera-test").addEventListener("click", async () => {
+        const d = $("camera-device").value
+        if (!d) return say("Primero elige una cámara.", true)
+        const b = $("camera-test")
+        b.disabled = true
+        try {
+          await invoke("clips_camera_test", { device: d, mirror: state.settings.camera_mirror })
+          $("camera-img").src = `http://clip.localhost/prueba/camara.jpg?t=${Date.now()}`
+          $("camera-test-result").hidden = false
+        } catch (e) {
+          say(errText(e), true)
+        } finally {
+          b.disabled = false
+        }
+      })
+
+      for (const el of document.querySelectorAll("[data-key]")) {
+        el.addEventListener("change", () => {
+          const v = el.type === "checkbox" ? el.checked : el.dataset.num !== undefined ? Number(el.value) : el.value
+          saveSettings({ [el.dataset.key]: v })
+        })
+      }
+
+      $("enabled").addEventListener("change", async () => {
+        const on = $("enabled").checked
+        await saveSettings({ enabled: on })
+        if (on && !state.ffmpeg_ready) install()
+      })
+
+      async function install() {
+        $("install").disabled = true
+        try {
+          const p = invoke("clips_install")
+          const poll = setInterval(refresh, 700)
+          await p.finally(() => clearInterval(poll))
+          say("ffmpeg listo. Abre ClientMod y empieza a grabar.")
+        } catch (e) {
+          say(errText(e), true)
+        }
+        refresh()
+      }
+      $("install").addEventListener("click", async () => {
+        if (!state.settings.enabled) await saveSettings({ enabled: true })
+        install()
+      })
+
+      $("save-now").addEventListener("click", async () => {
+        try {
+          await invoke("clips_save_now")
+          say("Guardando el clip…")
+        } catch (e) {
+          say(errText(e), true)
+        }
+      })
+      $("folder").addEventListener("click", () => invoke("clips_open_folder").catch((e) => say(errText(e), true)))
+
+      for (const b of document.querySelectorAll("[data-tab]")) {
+        b.addEventListener("click", () => {
+          for (const x of document.querySelectorAll("[data-tab]")) x.setAttribute("aria-selected", String(x === b))
+          $("tab-gallery").hidden = b.dataset.tab !== "gallery"
+          $("tab-config").hidden = b.dataset.tab !== "config"
+        })
+      }
+
+      // --- Galería ---
+      async function loadList() {
+        try {
+          clips = await invoke("clips_list")
+        } catch (e) {
+          say(errText(e), true)
+          return
+        }
+        const maps = [...new Set(clips.map((c) => c.map).filter(Boolean))].sort()
+        const sel = $("f-map")
+        const keep = sel.value
+        sel.innerHTML = `<option value="">Todos los mapas</option>`
+        for (const m of maps) sel.append(new Option(m, m))
+        sel.value = maps.includes(keep) ? keep : ""
+        renderGrid()
+        if (current && !clips.some((c) => c.file === current.file)) closePlayer()
+        else if (current) current = clips.find((c) => c.file === current.file)
+      }
+
+      function renderGrid() {
+        const kind = $("f-kind").value
+        const map = $("f-map").value
+        const list = clips.filter((c) => (kind === "fav" ? c.favorite : !kind || c.kind === kind) && (!map || c.map === map))
+        const grid = $("grid")
+        grid.textContent = ""
+        for (const c of list) {
+          const b = document.createElement("button")
+          b.className = "clip"
+          if (current && current.file === c.file) b.setAttribute("aria-current", "true")
+          const th = document.createElement("div")
+          th.className = "thumb"
+          if (c.thumb) th.style.backgroundImage = `url("${thumbUrl(c.file)}")`
+          const label = KIND[c.kind]
+          if (label) th.insertAdjacentHTML("beforeend", `<span class="badge"></span>`), (th.lastChild.textContent = label)
+          if (c.favorite) th.insertAdjacentHTML("beforeend", `<span class="star" aria-label="Favorito">★</span>`)
+          if (c.duration) th.insertAdjacentHTML("beforeend", `<span class="dur"></span>`), (th.lastChild.textContent = fmtDur(c.duration))
+          const info = document.createElement("div")
+          info.className = "info"
+          const t = document.createElement("span")
+          t.className = "t"
+          t.textContent = c.title
+          const sm = document.createElement("small")
+          sm.textContent = [fmtDate(c.created), c.map, fmtSize(c.size)].filter(Boolean).join(" · ")
+          info.append(t, sm)
+          b.append(th, info)
+          b.addEventListener("click", () => openPlayer(c))
+          grid.append(b)
+        }
+        $("empty").hidden = list.length > 0
+        $("empty").textContent = clips.length ? "Ningún clip con esos filtros." : "Todavía no hay clips. Prende los clips, abre ClientMod y aprieta la tecla."
+        $("count").textContent = `${list.length} de ${clips.length}`
+      }
+      $("f-kind").addEventListener("change", renderGrid)
+      $("f-map").addEventListener("change", renderGrid)
+
+      function openPlayer(c) {
+        current = c
+        $("player-card").hidden = false
+        const v = $("video")
+        v.src = clipUrl(c.file)
+        $("title").value = c.title
+        $("fav").textContent = c.favorite ? "★ Favorito" : "☆ Favorito"
+        $("t-start").value = "0"
+        $("t-end").value = c.duration ? c.duration.toFixed(1) : ""
+        v.onloadedmetadata = () => {
+          if (!$("t-end").value || Number($("t-end").value) > v.duration) $("t-end").value = v.duration.toFixed(1)
+        }
+        renderGrid()
+        $("player-card").scrollIntoView({ behavior: "smooth", block: "start" })
+      }
+
+      function closePlayer() {
+        current = null
+        const v = $("video")
+        v.pause()
+        v.removeAttribute("src")
+        v.load()
+        $("player-card").hidden = true
+      }
+
+      $("rename").addEventListener("click", async () => {
+        if (!current) return
+        try {
+          await invoke("clips_rename", { file: current.file, title: $("title").value })
+          say("Nombre guardado.")
+          loadList()
+        } catch (e) {
+          say(errText(e), true)
+        }
+      })
+      $("title").addEventListener("keydown", (e) => e.key === "Enter" && $("rename").click())
+      $("fav").addEventListener("click", async () => {
+        if (!current) return
+        try {
+          await invoke("clips_favorite", { file: current.file, on: !current.favorite })
+          current.favorite = !current.favorite
+          $("fav").textContent = current.favorite ? "★ Favorito" : "☆ Favorito"
+          loadList()
+        } catch (e) {
+          say(errText(e), true)
+        }
+      })
+      $("delete").addEventListener("click", async () => {
+        if (!current) return
+        if (!confirm(`¿Borrar "${current.title}"? Va a la Papelera de reciclaje: desde ahí lo puedes recuperar.`)) return
+        const file = current.file
+        closePlayer()
+        try {
+          await invoke("clips_delete", { file })
+          say("Clip en la Papelera.")
+        } catch (e) {
+          say(errText(e), true)
+        }
+        loadList()
+        refresh()
+      })
+      $("mark-start").addEventListener("click", () => ($("t-start").value = $("video").currentTime.toFixed(1)))
+      $("mark-end").addEventListener("click", () => ($("t-end").value = $("video").currentTime.toFixed(1)))
+      $("trim").addEventListener("click", async () => {
+        if (!current) return
+        const start = Number($("t-start").value)
+        const end = Number($("t-end").value)
+        if (!(end > start + 0.5)) return say("El fin tiene que estar al menos medio segundo después del inicio.", true)
+        $("trim").disabled = true
+        try {
+          const name = await invoke("clips_trim", { file: current.file, start, end })
+          say("Recorte guardado.")
+          await loadList()
+          const c = clips.find((x) => x.file === name)
+          if (c) openPlayer(c)
+        } catch (e) {
+          say(errText(e), true)
+        } finally {
+          $("trim").disabled = false
+        }
+      })
+
+      refresh().then(() => (loadList(), loadSources()))
+      setInterval(() => document.visibilityState === "visible" && refresh(), 2000)
+      })()
+    </script>
+  </body>
+</html>

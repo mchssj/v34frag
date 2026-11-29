@@ -3,6 +3,7 @@
 //! Discord, actualizaciones y una Configuración propia que no toca la web.
 //! La web llama a sus comandos solo desde https://cmleague.lat (capabilities/web.json).
 
+mod clips;
 mod demos;
 mod game;
 mod settings;
@@ -199,6 +200,9 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_autostart::Builder::new().args([AUTOSTART_ARG]).build())
         .manage(Shared::default())
+        .manage(clips::Clips::default())
+        // Los videos y miniaturas de la galería, solo para la ventana de Clips (src/clips/mod.rs, `protocol`).
+        .register_uri_scheme_protocol("clip", |ctx, req| clips::protocol(ctx.app_handle(), ctx.webview_label(), &req))
         .setup(|app| {
             let prefs = settings::load(app.handle());
             let at_boot = std::env::args().any(|a| a == AUTOSTART_ARG);
@@ -299,6 +303,7 @@ pub fn run() {
                             }
                         });
                     }
+                    "clips" => clips::open_window_later(app),
                     "quit" => app.exit(0),
                     _ => {}
                 })
@@ -370,6 +375,7 @@ pub fn run() {
             }
             status::start_discord(handle);
             status::start_game_watch(handle);
+            clips::start(handle);
             // Primer estado para Discord ("En el launcher"), sin esperar a la web.
             status::refresh(handle);
             updater::start(handle);
@@ -401,9 +407,29 @@ pub fn run() {
             updater::app_version,
             window_theme,
             settings_open,
+            clips::clips_state,
+            clips::clips_settings_set,
+            clips::clips_install,
+            clips::clips_list,
+            clips::clips_rename,
+            clips::clips_favorite,
+            clips::clips_delete,
+            clips::clips_trim,
+            clips::clips_open_folder,
+            clips::clips_save_now,
+            clips::clips_sources,
+            clips::clips_mic_test,
+            clips::clips_camera_test,
         ])
-        .run(tauri::generate_context!())
-        .expect("no se pudo iniciar el launcher");
+        .build(tauri::generate_context!())
+        .expect("no se pudo iniciar el launcher")
+        .run(|app, event| {
+            // Al salir, la grabación de los clips se corta bien (si el launcher se cae, lo hace Windows: ver
+            // `kill_with_launcher`).
+            if let tauri::RunEvent::Exit = event {
+                clips::shutdown(app);
+            }
+        });
 }
 
 #[cfg(test)]

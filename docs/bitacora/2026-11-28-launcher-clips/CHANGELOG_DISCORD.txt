@@ -1,0 +1,17 @@
+CMLeague 2.9.83 --  Changelog
+
+CLIPS EN EL LAUNCHER
+
+Ahora el launcher graba tus jugadas, como Medal o ShadowPlay. Todo queda en tu PC.
+
+- Prende Grabar clips desde el ícono de la bandeja › Clips. La primera vez baja el programa que graba.
+- Con ClientMod abierto, aprieta F8 y se guardan los últimos 30 segundos, con el audio del juego. Suena un bip para que sepas que se guardó.
+- Si quieres, se guardan solos tus 3K, 4K, ACE y los clutch que ganes en nuestros servidores.
+- En la galería ves tus clips, los recortas, les cambias el nombre, marcas favoritos y filtras por mapa o por tipo.
+- Puedes elegir la duración, la calidad y la tecla.
+- El audio del juego se graba siempre, y puedes sumar otras apps: tu llamada de Discord, la música, el navegador.
+- Tu micrófono, con supresión de ruido (también con IA), puerta de ruido, compresor y volumen. Con Probar micrófono te escuchas sin y con los filtros antes de jugar.
+- Tu cámara en una esquina del clip: webcam, DroidCam, la cámara virtual de OBS. Eliges la esquina, el tamaño y si va espejada.
+- No toca el juego y casi no baja los FPS: graba con tu placa de video.
+
+Tus clips quedan en Videos › CMLeague Clips. Cuando ocupan más de 10 GB te avisamos, pero no borramos nada.

@@ -236,8 +236,8 @@ const SECTIONS: LegalSection[] = [
             frenar ataques), para detectar evasión de baneos y cuentas
             duplicadas, para aplicar los baneos (al conectarte, el servidor
             consulta con la web si tu SteamID o tu IP están baneados) y para
-            decidir si tu cuenta tiene que usar CMLeague Anticheat (si
-            comparte IP con una cuenta baneada).
+            decidir si tu cuenta tiene que usar CMLeague Anticheat (si comparte
+            IP con una cuenta baneada).
           </li>
           <li>
             <strong>La IP con la que usas la web</strong>, al iniciar sesión, al
@@ -633,7 +633,22 @@ const SECTIONS: LegalSection[] = [
           igual que el resto de tu actividad. Para saber si hay una versión
           nueva, consulta nuestro almacenamiento de Cloudflare (
           <code>descargas.cmleague.lat</code>). No lee tus otros programas ni
-          archivos, y no toca el juego mientras juegas.
+          archivos (salvo los del juego que usan los clips, abajo), y no toca el
+          juego mientras juegas.
+        </p>
+        <p>
+          <strong>Clips del launcher</strong> <Wip />. Si prendes{" "}
+          <strong>Grabar clips</strong>, mientras ClientMod está abierto el
+          launcher graba en tu PC los últimos segundos de tu monitor y el audio
+          del juego. Solo si los eliges, también el audio de otras apps (por
+          ejemplo Discord o tu navegador), tu micrófono y tu cámara. Los guarda
+          en <code>{"Videos\\CMLeague Clips"}</code> cuando aprietas la tecla.
+          Para los clips automáticos lee la consola que escribe el juego (
+          <code>console.log</code>, con <code>-condebug</code>, que agrega a{" "}
+          <code>clientmod.ini</code> mientras estén prendidos) y tu nombre de{" "}
+          <code>config.cfg</code>. Todo queda en tu PC: no se sube nada a
+          CMLeague. La primera vez baja ffmpeg (el programa que graba) de{" "}
+          <code>descargas.cmleague.lat</code>.
         </p>
       </>
     ),

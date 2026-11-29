@@ -2,6 +2,17 @@
 
 Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-11-28** (el anticheat y a quién se le exige).
 
+## Clips en el launcher y el error al encontrar partida (2026-11-28): sin compilar ni commit
+
+- **Qué es:** el launcher graba clips como Medal (F8, 3K/4K/ACE y clutch opcionales, galería, solo en la PC), y se arregló el "Algo salió mal" de la web al aceptar una partida en el launcher con la ventana sin foco. Detalle: [`2026-11-28-launcher-clips`](bitacora/2026-11-28-launcher-clips/GUIA_IMPLEMENTACION.md) y [`2026-11-28-launcher-error-partida-encontrada`](bitacora/2026-11-28-launcher-error-partida-encontrada/GUIA_IMPLEMENTACION.md).
+- **Dónde:** worktree `C:\Users\Agus\Documents\v34frag-clips`, rama `feat/launcher-clips` desde `origin/main` (`8f220040`), **sin commit** (pedido de Agus).
+- **Falta:**
+  1. Commit del arreglo de la web en `main` y `feat/frontend-fase-1`, y `desplegar.sh web`.
+  2. Compilar el launcher con los clips (`cargo test` y `pnpm build`): en esta PC no hay Rust. `wasapi` 0.27 es una dependencia nueva.
+  3. Subir el ffmpeg a R2 (`launcher/ffmpeg/ffmpeg-N-129349-lgpl.exe`, el hash está en `clips/media.rs`).
+  4. Probar con ClientMod: F8, audio del juego, `-condebug` y los automáticos, pantalla completa.
+  5. Publicar el launcher 0.2.0 y, al publicarlo, mostrar `jugador/grabar-clips.md`, sumar **Clips** a `jugador/launcher.md` y sacar "En preparación" de **Clips del launcher** en `/privacidad` y `/terminos`.
+
 
 ## A quién se le exige el anticheat (2026-11-28): desplegado
 

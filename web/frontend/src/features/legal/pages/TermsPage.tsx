@@ -167,25 +167,27 @@ const SECTIONS: LegalSection[] = [
         <ul>
           <li>
             Antes de usarla te pide que aceptes estos términos y la{" "}
-            <Link to="/privacidad">política de privacidad</Link>, que detalla qué
-            datos junta. La vinculas con tu cuenta de cmleague.lat con un código
-            que confirmas en la web.
+            <Link to="/privacidad">política de privacidad</Link>, que detalla
+            qué datos junta. La vinculas con tu cuenta de cmleague.lat con un
+            código que confirmas en la web.
           </li>
           <li>
-            <strong>Solo junta evidencia mientras tienes una sesión abierta</strong>,
-            es decir, mientras juegas en un servidor de la liga que la exige. Lo
-            que junta está en la{" "}
+            <strong>
+              Solo junta evidencia mientras tienes una sesión abierta
+            </strong>
+            , es decir, mientras juegas en un servidor de la liga que la exige.
+            Lo que junta está en la{" "}
             <Link to="/privacidad" hash="anticheat">
               política de privacidad
             </Link>
-            . Las capturas son de toda la pantalla donde está el juego y se toman
-            sin aviso, también cuando las pide el staff.
+            . Las capturas son de toda la pantalla donde está el juego y se
+            toman sin aviso, también cuando las pide el staff.
           </li>
           <li>
-            Cada servidor de la liga decide si la exige. Si la exige, es desde que
-            entras, también en el calentamiento. Si no la tienes abierta y vinculada en
-            la misma PC del juego, el servidor te avisa y te expulsa a los 20
-            segundos. Expulsarte no es una sanción.
+            Cada servidor de la liga decide si la exige. Si la exige, es desde
+            que entras, también en el calentamiento. Si no la tienes abierta y
+            vinculada en la misma PC del juego, el servidor te avisa y te
+            expulsa a los 20 segundos. Expulsarte no es una sanción.
           </li>
           <li>
             La liga puede exigirla a todos o solo a algunas cuentas: las que
@@ -201,8 +203,8 @@ const SECTIONS: LegalSection[] = [
           </li>
           <li>
             La evidencia se guarda en un almacenamiento privado y solo la ve el
-            staff. Las capturas se borran a los 7 días y el resto a los 30, salvo
-            que forme parte de una sanción en curso.
+            staff. Las capturas se borran a los 7 días y el resto a los 30,
+            salvo que forme parte de una sanción en curso.
           </li>
           <li>
             El sistema no decide ni sanciona solo: el staff revisa los hechos y
@@ -728,6 +730,12 @@ const SECTIONS: LegalSection[] = [
           administrador porque ClientMod los pide: Windows te lo pregunta cada
           vez. No es un anticheat. Lo usas bajo tu responsabilidad, y puedes
           desinstalarlo cuando quieras.
+        </p>
+        <p>
+          <strong>Clips del launcher</strong> <Wip />. Los clips se graban y
+          quedan en tu PC. Si compartes uno, eres responsable de lo que muestra,
+          incluidas las voces de otras personas que se oigan en el audio del
+          juego o de las apps que grabas (por ejemplo, una llamada de Discord).
         </p>
       </>
     ),

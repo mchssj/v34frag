@@ -1,0 +1,1340 @@
+//! Clips (como Medal o ShadowPlay): con los clips prendidos y ClientMod abierto, el launcher graba los últimos
+//! segundos de la pantalla en un anillo, y **F8** (o un 3K, 4K, ace o clutch, si el jugador lo prende) los guarda como
+//! un .mp4 en `Videos\CMLeague Clips`. Todo queda en la PC: no se sube nada.
+//!
+//! No toca el juego: la imagen sale de la duplicación de pantalla de Windows, el audio del servicio de audio y los
+//! eventos de la consola que escribe el juego (`-condebug`). No abre el proceso del juego ni pone ventanas encima, que
+//! es lo que miran el anticheat de CMLeague y el de ClientMod.
+//!
+//! Plan y decisiones: `docs/bitacora/2026-11-28-launcher-clips/PLAN.md`.
+
+pub mod audio;
+pub mod console;
+pub mod library;
+pub mod media;
+
+use std::io::{Read, Seek, SeekFrom};
+use std::path::{Path, PathBuf};
+use std::process::{Child, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+use serde::{Deserialize, Serialize};
+use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
+
+/// La configuración de los clips (en la PC, `clips-ajustes.json`). Solo la cambia la ventana de Clips.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(default)]
+pub struct ClipSettings {
+    /// Grabar mientras ClientMod está abierto. Apagado de fábrica: al prenderlo se baja ffmpeg.
+    pub enabled: bool,
+    /// Segundos de cada clip (10 a 120).
+    pub seconds: u32,
+    /// `1080` (de fábrica: el monitor, hasta 1080p), `720` o `native` (el monitor tal cual).
+    pub resolution: String,
+    /// 60 o 30.
+    pub fps: u32,
+    /// El audio del juego. Se graba siempre que haya audio (ver `has_audio`); esto solo queda por compatibilidad con
+    /// la configuración de antes.
+    pub game_audio: bool,
+    /// Volumen del juego, en % (0 a 200).
+    pub game_volume: u32,
+    /// Otras apps que se graban además del juego (`.exe`: `Discord.exe`, `chrome.exe`…).
+    pub apps: Vec<String>,
+    /// Volumen de esas apps, en %.
+    pub apps_volume: u32,
+    /// El micrófono.
+    pub mic: bool,
+    /// Qué micrófono (id de Windows); sin él, el predeterminado.
+    pub mic_device: Option<String>,
+    /// Volumen del micrófono, en %.
+    pub mic_volume: u32,
+    /// Supresión de ruido: `off`, `normal`, `fuerte` o `ia` (RNNoise).
+    pub mic_noise: String,
+    /// Cortar los graves (golpes al escritorio, zumbido).
+    pub mic_highpass: bool,
+    /// Puerta de ruido y su umbral en dB (de -70 a -10).
+    pub mic_gate: bool,
+    pub mic_gate_db: i32,
+    /// Compresor (empareja lo que se dice bajo con lo que se grita).
+    pub mic_compressor: bool,
+    /// La cámara encima del juego.
+    pub camera: bool,
+    /// Qué cámara (nombre alternativo de DirectShow) y su nombre para mostrar.
+    pub camera_device: Option<String>,
+    pub camera_name: Option<String>,
+    /// `abajo-der`, `abajo-izq`, `arriba-der` o `arriba-izq`.
+    pub camera_position: String,
+    /// Ancho, en % del video (10 a 40).
+    pub camera_size: u32,
+    /// Espejada.
+    pub camera_mirror: bool,
+    /// Tecla para guardar un clip (`F8` de fábrica).
+    pub hotkey: String,
+    /// Guardar solo los 3K, 4K y ace (lee la consola del juego).
+    pub auto_multikill: bool,
+    /// Guardar solo los clutch de 1 vs 2 o más (el anuncio de los servidores de CMLeague).
+    pub auto_clutch: bool,
+    /// Un sonido corto al guardar.
+    pub sound: bool,
+    /// Avisar cuando la carpeta pasa estos GB (no borra nada).
+    pub disk_warn_gb: u32,
+    /// Monitor que se graba (0 = el principal).
+    pub monitor: u32,
+    /// Si el launcher agregó `-condebug` a clientmod.ini (para sacarlo solo si lo puso él).
+    pub condebug_added: bool,
+}
+
+impl Default for ClipSettings {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            seconds: 30,
+            resolution: "1080".into(),
+            fps: 60,
+            game_audio: true,
+            game_volume: 100,
+            apps: Vec::new(),
+            apps_volume: 100,
+            mic: false,
+            mic_device: None,
+            mic_volume: 100,
+            mic_noise: "normal".into(),
+            mic_highpass: true,
+            mic_gate: true,
+            mic_gate_db: -40,
+            mic_compressor: true,
+            camera: false,
+            camera_device: None,
+            camera_name: None,
+            camera_position: "abajo-der".into(),
+            camera_size: 20,
+            camera_mirror: true,
+            hotkey: "F8".into(),
+            auto_multikill: false,
+            auto_clutch: false,
+            sound: true,
+            disk_warn_gb: 10,
+            monitor: 0,
+            condebug_added: false,
+        }
+    }
+}
+
+impl ClipSettings {
+    /// Lo que no tenga sentido vuelve a un valor válido.
+    fn normalized(mut self) -> Self {
+        self.seconds = self.seconds.clamp(10, 120);
+        if !matches!(self.resolution.as_str(), "1080" | "720" | "native") {
+            self.resolution = "1080".into();
+        }
+        if self.fps != 30 {
+            self.fps = 60;
+        }
+        if hotkey_code(&self.hotkey).is_none() {
+            self.hotkey = "F8".into();
+        }
+        self.disk_warn_gb = self.disk_warn_gb.clamp(1, 2000);
+        self.monitor = self.monitor.min(7);
+        self.game_volume = self.game_volume.min(200);
+        self.apps_volume = self.apps_volume.min(200);
+        self.mic_volume = self.mic_volume.min(200);
+        // Solo nombres de .exe: sin carpetas, sin repetir, hasta 20.
+        let mut apps: Vec<String> = Vec::new();
+        for a in self.apps.iter().map(|a| a.trim()) {
+            let ok = a.len() <= 80
+                && a.to_ascii_lowercase().ends_with(".exe")
+                && !a.contains(['/', '\\', ':'])
+                && a.chars().all(|c| !c.is_control());
+            if ok && !apps.iter().any(|x| x.eq_ignore_ascii_case(a)) && apps.len() < 20 {
+                apps.push(a.to_string());
+            }
+        }
+        self.apps = apps;
+        self.mic_device = self.mic_device.filter(|d| !d.is_empty() && d.len() <= 300);
+        if !matches!(self.mic_noise.as_str(), "off" | "normal" | "fuerte" | "ia") {
+            self.mic_noise = "normal".into();
+        }
+        self.mic_gate_db = self.mic_gate_db.clamp(-70, -10);
+        // La cámara se elige de la lista de Windows: lo que llegue con caracteres que ffmpeg leería como otra
+        // opción (`:` separa video y audio en DirectShow) no se usa.
+        self.camera_device = self.camera_device.filter(|d| !d.is_empty() && d.len() <= 400 && !d.contains(':') && !d.contains('"'));
+        if self.camera_device.is_none() {
+            self.camera = false;
+        }
+        if !matches!(self.camera_position.as_str(), "abajo-der" | "abajo-izq" | "arriba-der" | "arriba-izq") {
+            self.camera_position = "abajo-der".into();
+        }
+        self.camera_size = self.camera_size.clamp(10, 40);
+        self
+    }
+
+    /// Siempre se graba el audio del juego (Agus, 2026-11-28).
+    fn has_audio(&self) -> bool {
+        true
+    }
+
+    fn mic_filters(&self) -> media::MicFilters {
+        media::MicFilters {
+            noise: self.mic_noise.clone(),
+            highpass: self.mic_highpass,
+            gate: self.mic_gate,
+            gate_db: self.mic_gate_db,
+            compressor: self.mic_compressor,
+            volume: self.mic_volume as f32 / 100.0,
+        }
+    }
+
+    fn camera_config(&self) -> Option<media::Camera> {
+        let device = self.camera_device.clone().filter(|_| self.camera)?;
+        Some(media::Camera { device, position: self.camera_position.clone(), size_pct: self.camera_size, mirror: self.camera_mirror })
+    }
+
+    /// Lo que, si cambia, obliga a volver a arrancar la grabación.
+    fn recording_key(&self) -> String {
+        let mut s = self.clone();
+        s.enabled = false;
+        s.hotkey.clear();
+        s.auto_multikill = false;
+        s.auto_clutch = false;
+        s.sound = false;
+        s.disk_warn_gb = 0;
+        s.condebug_added = false;
+        s.camera_name = None;
+        serde_json::to_string(&s).unwrap_or_default()
+    }
+}
+
+/// Teclas que se pueden usar para guardar (código virtual de Windows).
+pub fn hotkey_code(name: &str) -> Option<i32> {
+    let n = name.trim().to_ascii_uppercase();
+    if let Some(f) = n.strip_prefix('F') {
+        if let Ok(i) = f.parse::<i32>() {
+            if (1..=12).contains(&i) {
+                return Some(0x70 + i - 1);
+            }
+        }
+    }
+    Some(match n.as_str() {
+        "INSERT" => 0x2D,
+        "HOME" => 0x24,
+        "PAGEUP" => 0x21,
+        "PAGEDOWN" => 0x22,
+        "END" => 0x23,
+        "PAUSE" => 0x13,
+        "SCROLLLOCK" => 0x91,
+        _ => return None,
+    })
+}
+
+fn config_file(app: &tauri::AppHandle) -> Option<PathBuf> {
+    app.path().app_config_dir().ok().map(|d| d.join("clips-ajustes.json"))
+}
+
+pub fn load(app: &tauri::AppHandle) -> ClipSettings {
+    config_file(app)
+        .and_then(|f| std::fs::read(f).ok())
+        .and_then(|b| serde_json::from_slice::<ClipSettings>(&b).ok())
+        .unwrap_or_default()
+        .normalized()
+}
+
+fn save(app: &tauri::AppHandle, s: &ClipSettings) -> Result<(), String> {
+    let f = config_file(app).ok_or("No encontré dónde guardar la configuración de los clips.")?;
+    if let Some(d) = f.parent() {
+        std::fs::create_dir_all(d).map_err(|e| format!("No pude guardar la configuración: {e}."))?;
+    }
+    std::fs::write(f, serde_json::to_vec_pretty(s).map_err(|e| e.to_string())?).map_err(|e| format!("No pude guardar la configuración: {e}."))
+}
+
+/// `Videos\CMLeague Clips`.
+pub fn clips_dir(app: &tauri::AppHandle) -> Option<PathBuf> {
+    app.path().video_dir().ok().map(|d| d.join("CMLeague Clips"))
+}
+
+fn data_dir(app: &tauri::AppHandle) -> Option<PathBuf> {
+    app.path().app_local_data_dir().ok()
+}
+
+fn ffmpeg_path(app: &tauri::AppHandle) -> Option<PathBuf> {
+    data_dir(app).map(|d| d.join("ffmpeg").join("ffmpeg.exe"))
+}
+
+fn buffer_dir(app: &tauri::AppHandle) -> Option<PathBuf> {
+    data_dir(app).map(|d| d.join("clips-anillo"))
+}
+
+fn index_file(app: &tauri::AppHandle) -> Option<PathBuf> {
+    data_dir(app).map(|d| d.join("clips.json"))
+}
+
+struct Recorder {
+    child: Child,
+    stop: Arc<AtomicBool>,
+    started: Instant,
+    dir: PathBuf,
+    seconds: u32,
+}
+
+impl Recorder {
+    fn stop(mut self) {
+        self.stop.store(true, Ordering::Relaxed);
+        // Sin audio, "q" por stdin; con audio, el hilo del audio cierra stdin al parar. Los segmentos son descartables,
+        // así que si no termina en 3 s se corta.
+        if let Some(mut stdin) = self.child.stdin.take() {
+            use std::io::Write;
+            let _ = stdin.write_all(b"q");
+        }
+        for _ in 0..30 {
+            if matches!(self.child.try_wait(), Ok(Some(_))) {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+#[derive(Default)]
+struct Inner {
+    rec: Option<Recorder>,
+    /// Codificador que anduvo y tamaño del monitor, por monitor.
+    encoder: Option<(u32, String, (u32, u32))>,
+    /// ffmpeg bajado y con el hash correcto (se revisa una vez por sesión).
+    ffmpeg_ok: Option<bool>,
+    /// "Bajando ffmpeg: 45 %".
+    download: Option<String>,
+    error: Option<String>,
+    /// No reintentar la grabación hasta este momento (después de un error).
+    retry_at: Option<Instant>,
+    saving: bool,
+    last_saved: Option<String>,
+    disk_warned: bool,
+    /// El mapa que se vio en la consola.
+    console_map: Option<String>,
+    /// Un aviso que no es un error (por ejemplo, "se graba sin la cámara").
+    notice: Option<String>,
+    /// Probando el micrófono ahora.
+    mic_testing: bool,
+}
+
+#[derive(Default)]
+pub struct Clips {
+    inner: Mutex<Inner>,
+}
+
+/// Ventana del juego y su proceso, sin abrir el proceso: el título de la ventana (el mismo que usa `game_running`).
+#[cfg(windows)]
+pub fn game_window_pid() -> Option<u32> {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{FindWindowW, GetWindowThreadProcessId};
+    let title: Vec<u16> = crate::game::GAME_WINDOW.encode_utf16().chain(std::iter::once(0)).collect();
+    let hwnd = unsafe { FindWindowW(std::ptr::null(), title.as_ptr()) };
+    if hwnd.is_null() {
+        return None;
+    }
+    let mut pid = 0u32;
+    unsafe { GetWindowThreadProcessId(hwnd, &mut pid) };
+    (pid != 0).then_some(pid)
+}
+
+#[cfg(not(windows))]
+pub fn game_window_pid() -> Option<u32> {
+    None
+}
+
+/// Si la tecla está apretada ahora.
+#[cfg(windows)]
+fn key_down(vk: i32) -> bool {
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState;
+    (unsafe { GetAsyncKeyState(vk) } as u16 & 0x8000) != 0
+}
+
+#[cfg(not(windows))]
+fn key_down(_vk: i32) -> bool {
+    false
+}
+
+/// Dos tonos cortos que suben (WAV en memoria, 16 bits mono a 44,1 kHz).
+pub fn beep_wav() -> Vec<u8> {
+    let rate = 44_100u32;
+    let mut samples: Vec<i16> = Vec::new();
+    for (freq, ms) in [(1200.0f32, 60u32), (1600.0, 90)] {
+        let n = rate * ms / 1000;
+        for i in 0..n {
+            let t = i as f32 / rate as f32;
+            // Subida y bajada suaves para que no haga "click".
+            let env = (i.min(n - i) as f32 / (rate as f32 * 0.008)).min(1.0);
+            samples.push((f32::sin(t * freq * std::f32::consts::TAU) * env * 0.22 * i16::MAX as f32) as i16);
+        }
+    }
+    let data_len = (samples.len() * 2) as u32;
+    let mut w = Vec::with_capacity(44 + data_len as usize);
+    w.extend_from_slice(b"RIFF");
+    w.extend_from_slice(&(36 + data_len).to_le_bytes());
+    w.extend_from_slice(b"WAVEfmt ");
+    w.extend_from_slice(&16u32.to_le_bytes());
+    w.extend_from_slice(&1u16.to_le_bytes());
+    w.extend_from_slice(&1u16.to_le_bytes());
+    w.extend_from_slice(&rate.to_le_bytes());
+    w.extend_from_slice(&(rate * 2).to_le_bytes());
+    w.extend_from_slice(&2u16.to_le_bytes());
+    w.extend_from_slice(&16u16.to_le_bytes());
+    w.extend_from_slice(b"data");
+    w.extend_from_slice(&data_len.to_le_bytes());
+    for s in samples {
+        w.extend_from_slice(&s.to_le_bytes());
+    }
+    w
+}
+
+#[cfg(windows)]
+fn play_beep() {
+    use windows_sys::Win32::Media::Audio::PlaySoundW;
+    static WAV: std::sync::OnceLock<Vec<u8>> = std::sync::OnceLock::new();
+    let wav = WAV.get_or_init(beep_wav);
+    const SND_ASYNC: u32 = 0x0001;
+    const SND_NODEFAULT: u32 = 0x0002;
+    const SND_MEMORY: u32 = 0x0004;
+    unsafe { PlaySoundW(wav.as_ptr() as *const u16, std::ptr::null_mut(), (SND_MEMORY | SND_ASYNC | SND_NODEFAULT) as _) };
+}
+
+#[cfg(not(windows))]
+fn play_beep() {}
+
+/// Mete a ffmpeg en un "job" que Windows cierra con el launcher: si el launcher se cierra mal, ffmpeg no queda
+/// grabando solo.
+#[cfg(windows)]
+fn kill_with_launcher(child: &Child) {
+    use std::os::windows::io::AsRawHandle;
+    use windows_sys::Win32::System::JobObjects::{
+        AssignProcessToJobObject, CreateJobObjectW, JobObjectExtendedLimitInformation, SetInformationJobObject,
+        JOBOBJECT_EXTENDED_LIMIT_INFORMATION,
+    };
+    static JOB: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+    let job = *JOB.get_or_init(|| unsafe {
+        let job = CreateJobObjectW(std::ptr::null(), std::ptr::null());
+        if job.is_null() {
+            return 0;
+        }
+        let mut info: JOBOBJECT_EXTENDED_LIMIT_INFORMATION = std::mem::zeroed();
+        const JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE: u32 = 0x2000;
+        info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE as _;
+        SetInformationJobObject(
+            job,
+            JobObjectExtendedLimitInformation,
+            &info as *const JOBOBJECT_EXTENDED_LIMIT_INFORMATION as *const core::ffi::c_void,
+            std::mem::size_of::<JOBOBJECT_EXTENDED_LIMIT_INFORMATION>() as u32,
+        );
+        job as usize
+    });
+    if job != 0 {
+        unsafe { AssignProcessToJobObject(job as _, child.as_raw_handle() as _) };
+    }
+}
+
+#[cfg(not(windows))]
+fn kill_with_launcher(_child: &Child) {}
+
+/// El mapa de la partida: el que cuenta la web (matchmaking) o el último que se vio en la consola.
+fn current_map(app: &tauri::AppHandle) -> Option<String> {
+    let web = app.state::<crate::status::Shared>().status.lock().unwrap().map.clone().filter(|m| !m.is_empty());
+    web.or_else(|| app.state::<Clips>().inner.lock().unwrap().console_map.clone())
+}
+
+fn start_recording(app: &tauri::AppHandle, s: &ClipSettings, pid: u32) -> Result<Recorder, String> {
+    let ffmpeg = ffmpeg_path(app).ok_or("No encontré ffmpeg.")?;
+    let dir = buffer_dir(app).ok_or("No encontré dónde grabar.")?;
+    // El anillo empieza vacío: lo de una grabación anterior no sirve.
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).map_err(|e| format!("No pude crear la carpeta del anillo: {e}."))?;
+
+    let cached = app.state::<Clips>().inner.lock().unwrap().encoder.clone().filter(|(m, _, _)| *m == s.monitor);
+    let (encoder, monitor) = match cached {
+        Some((_, e, size)) => (e, size),
+        None => {
+            let found = media::ENCODERS.iter().find_map(|e| media::probe_encoder(&ffmpeg, e, s.monitor).map(|size| (e.to_string(), size)));
+            let (e, size) = found.ok_or(
+                "No encontré cómo grabar en esta PC: ni la placa de video (NVIDIA, AMD o Intel) ni Windows dejaron codificar el video.",
+            )?;
+            app.state::<Clips>().inner.lock().unwrap().encoder = Some((s.monitor, e.clone(), size));
+            (e, size)
+        }
+    };
+    let audio = s.has_audio();
+    let mic = s.mic.then(|| s.mic_filters());
+    if mic.as_ref().is_some_and(|m| m.uses_rnnoise()) {
+        media::write_rnnoise(&dir)?;
+    }
+    app.state::<Clips>().inner.lock().unwrap().notice = None;
+    // La cámara elegida, si sigue conectada (si no, se graba sin ella y se avisa).
+    let mut camera = s.camera_config();
+    if let Some(c) = &camera {
+        if !media::list_cameras(&ffmpeg).iter().any(|(_, alt)| alt == &c.device) {
+            camera = None;
+            app.state::<Clips>().inner.lock().unwrap().notice =
+                Some("No encontré tu cámara: se graba sin ella. Revisa que esté conectada y que no la use otro programa.".into());
+        }
+    }
+    let plan = media::RecordPlan {
+        monitor_idx: s.monitor,
+        monitor,
+        resolution: s.resolution.clone(),
+        fps: s.fps,
+        encoder,
+        audio: match (audio, mic) {
+            (false, _) => media::Audio::None,
+            (true, None) => media::Audio::Stereo,
+            (true, Some(f)) => media::Audio::WithMic(f),
+        },
+        camera,
+        wrap: media::wrap_for(s.seconds),
+    };
+    let log = std::fs::File::create(dir.join("ffmpeg.log")).map_err(|e| e.to_string())?;
+    let mut child = media::command(&ffmpeg)
+        .args(media::record_args(&plan))
+        .current_dir(&dir)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::null())
+        .stderr(Stdio::from(log))
+        .spawn()
+        .map_err(|e| format!("No pude abrir ffmpeg: {e}."))?;
+    kill_with_launcher(&child);
+    let stop = Arc::new(AtomicBool::new(false));
+    if audio {
+        if let Some(stdin) = child.stdin.take() {
+            let opts = audio::AudioOptions {
+                game_pid: Some(pid),
+                apps: s.apps.clone(),
+                game_volume: s.game_volume as f32 / 100.0,
+                apps_volume: s.apps_volume as f32 / 100.0,
+                mic: s.mic,
+                mic_device: s.mic_device.clone(),
+            };
+            let stop = stop.clone();
+            std::thread::spawn(move || audio::run(stdin, opts, stop));
+        }
+    }
+    Ok(Recorder { child, stop, started: Instant::now(), dir, seconds: s.seconds })
+}
+
+/// El último error de ffmpeg (su log), para mostrarlo en la ventana.
+fn ffmpeg_error(dir: &Path) -> String {
+    let log = std::fs::read_to_string(dir.join("ffmpeg.log")).unwrap_or_default();
+    let last = log.lines().rev().find(|l| !l.trim().is_empty()).unwrap_or("").trim().to_string();
+    if last.is_empty() { "La grabación se cortó.".into() } else { format!("La grabación se cortó: {last}") }
+}
+
+/// Guarda un clip con lo último del anillo (en otro hilo). `kind`: manual, 3k, 4k, ace o clutch.
+pub fn save_clip(app: &tauri::AppHandle, kind: &str, label: &str) {
+    let app = app.clone();
+    let kind = kind.to_string();
+    let label = label.to_string();
+    std::thread::spawn(move || {
+        let state = app.state::<Clips>();
+        let (dir, started, seconds) = {
+            let mut i = state.inner.lock().unwrap();
+            let Some(rec) = i.rec.as_ref() else { return };
+            if i.saving {
+                return;
+            }
+            let v = (rec.dir.clone(), rec.started, rec.seconds);
+            i.saving = true;
+            v
+        };
+        let r = save_now(&app, &dir, started, seconds, &kind, &label);
+        let mut i = state.inner.lock().unwrap();
+        i.saving = false;
+        match r {
+            Ok(name) => {
+                i.last_saved = Some(name);
+                i.error = None;
+                drop(i);
+                let s = load(&app);
+                if s.sound {
+                    play_beep();
+                }
+                check_disk(&app, &s);
+            }
+            Err(e) => i.error = Some(e),
+        }
+    });
+}
+
+fn save_now(app: &tauri::AppHandle, buffer: &Path, started: Instant, seconds: u32, kind: &str, label: &str) -> Result<String, String> {
+    let ffmpeg = ffmpeg_path(app).ok_or("No encontré ffmpeg.")?;
+    let out_dir = clips_dir(app).ok_or("No encontré la carpeta Videos.")?;
+    std::fs::create_dir_all(&out_dir).map_err(|e| format!("No pude crear la carpeta de clips: {e}."))?;
+    let until = started.elapsed().as_secs_f64();
+    // Se espera a que termine el segmento en curso (hasta 2 s, más el arranque de ffmpeg).
+    let mut list = Vec::new();
+    for _ in 0..50 {
+        list = media::parse_segment_list(&std::fs::read_to_string(buffer.join("buf.csv")).unwrap_or_default());
+        if list.last().is_some_and(|s| s.end >= until - 0.05) {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    // ffmpeg arranca a contar un poco después que `started`: si el último segmento terminó antes, se toma ese como fin.
+    let end = list.last().map(|s| s.end.min(until + media::SEGMENT_SECS as f64)).ok_or("Todavía no hay nada grabado.")?;
+    let picked: Vec<&media::Segment> = media::pick_segments(&list, end, seconds).into_iter().filter(|s| buffer.join(&s.file).is_file()).collect();
+    if picked.is_empty() {
+        return Err("Todavía no hay nada grabado.".into());
+    }
+    let map = current_map(app);
+    let label = if label.is_empty() { "Clip" } else { label };
+    let name = library::unique_name(&out_dir, &library::clip_base(&library::local_stamp(), map.as_deref(), label));
+    let out = out_dir.join(&name);
+    media::build_clip(&ffmpeg, buffer, &picked, &out, &library::thumb_path(&out_dir, &name))?;
+    let idx_file = index_file(app).ok_or("No encontré la galería.")?;
+    let mut idx = library::load_index(&idx_file);
+    idx.insert(
+        name.clone(),
+        library::Meta {
+            title: String::new(),
+            favorite: false,
+            kind: kind.into(),
+            map,
+            created: library::now_unix(),
+            duration: Some(picked.len() as f64 * media::SEGMENT_SECS as f64),
+        },
+    );
+    library::save_index(&idx_file, &idx)?;
+    Ok(name)
+}
+
+/// Pasado el límite, avisa una vez por sesión (no borra nada).
+fn check_disk(app: &tauri::AppHandle, s: &ClipSettings) {
+    let Some(dir) = clips_dir(app) else { return };
+    let used = library::disk_usage(&dir);
+    let over = used > s.disk_warn_gb as u64 * 1_000_000_000;
+    let state = app.state::<Clips>();
+    let mut i = state.inner.lock().unwrap();
+    if over && !i.disk_warned {
+        i.disk_warned = true;
+        drop(i);
+        crate::status::notify(
+            app,
+            "Tus clips ocupan mucho",
+            &format!("La carpeta de clips pasó los {} GB. Borra los que no quieras desde Clips.", s.disk_warn_gb),
+        );
+    } else if !over {
+        i.disk_warned = false;
+    }
+}
+
+/// Sigue el final de `console.log` del juego.
+struct Tail {
+    path: PathBuf,
+    pos: u64,
+    rest: String,
+}
+
+impl Tail {
+    /// Empieza por el final: lo viejo no cuenta.
+    fn open(path: PathBuf) -> Option<Self> {
+        let len = std::fs::metadata(&path).ok()?.len();
+        Some(Self { path, pos: len, rest: String::new() })
+    }
+
+    fn lines(&mut self) -> Vec<String> {
+        let Ok(mut f) = std::fs::File::open(&self.path) else { return vec![] };
+        let len = f.metadata().map(|m| m.len()).unwrap_or(0);
+        if len < self.pos {
+            // El juego lo empezó de nuevo.
+            self.pos = 0;
+        }
+        if len == self.pos || f.seek(SeekFrom::Start(self.pos)).is_err() {
+            return vec![];
+        }
+        let mut buf = Vec::new();
+        // Como mucho 1 MB por vuelta.
+        let _ = f.by_ref().take(1 << 20).read_to_end(&mut buf);
+        self.pos += buf.len() as u64;
+        self.rest.push_str(&String::from_utf8_lossy(&buf));
+        let mut out: Vec<String> = self.rest.split('\n').map(|s| s.to_string()).collect();
+        self.rest = out.pop().unwrap_or_default();
+        out
+    }
+}
+
+fn console_log(game_dir: &Path) -> PathBuf {
+    game_dir.join("cstrike").join("console.log")
+}
+
+fn player_name(game_dir: &Path) -> Option<String> {
+    let cfg = std::fs::read(game_dir.join("cstrike").join("cfg").join("config.cfg")).ok()?;
+    console::name_from_config(&String::from_utf8_lossy(&cfg))
+}
+
+/// El hilo de los clips: prende y apaga la grabación con el juego, mira la tecla y lee la consola.
+pub fn start(app: &tauri::AppHandle) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let mut last_check = Instant::now() - Duration::from_secs(10);
+        let mut last_tail = Instant::now();
+        let mut game_pid: Option<u32> = None;
+        let mut settings = load(&app);
+        let mut key_was_down = false;
+        let mut tail: Option<Tail> = None;
+        let mut me: Option<String> = None;
+        let mut streak = console::Streak::new(false, false);
+        loop {
+            std::thread::sleep(Duration::from_millis(50));
+            let now = Instant::now();
+            if now.duration_since(last_check) >= Duration::from_secs(2) {
+                last_check = now;
+                settings = load(&app);
+                game_pid = game_window_pid();
+                manage(&app, &settings, game_pid);
+                // Consola: solo con la grabación andando.
+                let recording = app.state::<Clips>().inner.lock().unwrap().rec.is_some();
+                if recording {
+                    if tail.is_none() {
+                        if let Some(g) = crate::game::find_game(&app) {
+                            let dir = PathBuf::from(&g.dir);
+                            me = player_name(&dir);
+                            tail = Tail::open(console_log(&dir));
+                        }
+                    }
+                } else {
+                    tail = None;
+                }
+                streak.multikill = settings.auto_multikill;
+                streak.clutch = settings.auto_clutch;
+            }
+            if game_pid.is_none() {
+                key_was_down = false;
+                continue;
+            }
+            // F8 (o la tecla elegida): al apretarla, no mientras se mantiene.
+            let down = hotkey_code(&settings.hotkey).is_some_and(key_down);
+            if down && !key_was_down {
+                save_clip(&app, "manual", "");
+            }
+            key_was_down = down;
+            // Consola, cada 250 ms.
+            if let Some(t) = tail.as_mut() {
+                if now.duration_since(last_tail) >= Duration::from_millis(250) {
+                    last_tail = now;
+                    for line in t.lines() {
+                        if let Some(m) = console::parse_map(&line) {
+                            app.state::<Clips>().inner.lock().unwrap().console_map = Some(m);
+                        }
+                        if let Some(ev) = me.as_deref().and_then(|n| console::parse_line(&line, n)) {
+                            streak.on_event(&ev, Instant::now());
+                        }
+                    }
+                }
+                if let Some(c) = streak.due(Instant::now()) {
+                    save_clip(&app, &c.kind, &c.label);
+                }
+            }
+        }
+    });
+}
+
+/// Prende o apaga la grabación según la configuración y el juego.
+fn manage(app: &tauri::AppHandle, s: &ClipSettings, game_pid: Option<u32>) {
+    let state = app.state::<Clips>();
+    // ¿Se cortó ffmpeg solo?
+    {
+        let mut i = state.inner.lock().unwrap();
+        let died = i.rec.as_mut().is_some_and(|r| matches!(r.child.try_wait(), Ok(Some(_))));
+        if died {
+            let rec = i.rec.take().unwrap();
+            i.error = Some(ffmpeg_error(&rec.dir));
+            i.retry_at = Some(Instant::now() + Duration::from_secs(30));
+            // Puede ser otro monitor o el codificador: se vuelve a probar.
+            i.encoder = None;
+            drop(i);
+            rec.stop();
+        }
+    }
+    let want = s.enabled && game_pid.is_some();
+    let mut i = state.inner.lock().unwrap();
+    if !want {
+        if let Some(rec) = i.rec.take() {
+            drop(i);
+            rec.stop();
+        }
+        return;
+    }
+    if i.rec.is_some() || i.retry_at.is_some_and(|t| Instant::now() < t) {
+        return;
+    }
+    if i.ffmpeg_ok.is_none() {
+        let ok = ffmpeg_path(app).and_then(|p| media::sha256_file(&p)).is_some_and(|h| h == media::FFMPEG_SHA256);
+        i.ffmpeg_ok = Some(ok);
+    }
+    if i.ffmpeg_ok != Some(true) {
+        return;
+    }
+    drop(i);
+    let r = start_recording(app, s, game_pid.unwrap_or(0));
+    let mut i = state.inner.lock().unwrap();
+    match r {
+        Ok(rec) => {
+            i.rec = Some(rec);
+            i.error = None;
+            i.retry_at = None;
+        }
+        Err(e) => {
+            i.error = Some(e);
+            i.retry_at = Some(Instant::now() + Duration::from_secs(30));
+        }
+    }
+}
+
+/// Para la grabación al salir del launcher.
+pub fn shutdown(app: &tauri::AppHandle) {
+    if let Some(state) = app.try_state::<Clips>() {
+        let rec = state.inner.lock().unwrap().rec.take();
+        if let Some(rec) = rec {
+            rec.stop();
+        }
+    }
+}
+
+// --- La ventana de Clips ---
+
+/// Abre la ventana de Clips (página local `clips.html`).
+pub fn open_window(app: &tauri::AppHandle) {
+    if let Some(w) = app.get_webview_window("clips") {
+        let _ = w.show();
+        let _ = w.unminimize();
+        let _ = w.set_focus();
+        return;
+    }
+    let bg = crate::BACKGROUND;
+    if let Ok(w) = WebviewWindowBuilder::new(app, "clips", WebviewUrl::App("clips.html".into()))
+        .title("Clips de CMLeague")
+        .inner_size(1100.0, 760.0)
+        .min_inner_size(760.0, 520.0)
+        .theme(Some(tauri::Theme::Dark))
+        .background_color(tauri::window::Color(bg.0, bg.1, bg.2, 255))
+        .build()
+    {
+        if let Some(icon) = app.default_window_icon() {
+            let _ = w.set_icon(icon.clone());
+        }
+        crate::style_title_bar(&w, crate::CAPTION, crate::BORDER);
+    }
+}
+
+/// Como Configuración: fuera del evento que lo pidió (ver `open_settings_later` en lib.rs).
+pub fn open_window_later(app: &tauri::AppHandle) {
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move { open_window(&app) });
+}
+
+#[derive(Serialize)]
+pub struct ClipsState {
+    pub settings: ClipSettings,
+    pub recording: bool,
+    pub game_open: bool,
+    pub ffmpeg_ready: bool,
+    pub download: Option<String>,
+    pub encoder: Option<String>,
+    pub error: Option<String>,
+    pub saving: bool,
+    pub last_saved: Option<String>,
+    pub folder: Option<String>,
+    pub disk_bytes: u64,
+    pub disk_over: bool,
+    /// El nombre del jugador en `config.cfg` (para los clips automáticos).
+    pub player_name: Option<String>,
+    /// Si `console.log` existe (los clips automáticos lo necesitan).
+    pub console_log: bool,
+    /// Un aviso que no es un error ("se graba sin la cámara").
+    pub notice: Option<String>,
+    pub mic_testing: bool,
+}
+
+#[tauri::command]
+pub fn clips_state(app: tauri::AppHandle) -> ClipsState {
+    let s = load(&app);
+    let folder = clips_dir(&app);
+    let disk = folder.as_deref().map(library::disk_usage).unwrap_or(0);
+    let game = crate::game::find_game(&app).map(|g| PathBuf::from(g.dir));
+    let ffmpeg_file = ffmpeg_path(&app).is_some_and(|p| p.is_file());
+    let state = app.state::<Clips>();
+    let i = state.inner.lock().unwrap();
+    ClipsState {
+        recording: i.rec.is_some(),
+        game_open: game_window_pid().is_some(),
+        ffmpeg_ready: i.ffmpeg_ok.unwrap_or(ffmpeg_file),
+        download: i.download.clone(),
+        encoder: i.encoder.as_ref().map(|(_, e, _)| e.clone()),
+        error: i.error.clone(),
+        saving: i.saving,
+        last_saved: i.last_saved.clone(),
+        folder: folder.map(|f| f.to_string_lossy().into_owned()),
+        disk_bytes: disk,
+        disk_over: disk > s.disk_warn_gb as u64 * 1_000_000_000,
+        player_name: game.as_deref().and_then(player_name),
+        console_log: game.as_deref().is_some_and(|g| console_log(g).is_file()),
+        notice: i.notice.clone(),
+        mic_testing: i.mic_testing,
+        settings: s,
+    }
+}
+
+/// Guarda la configuración. Con los clips automáticos, agrega `-condebug` a clientmod.ini (la consola del juego en
+/// un archivo); sin ellos, lo saca si lo había puesto el launcher.
+#[tauri::command]
+pub fn clips_settings_set(app: tauri::AppHandle, settings: ClipSettings) -> Result<ClipSettings, String> {
+    let before = load(&app);
+    let mut s = settings.normalized();
+    s.condebug_added = before.condebug_added;
+    let auto = s.auto_multikill || s.auto_clutch;
+    let mut warn = None;
+    if let Some(g) = crate::game::find_game(&app) {
+        let ini = Path::new(&g.dir).join("clientmod.ini");
+        if auto && !s.condebug_added {
+            match crate::game::set_param(&ini, "-condebug", true) {
+                Ok(true) => s.condebug_added = true,
+                Ok(false) => {}
+                Err(e) => warn = Some(e),
+            }
+        } else if !auto && s.condebug_added {
+            match crate::game::set_param(&ini, "-condebug", false) {
+                Ok(_) => s.condebug_added = false,
+                Err(e) => warn = Some(e),
+            }
+        }
+    } else if auto {
+        warn = Some("No encontré ClientMod: elige su carpeta en Configuración para los clips automáticos.".into());
+    }
+    // Cambió algo de la grabación: se vuelve a arrancar con lo nuevo.
+    // El nombre de la cámara lo pone el launcher, de la lista de Windows (no la ventana).
+    s.camera_name = s
+        .camera_device
+        .as_ref()
+        .and_then(|d| ffmpeg_path(&app).map(|f| media::list_cameras(&f)).unwrap_or_default().into_iter().find(|(_, alt)| alt == d))
+        .map(|(name, _)| name)
+        .or(if s.camera_device == before.camera_device { before.camera_name.clone() } else { None });
+    let restart = before.recording_key() != s.recording_key();
+    save(&app, &s)?;
+    {
+        let state = app.state::<Clips>();
+        let mut i = state.inner.lock().unwrap();
+        i.retry_at = None;
+        if before.monitor != s.monitor {
+            i.encoder = None;
+        }
+        if restart || !s.enabled {
+            // Parar ffmpeg puede tardar hasta 3 s: fuera del hilo principal (los comandos sincrónicos corren ahí).
+            if let Some(rec) = i.rec.take() {
+                std::thread::spawn(move || rec.stop());
+            }
+        }
+    }
+    match warn {
+        Some(w) => Err(format!("Se guardó, pero: {w}")),
+        None => Ok(s),
+    }
+}
+
+/// Baja ffmpeg (la primera vez que se prenden los clips).
+#[tauri::command]
+pub async fn clips_install(app: tauri::AppHandle) -> Result<(), String> {
+    let dest = ffmpeg_path(&app).ok_or("No encontré dónde guardar ffmpeg.")?;
+    {
+        let state = app.state::<Clips>();
+        let mut i = state.inner.lock().unwrap();
+        if i.download.is_some() {
+            return Ok(());
+        }
+        i.download = Some("Bajando ffmpeg…".into());
+    }
+    let progress_app = app.clone();
+    let r = media::download_ffmpeg(&dest, move |got, total| {
+        let text = match total {
+            Some(t) if t > 0 => format!("Bajando ffmpeg: {} %", got * 100 / t),
+            _ => format!("Bajando ffmpeg: {} MB", got / 1_000_000),
+        };
+        progress_app.state::<Clips>().inner.lock().unwrap().download = Some(text);
+    })
+    .await;
+    let state = app.state::<Clips>();
+    let mut i = state.inner.lock().unwrap();
+    i.download = None;
+    i.ffmpeg_ok = Some(r.is_ok());
+    i.retry_at = None;
+    r
+}
+
+#[tauri::command]
+pub fn clips_list(app: tauri::AppHandle) -> Vec<library::ClipInfo> {
+    let (Some(dir), Some(idx)) = (clips_dir(&app), index_file(&app)) else { return vec![] };
+    library::list(&dir, &library::load_index(&idx))
+}
+
+fn clip_path(app: &tauri::AppHandle, file: &str) -> Result<PathBuf, String> {
+    if !library::valid_file(file) {
+        return Err("Ese clip no existe.".into());
+    }
+    let p = clips_dir(app).ok_or("No encontré la carpeta de clips.")?.join(file);
+    if p.is_file() { Ok(p) } else { Err("Ese clip ya no está en la carpeta.".into()) }
+}
+
+fn edit_meta(app: &tauri::AppHandle, file: &str, f: impl FnOnce(&mut library::Meta)) -> Result<(), String> {
+    clip_path(app, file)?;
+    let idx_file = index_file(app).ok_or("No encontré la galería.")?;
+    let mut idx = library::load_index(&idx_file);
+    f(idx.entry(file.to_string()).or_default());
+    library::save_index(&idx_file, &idx)
+}
+
+#[tauri::command]
+pub fn clips_rename(app: tauri::AppHandle, file: String, title: String) -> Result<(), String> {
+    let t = library::clean_title(&title);
+    edit_meta(&app, &file, |m| m.title = t)
+}
+
+#[tauri::command]
+pub fn clips_favorite(app: tauri::AppHandle, file: String, on: bool) -> Result<(), String> {
+    edit_meta(&app, &file, |m| m.favorite = on)
+}
+
+/// Manda el clip (y su miniatura) a la Papelera de reciclaje.
+#[tauri::command]
+pub fn clips_delete(app: tauri::AppHandle, file: String) -> Result<(), String> {
+    let p = clip_path(&app, &file)?;
+    library::to_recycle_bin(&p)?;
+    if let Some(dir) = clips_dir(&app) {
+        let _ = std::fs::remove_file(library::thumb_path(&dir, &file));
+    }
+    if let Some(idx_file) = index_file(&app) {
+        let mut idx = library::load_index(&idx_file);
+        idx.remove(&file);
+        let _ = library::save_index(&idx_file, &idx);
+    }
+    Ok(())
+}
+
+/// Guarda un recorte como un clip nuevo (el original queda).
+#[tauri::command]
+pub async fn clips_trim(app: tauri::AppHandle, file: String, start: f64, end: f64) -> Result<String, String> {
+    let src = clip_path(&app, &file)?;
+    let ffmpeg = ffmpeg_path(&app).filter(|p| p.is_file()).ok_or("Falta ffmpeg: prende los clips primero.")?;
+    let dir = clips_dir(&app).ok_or("No encontré la carpeta de clips.")?;
+    let name = library::unique_name(&dir, &format!("{} recorte", file.trim_end_matches(".mp4")));
+    let out = dir.join(&name);
+    let idx_file = index_file(&app).ok_or("No encontré la galería.")?;
+    let name2 = name.clone();
+    tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
+        media::trim(&ffmpeg, &src, start, end, &out)?;
+        media::thumbnail(&ffmpeg, &out, &library::thumb_path(&dir, &name2), ((end - start) / 2.0).max(0.0));
+        let mut idx = library::load_index(&idx_file);
+        let orig = idx.get(&file).cloned().unwrap_or_default();
+        let title = if orig.title.is_empty() { String::new() } else { format!("{} (recorte)", orig.title) };
+        idx.insert(
+            name2.clone(),
+            library::Meta {
+                title,
+                favorite: false,
+                kind: orig.kind,
+                map: orig.map,
+                created: library::now_unix(),
+                duration: media::duration(&ffmpeg, &out).or(Some(end - start)),
+            },
+        );
+        library::save_index(&idx_file, &idx)
+    })
+    .await
+    .map_err(|e| e.to_string())??;
+    Ok(name)
+}
+
+#[tauri::command]
+pub fn clips_open_folder(app: tauri::AppHandle) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    let dir = clips_dir(&app).ok_or("No encontré la carpeta de clips.")?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    app.opener().open_path(dir.to_string_lossy(), None::<&str>).map_err(|e| e.to_string())
+}
+
+/// "Guardar clip" desde la ventana (lo mismo que F8).
+#[tauri::command]
+pub fn clips_save_now(app: tauri::AppHandle) -> Result<(), String> {
+    if app.state::<Clips>().inner.lock().unwrap().rec.is_none() {
+        return Err("No se está grabando: abre ClientMod con los clips prendidos.".into());
+    }
+    save_clip(&app, "manual", "");
+    Ok(())
+}
+
+/// Lo que se puede elegir en Audio y Cámara.
+#[derive(Serialize)]
+pub struct Sources {
+    /// Las apps que usan el audio ahora (sin el juego, que se graba siempre).
+    pub apps: Vec<audio::AppInfo>,
+    pub mics: Vec<audio::MicInfo>,
+    /// (nombre, dispositivo).
+    pub cameras: Vec<(String, String)>,
+    /// El `.exe` del juego, si está abierto.
+    pub game_exe: Option<String>,
+}
+
+#[tauri::command]
+pub async fn clips_sources(app: tauri::AppHandle) -> Sources {
+    tauri::async_runtime::spawn_blocking(move || {
+        #[cfg(windows)]
+        let (apps, mics, game_exe) = {
+            let game = game_window_pid().and_then(|pid| audio::sys::processes().into_iter().find(|p| p.pid == pid)).map(|p| p.exe);
+            let apps = audio::sys::audio_apps()
+                .into_iter()
+                .filter(|a| !game.as_deref().is_some_and(|g| g.eq_ignore_ascii_case(&a.exe)))
+                .collect();
+            (apps, audio::sys::mics(), game)
+        };
+        #[cfg(not(windows))]
+        let (apps, mics, game_exe) = (Vec::new(), Vec::new(), None);
+        let cameras = ffmpeg_path(&app).filter(|p| p.is_file()).map(|p| media::list_cameras(&p)).unwrap_or_default();
+        Sources { apps, mics, cameras, game_exe }
+    })
+    .await
+    .unwrap_or(Sources { apps: vec![], mics: vec![], cameras: vec![], game_exe: None })
+}
+
+fn test_dir(app: &tauri::AppHandle) -> Option<PathBuf> {
+    data_dir(app).map(|d| d.join("clips-prueba"))
+}
+
+/// **Probar micrófono:** graba 5 s con el micrófono elegido y guarda la versión sin filtros y con filtros, para
+/// escucharlas en la ventana (`clip://localhost/prueba/original.wav` y `…/filtrada.wav`).
+#[tauri::command]
+pub async fn clips_mic_test(app: tauri::AppHandle, settings: ClipSettings) -> Result<(), String> {
+    let s = settings.normalized();
+    let ffmpeg = ffmpeg_path(&app).filter(|p| p.is_file()).ok_or("Falta ffmpeg: prende los clips primero.")?;
+    let dir = test_dir(&app).ok_or("No encontré dónde guardar la prueba.")?;
+    {
+        let state = app.state::<Clips>();
+        let mut i = state.inner.lock().unwrap();
+        if i.mic_testing {
+            return Err("Ya se está probando el micrófono.".into());
+        }
+        i.mic_testing = true;
+    }
+    let app2 = app.clone();
+    let r = tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
+        let samples = audio::record_mic(s.mic_device.as_deref(), 5)?;
+        media::mic_test(&ffmpeg, &dir, &samples, &s.mic_filters())
+    })
+    .await
+    .map_err(|e| e.to_string())
+    .and_then(|r| r);
+    app2.state::<Clips>().inner.lock().unwrap().mic_testing = false;
+    r
+}
+
+/// **Probar cámara:** un cuadro de la cámara elegida (`clip://localhost/prueba/camara.jpg`).
+#[tauri::command]
+pub async fn clips_camera_test(app: tauri::AppHandle, device: String, mirror: bool) -> Result<(), String> {
+    let ffmpeg = ffmpeg_path(&app).filter(|p| p.is_file()).ok_or("Falta ffmpeg: prende los clips primero.")?;
+    let dir = test_dir(&app).ok_or("No encontré dónde guardar la prueba.")?;
+    tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
+        // Solo una cámara de la lista de Windows.
+        if !media::list_cameras(&ffmpeg).iter().any(|(_, alt)| alt == &device) {
+            return Err("No encontré esa cámara. ¿Está conectada?".into());
+        }
+        std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+        let cam = media::Camera { device, position: String::new(), size_pct: 20, mirror };
+        media::camera_snapshot(&ffmpeg, &cam, &dir.join("camara.jpg"))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+// --- clip:// (los videos y miniaturas para la ventana de Clips) ---
+
+fn percent_decode(s: &str) -> Option<String> {
+    let b = s.as_bytes();
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'%' {
+            let h = std::str::from_utf8(b.get(i + 1..i + 3)?).ok()?;
+            out.push(u8::from_str_radix(h, 16).ok()?);
+            i += 3;
+        } else {
+            out.push(b[i]);
+            i += 1;
+        }
+    }
+    String::from_utf8(out).ok()
+}
+
+/// `bytes=inicio-fin` (el fin es opcional).
+pub fn parse_range(h: &str, len: u64) -> Option<(u64, u64)> {
+    let r = h.trim().strip_prefix("bytes=")?;
+    let (a, b) = r.split_once('-')?;
+    let start: u64 = a.trim().parse().ok()?;
+    let end: u64 = if b.trim().is_empty() { len.saturating_sub(1) } else { b.trim().parse().ok()? };
+    (start <= end && start < len).then_some((start, end.min(len.saturating_sub(1))))
+}
+
+fn respond(status: u16, ctype: &str, body: Vec<u8>) -> tauri::http::Response<Vec<u8>> {
+    tauri::http::Response::builder()
+        .status(status)
+        .header("Content-Type", ctype)
+        .header("Cache-Control", "no-store")
+        .body(body)
+        .unwrap_or_default()
+}
+
+/// Sirve `clip://localhost/<archivo>.mp4` y `clip://localhost/miniatura/<archivo>.mp4` **solo a la ventana de Clips**:
+/// la web (cmleague.lat) no puede leer los clips de la PC.
+pub fn protocol(app: &tauri::AppHandle, webview: &str, req: &tauri::http::Request<Vec<u8>>) -> tauri::http::Response<Vec<u8>> {
+    if webview != "clips" {
+        return respond(403, "text/plain", b"solo la ventana de Clips".to_vec());
+    }
+    let path = req.uri().path().trim_start_matches('/');
+    // Las pruebas de micrófono y cámara: solo estos tres archivos.
+    if let Some(test) = path.strip_prefix("prueba/") {
+        let ctype = match test {
+            "original.wav" | "filtrada.wav" => "audio/wav",
+            "camara.jpg" => "image/jpeg",
+            _ => return respond(404, "text/plain", vec![]),
+        };
+        let Some(dir) = test_dir(app) else { return respond(404, "text/plain", vec![]) };
+        return serve_file(&dir.join(test), ctype, req);
+    }
+    let Some(dir) = clips_dir(app) else { return respond(404, "text/plain", vec![]) };
+    let (thumb, name) = match path.strip_prefix("miniatura/") {
+        Some(rest) => (true, rest),
+        None => (false, path),
+    };
+    let Some(name) = percent_decode(name).filter(|n| library::valid_file(n)) else { return respond(404, "text/plain", vec![]) };
+    if thumb {
+        return match std::fs::read(library::thumb_path(&dir, &name)) {
+            Ok(b) => respond(200, "image/jpeg", b),
+            Err(_) => respond(404, "text/plain", vec![]),
+        };
+    }
+    serve_file(&dir.join(&name), "video/mp4", req)
+}
+
+/// Un archivo con `Range` (el reproductor de video y audio pide de a partes).
+fn serve_file(file: &Path, ctype: &str, req: &tauri::http::Request<Vec<u8>>) -> tauri::http::Response<Vec<u8>> {
+    let Ok(mut f) = std::fs::File::open(file) else { return respond(404, "text/plain", vec![]) };
+    let len = f.metadata().map(|m| m.len()).unwrap_or(0);
+    // De a 4 MB como mucho: el reproductor pide lo que necesita con Range.
+    const CHUNK: u64 = 4 << 20;
+    let range = req.headers().get("range").and_then(|v| v.to_str().ok()).and_then(|h| parse_range(h, len));
+    let (start, end, status) = match range {
+        Some((s, e)) => (s, e.min(s + CHUNK - 1), 206),
+        None => (0, len.saturating_sub(1).min(CHUNK - 1), if len <= CHUNK { 200 } else { 206 }),
+    };
+    let mut body = vec![0u8; if len == 0 { 0 } else { (end - start + 1) as usize }];
+    if f.seek(SeekFrom::Start(start)).is_err() || f.read_exact(&mut body).is_err() {
+        return respond(500, "text/plain", vec![]);
+    }
+    let mut b = tauri::http::Response::builder()
+        .status(status)
+        .header("Content-Type", ctype)
+        .header("Cache-Control", "no-store")
+        .header("Accept-Ranges", "bytes")
+        .header("Content-Length", body.len().to_string());
+    if status == 206 {
+        b = b.header("Content-Range", format!("bytes {start}-{end}/{len}"));
+    }
+    b.body(body).unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn teclas() {
+        assert_eq!(hotkey_code("F8"), Some(0x77));
+        assert_eq!(hotkey_code("f1"), Some(0x70));
+        assert_eq!(hotkey_code("F12"), Some(0x7B));
+        assert_eq!(hotkey_code("F13"), None);
+        assert_eq!(hotkey_code("Insert"), Some(0x2D));
+        assert_eq!(hotkey_code("A"), None);
+    }
+
+    #[test]
+    fn configuracion() {
+        let s: ClipSettings = serde_json::from_str(r#"{"enabled": true, "seconds": 500, "resolution": "4k", "fps": 144, "hotkey": "Q"}"#).unwrap();
+        let s = s.normalized();
+        assert!(s.enabled);
+        assert_eq!(s.seconds, 120);
+        assert_eq!(s.resolution, "1080");
+        assert_eq!(s.fps, 60);
+        assert_eq!(s.hotkey, "F8");
+        assert!(s.game_audio);
+        assert!(!s.mic);
+        assert!(!s.auto_multikill);
+        let d = ClipSettings::default();
+        assert!(!d.enabled);
+        assert_eq!((d.seconds, d.resolution.as_str(), d.fps, d.disk_warn_gb), (30, "1080", 60, 10));
+    }
+
+    #[test]
+    fn audio_y_camara() {
+        let s: ClipSettings = serde_json::from_str(
+            r#"{"apps": ["Discord.exe", "discord.exe", "C:\\x\\malo.exe", "chrome.exe", "nota.txt"], "mic_noise": "magia",
+                "mic_gate_db": -200, "mic_volume": 900, "camera": true, "camera_device": "video=x:audio=y", "camera_size": 90}"#,
+        )
+        .unwrap();
+        let s = s.normalized();
+        // Sin repetir, sin rutas y solo .exe.
+        assert_eq!(s.apps, vec!["Discord.exe".to_string(), "chrome.exe".to_string()]);
+        assert_eq!(s.mic_noise, "normal");
+        assert_eq!(s.mic_gate_db, -70);
+        assert_eq!(s.mic_volume, 200);
+        // Una cámara con ":" no se usa (DirectShow lo leería como otra entrada), y sin cámara no hay cámara.
+        assert_eq!(s.camera_device, None);
+        assert!(!s.camera);
+        assert_eq!(s.camera_size, 40);
+        // De fábrica: el juego siempre, micrófono y cámara apagados, filtros prendidos.
+        let d = ClipSettings::default();
+        assert!(d.has_audio() && !d.mic && !d.camera);
+        assert_eq!((d.mic_noise.as_str(), d.mic_highpass, d.mic_gate, d.mic_gate_db, d.mic_compressor), ("normal", true, true, -40, true));
+        // Cambiar la tecla no reinicia la grabación; cambiar el micrófono, sí.
+        let mut t = d.clone();
+        t.hotkey = "F9".into();
+        assert_eq!(t.recording_key(), d.recording_key());
+        t.mic_noise = "ia".into();
+        assert_ne!(t.recording_key(), d.recording_key());
+        assert_eq!(t.mic_filters().noise, "ia");
+        let mut c = d.clone();
+        c.camera = true;
+        c.camera_device = Some("@device_sw_{1}".into());
+        assert_eq!(c.camera_config().unwrap().device, "@device_sw_{1}");
+        assert!(d.camera_config().is_none());
+    }
+
+    #[test]
+    fn rangos() {
+        assert_eq!(parse_range("bytes=0-", 100), Some((0, 99)));
+        assert_eq!(parse_range("bytes=10-19", 100), Some((10, 19)));
+        assert_eq!(parse_range("bytes=10-500", 100), Some((10, 99)));
+        assert_eq!(parse_range("bytes=100-", 100), None);
+        assert_eq!(parse_range("bytes=5-1", 100), None);
+        assert_eq!(parse_range("items=0-1", 100), None);
+    }
+
+    #[test]
+    fn decodificar() {
+        assert_eq!(percent_decode("2026-11-28%2019-55-09%20de_dust2.mp4").as_deref(), Some("2026-11-28 19-55-09 de_dust2.mp4"));
+        assert_eq!(percent_decode("%2e%2e%2fx.mp4").as_deref(), Some("../x.mp4"));
+        assert!(!library::valid_file(&percent_decode("%2e%2e%2fx.mp4").unwrap()));
+        assert_eq!(percent_decode("%zz"), None);
+    }
+
+    #[test]
+    fn sonido() {
+        let w = beep_wav();
+        assert_eq!(&w[..4], b"RIFF");
+        assert_eq!(&w[8..12], b"WAVE");
+        // 150 ms a 44,1 kHz, 16 bits.
+        assert_eq!(w.len(), 44 + (2646 + 3969) * 2);
+    }
+}
