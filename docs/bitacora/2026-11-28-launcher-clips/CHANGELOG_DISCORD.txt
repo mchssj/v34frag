@@ -2,19 +2,28 @@ CMLeague 2.9.83 --  Changelog
 
 CLIPS EN EL LAUNCHER
 
-Ahora el launcher graba tus jugadas, como Medal o ShadowPlay. Todo queda en tu PC.
+Ahora el launcher graba tus jugadas, como Medal o ShadowPlay. Todo queda en tu PC: no se sube nada.
 
-- Prende Grabar clips desde el ícono de la bandeja › Clips. Graba en la memoria con tu placa de video, sin bajar nada.
-- Con ClientMod abierto, aprieta F8 y se guardan los últimos 30 segundos, con el audio del juego. Suena un bip para que sepas que se guardó.
-- Si quieres, se guardan solos tus 3K, 4K, ACE y los clutch que ganes en nuestros servidores.
-- Sigue grabando aunque hagas Alt+Tab, y al guardar saca solo lo que no era el juego.
-- En la galería ves tus clips, les cambias el nombre, marcas favoritos y filtras por mapa o por tipo.
-- Editor de clips completo: recortas, unes clips, pones fundidos y cambias la velocidad, y exportas.
-- Clips de 15 segundos a 5 minutos, a 30, 60 o 120 fps.
+Grabar
+- Prende Grabar clips desde el ícono de la bandeja › Clips. Graba con tu placa de video, así que casi no baja los FPS.
+- Graba toda tu pantalla mientras el launcher está abierto, juegues o no. Cuando abres ClientMod se suma el audio del juego.
+- Aprieta F8, en el juego o fuera de él, y se guardan los últimos 30 segundos. Suena un bip para que sepas que se guardó.
 - La tecla la eliges apretándola: cualquier F, una combinación como Alt+F10 o un botón lateral del mouse.
-- El audio del juego se graba siempre, y puedes sumar otras apps: tu llamada de Discord, la música, el navegador.
-- Tu micrófono, con supresión de ruido (también con IA), puerta de ruido, compresor y volumen. Con Probar micrófono te escuchas sin y con los filtros antes de jugar.
-- Tu cámara en una esquina del clip: webcam, DroidCam, la cámara virtual de OBS. Eliges la esquina, el tamaño y si va espejada.
-- No toca el juego y casi no baja los FPS: graba con tu placa de video.
+- Clips de 15 segundos a 5 minutos, a 30, 60 o 120 fps, y a 720p, 1080p o la resolución de tu monitor.
+- Sigue grabando aunque hagas Alt+Tab o el juego pase a pantalla completa. Si quieres, al guardar saca solo los ratos en que no estabas en el juego.
+- Si quieres, se guardan solos tus 3K, 4K, ACE y los clutch que ganes en nuestros servidores.
 
-Tus clips quedan en Videos › CMLeague Clips. Cuando ocupan más de 10 GB te avisamos, pero no borramos nada.
+Audio, micrófono y cámara
+- El audio del juego se graba siempre, y puedes sumar otras apps: tu llamada de Discord, la música, el navegador.
+- Tu micrófono, con supresión de ruido (también con IA), puerta de ruido, compresor, corte de graves y volumen. Con Probar micrófono te escuchas sin y con los filtros antes de jugar.
+- Tu cámara en una esquina del clip: webcam, DroidCam, la cámara virtual de OBS. Eliges la esquina, el tamaño y si va espejada.
+- Solo si usas la cámara o los filtros del micrófono, el launcher baja una vez el programa que hace eso.
+
+Tus clips
+- En la galería ves tus clips, les cambias el nombre, marcas favoritos, filtras por mapa o por tipo y mandas a la Papelera los que no quieres.
+- Editor de clips completo: recortas, unes clips, pones fundidos, cambias la velocidad y exportas, también a 120 fps.
+- Tus clips quedan en Videos › CMLeague Clips. Cuando ocupan más de 10 GB te avisamos, pero no borramos nada.
+
+ARREGLOS DEL LAUNCHER
+
+- Al aceptar una partida mientras jugabas o tenías otra ventana abierta, a veces aparecía "Algo salió mal". Ya no pasa.
