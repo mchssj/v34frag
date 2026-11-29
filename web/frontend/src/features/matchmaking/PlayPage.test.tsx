@@ -313,14 +313,11 @@ describe("PlayPage (con la demo)", () => {
       await screen.findByText("Para jugar necesitas el anticheat activo")
     ).toBeInTheDocument()
     expect(await searchButton()).toBeDisabled()
-    // El link para bajar el agente, en el aviso y en la barra.
+    // El link para bajar el agente, en el aviso y en la barra: lleva a /anticheat, que da la de 64 y la de 32 bits.
     for (const a of screen.getAllByRole("link", {
       name: "Descargar CMLeague Anticheat",
     }))
-      expect(a).toHaveAttribute(
-        "href",
-        "https://descargas.cmleague.lat/anticheat/CMLeagueAC.exe"
-      )
+      expect(a).toHaveAttribute("href", "/anticheat")
     expect(
       screen.getAllByRole("link", { name: "Descargar CMLeague Anticheat" })
     ).toHaveLength(2)

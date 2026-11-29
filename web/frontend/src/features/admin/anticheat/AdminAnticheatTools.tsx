@@ -489,7 +489,7 @@ function AgentForm({ initial }: { initial: AcAgentConfig }) {
   const [minVersion, setMinVersion] = useState(initial.agent_min_version ?? "")
   const [hashes, setHashes] = useState(initial.agent_hashes.join("\n"))
   const [latest, setLatest] = useState({ version: "", url: "", sha256: "", url_x86: "", sha256_x86: "", ...initial.agent_latest })
-  // La de 32 bits es opcional (replanteo 167): sin URL, ese agente no se actualiza.
+  // La de 32 bits es opcional (replanteo 168): sin URL, ese agente no se actualiza.
   const x86 = latest.url_x86.trim() ? { url_x86: latest.url_x86.trim(), sha256_x86: latest.sha256_x86.trim().toLowerCase() } : {}
   const save = useMutation({
     mutationFn: () =>

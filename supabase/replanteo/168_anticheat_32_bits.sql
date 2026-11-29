@@ -1,6 +1,14 @@
--- Inversa de supabase/replanteo/167_anticheat_32_bits.sql. Devuelve ac_heartbeat a la de la 160 (sin update_url_x86 ni
--- update_sha256_x86). Las claves url_x86 y sha256_x86 que queden en ac_config.agent_latest no molestan.
+-- Replanteo 168: CMLeague Anticheat para Windows de 32 bits (Kyan, 2026-11-29; docs/bitacora/2026-11-29-anticheat-32-bits).
+-- ac_heartbeat es la de la 160 más update_url_x86 y update_sha256_x86, que salen de ac_config.agent_latest (url_x86 y
+-- sha256_x86, opcionales: el check de la 157 ya acepta claves de más). El agente de 32 bits se actualiza solo con esos; el
+-- de 64 sigue con update_url y update_sha256. Va después de la 160.
+-- Inversa: docs/bitacora/2026-10-14-replanteo-modelo-datos/reversas/168_anticheat_32_bits.sql.
 begin;
+
+do $$
+begin
+  if to_regprocedure('public.ac_same_ip_family(text,text)') is null then raise exception 'replanteo 168: falta la 160'; end if;
+end $$;
 
 create or replace function public.ac_heartbeat(p_secret text, p_access text, p_ip text, p_version text, p_game jsonb default null,
                                                p_ts bigint default null, p_agent_sha text default null, p_hw jsonb default null) returns jsonb
@@ -65,6 +73,9 @@ begin
     'update_version', case when c.agent_latest is not null and c.agent_latest->>'version' is distinct from p_version then c.agent_latest->>'version' end,
     'update_url', case when c.agent_latest is not null and c.agent_latest->>'version' is distinct from p_version then c.agent_latest->>'url' end,
     'update_sha256', case when c.agent_latest is not null and c.agent_latest->>'version' is distinct from p_version then c.agent_latest->>'sha256' end,
+    -- (168) La versión de 32 bits: se actualiza solo con su propio .exe (agent_latest.url_x86 y sha256_x86).
+    'update_url_x86', case when c.agent_latest is not null and c.agent_latest->>'version' is distinct from p_version then c.agent_latest->>'url_x86' end,
+    'update_sha256_x86', case when c.agent_latest is not null and c.agent_latest->>'version' is distinct from p_version then c.agent_latest->>'sha256_x86' end,
     'requests', coalesce((select jsonb_agg(q.id) from ac_capture_requests q where q.session_id = s.id and q.status = 'pending'), '[]'::jsonb));
 end $$;
 

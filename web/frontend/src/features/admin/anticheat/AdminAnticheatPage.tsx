@@ -292,7 +292,7 @@ function Sessions() {
 
 // Estados de ac_capture_requests (replanteo 46).
 const REQUEST_STATUS: Record<string, string> = {
-  pending: "esperando el juego al frente",
+  pending: "esperando el juego",
   done: "tomada",
   not_foreground: "no se tomó: el juego no estuvo al frente",
   failed: "falló",

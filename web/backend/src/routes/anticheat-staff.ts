@@ -101,7 +101,7 @@ const AgentConfigBody = z
       })
       .partial()
       .optional(),
-    // Solo una URL de cmleague.lat: el agente no baja nada de otro lado. La de 32 bits (replanteo 167) es opcional y va de a dos.
+    // Solo una URL de cmleague.lat: el agente no baja nada de otro lado. La de 32 bits (replanteo 168) es opcional y va de a dos.
     agent_latest: z
       .object({
         version: z.string().regex(/^\d+\.\d+\.\d+$/),
