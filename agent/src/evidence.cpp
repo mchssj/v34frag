@@ -638,6 +638,8 @@ void Loop() {
     DWORD gamePid = 0, filesPid = 0;
     bool modsDenied = false;
     std::set<std::wstring> seen;  // Handles, overlays, drivers y archivos ya enviados en esta sesión
+    std::map<std::wstring, ULONGLONG> waitingReq;  // Capturas pedidas que esperan el juego al frente, con cuándo llegaron
+    std::set<std::wstring> handledReq;             // Capturas pedidas ya tomadas o contestadas
     ULONGLONG nextScan = 0, nextShot = 0, nextFlush = 0, nextMods = 0, nextHandles = 0, nextOverlays = 0;
     // Manda los módulos nuevos del juego. Si cambió el proceso (se reabrió el juego), empieza de cero.
     auto scanModules = [&](const std::wstring& session) {
@@ -690,6 +692,8 @@ void Loop() {
             known.clear();
             mods.clear();
             seen.clear();
+            waitingReq.clear();
+            handledReq.clear();
             gamePid = filesPid = 0;
             nextMods = nextHandles = nextOverlays = 0;
             g_files.clear();
@@ -743,12 +747,20 @@ void Loop() {
                 QueueFindings(session, L"overlay", DetectOverlays(GameScan().pid), &seen);
             }
             // Sin aviso al jugador (Kyan, 2026-11-27): si se entera, cierra la trampa antes de la captura.
-            for (const auto& req : requests) {
+            // Un pedido espera a que el juego vuelva al frente: quien lo pide suele estar en la web, no en el juego.
+            // El latido lo repite mientras siga pendiente: lo ya resuelto o en espera no se vuelve a tomar.
+            for (const auto& req : requests)
+                if (!handledReq.count(req) && !waitingReq.count(req)) { waitingReq[req] = now; Log(L"captura solicitada"); }
+            for (auto it = waitingReq.begin(); it != waitingReq.end();) {
                 Shot s;
                 CapResult r = Capture(s);
+                // La base vence el pedido a los 5 minutos: se contesta antes, a los 4 y medio.
+                if (r == CapResult::NotForeground && now - it->second < 270000) { ++it; continue; }
                 Log(std::wstring(L"captura solicitada: ") + (r == CapResult::Ok ? L"tomada" : r == CapResult::NotForeground ? L"juego no al frente" : L"falló"));
-                if (r == CapResult::Ok) QueueShot(session, req, s);
-                else HttpSend(g_api, (L"/api/v1/anticheat/requests/" + req + L"/result").c_str(), std::string("{\"result\":\"") + (r == CapResult::NotForeground ? "not_foreground" : "failed") + "\"}", L"application/json", Widen(LoadSecret(L"access")));
+                if (r == CapResult::Ok) QueueShot(session, it->first, s);
+                else HttpSend(g_api, (L"/api/v1/anticheat/requests/" + it->first + L"/result").c_str(), std::string("{\"result\":\"") + (r == CapResult::NotForeground ? "not_foreground" : "failed") + "\"}", L"application/json", Widen(LoadSecret(L"access")));
+                handledReq.insert(it->first);
+                it = waitingReq.erase(it);
             }
             if (now >= nextShot) {
                 Shot s;

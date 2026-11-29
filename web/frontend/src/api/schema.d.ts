@@ -41169,6 +41169,8 @@ export interface components {
                 version: string;
                 url: string;
                 sha256: string;
+                url_x86?: string;
+                sha256_x86?: string;
             } | null;
             agent_min_version: string | null;
             agent_hashes: string[];
@@ -41192,6 +41194,8 @@ export interface components {
                 version: string;
                 url: string;
                 sha256: string;
+                url_x86?: string;
+                sha256_x86?: string;
             } | null;
             agent_min_version?: string | "";
             agent_hashes?: string[];

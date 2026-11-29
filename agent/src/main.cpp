@@ -190,8 +190,14 @@ static void ApplyConfig(const std::string& body) {
 // Actualización automática, fuera de una sesión: baja la versión nueva de cmleague.lat, comprueba el SHA-256 y se reemplaza.
 static void TryUpdate(const std::string& body, bool inSession) {
     static std::string tried;
+    // La de 32 bits usa solo su propio .exe: nunca se instala el de 64 en un Windows de 32.
+#ifdef _M_IX86
+    std::string version = JsonStr(body, "update_version"), sha = JsonStr(body, "update_sha256_x86");
+    std::wstring url = Widen(JsonStr(body, "update_url_x86"));
+#else
     std::string version = JsonStr(body, "update_version"), sha = JsonStr(body, "update_sha256");
     std::wstring url = Widen(JsonStr(body, "update_url"));
+#endif
     if (version.empty() || sha.size() != 64 || url.empty() || inSession || version == tried) return;
     tried = version;
     URL_COMPONENTS u{};
@@ -561,6 +567,14 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
             Uninstall();
         return 0;
     }
+#ifdef _M_IX86
+    // La versión de 32 bits es solo para Windows de 32 bits: en uno de 64 ve menos del sistema (docs/bitacora/2026-11-29-anticheat-32-bits).
+    BOOL wow = FALSE;
+    if (IsWow64Process(GetCurrentProcess(), &wow) && wow) {
+        if (!silent) MessageBoxW(nullptr, L"Esta es la versión para Windows de 32 bits y tu Windows es de 64 bits.\n\nBaja CMLeague Anticheat desde cmleague.lat/anticheat con el botón principal.", AC_NAME, MB_ICONINFORMATION);
+        return 1;
+    }
+#endif
     if (install) return Install(nullptr) ? 0 : 1;
 
     // Abierto desde otra carpeta: ofrece instalarse.

@@ -156,7 +156,8 @@ function Card({ children }: { children: ReactNode }) {
   )
 }
 
-type Tab = "required" | "sessions" | "flags" | "signatures" | "servers" | "agent"
+type Tab =
+  "required" | "sessions" | "flags" | "signatures" | "servers" | "agent"
 
 export function AdminAnticheatPage() {
   const [tab, setTab] = useState<Tab>("required")
@@ -289,6 +290,15 @@ function Sessions() {
   )
 }
 
+// Estados de ac_capture_requests (replanteo 46).
+const REQUEST_STATUS: Record<string, string> = {
+  pending: "esperando el juego al frente",
+  done: "tomada",
+  not_foreground: "no se tomó: el juego no estuvo al frente",
+  failed: "falló",
+  expired: "venció",
+}
+
 function Evidence({ session }: { session: AcSession }) {
   const queryClient = useQueryClient()
   const evidence = useQuery(evidenceOptions(session.id))
@@ -314,7 +324,9 @@ function Evidence({ session }: { session: AcSession }) {
   const { screenshots, processes, requests } = evidence.data
   // Lo inesperado primero, sin juzgar: un dato que falta no es un indicio.
   const flags = evidence.data.flags ?? []
-  const started = processes.filter((p) => p.kind === "start" || p.kind === "end")
+  const started = processes.filter(
+    (p) => p.kind === "start" || p.kind === "end"
+  )
   const modules = processes.filter((p) => p.kind === "module")
   const handles = processes.filter((p) => p.kind === "handle")
   const overlays = processes.filter((p) => p.kind === "overlay")
@@ -322,7 +334,8 @@ function Evidence({ session }: { session: AcSession }) {
   // Los drivers firmados por Microsoft son cientos: se muestran solo los demás.
   const drivers = processes.filter((p) => p.kind === "driver")
   const oddDrivers = drivers.filter(
-    (p) => p.signature !== "valid" || !(p.publisher ?? "").startsWith("Microsoft")
+    (p) =>
+      p.signature !== "valid" || !(p.publisher ?? "").startsWith("Microsoft")
   )
 
   return (
@@ -356,7 +369,8 @@ function Evidence({ session }: { session: AcSession }) {
       {session.status === "open" && (
         <PanelSection title="Pedir una captura">
           <p className="text-xs text-muted-foreground">
-            El jugador no ve ningún aviso. Solo se toma con el juego al frente.
+            El jugador no ve ningún aviso. Solo se toma con el juego al frente:
+            si no lo está, espera hasta 5 minutos a que vuelva.
           </p>
           <div className="flex gap-2">
             <Input
@@ -430,7 +444,8 @@ function Evidence({ session }: { session: AcSession }) {
           <ul className="text-sm">
             {requests.map((r) => (
               <li key={r.id}>
-                {fmtDate(r.created_at)}: {r.reason} ({r.status})
+                {fmtDate(r.created_at)}: {r.reason} (
+                {REQUEST_STATUS[r.status] ?? r.status})
               </li>
             ))}
           </ul>
@@ -495,7 +510,8 @@ function ProcessList({
     if (typeof d.access === "string") parts.push(`permisos ${d.access}`)
     if (d.parent === true) parts.push("es el programa que abrió el juego")
     if (typeof d.class === "string") parts.push(`ventana ${d.class}`)
-    if (typeof d.cover === "number") parts.push(`tapa el ${Math.round(d.cover * 100)} % del juego`)
+    if (typeof d.cover === "number")
+      parts.push(`tapa el ${Math.round(d.cover * 100)} % del juego`)
     if (typeof d.service === "string") parts.push(`servicio ${d.service}`)
     return parts.join(" · ")
   }
@@ -518,7 +534,9 @@ function ProcessList({
             {p.publisher ? ` · ${p.publisher}` : ""}
             {p.note ? ` · Dato no disponible: ${p.note}` : ""}
           </div>
-          {extra(p.detail) && <div className="text-muted-foreground">{extra(p.detail)}</div>}
+          {extra(p.detail) && (
+            <div className="text-muted-foreground">{extra(p.detail)}</div>
+          )}
           {p.sha256 && <HashLink sha256={p.sha256} />}
         </li>
       ))}

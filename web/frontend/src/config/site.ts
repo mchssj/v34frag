@@ -38,6 +38,8 @@ export const LAUNCHER = {
  */
 export const ANTICHEAT = {
   downloadUrl: "https://descargas.cmleague.lat/anticheat/CMLeagueAC.exe",
+  /** Solo para Windows de 32 bits: en uno de 64 no abre (docs/bitacora/2026-11-29-anticheat-32-bits). Mismas carpetas por versión. */
+  downloadUrl32: "https://descargas.cmleague.lat/anticheat/CMLeagueAC32.exe",
 }
 
 /** La tarjeta del Discord en el inicio. Los números (en línea y miembros) los da la API: GET /api/v1/community/discord. */

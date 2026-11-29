@@ -78,6 +78,16 @@ export function AnticheatPage() {
         <p className="text-xs text-muted-foreground">
           Windows 10 u 11 de 64 bits. Se actualiza solo.
         </p>
+        <p className="text-xs text-muted-foreground">
+          ¿Tu Windows 10 es de 32 bits?{" "}
+          <a
+            href={ANTICHEAT.downloadUrl32}
+            className="font-medium text-foreground underline underline-offset-4"
+          >
+            Descarga esta versión
+          </a>
+          .
+        </p>
       </Card>
 
       <ol className="grid gap-3 sm:grid-cols-2">

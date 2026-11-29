@@ -9,7 +9,7 @@
 #include <thread>
 #include <vector>
 
-#define AC_VERSION L"0.6.1"
+#define AC_VERSION L"0.6.2"
 #define AC_NAME L"CMLeague Anticheat"
 
 enum class Screen { Consent, Unlinked, Linking, Ready, Session, Offline };
