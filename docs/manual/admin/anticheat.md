@@ -115,8 +115,8 @@ En **Agente** cambias lo que revisa el agente y cada cuánto, sin sacar otra ver
 - Qué revisa y cada cuánto, y qué archivos del juego.
 - **Capturas**: cada cuántos segundos (al azar entre el mínimo y el máximo, desde 30), a los cuántos días se borran (7 por defecto) y a los cuántos el resto de la evidencia. Una sesión conservada por un caso abierto no vence.
 - **Versión mínima**: con una versión anterior, el servidor expulsa al jugador con `AC-4`. Súbela recién cuando la mayoría ya se actualizó.
-- **Actualización**: la versión, el enlace (tiene que ser de `cmleague.lat`) y el hash del `.exe` nuevo. El agente se actualiza solo cuando no está en partida.
-- **Hashes permitidos**: los `.exe` oficiales del agente. Si la lista tiene alguno, cualquier otro agente queda marcado como modificado y se expulsa con `AC-4`. Cada versión nueva va acá **antes** de publicarla.
+- **Actualización**: la versión, el enlace (tiene que ser de `cmleague.lat`) y el hash del `.exe` nuevo. El agente se actualiza solo cuando no está en partida. Debajo van el enlace y el hash de la versión para Windows de 32 bits (`CMLeagueAC32.exe`), de la misma versión: si los dejas vacíos, los que usan esa versión no se actualizan solos.
+- **Hashes permitidos**: los `.exe` oficiales del agente. Si la lista tiene alguno, cualquier otro agente queda marcado como modificado y se expulsa con `AC-4`. Cada versión nueva va acá **antes** de publicarla, con los dos hashes: el de 64 y el de 32 bits.
 
 ## Banear una máquina
 

@@ -488,7 +488,9 @@ function AgentForm({ initial }: { initial: AcAgentConfig }) {
   const [days, setDays] = useState(initial.retention_days)
   const [minVersion, setMinVersion] = useState(initial.agent_min_version ?? "")
   const [hashes, setHashes] = useState(initial.agent_hashes.join("\n"))
-  const [latest, setLatest] = useState(initial.agent_latest ?? { version: "", url: "", sha256: "" })
+  const [latest, setLatest] = useState({ version: "", url: "", sha256: "", url_x86: "", sha256_x86: "", ...initial.agent_latest })
+  // La de 32 bits es opcional (replanteo 167): sin URL, ese agente no se actualiza.
+  const x86 = latest.url_x86.trim() ? { url_x86: latest.url_x86.trim(), sha256_x86: latest.sha256_x86.trim().toLowerCase() } : {}
   const save = useMutation({
     mutationFn: () =>
       setAgentConfig({
@@ -502,7 +504,9 @@ function AgentForm({ initial }: { initial: AcAgentConfig }) {
         retention_days: days,
         agent_min_version: minVersion.trim(),
         agent_hashes: hashes.split("\n").map((h) => h.trim().toLowerCase()).filter(Boolean),
-        agent_latest: latest.version.trim() ? { version: latest.version.trim(), url: latest.url.trim(), sha256: latest.sha256.trim().toLowerCase() } : null,
+        agent_latest: latest.version.trim()
+          ? { version: latest.version.trim(), url: latest.url.trim(), sha256: latest.sha256.trim().toLowerCase(), ...x86 }
+          : null,
       } as never),
     onSuccess: () => void qc.invalidateQueries({ queryKey: agentConfigOptions().queryKey }),
   })
@@ -555,6 +559,9 @@ function AgentForm({ initial }: { initial: AcAgentConfig }) {
           <Input placeholder="https://cmleague.lat/…/CMLeagueAC.exe" value={latest.url} onChange={(e) => setLatest({ ...latest, url: e.target.value })} />
         </div>
         <Input placeholder="SHA-256 del .exe" value={latest.sha256} onChange={(e) => setLatest({ ...latest, sha256: e.target.value })} />
+        <span className="text-xs text-muted-foreground">Windows de 32 bits (opcional, la misma versión): sin URL, ese agente no se actualiza solo.</span>
+        <Input placeholder="https://cmleague.lat/…/CMLeagueAC32.exe" value={latest.url_x86} onChange={(e) => setLatest({ ...latest, url_x86: e.target.value })} />
+        <Input placeholder="SHA-256 del .exe de 32 bits" value={latest.sha256_x86} onChange={(e) => setLatest({ ...latest, sha256_x86: e.target.value })} />
         <span className="text-xs text-muted-foreground">
           Hashes permitidos del .exe, uno por línea. Vacío: no se controla. Con alguno, un agente con otro hash queda marcado y el servidor lo expulsa (AC-4).
         </span>
