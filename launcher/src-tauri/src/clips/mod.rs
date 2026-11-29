@@ -385,6 +385,10 @@ struct Inner {
     error: Option<String>,
     /// No reintentar la grabación hasta este momento (después de un error).
     retry_at: Option<Instant>,
+    /// Cuándo se cortó la captura de Windows en el último minuto (para avisar solo si se corta seguido).
+    capture_losses: Vec<Instant>,
+    /// Volver a medir el tamaño de la pantalla al próximo arranque (después de un corte de la captura).
+    recheck_size: bool,
     saving: bool,
     last_saved: Option<String>,
     disk_warned: bool,
@@ -527,7 +531,15 @@ fn start_recording(app: &tauri::AppHandle, s: &ClipSettings, pid: u32) -> Result
     std::fs::create_dir_all(&dir).map_err(|e| format!("No pude crear la carpeta del anillo: {e}."))?;
 
     let cached = app.state::<Clips>().inner.lock().unwrap().encoder.clone().filter(|(m, _, _)| *m == s.monitor);
+    let recheck = std::mem::take(&mut app.state::<Clips>().inner.lock().unwrap().recheck_size);
     let (encoder, monitor) = match cached {
+        // Después de un corte de la captura (el juego cambió de resolución): el mismo codificador, con el tamaño de
+        // ahora. Si la prueba falla porque la captura sigue cortada, el tamaño de antes.
+        Some((m, e, size)) if recheck => {
+            let size = media::probe_encoder(&ffmpeg, &e, s.monitor).unwrap_or(size);
+            app.state::<Clips>().inner.lock().unwrap().encoder = Some((m, e.clone(), size));
+            (e, size)
+        }
         Some((_, e, size)) => (e, size),
         None => {
             let found = media::ENCODERS.iter().find_map(|e| media::probe_encoder(&ffmpeg, e, s.monitor).map(|size| (e.to_string(), size)));
@@ -543,14 +555,17 @@ fn start_recording(app: &tauri::AppHandle, s: &ClipSettings, pid: u32) -> Result
     if mic.as_ref().is_some_and(|m| m.uses_rnnoise()) {
         media::write_rnnoise(&dir)?;
     }
-    app.state::<Clips>().inner.lock().unwrap().notice = None;
     // La cámara elegida, si sigue conectada (si no, se graba sin ella y se avisa).
     let mut camera = s.camera_config();
-    if let Some(c) = &camera {
-        if !media::list_cameras(&ffmpeg).iter().any(|(_, alt)| alt == &c.device) {
+    let camera_missing = camera.as_ref().is_some_and(|c| !media::list_cameras(&ffmpeg).iter().any(|(_, alt)| alt == &c.device));
+    {
+        let state = app.state::<Clips>();
+        let mut i = state.inner.lock().unwrap();
+        if camera_missing {
             camera = None;
-            app.state::<Clips>().inner.lock().unwrap().notice =
-                Some("No encontré tu cámara: se graba sin ella. Revisa que esté conectada y que no la use otro programa.".into());
+            i.notice = Some(CAMERA_MISSING.into());
+        } else if i.notice.as_deref() == Some(CAMERA_MISSING) {
+            i.notice = None;
         }
     }
     let plan = media::RecordPlan {
@@ -595,11 +610,37 @@ fn start_recording(app: &tauri::AppHandle, s: &ClipSettings, pid: u32) -> Result
     Ok(Recorder { child, stop, started: Instant::now(), dir, seconds: s.seconds })
 }
 
-/// El último error de ffmpeg (su log), para mostrarlo en la ventana.
-fn ffmpeg_error(dir: &Path) -> String {
-    let log = std::fs::read_to_string(dir.join("ffmpeg.log")).unwrap_or_default();
-    let last = log.lines().rev().find(|l| !l.trim().is_empty()).unwrap_or("").trim().to_string();
-    if last.is_empty() { "La grabación se cortó.".into() } else { format!("La grabación se cortó: {last}") }
+const CAMERA_MISSING: &str = "No encontré tu cámara: se graba sin ella. Revisa que esté conectada y que no la use otro programa.";
+
+/// Por qué se cortó ffmpeg.
+#[derive(Debug, PartialEq)]
+pub enum Cut {
+    /// Windows cortó la duplicación de pantalla (`AcquireNextFrame failed`, casi siempre `DXGI_ERROR_ACCESS_LOST`):
+    /// el juego pasó a pantalla completa o cambió de resolución, apareció un aviso de Windows (UAC) o se bloqueó la
+    /// PC. `ddagrab` no se recupera solo, pero se puede volver a arrancar enseguida.
+    CaptureLost,
+    /// Otro error, con la línea del log que lo explica.
+    Other(String),
+}
+
+/// Lee el log de ffmpeg (`-loglevel error`): la primera línea que dice qué falló, no la última ("Terminating thread
+/// with error: Generic error in an external library", que no dice nada).
+pub fn classify_ffmpeg_log(log: &str) -> Cut {
+    let lines: Vec<&str> = log.lines().map(str::trim).filter(|l| !l.is_empty() && !l.contains("non monotonically")).collect();
+    if lines.iter().any(|l| l.contains("AcquireNextFrame failed") || l.contains("DDA ReleaseFrame failed")) {
+        return Cut::CaptureLost;
+    }
+    let useful = lines
+        .iter()
+        .find(|l| !l.contains("Terminating thread") && !l.contains("Task finished with error") && !l.contains("Nothing was written"))
+        .or(lines.last())
+        .map(|l| l.to_string())
+        .unwrap_or_default();
+    Cut::Other(useful)
+}
+
+fn ffmpeg_log(dir: &Path) -> String {
+    std::fs::read_to_string(dir.join("ffmpeg.log")).unwrap_or_default()
 }
 
 /// Guarda un clip con lo último del anillo (en otro hilo). `kind`: manual, 3k, 4k, ace o clutch.
@@ -822,10 +863,36 @@ fn manage(app: &tauri::AppHandle, s: &ClipSettings, game_pid: Option<u32>) {
         let died = i.rec.as_mut().is_some_and(|r| matches!(r.child.try_wait(), Ok(Some(_))));
         if died {
             let rec = i.rec.take().unwrap();
-            i.error = Some(ffmpeg_error(&rec.dir));
-            i.retry_at = Some(Instant::now() + Duration::from_secs(30));
-            // Puede ser otro monitor o el codificador: se vuelve a probar.
-            i.encoder = None;
+            let now = Instant::now();
+            match classify_ffmpeg_log(&ffmpeg_log(&rec.dir)) {
+                // La captura de Windows se cortó (pantalla completa, cambio de resolución, UAC): se vuelve a arrancar
+                // en 1 s, sin error. Solo si pasa más de 5 veces en un minuto se avisa y se espera más.
+                Cut::CaptureLost => {
+                    i.capture_losses.retain(|t| now.duration_since(*t) < Duration::from_secs(60));
+                    i.capture_losses.push(now);
+                    if i.capture_losses.len() > 5 {
+                        i.error = Some(
+                            "Windows corta la captura de pantalla una y otra vez. Prueba el juego en ventana sin bordes, o elige el otro Monitor."
+                                .into(),
+                        );
+                        i.retry_at = Some(now + Duration::from_secs(30));
+                    } else {
+                        i.retry_at = Some(now + Duration::from_secs(1));
+                        i.notice = Some("La captura se reinició (el juego cambió a pantalla completa o de resolución): lo anterior a eso no está en el clip.".into());
+                    }
+                }
+                Cut::Other(line) => {
+                    i.error = Some(if line.is_empty() { "La grabación se cortó.".into() } else { format!("La grabación se cortó: {line}") });
+                    i.retry_at = Some(now + Duration::from_secs(30));
+                }
+            }
+            // Un corte de la captura no cambia el codificador, pero sí puede cambiar la resolución: se vuelve a
+            // medir. Con otro error, se vuelve a probar todo.
+            if i.retry_at.is_some_and(|t| t <= now + Duration::from_secs(1)) {
+                i.recheck_size = true;
+            } else {
+                i.encoder = None;
+            }
             drop(i);
             rec.stop();
         }
@@ -1418,6 +1485,18 @@ mod tests {
         c.camera_device = Some("@device_sw_{1}".into());
         assert_eq!(c.camera_config().unwrap().device, "@device_sw_{1}");
         assert!(d.camera_config().is_none());
+    }
+
+    #[test]
+    fn cortes_de_ffmpeg() {
+        // La última línea es la que vio Agus el 2026-11-28 al abrir el juego; la primera es la que escribe ddagrab
+        // (vsrc_ddagrab.c) cuando falla AcquireNextFrame.
+        let lost = "[Parsed_ddagrab_0 @ 0x] AcquireNextFrame failed: 887a0026\n[fc#0 @ 0000026730240340] Terminating thread with error: Generic error in an external library\n";
+        assert_eq!(classify_ffmpeg_log(lost), Cut::CaptureLost);
+        let enc = "[h264_nvenc @ 0x] OpenEncodeSessionEx failed: unsupported device (2)\n[vost#0:0/h264_nvenc @ 0x] Terminating thread with error: Invalid argument\n";
+        assert_eq!(classify_ffmpeg_log(enc), Cut::Other("[h264_nvenc @ 0x] OpenEncodeSessionEx failed: unsupported device (2)".into()));
+        assert_eq!(classify_ffmpeg_log(""), Cut::Other(String::new()));
+        assert_eq!(classify_ffmpeg_log("[fc#0 @ 1] Terminating thread with error: x\n"), Cut::Other("[fc#0 @ 1] Terminating thread with error: x".into()));
     }
 
     #[test]
