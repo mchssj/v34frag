@@ -471,6 +471,13 @@ struct Inner {
     keep_ring: bool,
     /// Cuándo el juego pasó a estar (o dejó de estar) al frente: (`mono`, al frente).
     fg: Vec<(f64, bool)>,
+    /// El motor de Clippy, grabando cuando no hace falta ffmpeg, y la configuración con la que arrancó.
+    engine: Option<crate::clippy::record::recorder::Recorder>,
+    engine_key: String,
+    /// Con qué codifica el motor ("placa de video (NVIDIA)", "procesador").
+    engine_device: Option<String>,
+    /// El clip que se pidió (tipo y etiqueta), hasta que el motor avise que lo guardó.
+    engine_pending: Option<(String, String)>,
 }
 
 #[derive(Default)]
@@ -754,6 +761,21 @@ fn ffmpeg_log(dir: &Path) -> String {
 
 /// Guarda un clip con lo último del anillo (en otro hilo). `kind`: manual, 3k, 4k, ace o clutch.
 pub fn save_clip(app: &tauri::AppHandle, kind: &str, label: &str) {
+    {
+        let state = app.state::<Clips>();
+        let mut i = state.inner.lock().unwrap();
+        if i.engine.is_some() {
+            if i.saving {
+                return;
+            }
+            i.saving = true;
+            i.engine_pending = Some((kind.to_string(), label.to_string()));
+            if let Some(e) = i.engine.as_ref() {
+                e.save();
+            }
+            return;
+        }
+    }
     let app = app.clone();
     let kind = kind.to_string();
     let label = label.to_string();
@@ -944,7 +966,11 @@ pub fn start(app: &tauri::AppHandle) {
                 game_pid = game_window_pid();
                 manage(&app, &settings, game_pid);
                 // Consola: solo con la grabación andando.
-                let recording = app.state::<Clips>().inner.lock().unwrap().rec.is_some();
+                let recording = {
+                    let state = app.state::<Clips>();
+                    let i = state.inner.lock().unwrap();
+                    i.rec.is_some() || i.engine.is_some()
+                };
                 if recording {
                     if tail.is_none() {
                         if let Some(g) = crate::game::find_game(&app) {
@@ -1072,6 +1098,36 @@ fn manage(app: &tauri::AppHandle, s: &ClipSettings, game_pid: Option<u32>) {
         }
     }
     let want = s.enabled && game_pid.is_some();
+    // El motor de Clippy: si no hace falta ffmpeg (sin cámara ni filtros del micrófono). Se vuelve a arrancar si
+    // cambió algo de la grabación, y se para si ya no corresponde.
+    let use_engine = want && !needs_ffmpeg(s);
+    let key = s.recording_key();
+    let stale = {
+        let mut i = state.inner.lock().unwrap();
+        if i.engine.is_some() && (!use_engine || i.engine_key != key) {
+            i.saving = false;
+            i.engine_pending = None;
+            i.engine.take()
+        } else {
+            None
+        }
+    };
+    // Se suelta fuera del candado: al pararse, el motor todavía puede avisar (y el aviso toma el candado).
+    drop(stale);
+    if use_engine {
+        let old = state.inner.lock().unwrap().rec.take();
+        if let Some(rec) = old {
+            rec.stop();
+        }
+        if state.inner.lock().unwrap().engine.is_none() {
+            let e = start_engine(app, s);
+            let mut i = state.inner.lock().unwrap();
+            i.engine = Some(e);
+            i.engine_key = key;
+            i.error = None;
+        }
+        return;
+    }
     let mut i = state.inner.lock().unwrap();
     if !want {
         if let Some(rec) = i.rec.take() {
@@ -1118,7 +1174,149 @@ pub fn shutdown(app: &tauri::AppHandle) {
         if let Some(rec) = rec {
             rec.stop();
         }
+        let engine = state.inner.lock().unwrap().engine.take();
+        drop(engine);
     }
+}
+
+// --- El motor de Clippy (src/clippy) ---
+
+/// Si la grabación necesita ffmpeg: la cámara o los filtros del micrófono (Agus, 2026-11-29: "ffmpeg solo para
+/// extras"). Si no, graba el motor de Clippy: en la RAM, con el codificador de la placa por Media Foundation, sin bajar
+/// nada.
+pub fn needs_ffmpeg(s: &ClipSettings) -> bool {
+    s.camera || (s.mic && (s.mic_noise != "off" || s.mic_highpass || s.mic_gate || s.mic_compressor))
+}
+
+/// La configuración del motor de Clippy a partir de la de Clips.
+fn engine_config(app: &tauri::AppHandle, s: &ClipSettings) -> crate::clippy::config::Config {
+    let mut c = crate::clippy::config::Config::default();
+    c.enabled = true;
+    if let Some(d) = clips_dir(app) {
+        c.output_dir = d;
+    }
+    c.seconds = s.seconds;
+    c.fps = s.fps;
+    c.resolution = match s.resolution.as_str() {
+        "720" => 720,
+        "1080" => 1080,
+        _ => 0,
+    };
+    let height = if c.resolution == 0 { 1440 } else { c.resolution };
+    c.bitrate_mbps = (media::bitrate_kbps(height, s.fps) / 1000).max(5);
+    c.game_audio = true;
+    c.game_volume = s.game_volume;
+    // El motor graba el escritorio entero (todo menos el juego): se prende si el jugador eligió alguna app.
+    c.desktop_audio = !s.apps.is_empty();
+    c.desktop_volume = s.apps_volume;
+    c.mic_audio = s.mic;
+    c.mic_volume = s.mic_volume;
+    c.mic_device = s.mic_device.clone().unwrap_or_default();
+    c.capture_mode = crate::clippy::config::CaptureMode::Screen;
+    c.cursor = false;
+    c.sound_on_save = s.sound;
+    // Las teclas las mira el launcher (`Hotkey`), no el motor.
+    c.hotkey_vk = 0;
+    c.toggle_vk = 0;
+    c.editor_vk = 0;
+    c.folder_vk = 0;
+    c
+}
+
+/// Deja la configuración del motor en su config.json (%APPDATA%\lat.cmleague.launcher\grabadora), que es de donde el
+/// editor saca la carpeta de clips.
+pub fn write_engine_config(app: &tauri::AppHandle, s: &ClipSettings) {
+    let _ = crate::clippy::config::save(&engine_config(app, s));
+}
+
+fn start_engine(app: &tauri::AppHandle, s: &ClipSettings) -> crate::clippy::record::recorder::Recorder {
+    write_engine_config(app, s);
+    let a = app.clone();
+    let notify: crate::clippy::record::recorder::Notify = Arc::new(move |ev| on_engine_event(&a, ev));
+    crate::clippy::record::recorder::Recorder::start(engine_config(app, s), notify)
+}
+
+fn on_engine_event(app: &tauri::AppHandle, ev: crate::clippy::record::recorder::Event) {
+    use crate::clippy::record::recorder::Event;
+    use crate::clippy::record::Device;
+    let state = app.state::<Clips>();
+    let mut i = state.inner.lock().unwrap();
+    match ev {
+        Event::Started(dev) => {
+            i.engine_device = Some(match dev {
+                Device::Gpu(Some(v)) => format!("la placa de video ({v})"),
+                Device::Gpu(None) => "la placa de video".into(),
+                Device::Cpu => "el procesador (tu placa no tiene codificador de video)".into(),
+            });
+            i.error = None;
+        }
+        Event::Saved(path) => {
+            let pending = i.engine_pending.take();
+            drop(i);
+            let a = app.clone();
+            std::thread::spawn(move || after_engine_save(&a, path, pending));
+        }
+        Event::SaveFailed(msg) => {
+            i.saving = false;
+            i.engine_pending = None;
+            i.error = Some(msg);
+        }
+        Event::Error(msg) => i.error = Some(msg),
+        Event::Game(_) => {}
+    }
+}
+
+/// Después de que el motor guarda: el nombre de siempre (fecha, mapa y tipo), la duración, la miniatura (si hay
+/// ffmpeg) y la galería.
+fn after_engine_save(app: &tauri::AppHandle, path: PathBuf, pending: Option<(String, String)>) {
+    let _mf = crate::clippy::mf::Mf::init();
+    let (kind, label) = pending.unwrap_or_else(|| ("manual".into(), String::new()));
+    let Some(out_dir) = clips_dir(app) else { return };
+    let map = current_map(app);
+    let base = library::clip_base(&library::local_stamp(), map.as_deref(), if label.is_empty() { "Clip" } else { &label });
+    let name = library::unique_name(&out_dir, &base);
+    let dest = out_dir.join(&name);
+    let path = if path.parent() == Some(out_dir.as_path()) && std::fs::rename(&path, &dest).is_ok() { dest } else { path };
+    let file = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    let duration = crate::clippy::editor::media::probe(&path).ok().map(|p| p.duration as f64 / 10_000_000.0);
+    if let Some(ff) = ffmpeg_path(app).filter(|p| p.is_file()) {
+        media::thumbnail(&ff, &path, &library::thumb_path(&out_dir, &file), duration.unwrap_or(10.0) / 2.0);
+    }
+    if library::valid_file(&file) {
+        if let Some(idx_file) = index_file(app) {
+            let mut idx = library::load_index(&idx_file);
+            idx.insert(
+                file.clone(),
+                library::Meta { title: String::new(), favorite: false, kind, map, created: library::now_unix(), duration },
+            );
+            let _ = library::save_index(&idx_file, &idx);
+        }
+    }
+    {
+        let state = app.state::<Clips>();
+        let mut i = state.inner.lock().unwrap();
+        i.saving = false;
+        i.last_saved = Some(file);
+        i.error = None;
+    }
+    check_disk(app, &load(app));
+}
+
+/// Abre el editor de clips (el de Clippy) en su propio proceso, con un clip o con la biblioteca.
+#[tauri::command]
+pub fn clips_open_editor(app: tauri::AppHandle, file: Option<String>) -> Result<(), String> {
+    let path = match file {
+        Some(f) => Some(clip_path(&app, &f)?),
+        None => None,
+    };
+    write_engine_config(&app, &load(&app));
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let mut c = std::process::Command::new(exe);
+    c.arg("--editor");
+    if let Some(p) = path {
+        c.arg(p);
+    }
+    c.spawn().map(|_| ()).map_err(|e| format!("No pude abrir el editor: {e}."))
 }
 
 // --- La ventana de Clips ---
@@ -1174,6 +1372,8 @@ pub struct ClipsState {
     /// Un aviso que no es un error ("se graba sin la cámara").
     pub notice: Option<String>,
     pub mic_testing: bool,
+    /// Si la configuración de ahora necesita ffmpeg (cámara o filtros del micrófono); si no, graba el motor de Clippy.
+    pub needs_ffmpeg: bool,
 }
 
 #[tauri::command]
@@ -1192,11 +1392,11 @@ pub fn clips_state(app: tauri::AppHandle) -> ClipsState {
         _ => ffmpeg_seen.is_some() && ffmpeg_seen != i.ffmpeg_seen,
     };
     ClipsState {
-        recording: i.rec.is_some(),
+        recording: i.rec.is_some() || i.engine.is_some(),
         game_open: game_window_pid().is_some(),
         ffmpeg_ready,
         download: i.download.clone(),
-        encoder: i.encoder.as_ref().map(|(_, e, _)| e.clone()),
+        encoder: i.engine_device.clone().or_else(|| i.encoder.as_ref().map(|(_, e, _)| e.clone())),
         error: i.error.clone(),
         saving: i.saving,
         last_saved: i.last_saved.clone(),
@@ -1207,6 +1407,7 @@ pub fn clips_state(app: tauri::AppHandle) -> ClipsState {
         console_log: game.as_deref().is_some_and(|g| console_log(g).is_file()),
         notice: i.notice.clone(),
         mic_testing: i.mic_testing,
+        needs_ffmpeg: needs_ffmpeg(&s),
         settings: s,
     }
 }
@@ -1249,6 +1450,7 @@ pub fn clips_settings_set(app: tauri::AppHandle, settings: ClipSettings) -> Resu
         .or(if s.camera_device == before.camera_device { before.camera_name.clone() } else { None });
     let restart = before.recording_key() != s.recording_key();
     save(&app, &s)?;
+    write_engine_config(&app, &s);
     {
         let state = app.state::<Clips>();
         let mut i = state.inner.lock().unwrap();
@@ -1400,7 +1602,12 @@ pub fn clips_open_folder(app: tauri::AppHandle) -> Result<(), String> {
 /// "Guardar clip" desde la ventana (lo mismo que F8).
 #[tauri::command]
 pub fn clips_save_now(app: tauri::AppHandle) -> Result<(), String> {
-    if app.state::<Clips>().inner.lock().unwrap().rec.is_none() {
+    let recording = {
+        let state = app.state::<Clips>();
+        let i = state.inner.lock().unwrap();
+        i.rec.is_some() || i.engine.is_some()
+    };
+    if !recording {
         return Err("No se está grabando: abre ClientMod con los clips prendidos.".into());
     }
     save_clip(&app, "manual", "");
@@ -1726,6 +1933,25 @@ mod tests {
         assert_eq!(classify_ffmpeg_log(enc), Cut::Other("[h264_nvenc @ 0x] OpenEncodeSessionEx failed: unsupported device (2)".into()));
         assert_eq!(classify_ffmpeg_log(""), Cut::Other(String::new()));
         assert_eq!(classify_ffmpeg_log("[fc#0 @ 1] Terminating thread with error: x\n"), Cut::Other("[fc#0 @ 1] Terminating thread with error: x".into()));
+    }
+
+    #[test]
+    fn motor() {
+        let mut s = ClipSettings::default();
+        // De fábrica (sin micrófono ni cámara): el motor de Clippy, sin ffmpeg.
+        assert!(!needs_ffmpeg(&s));
+        // Micrófono con los filtros de fábrica: ffmpeg.
+        s.mic = true;
+        assert!(needs_ffmpeg(&s));
+        // Micrófono sin filtros: el motor (que lo graba tal cual).
+        s.mic_noise = "off".into();
+        s.mic_highpass = false;
+        s.mic_gate = false;
+        s.mic_compressor = false;
+        assert!(!needs_ffmpeg(&s));
+        // Cámara: ffmpeg.
+        s.camera = true;
+        assert!(needs_ffmpeg(&s));
     }
 
     #[test]

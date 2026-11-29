@@ -4,6 +4,7 @@
 //! La web llama a sus comandos solo desde https://cmleague.lat (capabilities/web.json).
 
 mod clips;
+pub mod clippy;
 mod demos;
 mod game;
 mod settings;
@@ -176,6 +177,13 @@ fn log_panics() {
         }
         default(info);
     }));
+}
+
+/// El editor de clips (el de Clippy) en su propio proceso. Lee la carpeta de clips de su config.json, que escribe
+/// `clips::write_engine_config`.
+pub fn run_editor(file: Option<std::path::PathBuf>) {
+    clippy::config::load();
+    clippy::editor::run(file);
 }
 
 pub fn run() {
@@ -421,6 +429,7 @@ pub fn run() {
             clips::clips_mic_test,
             clips::clips_camera_test,
             clips::clips_filmstrip,
+            clips::clips_open_editor,
         ])
         .build(tauri::generate_context!())
         .expect("no se pudo iniciar el launcher")

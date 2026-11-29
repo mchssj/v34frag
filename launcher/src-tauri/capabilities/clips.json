@@ -18,6 +18,7 @@
     "allow-clips-mic-test",
     "allow-clips-camera-test",
     "allow-clips-filmstrip",
+    "allow-clips-open-editor",
     "allow-settings-open"
   ]
 }

@@ -1,6 +1,7 @@
 {
   "name": "cmleague-launcher",
   "private": true,
+  "license": "GPL-3.0-or-later",
   "version": "0.1.1",
   "type": "module",
   "packageManager": "pnpm@12.8.1",

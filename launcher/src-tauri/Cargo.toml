@@ -2,6 +2,9 @@
 name = "cmleague-launcher"
 version = "0.1.1"
 description = "Launcher de escritorio de CMLeague"
+# Desde el 2026-11-29 (Agus): incluye el motor de grabación y el editor de Clippy, que son GPL-3.0-or-later. Ver
+# launcher/LICENSE y launcher/NOTICE.md.
+license = "GPL-3.0-or-later"
 edition = "2021"
 
 [lib]
@@ -45,6 +48,45 @@ windows-sys = { version = "0.61", features = [
     "Win32_UI_Shell",
     "Win32_UI_WindowsAndMessaging",
 ] }
+# Clips con el motor y el editor de Clippy (src/clippy, GPL-3.0-or-later): las mismas versiones que usa Clippy
+# (su Cargo.lock del commit be07adf), salvo rfd, que es la que ya trae tauri-plugin-dialog.
+anyhow = "1"
+eframe = { version = "0.29.1", default-features = false, features = ["glow", "default_fonts"] }
+rfd = { version = "0.17", default-features = false }
+windows-core = "0.58"
+windows = { version = "0.58", features = [
+    "implement",
+    "Win32_Networking_WinHttp",
+    "Win32_Devices_FunctionDiscovery",
+    "Win32_Devices_Display",
+    "Win32_UI_Shell_PropertiesSystem",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_Security",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Graphics_Gdi",
+    "Win32_Media_MediaFoundation",
+    "Win32_Media_Audio",
+    "Win32_System_Com",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Variant",
+    "Win32_System_Threading",
+    "Win32_System_Performance",
+    "Win32_System_SystemInformation",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Registry",
+    "Win32_Storage_FileSystem",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Shell",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input",
+    "Win32_UI_Input_KeyboardAndMouse",
+] }
 # Clips: el audio del juego (captura de un proceso) y del micrófono. 0.27 (2026-11-06): más de 7 días, como pide
 # la política de paquetes del proyecto.
 wasapi = "0.27"
@@ -52,3 +94,5 @@ wasapi = "0.27"
 [features]
 # Solo para la prueba de Configuración en GitHub Actions (CMLEAGUE_AUTOPRUEBA). El instalador no la trae.
 autoprueba = []
+# Los modos de prueba de Clippy (src/clippy, con #[cfg(feature = "devtools")]). No se trajeron sus archivos: no activar.
+devtools = []
