@@ -84,6 +84,20 @@
       #mic-test-result { flex-wrap: wrap; }
       audio { max-width: 100%; }
       input[type=checkbox]:disabled { opacity: .55; cursor: default; }
+      /* Timeline del editor */
+      .timeline { position: relative; height: 72px; background: #111; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; cursor: pointer; user-select: none; touch-action: none; }
+      .timeline:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+      .tl-strip { position: absolute; inset: 0; background: #151515 center / 100% 100% no-repeat; }
+      .tl-shade { position: absolute; top: 0; bottom: 0; background: #000c; pointer-events: none; }
+      .tl-sel { position: absolute; top: 0; bottom: 0; border-top: 3px solid var(--primary); border-bottom: 3px solid var(--primary); pointer-events: none; }
+      .tl-handle { position: absolute; top: 0; bottom: 0; width: 14px; margin-left: -7px; background: var(--primary); cursor: ew-resize; border-radius: 4px; display: flex; align-items: center; justify-content: center; }
+      .tl-handle span { width: 2px; height: 22px; background: #0a0a0a; border-radius: 1px; box-shadow: 4px 0 0 #0a0a0a, -4px 0 0 #0a0a0a; }
+      .tl-handle:focus-visible { outline: 2px solid #fff; }
+      .tl-head { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px #0008; pointer-events: none; }
+      .tl-head::before { content: ""; position: absolute; top: -1px; left: -5px; border: 6px solid transparent; border-top-color: #fff; }
+      .tl-ticks { position: relative; height: 16px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+      .tl-ticks span { position: absolute; transform: translateX(-50%); }
+      kbd { background: var(--bg); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; font: inherit; font-size: 11px; }
     </style>
   </head>
   <body>
@@ -127,16 +141,27 @@
               <button id="fav">☆ Favorito</button>
               <button id="delete" class="danger">Borrar</button>
             </div>
-            <div class="inline">
-              <span class="muted">Recortar:</span>
-              <button id="mark-start">Inicio aquí</button>
-              <input type="number" class="time" id="t-start" min="0" step="0.1" aria-label="Inicio en segundos" />
-              <span class="muted">a</span>
-              <input type="number" class="time" id="t-end" min="0" step="0.1" aria-label="Fin en segundos" />
-              <button id="mark-end">Fin aquí</button>
-              <button id="trim">Guardar recorte</button>
-              <small class="muted">Se guarda como un clip nuevo; el original queda.</small>
+            <!-- Timeline: la tira de miniaturas, lo que queda del recorte, las dos manijas y la posición. -->
+            <div class="timeline" id="tl" tabindex="0" aria-label="Timeline del clip: clic para ir a ese momento, arrastra las manijas para recortar">
+              <div class="tl-strip" id="tl-strip"></div>
+              <div class="tl-shade" id="tl-shade-a"></div>
+              <div class="tl-shade" id="tl-shade-b"></div>
+              <div class="tl-sel" id="tl-sel"></div>
+              <div class="tl-handle" id="tl-in" role="slider" aria-label="Inicio del recorte" tabindex="0"><span></span></div>
+              <div class="tl-handle" id="tl-out" role="slider" aria-label="Fin del recorte" tabindex="0"><span></span></div>
+              <div class="tl-head" id="tl-head"></div>
             </div>
+            <div class="tl-ticks" id="tl-ticks"></div>
+            <div class="inline">
+              <button id="tl-play" title="Espacio">▶ Reproducir</button>
+              <button id="tl-play-sel" title="Reproduce solo lo que queda del recorte">Ver el recorte</button>
+              <button id="mark-start" title="I">[ Inicio aquí</button>
+              <button id="mark-end" title="O">Fin aquí ]</button>
+              <span class="muted" id="tl-times">–</span>
+              <span class="grow"></span>
+              <button id="trim" class="primary">Guardar recorte</button>
+            </div>
+            <small class="muted">Arrastra las manijas o usa <kbd>I</kbd> y <kbd>O</kbd> en el momento que quieras. <kbd>Espacio</kbd> reproduce, <kbd>←</kbd> <kbd>→</kbd> mueven un cuadro (con <kbd>Shift</kbd>, 1 segundo). El recorte se guarda como un clip nuevo; el original queda.</small>
           </div>
         </section>
 
@@ -178,6 +203,7 @@
           <div class="row"><span class="txt">Tecla para guardar<small id="hotkey-info">Toca <b>Cambiar</b> y aprieta la tecla, una combinación (Alt+F10, Ctrl+Shift+K) o un botón lateral del mouse. Esc cancela.</small></span>
             <span class="inline"><kbd id="hotkey-now" class="key">F8</kbd><button id="hotkey-set">Cambiar</button></span></div>
           <label class="row"><span class="txt">Sonido al guardar<small>Un "bip" corto, para saber que se guardó sin salir del juego.</small></span><input type="checkbox" data-key="sound" /></label>
+          <label class="row"><span class="txt">Sacar lo que no es el juego<small>Sigue grabando si haces Alt+Tab, y al guardar el clip saca los ratos en que el juego no estaba al frente (de 1 segundo o más).</small></span><input type="checkbox" data-key="cut_alt_tab" /></label>
         </section>
 
         <section>
@@ -664,11 +690,24 @@
         v.src = clipUrl(c.file)
         $("title").value = c.title
         $("fav").textContent = c.favorite ? "★ Favorito" : "☆ Favorito"
-        $("t-start").value = "0"
-        $("t-end").value = c.duration ? c.duration.toFixed(1) : ""
+        tl.dur = c.duration || 0
+        tl.inA = 0
+        tl.outB = tl.dur
+        tl.sel = false
         v.onloadedmetadata = () => {
-          if (!$("t-end").value || Number($("t-end").value) > v.duration) $("t-end").value = v.duration.toFixed(1)
+          tl.dur = v.duration || tl.dur
+          if (!tl.outB || tl.outB > tl.dur) tl.outB = tl.dur
+          tlTicks()
+          tlRender()
         }
+        // La tira de miniaturas: se arma la primera vez que se abre el clip.
+        $("tl-strip").style.backgroundImage = ""
+        const file = c.file
+        invoke("clips_filmstrip", { file })
+          .then(() => current && current.file === file && ($("tl-strip").style.backgroundImage = `url("http://clip.localhost/tira/${encodeURIComponent(file)}?t=${Date.now()}")`))
+          .catch(() => undefined)
+        tlTicks()
+        tlRender()
         renderGrid()
         $("player-card").scrollIntoView({ behavior: "smooth", block: "start" })
       }
@@ -718,12 +757,123 @@
         loadList()
         refresh()
       })
-      $("mark-start").addEventListener("click", () => ($("t-start").value = $("video").currentTime.toFixed(1)))
-      $("mark-end").addEventListener("click", () => ($("t-end").value = $("video").currentTime.toFixed(1)))
+      // --- Timeline ---
+      const tl = { dur: 0, inA: 0, outB: 0, sel: false, drag: null }
+      const STEP = 1 / 60
+      const fmtT = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`
+      const clampT = (t) => Math.max(0, Math.min(tl.dur || 0, t))
+      function tlRender() {
+        const d = tl.dur || 1
+        const pct = (t) => `${(t / d) * 100}%`
+        const v = $("video")
+        $("tl-in").style.left = pct(tl.inA)
+        $("tl-out").style.left = pct(tl.outB)
+        $("tl-sel").style.left = pct(tl.inA)
+        $("tl-sel").style.width = pct(Math.max(0, tl.outB - tl.inA))
+        $("tl-shade-a").style.left = "0"
+        $("tl-shade-a").style.width = pct(tl.inA)
+        $("tl-shade-b").style.left = pct(tl.outB)
+        $("tl-shade-b").style.width = pct(Math.max(0, d - tl.outB))
+        $("tl-head").style.left = pct(v.currentTime || 0)
+        $("tl-in").setAttribute("aria-valuenow", tl.inA.toFixed(1))
+        $("tl-out").setAttribute("aria-valuenow", tl.outB.toFixed(1))
+        $("tl-times").textContent = tl.dur ? `${fmtT(tl.inA)} a ${fmtT(tl.outB)} · ${(tl.outB - tl.inA).toFixed(1)} s de ${tl.dur.toFixed(1)} s` : "–"
+        $("tl-play").textContent = v.paused ? "▶ Reproducir" : "❚❚ Pausa"
+      }
+      function tlTicks() {
+        const box = $("tl-ticks")
+        box.textContent = ""
+        const d = tl.dur
+        if (!d) return
+        const step = d <= 20 ? 2 : d <= 60 ? 5 : d <= 180 ? 15 : 30
+        for (let t = 0; t <= d + 0.01; t += step) {
+          const sp = document.createElement("span")
+          sp.style.left = `${(t / d) * 100}%`
+          sp.textContent = `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, "0")}`
+          box.append(sp)
+        }
+      }
+      const timeAt = (x) => {
+        const r = $("tl").getBoundingClientRect()
+        return clampT(((x - r.left) / r.width) * tl.dur)
+      }
+      const seek = (t) => {
+        $("video").currentTime = clampT(t)
+        tlRender()
+      }
+      function setIn(t) {
+        tl.inA = Math.min(clampT(t), Math.max(0, tl.outB - 0.5))
+        tlRender()
+      }
+      function setOut(t) {
+        tl.outB = Math.max(clampT(t), Math.min(tl.dur, tl.inA + 0.5))
+        tlRender()
+      }
+      $("tl").addEventListener("pointerdown", (e) => {
+        if (!tl.dur) return
+        e.preventDefault()
+        tl.drag = e.target.closest("#tl-in") ? "in" : e.target.closest("#tl-out") ? "out" : "head"
+        $("tl").setPointerCapture(e.pointerId)
+        $("tl").focus()
+        if (tl.drag === "head") seek(timeAt(e.clientX))
+      })
+      $("tl").addEventListener("pointermove", (e) => {
+        if (!tl.drag) return
+        const t = timeAt(e.clientX)
+        // Al arrastrar una manija, el video muestra ese cuadro.
+        if (tl.drag === "in") setIn(t)
+        else if (tl.drag === "out") setOut(t)
+        seek(tl.drag === "in" ? tl.inA : tl.drag === "out" ? tl.outB : t)
+      })
+      const endDrag = () => (tl.drag = null)
+      $("tl").addEventListener("pointerup", endDrag)
+      $("tl").addEventListener("pointercancel", endDrag)
+      const v0 = $("video")
+      // La posición se mueve suave mientras se reproduce; "Ver el recorte" se frena al llegar al fin.
+      const loop = () => {
+        if (tl.sel && v0.currentTime >= tl.outB) {
+          v0.pause()
+          tl.sel = false
+        }
+        tlRender()
+        if (!v0.paused) requestAnimationFrame(loop)
+      }
+      v0.addEventListener("play", () => requestAnimationFrame(loop))
+      v0.addEventListener("pause", tlRender)
+      v0.addEventListener("seeked", tlRender)
+      v0.addEventListener("timeupdate", () => v0.paused && tlRender())
+      const togglePlay = () => (v0.paused ? v0.play() : v0.pause())
+      $("tl-play").addEventListener("click", () => ((tl.sel = false), togglePlay()))
+      $("tl-play-sel").addEventListener("click", () => {
+        tl.sel = true
+        v0.currentTime = tl.inA
+        v0.play()
+      })
+      $("mark-start").addEventListener("click", () => setIn(v0.currentTime))
+      $("mark-end").addEventListener("click", () => setOut(v0.currentTime))
+      document.addEventListener("keydown", (e) => {
+        if (!current || capturing || $("player-card").hidden) return
+        const tag = (document.activeElement && document.activeElement.tagName) || ""
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return
+        const big = e.shiftKey ? 1 : STEP
+        const onHandle = document.activeElement && document.activeElement.classList.contains("tl-handle") ? document.activeElement.id : null
+        if (e.code === "Space") (e.preventDefault(), (tl.sel = false), togglePlay())
+        else if (e.code === "KeyI") (e.preventDefault(), setIn(v0.currentTime))
+        else if (e.code === "KeyO") (e.preventDefault(), setOut(v0.currentTime))
+        else if (e.code === "ArrowLeft" || e.code === "ArrowRight") {
+          e.preventDefault()
+          const d = e.code === "ArrowLeft" ? -big : big
+          if (onHandle === "tl-in") (setIn(tl.inA + d), seek(tl.inA))
+          else if (onHandle === "tl-out") (setOut(tl.outB + d), seek(tl.outB))
+          else (v0.pause(), seek(v0.currentTime + d))
+        } else if (e.code === "Home") (e.preventDefault(), seek(0))
+        else if (e.code === "End") (e.preventDefault(), seek(tl.dur))
+      })
+
       $("trim").addEventListener("click", async () => {
         if (!current) return
-        const start = Number($("t-start").value)
-        const end = Number($("t-end").value)
+        const start = tl.inA
+        const end = tl.outB
         if (!(end > start + 0.5)) return say("El fin tiene que estar al menos medio segundo después del inicio.", true)
         $("trim").disabled = true
         try {

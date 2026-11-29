@@ -29,6 +29,7 @@ fn main() {
         "clips_sources",
         "clips_mic_test",
         "clips_camera_test",
+        "clips_filmstrip",
     ])))
     .expect("no se pudo preparar el build");
 }

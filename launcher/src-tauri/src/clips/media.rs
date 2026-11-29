@@ -72,6 +72,15 @@ pub fn bitrate_kbps(height: u32, fps: u32) -> u32 {
     }
 }
 
+/// El reloj de la grabación: cada cuadro de video y cada bloque de audio toman su tiempo del momento en que llegan al
+/// filtro (`RTCTIME`, el reloj de la PC), y no de un contador propio. Antes el video contaba desde su primer cuadro y
+/// el audio desde la primera muestra que mandaba el launcher, que llegaba antes (ffmpeg tarda en iniciar la captura y
+/// el codificador): el audio quedaba corrido (Agus, 2026-11-28: "disparo y tarda como 0.5 segundos en sonar").
+pub const VIDEO_CLOCK: &str = "setpts=(RTCTIME-RTCSTART)/(TB*1000000)";
+/// Al audio se le resta lo que dura el bloque (su primera muestra llegó antes), y `aresample` rellena o recorta para que
+/// quede continuo aunque los bloques lleguen de a saltos.
+pub const AUDIO_CLOCK: &str = "asetpts=(RTCTIME-RTCSTART)/(TB*1000000)-NB_SAMPLES/SR/TB,aresample=async=1000:first_pts=0";
+
 /// La cadena de filtros del video: captura y, si hace falta, el paso por la CPU para escalar o para el codificador.
 pub fn video_filter(monitor_idx: u32, fps: u32, encoder: &str, monitor: (u32, u32), out: (u32, u32)) -> String {
     let mut f = format!("ddagrab=output_idx={monitor_idx}:framerate={fps}:draw_mouse=0");
@@ -83,6 +92,8 @@ pub fn video_filter(monitor_idx: u32, fps: u32, encoder: &str, monitor: (u32, u3
         }
         f.push_str(",format=nv12");
     }
+    f.push(',');
+    f.push_str(VIDEO_CLOCK);
     f.push_str("[v]");
     f
 }
@@ -119,7 +130,7 @@ pub fn video_filter_with_camera(monitor_idx: u32, fps: u32, monitor: (u32, u32),
     let mirror = if cam.mirror { ",hflip" } else { "" };
     f.push_str(&format!(
         "[scr];[{cam_input}:v]setpts=PTS-STARTPTS,fps=30,scale={w}:-2{mirror},format=bgra[cam];\
-         [scr][cam]overlay=x={x}:y={y}:eof_action=pass:repeatlast=1,format=nv12[v]"
+         [scr][cam]overlay=x={x}:y={y}:eof_action=pass:repeatlast=1,format=nv12,{VIDEO_CLOCK}[v]"
     ));
     f
 }
@@ -294,19 +305,27 @@ pub fn record_args(p: &RecordPlan) -> Vec<String> {
         Some(cam) => video_filter_with_camera(p.monitor_idx, p.fps, p.monitor, out, cam, cam_input),
         None => video_filter(p.monitor_idx, p.fps, &p.encoder, p.monitor, out),
     };
-    if let Audio::WithMic(f) = &p.audio {
-        graph.push_str(&format!(
-            ";[0:a]asplit=2[ga][mi];[ga]pan=stereo|c0=c0|c1=c1[g];[mi]pan=mono|c0=c2,{},pan=stereo|c0=c0|c1=c0[m];\
+    match &p.audio {
+        Audio::None => {}
+        Audio::Stereo => graph.push_str(&format!(";[0:a]{AUDIO_CLOCK}[a]")),
+        Audio::WithMic(f) => graph.push_str(&format!(
+            ";[0:a]{AUDIO_CLOCK},asplit=2[ga][mi];[ga]pan=stereo|c0=c0|c1=c1[g];[mi]pan=mono|c0=c2,{},pan=stereo|c0=c0|c1=c0[m];\
              [g][m]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95:level=0[a]",
             mic_chain(f)
-        ));
+        )),
     }
     a.push("-filter_complex".into());
     a.push(graph);
     match &p.audio {
         Audio::None => {}
-        Audio::Stereo => a.extend(["-f", "f32le", "-ar", "48000", "-ch_layout", "stereo", "-i", "pipe:0"].iter().map(|s| s.to_string())),
-        Audio::WithMic(_) => a.extend(["-f", "f32le", "-ar", "48000", "-ch_layout", "3.0", "-i", "pipe:0"].iter().map(|s| s.to_string())),
+        Audio::Stereo | Audio::WithMic(_) => {
+            let layout = if matches!(p.audio, Audio::WithMic(_)) { "3.0" } else { "stereo" };
+            a.extend(
+                ["-probesize", "32", "-analyzeduration", "0", "-fflags", "nobuffer", "-f", "f32le", "-ar", "48000", "-ch_layout", layout, "-i", "pipe:0"]
+                    .iter()
+                    .map(|s| s.to_string()),
+            )
+        }
     }
     if let Some(cam) = &p.camera {
         a.extend(camera_input_args(cam));
@@ -314,8 +333,7 @@ pub fn record_args(p: &RecordPlan) -> Vec<String> {
     a.extend(["-map".to_string(), "[v]".to_string()]);
     match &p.audio {
         Audio::None => {}
-        Audio::Stereo => a.extend(["-map", "0:a", "-c:a", "aac", "-b:a", "160k"].iter().map(|s| s.to_string())),
-        Audio::WithMic(_) => a.extend(["-map", "[a]", "-c:a", "aac", "-b:a", "160k"].iter().map(|s| s.to_string())),
+        Audio::Stereo | Audio::WithMic(_) => a.extend(["-map", "[a]", "-c:a", "aac", "-b:a", "160k"].iter().map(|s| s.to_string())),
     }
     a.extend(encoder_args(&p.encoder, kbps, p.fps));
     let wrap = p.wrap.to_string();
@@ -331,10 +349,11 @@ pub fn record_args(p: &RecordPlan) -> Vec<String> {
     a
 }
 
-/// Un segmento terminado del anillo (de `buf.csv`): archivo y su fin en segundos desde que arrancó la grabación.
-#[derive(Debug, PartialEq)]
+/// Un segmento terminado del anillo (de `buf.csv`): archivo, inicio y fin en segundos del reloj de la grabación.
+#[derive(Debug, PartialEq, Clone)]
 pub struct Segment {
     pub file: String,
+    pub start: f64,
     pub end: f64,
 }
 
@@ -343,18 +362,12 @@ pub fn parse_segment_list(csv: &str) -> Vec<Segment> {
         .filter_map(|l| {
             let mut it = l.trim().split(',');
             let file = it.next()?.trim().to_string();
-            let _start = it.next()?;
+            let start: f64 = it.next()?.trim().parse().ok()?;
             let end: f64 = it.next()?.trim().parse().ok()?;
             let ok = file.starts_with("seg") && file.ends_with(".ts") && file.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'.');
-            ok.then_some(Segment { file, end })
+            ok.then_some(Segment { file, start, end })
         })
         .collect()
-}
-
-/// Los segmentos que cubren los últimos `seconds` antes de `until` (en orden).
-pub fn pick_segments(list: &[Segment], until: f64, seconds: u32) -> Vec<&Segment> {
-    let from = until - seconds as f64;
-    list.iter().filter(|s| s.end > from + 0.5 && s.end <= until + SEGMENT_SECS as f64 + 0.5).collect()
 }
 
 /// Prueba un codificador con 3 cuadros del monitor. Devuelve el tamaño del monitor si anduvo.
@@ -385,11 +398,28 @@ pub fn monitor_size_from_log(log: &str) -> Option<(u32, u32)> {
     Some((w.parse().ok()?, h.parse().ok()?))
 }
 
-/// Pega los segmentos en un .mp4 sin recodificar y saca la miniatura.
-pub fn build_clip(ffmpeg: &Path, buffer: &Path, segments: &[&Segment], out: &Path, thumb: &Path) -> Result<(), String> {
+/// Una ruta de segmento relativa a la carpeta del anillo: `<tramo>/segNN.ts` (el tramo es un número).
+pub fn valid_segment_path(p: &str) -> bool {
+    match p.split_once('/') {
+        Some((dir, file)) => {
+            !dir.is_empty()
+                && dir.bytes().all(|b| b.is_ascii_digit())
+                && file.starts_with("seg")
+                && file.ends_with(".ts")
+                && file.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'.')
+        }
+        None => false,
+    }
+}
+
+/// Pega los segmentos (rutas `<tramo>/segNN.ts` dentro de `buffer`) en un .mp4 sin recodificar.
+pub fn build_clip(ffmpeg: &Path, buffer: &Path, segments: &[String], out: &Path) -> Result<(), String> {
+    if segments.is_empty() || !segments.iter().all(|s| valid_segment_path(s)) {
+        return Err("No hay segmentos para armar el clip.".into());
+    }
     let list = buffer.join("lista.txt");
-    // Nombres relativos (la lista está en la misma carpeta): solo `segNN.ts`, validados en parse_segment_list.
-    let body: String = segments.iter().map(|s| format!("file '{}'\n", s.file)).collect();
+    // Rutas relativas a la lista, que está en la carpeta del anillo.
+    let body: String = segments.iter().map(|s| format!("file '{s}'\n")).collect();
     std::fs::write(&list, body).map_err(|e| format!("No pude preparar el clip: {e}."))?;
     let st = command(ffmpeg)
         .args(["-hide_banner", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i"])
@@ -402,8 +432,99 @@ pub fn build_clip(ffmpeg: &Path, buffer: &Path, segments: &[&Segment], out: &Pat
     if !st.success() {
         return Err("ffmpeg no pudo armar el clip.".into());
     }
-    thumbnail(ffmpeg, out, thumb, segments.len() as f64 * SEGMENT_SECS as f64 / 2.0);
     Ok(())
+}
+
+/// Lo que se deja del clip: los tramos con el juego al frente, en segundos desde el inicio del clip. `fg` son los
+/// cambios de "el juego está al frente" (momento, al frente), en el mismo reloj que `clip_start` y `clip_end`. Los
+/// ratos fuera del juego de menos de `min_gap` no se cortan (un Alt+Tab de medio segundo no molesta), y tampoco los
+/// tramos de juego de menos de 0,5 s.
+pub fn keep_ranges(clip_start: f64, clip_end: f64, fg: &[(f64, bool)], min_gap: f64) -> Vec<(f64, f64)> {
+    // Cómo estaba al empezar el clip: el último cambio antes (si no hay, al frente).
+    let mut state = fg.iter().rev().find(|(t, _)| *t <= clip_start).map(|(_, f)| *f).unwrap_or(true);
+    let mut gaps: Vec<(f64, f64)> = Vec::new();
+    let mut gap_from = if state { None } else { Some(clip_start) };
+    for &(t, f) in fg.iter().filter(|(t, _)| *t > clip_start && *t < clip_end) {
+        if f == state {
+            continue;
+        }
+        state = f;
+        if f {
+            if let Some(a) = gap_from.take() {
+                gaps.push((a, t));
+            }
+        } else {
+            gap_from = Some(t);
+        }
+    }
+    if let Some(a) = gap_from {
+        gaps.push((a, clip_end));
+    }
+    let gaps: Vec<(f64, f64)> = gaps.into_iter().filter(|(a, b)| b - a >= min_gap).collect();
+    let mut keep = Vec::new();
+    let mut from = clip_start;
+    for (a, b) in gaps {
+        if a - from >= 0.5 {
+            keep.push((from - clip_start, a - clip_start));
+        }
+        from = b;
+    }
+    if clip_end - from >= 0.5 {
+        keep.push((from - clip_start, clip_end - clip_start));
+    }
+    keep
+}
+
+/// Deja solo los tramos `keep` del clip (recodifica: los cortes no caen en cuadros clave). Con un solo tramo que es
+/// todo el clip, no hace nada.
+pub fn cut_ranges(ffmpeg: &Path, input: &Path, keep: &[(f64, f64)], encoder: &str, kbps: u32, fps: u32, out: &Path) -> Result<(), String> {
+    if keep.is_empty() {
+        return Err("No quedó nada con el juego al frente.".into());
+    }
+    let mut g = String::new();
+    for (i, (a, b)) in keep.iter().enumerate() {
+        g.push_str(&format!(
+            "[0:v]trim=start={a:.3}:end={b:.3},setpts=PTS-STARTPTS[v{i}];[0:a]atrim=start={a:.3}:end={b:.3},asetpts=PTS-STARTPTS[a{i}];"
+        ));
+    }
+    for i in 0..keep.len() {
+        g.push_str(&format!("[v{i}][a{i}]"));
+    }
+    g.push_str(&format!("concat=n={}:v=1:a=1[v][a]", keep.len()));
+    // Del disco a la CPU: el codificador recibe cuadros comunes (QSV y AMF los suben solos a la placa).
+    let mut enc = encoder_args(encoder, kbps, fps);
+    if encoder == "h264_qsv" || encoder == "h264_amf" || encoder == "h264_nvenc" || encoder == "h264_mf" {
+        enc.extend(["-pix_fmt".to_string(), "nv12".to_string()]);
+    }
+    let st = command(ffmpeg)
+        .args(["-hide_banner", "-loglevel", "error", "-y", "-i"])
+        .arg(input)
+        .args(["-filter_complex", g.as_str(), "-map", "[v]", "-map", "[a]"])
+        .args(enc)
+        .args(["-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart"])
+        .arg(out)
+        .stdin(std::process::Stdio::null())
+        .status()
+        .map_err(|e| format!("No pude cortar el clip: {e}."))?;
+    if st.success() { Ok(()) } else { Err("ffmpeg no pudo cortar lo que no era el juego.".into()) }
+}
+
+/// La tira de miniaturas de la timeline del editor: `n` cuadros repartidos en todo el clip, uno al lado del otro.
+pub fn filmstrip(ffmpeg: &Path, video: &Path, duration: f64, n: u32, out: &Path) -> Result<(), String> {
+    if let Some(d) = out.parent() {
+        let _ = std::fs::create_dir_all(d);
+    }
+    let every = (duration / n.max(1) as f64).max(0.1);
+    let vf = format!("fps=1/{every:.3},scale=160:-2,tile={n}x1");
+    let st = command(ffmpeg)
+        .args(["-hide_banner", "-loglevel", "error", "-y", "-i"])
+        .arg(video)
+        .args(["-frames:v", "1", "-vf", vf.as_str(), "-q:v", "5"])
+        .arg(out)
+        .stdin(std::process::Stdio::null())
+        .status()
+        .map_err(|e| format!("No pude armar la timeline: {e}."))?;
+    if st.success() { Ok(()) } else { Err("ffmpeg no pudo armar la timeline.".into()) }
 }
 
 pub fn thumbnail(ffmpeg: &Path, video: &Path, thumb: &Path, at: f64) {
@@ -562,15 +683,15 @@ mod tests {
         // NVENC sin escalar: todo en la GPU.
         assert_eq!(
             video_filter(0, 60, "h264_nvenc", (1920, 1080), (1920, 1080)),
-            "ddagrab=output_idx=0:framerate=60:draw_mouse=0[v]"
+            "ddagrab=output_idx=0:framerate=60:draw_mouse=0,setpts=(RTCTIME-RTCSTART)/(TB*1000000)[v]"
         );
         assert_eq!(
             video_filter(1, 60, "h264_nvenc", (2560, 1440), (1920, 1080)),
-            "ddagrab=output_idx=1:framerate=60:draw_mouse=0,hwdownload,format=bgra,scale=1920:1080:flags=bilinear,format=nv12[v]"
+            "ddagrab=output_idx=1:framerate=60:draw_mouse=0,hwdownload,format=bgra,scale=1920:1080:flags=bilinear,format=nv12,setpts=(RTCTIME-RTCSTART)/(TB*1000000)[v]"
         );
         assert_eq!(
             video_filter(0, 30, "h264_mf", (1920, 1080), (1920, 1080)),
-            "ddagrab=output_idx=0:framerate=30:draw_mouse=0,hwdownload,format=bgra,format=nv12[v]"
+            "ddagrab=output_idx=0:framerate=30:draw_mouse=0,hwdownload,format=bgra,format=nv12,setpts=(RTCTIME-RTCSTART)/(TB*1000000)[v]"
         );
     }
 
@@ -588,14 +709,16 @@ mod tests {
         };
         let a = record_args(&p).join(" ");
         // Lo mismo que se probó a mano con el ffmpeg de BtbN el 2026-11-28.
-        assert!(a.contains("-filter_complex ddagrab=output_idx=0:framerate=60:draw_mouse=0[v] -f f32le -ar 48000 -ch_layout stereo -i pipe:0 -map [v] -map 0:a -c:a aac"));
+        // Lo mismo que se probó con el ffmpeg de BtbN el 2026-11-28: video y audio con el mismo reloj, y la entrada de
+        // audio sin esperar a analizarla.
+        assert!(a.contains("-filter_complex ddagrab=output_idx=0:framerate=60:draw_mouse=0,setpts=(RTCTIME-RTCSTART)/(TB*1000000)[v];[0:a]asetpts=(RTCTIME-RTCSTART)/(TB*1000000)-NB_SAMPLES/SR/TB,aresample=async=1000:first_pts=0[a] -probesize 32 -analyzeduration 0 -fflags nobuffer -f f32le -ar 48000 -ch_layout stereo -i pipe:0 -map [v] -map [a] -c:a aac"));
         assert!(a.contains("-c:v h264_nvenc -preset p4 -tune ll -rc vbr -b:v 12000k -maxrate 16000k -bf 0 -g 120 -force_key_frames expr:gte(t,n_forced*2)"));
         assert!(a.ends_with("-segment_wrap 18 -segment_format mpegts -segment_list buf.csv -segment_list_type csv -segment_list_size 18 seg%02d.ts"));
         let mic = MicFilters { noise: "ia".into(), highpass: true, gate: true, gate_db: -40, compressor: true, volume: 1.0 };
         let con = record_args(&RecordPlan { audio: Audio::WithMic(mic), ..RecordPlan { audio: Audio::None, ..clone_plan(&p) } }).join(" ");
         // El grafo que se probó con la captura real y 3 canales por stdin.
         assert!(con.contains(
-            "draw_mouse=0[v];[0:a]asplit=2[ga][mi];[ga]pan=stereo|c0=c0|c1=c1[g];[mi]pan=mono|c0=c2,highpass=f=90,arnndn=m=rnnoise.rnnn,afftdn=nr=12:nf=-50:tn=1,agate=threshold=0.01000:ratio=10:attack=3:release=200:range=0.003,acompressor=threshold=0.125:ratio=3:attack=10:release=150:makeup=2,volume=1.00,pan=stereo|c0=c0|c1=c0[m];[g][m]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95:level=0[a]"
+            "draw_mouse=0,setpts=(RTCTIME-RTCSTART)/(TB*1000000)[v];[0:a]asetpts=(RTCTIME-RTCSTART)/(TB*1000000)-NB_SAMPLES/SR/TB,aresample=async=1000:first_pts=0,asplit=2[ga][mi];[ga]pan=stereo|c0=c0|c1=c1[g];[mi]pan=mono|c0=c2,highpass=f=90,arnndn=m=rnnoise.rnnn,afftdn=nr=12:nf=-50:tn=1,agate=threshold=0.01000:ratio=10:attack=3:release=200:range=0.003,acompressor=threshold=0.125:ratio=3:attack=10:release=150:makeup=2,volume=1.00,pan=stereo|c0=c0|c1=c0[m];[g][m]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95:level=0[a]"
         ));
         assert!(con.contains("-ch_layout 3.0 -i pipe:0 -map [v] -map [a] -c:a aac"));
         let sin = record_args(&RecordPlan { audio: Audio::None, ..p }).join(" ");
@@ -622,7 +745,7 @@ mod tests {
         // El grafo que se probó el 2026-11-28 con una cámara simulada encima de la captura real.
         assert_eq!(
             video_filter_with_camera(0, 60, (1920, 1080), (1920, 1080), &cam, 1),
-            "ddagrab=output_idx=0:framerate=60:draw_mouse=0,hwdownload,format=bgra[scr];[1:v]setpts=PTS-STARTPTS,fps=30,scale=480:-2,hflip,format=bgra[cam];[scr][cam]overlay=x=W-w-27:y=H-h-27:eof_action=pass:repeatlast=1,format=nv12[v]"
+            "ddagrab=output_idx=0:framerate=60:draw_mouse=0,hwdownload,format=bgra[scr];[1:v]setpts=PTS-STARTPTS,fps=30,scale=480:-2,hflip,format=bgra[cam];[scr][cam]overlay=x=W-w-27:y=H-h-27:eof_action=pass:repeatlast=1,format=nv12,setpts=(RTCTIME-RTCSTART)/(TB*1000000)[v]"
         );
         let arriba = Camera { position: "arriba-izq".into(), size_pct: 99, mirror: false, ..cam.clone() };
         let g = video_filter_with_camera(1, 30, (2560, 1440), (1920, 1080), &arriba, 0);
@@ -684,13 +807,41 @@ mod tests {
     }
 
     #[test]
+    fn alt_tab() {
+        // Siempre al frente: todo el clip.
+        assert_eq!(keep_ranges(100.0, 130.0, &[], 1.0), vec![(0.0, 30.0)]);
+        // Alt+Tab de 105 a 112: se saca.
+        let fg = [(50.0, true), (105.0, false), (112.0, true)];
+        assert_eq!(keep_ranges(100.0, 130.0, &fg, 1.0), vec![(0.0, 5.0), (12.0, 30.0)]);
+        // Uno de medio segundo no se corta.
+        let fg = [(105.0, false), (105.5, true)];
+        assert_eq!(keep_ranges(100.0, 130.0, &fg, 1.0), vec![(0.0, 30.0)]);
+        // Empieza afuera del juego y vuelve a los 110.
+        let fg = [(90.0, false), (110.0, true)];
+        assert_eq!(keep_ranges(100.0, 130.0, &fg, 1.0), vec![(10.0, 30.0)]);
+        // Termina afuera.
+        let fg = [(125.0, false)];
+        assert_eq!(keep_ranges(100.0, 130.0, &fg, 1.0), vec![(0.0, 25.0)]);
+        // Todo afuera.
+        let fg = [(10.0, false)];
+        assert_eq!(keep_ranges(100.0, 130.0, &fg, 1.0), Vec::<(f64, f64)>::new());
+        // Cambios repetidos con el mismo estado no cuentan.
+        let fg = [(101.0, true), (102.0, true), (120.0, false), (121.0, false), (125.0, true)];
+        assert_eq!(keep_ranges(100.0, 130.0, &fg, 1.0), vec![(0.0, 20.0), (25.0, 30.0)]);
+    }
+
+    #[test]
     fn lista_de_segmentos() {
         let csv = "seg03.ts,6.000000,8.000000\nseg04.ts,8.000000,10.000000\n../x.ts,1,2\nseg05.ts,10.0,12.0\r\n";
         let l = parse_segment_list(csv);
         assert_eq!(l.len(), 3);
-        assert_eq!(l[2], Segment { file: "seg05.ts".into(), end: 12.0 });
-        let p = pick_segments(&l, 12.0, 4);
-        assert_eq!(p.iter().map(|s| s.file.as_str()).collect::<Vec<_>>(), ["seg04.ts", "seg05.ts"]);
+        assert_eq!(l[2], Segment { file: "seg05.ts".into(), start: 10.0, end: 12.0 });
+        assert!(valid_segment_path("3/seg05.ts"));
+        assert!(valid_segment_path("12/seg100.ts"));
+        assert!(!valid_segment_path("seg05.ts"));
+        assert!(!valid_segment_path("../seg05.ts"));
+        assert!(!valid_segment_path("3/../x.ts"));
+        assert!(!valid_segment_path("a/seg05.ts"));
     }
 
     #[test]

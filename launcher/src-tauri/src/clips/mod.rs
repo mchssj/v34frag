@@ -78,6 +78,8 @@ pub struct ClipSettings {
     pub auto_clutch: bool,
     /// Un sonido corto al guardar.
     pub sound: bool,
+    /// Sacar del clip lo que no fue el juego (los Alt+Tab de 1 s o más).
+    pub cut_alt_tab: bool,
     /// Avisar cuando la carpeta pasa estos GB (no borra nada).
     pub disk_warn_gb: u32,
     /// Monitor que se graba (0 = el principal).
@@ -115,6 +117,7 @@ impl Default for ClipSettings {
             auto_multikill: false,
             auto_clutch: false,
             sound: true,
+            cut_alt_tab: true,
             disk_warn_gb: 10,
             monitor: 0,
             condebug_added: false,
@@ -200,6 +203,7 @@ impl ClipSettings {
         s.auto_multikill = false;
         s.auto_clutch = false;
         s.sound = false;
+        s.cut_alt_tab = false;
         s.disk_warn_gb = 0;
         s.condebug_added = false;
         s.camera_name = None;
@@ -343,12 +347,74 @@ fn index_file(app: &tauri::AppHandle) -> Option<PathBuf> {
     data_dir(app).map(|d| d.join("clips.json"))
 }
 
+/// El reloj de los clips: segundos desde que arrancó el launcher. Con él se ubican los segmentos de cada tramo y los
+/// momentos en que el juego estuvo al frente.
+pub fn mono() -> f64 {
+    static START: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
+    START.get_or_init(Instant::now).elapsed().as_secs_f64()
+}
+
+/// Un tramo de grabación: lo que grabó un ffmpeg desde que arrancó hasta que se cortó (Alt+Tab con el juego en
+/// pantalla completa, cambio de resolución) o se paró. Cuando Windows corta la captura, los tramos anteriores quedan y
+/// al guardar se pegan con el de ahora (Agus, 2026-11-28: "que grabe todo el juego, si se altabea que también").
+#[derive(Clone, Debug, PartialEq)]
+pub struct Tramo {
+    pub id: u32,
+    pub dir: PathBuf,
+    /// Tamaño del video, codificador y fps: solo se pegan tramos iguales (si no, el .mp4 sin recodificar sale roto).
+    pub size: (u32, u32),
+    pub encoder: String,
+    pub fps: u32,
+    pub kbps: u32,
+    /// `mono()` en el segundo 0 de su grabación. Se mide al ver aparecer cada segmento (el menor de todos).
+    pub wall0: Option<f64>,
+}
+
+/// Los segmentos de un tramo: (ruta dentro del anillo, inicio, fin) en el reloj `mono`.
+pub fn tramo_segments(t: &Tramo) -> Vec<(String, f64, f64)> {
+    let Some(w) = t.wall0 else { return vec![] };
+    media::parse_segment_list(&std::fs::read_to_string(t.dir.join("buf.csv")).unwrap_or_default())
+        .into_iter()
+        .map(|seg| (format!("{}/{}", t.id, seg.file), w + seg.start, w + seg.end))
+        .collect()
+}
+
+/// Los segmentos que cubren los últimos `seconds` antes de `until` (todo en el reloj `mono`), en orden.
+pub fn pick_window(segs: &[(String, f64, f64)], until: f64, seconds: u32) -> Vec<(String, f64, f64)> {
+    let from = until - seconds as f64;
+    let mut v: Vec<(String, f64, f64)> = segs.iter().filter(|s| s.2 > from + 0.5 && s.1 < until + 0.25).cloned().collect();
+    v.sort_by(|a, b| a.1.total_cmp(&b.1));
+    v
+}
+
+/// Qué partes del clip (en segundos del clip, que es la suma de sus segmentos) se dejan: las que tuvieron el juego al
+/// frente. Lo que no se grabó entre dos tramos ya no está en el clip.
+pub fn clip_keep(segs: &[(String, f64, f64)], fg: &[(f64, bool)], min_gap: f64) -> Vec<(f64, f64)> {
+    let (Some(first), Some(last)) = (segs.first(), segs.last()) else { return vec![] };
+    let keep_wall: Vec<(f64, f64)> =
+        media::keep_ranges(first.1, last.2, fg, min_gap).into_iter().map(|(a, b)| (a + first.1, b + first.1)).collect();
+    let mut out: Vec<(f64, f64)> = Vec::new();
+    let mut offset = 0.0;
+    for (_, ws, we) in segs {
+        for &(a, b) in &keep_wall {
+            let (x, y) = (a.max(*ws), b.min(*we));
+            if y - x > 0.01 {
+                let (cx, cy) = (offset + x - ws, offset + y - ws);
+                match out.last_mut() {
+                    Some(l) if (cx - l.1).abs() < 0.05 => l.1 = cy,
+                    _ => out.push((cx, cy)),
+                }
+            }
+        }
+        offset += we - ws;
+    }
+    out
+}
+
 struct Recorder {
     child: Child,
     stop: Arc<AtomicBool>,
-    started: Instant,
-    dir: PathBuf,
-    seconds: u32,
+    tramo: Tramo,
 }
 
 impl Recorder {
@@ -398,6 +464,13 @@ struct Inner {
     notice: Option<String>,
     /// Probando el micrófono ahora.
     mic_testing: bool,
+    /// Los tramos anteriores de esta sesión de juego (el de ahora está en `rec`).
+    tramos: Vec<Tramo>,
+    next_tramo: u32,
+    /// El próximo arranque sigue los tramos anteriores (después de un corte de la captura).
+    keep_ring: bool,
+    /// Cuándo el juego pasó a estar (o dejó de estar) al frente: (`mono`, al frente).
+    fg: Vec<(f64, bool)>,
 }
 
 #[derive(Default)]
@@ -525,9 +598,35 @@ fn current_map(app: &tauri::AppHandle) -> Option<String> {
 
 fn start_recording(app: &tauri::AppHandle, s: &ClipSettings, pid: u32) -> Result<Recorder, String> {
     let ffmpeg = ffmpeg_path(app).ok_or("No encontré ffmpeg.")?;
-    let dir = buffer_dir(app).ok_or("No encontré dónde grabar.")?;
-    // El anillo empieza vacío: lo de una grabación anterior no sirve.
-    let _ = std::fs::remove_dir_all(&dir);
+    let base = buffer_dir(app).ok_or("No encontré dónde grabar.")?;
+    // Después de un corte de la captura se siguen los tramos de antes (los de los últimos 5 minutos y medio); si no, el
+    // anillo empieza vacío.
+    let (id, kept) = {
+        let state = app.state::<Clips>();
+        let mut i = state.inner.lock().unwrap();
+        if std::mem::take(&mut i.keep_ring) {
+            let now = mono();
+            i.tramos.retain(|t| tramo_segments(t).last().is_some_and(|l| l.2 > now - 330.0));
+            let n = i.tramos.len();
+            if n > 40 {
+                i.tramos.drain(..n - 40);
+            }
+        } else {
+            i.tramos.clear();
+        }
+        i.next_tramo += 1;
+        (i.next_tramo, i.tramos.iter().map(|t| t.id).collect::<Vec<u32>>())
+    };
+    if let Ok(entries) = std::fs::read_dir(&base) {
+        for e in entries.flatten() {
+            let keep = e.file_name().to_str().and_then(|n| n.parse::<u32>().ok()).is_some_and(|n| kept.contains(&n));
+            if !keep {
+                let p = e.path();
+                let _ = if p.is_dir() { std::fs::remove_dir_all(&p) } else { std::fs::remove_file(&p) };
+            }
+        }
+    }
+    let dir = base.join(id.to_string());
     std::fs::create_dir_all(&dir).map_err(|e| format!("No pude crear la carpeta del anillo: {e}."))?;
 
     let cached = app.state::<Clips>().inner.lock().unwrap().encoder.clone().filter(|(m, _, _)| *m == s.monitor);
@@ -568,6 +667,16 @@ fn start_recording(app: &tauri::AppHandle, s: &ClipSettings, pid: u32) -> Result
             i.notice = None;
         }
     }
+    let out_size = media::output_size(monitor, &s.resolution);
+    let tramo = Tramo {
+        id,
+        dir: dir.clone(),
+        size: out_size,
+        encoder: encoder.clone(),
+        fps: s.fps,
+        kbps: media::bitrate_kbps(out_size.1, s.fps),
+        wall0: None,
+    };
     let plan = media::RecordPlan {
         monitor_idx: s.monitor,
         monitor,
@@ -607,7 +716,7 @@ fn start_recording(app: &tauri::AppHandle, s: &ClipSettings, pid: u32) -> Result
             std::thread::spawn(move || audio::run(stdin, opts, stop));
         }
     }
-    Ok(Recorder { child, stop, started: Instant::now(), dir, seconds: s.seconds })
+    Ok(Recorder { child, stop, tramo })
 }
 
 const CAMERA_MISSING: &str = "No encontré tu cámara: se graba sin ella. Revisa que esté conectada y que no la use otro programa.";
@@ -650,17 +759,14 @@ pub fn save_clip(app: &tauri::AppHandle, kind: &str, label: &str) {
     let label = label.to_string();
     std::thread::spawn(move || {
         let state = app.state::<Clips>();
-        let (dir, started, seconds) = {
+        {
             let mut i = state.inner.lock().unwrap();
-            let Some(rec) = i.rec.as_ref() else { return };
-            if i.saving {
+            if i.rec.is_none() || i.saving {
                 return;
             }
-            let v = (rec.dir.clone(), rec.started, rec.seconds);
             i.saving = true;
-            v
-        };
-        let r = save_now(&app, &dir, started, seconds, &kind, &label);
+        }
+        let r = save_now(&app, &kind, &label);
         let mut i = state.inner.lock().unwrap();
         i.saving = false;
         match r {
@@ -679,43 +785,71 @@ pub fn save_clip(app: &tauri::AppHandle, kind: &str, label: &str) {
     });
 }
 
-fn save_now(app: &tauri::AppHandle, buffer: &Path, started: Instant, seconds: u32, kind: &str, label: &str) -> Result<String, String> {
+fn save_now(app: &tauri::AppHandle, kind: &str, label: &str) -> Result<String, String> {
     let ffmpeg = ffmpeg_path(app).ok_or("No encontré ffmpeg.")?;
+    let base = buffer_dir(app).ok_or("No encontré el anillo.")?;
     let out_dir = clips_dir(app).ok_or("No encontré la carpeta Videos.")?;
     std::fs::create_dir_all(&out_dir).map_err(|e| format!("No pude crear la carpeta de clips: {e}."))?;
-    let until = started.elapsed().as_secs_f64();
-    // Se espera a que termine el segmento en curso (hasta 2 s, más el arranque de ffmpeg).
-    let mut list = Vec::new();
+    let settings = load(app);
+    let until = mono();
+    // Se espera a que termine el segmento en curso (hasta 5 s, por si el tramo recién arranca).
     for _ in 0..50 {
-        list = media::parse_segment_list(&std::fs::read_to_string(buffer.join("buf.csv")).unwrap_or_default());
-        if list.last().is_some_and(|s| s.end >= until - 0.05) {
-            break;
+        let cur = app.state::<Clips>().inner.lock().unwrap().rec.as_ref().map(|r| r.tramo.clone());
+        match cur {
+            Some(t) if tramo_segments(&t).last().is_some_and(|l| l.2 >= until - 0.05) => break,
+            None => break,
+            _ => std::thread::sleep(Duration::from_millis(100)),
         }
-        std::thread::sleep(Duration::from_millis(100));
     }
-    // ffmpeg arranca a contar un poco después que `started`: si el último segmento terminó antes, se toma ese como fin.
-    let end = list.last().map(|s| s.end.min(until + media::SEGMENT_SECS as f64)).ok_or("Todavía no hay nada grabado.")?;
-    let picked: Vec<&media::Segment> = media::pick_segments(&list, end, seconds).into_iter().filter(|s| buffer.join(&s.file).is_file()).collect();
+    let (tramos, fg) = {
+        let state = app.state::<Clips>();
+        let i = state.inner.lock().unwrap();
+        let mut v = i.tramos.clone();
+        if let Some(r) = &i.rec {
+            v.push(r.tramo.clone());
+        }
+        (v, i.fg.clone())
+    };
+    let cur = tramos.iter().rev().find(|t| t.wall0.is_some()).cloned().ok_or("Todavía no hay nada grabado.")?;
+    // Solo los tramos iguales al de ahora (mismo tamaño, codificador y fps), así se pegan sin recodificar.
+    let segs: Vec<(String, f64, f64)> = tramos
+        .iter()
+        .filter(|t| t.size == cur.size && t.encoder == cur.encoder && t.fps == cur.fps)
+        .flat_map(tramo_segments)
+        .filter(|(p, _, _)| base.join(p).is_file())
+        .collect();
+    let picked = pick_window(&segs, until, settings.seconds);
     if picked.is_empty() {
         return Err("Todavía no hay nada grabado.".into());
+    }
+    let total: f64 = picked.iter().map(|(_, a, b)| b - a).sum();
+    let keep = if settings.cut_alt_tab { clip_keep(&picked, &fg, 1.0) } else { vec![(0.0, total)] };
+    if keep.is_empty() {
+        return Err("En esos segundos no estabas en el juego: no hay nada para guardar.".into());
     }
     let map = current_map(app);
     let label = if label.is_empty() { "Clip" } else { label };
     let name = library::unique_name(&out_dir, &library::clip_base(&library::local_stamp(), map.as_deref(), label));
     let out = out_dir.join(&name);
-    media::build_clip(&ffmpeg, buffer, &picked, &out, &library::thumb_path(&out_dir, &name))?;
+    let paths: Vec<String> = picked.iter().map(|(p, _, _)| p.clone()).collect();
+    let whole = keep.len() == 1 && keep[0].0 < 0.05 && total - keep[0].1 < 0.05;
+    if whole {
+        media::build_clip(&ffmpeg, &base, &paths, &out)?;
+    } else {
+        // Sin lo que no fue el juego: se arma entero y después se recodifica sin esos ratos.
+        let tmp = out_dir.join(format!(".{name}.entero.mp4"));
+        media::build_clip(&ffmpeg, &base, &paths, &tmp)?;
+        let r = media::cut_ranges(&ffmpeg, &tmp, &keep, &cur.encoder, cur.kbps, cur.fps, &out);
+        let _ = std::fs::remove_file(&tmp);
+        r?;
+    }
+    let duration: f64 = keep.iter().map(|(a, b)| b - a).sum();
+    media::thumbnail(&ffmpeg, &out, &library::thumb_path(&out_dir, &name), duration / 2.0);
     let idx_file = index_file(app).ok_or("No encontré la galería.")?;
     let mut idx = library::load_index(&idx_file);
     idx.insert(
         name.clone(),
-        library::Meta {
-            title: String::new(),
-            favorite: false,
-            kind: kind.into(),
-            map,
-            created: library::now_unix(),
-            duration: Some(picked.len() as f64 * media::SEGMENT_SECS as f64),
-        },
+        library::Meta { title: String::new(), favorite: false, kind: kind.into(), map, created: library::now_unix(), duration: Some(duration) },
     );
     library::save_index(&idx_file, &idx)?;
     Ok(name)
@@ -791,6 +925,8 @@ pub fn start(app: &tauri::AppHandle) {
     std::thread::spawn(move || {
         let mut last_check = Instant::now() - Duration::from_secs(10);
         let mut last_tail = Instant::now();
+        let mut last_clock = Instant::now();
+        let mut last_fg: Option<bool> = None;
         let mut game_pid: Option<u32> = None;
         let mut settings = load(&app);
         let mut hotkey = Hotkey::parse(&settings.hotkey).ok();
@@ -825,7 +961,12 @@ pub fn start(app: &tauri::AppHandle) {
             }
             if game_pid.is_none() {
                 key_was_down = false;
+                last_fg = None;
                 continue;
+            }
+            if now.duration_since(last_clock) >= Duration::from_millis(250) {
+                last_clock = now;
+                clock_tick(&app, &mut last_fg);
             }
             // F8 (o la tecla elegida): al apretarla, no mientras se mantiene.
             let down = hotkey.as_ref().is_some_and(|k| k.down());
@@ -854,6 +995,44 @@ pub fn start(app: &tauri::AppHandle) {
     });
 }
 
+/// Cada 250 ms con el juego abierto: el reloj del tramo (`wall0`, al ver cada segmento nuevo) y si el juego está al
+/// frente.
+fn clock_tick(app: &tauri::AppHandle, last_fg: &mut Option<bool>) {
+    let now = mono();
+    let fg = game_foreground();
+    let state = app.state::<Clips>();
+    let mut i = state.inner.lock().unwrap();
+    if let Some(r) = i.rec.as_mut() {
+        let segs = media::parse_segment_list(&std::fs::read_to_string(r.tramo.dir.join("buf.csv")).unwrap_or_default());
+        if let Some(last) = segs.last() {
+            let est = now - last.end;
+            r.tramo.wall0 = Some(r.tramo.wall0.map_or(est, |w| w.min(est)));
+        }
+    }
+    if *last_fg != Some(fg) {
+        *last_fg = Some(fg);
+        i.fg.push((now, fg));
+    }
+    // Lo de más de 6 minutos ya no sirve (dejando el último cambio anterior, que dice cómo estaba).
+    while i.fg.len() > 1 && i.fg[1].0 < now - 360.0 {
+        i.fg.remove(0);
+    }
+}
+
+/// Si la ventana del juego es la que está al frente.
+#[cfg(windows)]
+fn game_foreground() -> bool {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{FindWindowW, GetForegroundWindow};
+    let title: Vec<u16> = crate::game::GAME_WINDOW.encode_utf16().chain(std::iter::once(0)).collect();
+    let h = unsafe { FindWindowW(std::ptr::null(), title.as_ptr()) };
+    !h.is_null() && unsafe { GetForegroundWindow() } == h
+}
+
+#[cfg(not(windows))]
+fn game_foreground() -> bool {
+    true
+}
+
 /// Prende o apaga la grabación según la configuración y el juego.
 fn manage(app: &tauri::AppHandle, s: &ClipSettings, game_pid: Option<u32>) {
     let state = app.state::<Clips>();
@@ -864,22 +1043,17 @@ fn manage(app: &tauri::AppHandle, s: &ClipSettings, game_pid: Option<u32>) {
         if died {
             let rec = i.rec.take().unwrap();
             let now = Instant::now();
-            match classify_ffmpeg_log(&ffmpeg_log(&rec.dir)) {
-                // La captura de Windows se cortó (pantalla completa, cambio de resolución, UAC): se vuelve a arrancar
-                // en 1 s, sin error. Solo si pasa más de 5 veces en un minuto se avisa y se espera más.
+            match classify_ffmpeg_log(&ffmpeg_log(&rec.tramo.dir)) {
+                // La captura de Windows se cortó (Alt+Tab con el juego en pantalla completa, cambio de resolución,
+                // UAC): se vuelve a arrancar en 1 s, sin error, y lo grabado antes queda (otro tramo). Si pasa muy
+                // seguido (más de 20 veces en un minuto), se espera 5 s entre uno y otro.
                 Cut::CaptureLost => {
                     i.capture_losses.retain(|t| now.duration_since(*t) < Duration::from_secs(60));
                     i.capture_losses.push(now);
-                    if i.capture_losses.len() > 5 {
-                        i.error = Some(
-                            "Windows corta la captura de pantalla una y otra vez. Prueba el juego en ventana sin bordes, o elige el otro Monitor."
-                                .into(),
-                        );
-                        i.retry_at = Some(now + Duration::from_secs(30));
-                    } else {
-                        i.retry_at = Some(now + Duration::from_secs(1));
-                        i.notice = Some("La captura se reinició (el juego cambió a pantalla completa o de resolución): lo anterior a eso no está en el clip.".into());
-                    }
+                    let wait = if i.capture_losses.len() > 20 { 5 } else { 1 };
+                    i.retry_at = Some(now + Duration::from_secs(wait));
+                    i.keep_ring = true;
+                    i.tramos.push(rec.tramo.clone());
                 }
                 Cut::Other(line) => {
                     i.error = Some(if line.is_empty() { "La grabación se cortó.".into() } else { format!("La grabación se cortó: {line}") });
@@ -888,7 +1062,7 @@ fn manage(app: &tauri::AppHandle, s: &ClipSettings, game_pid: Option<u32>) {
             }
             // Un corte de la captura no cambia el codificador, pero sí puede cambiar la resolución: se vuelve a
             // medir. Con otro error, se vuelve a probar todo.
-            if i.retry_at.is_some_and(|t| t <= now + Duration::from_secs(1)) {
+            if i.keep_ring {
                 i.recheck_size = true;
             } else {
                 i.encoder = None;
@@ -1164,6 +1338,7 @@ pub fn clips_delete(app: tauri::AppHandle, file: String) -> Result<(), String> {
     library::to_recycle_bin(&p)?;
     if let Some(dir) = clips_dir(&app) {
         let _ = std::fs::remove_file(library::thumb_path(&dir, &file));
+        let _ = std::fs::remove_file(library::strip_path(&dir, &file));
     }
     if let Some(idx_file) = index_file(&app) {
         let mut idx = library::load_index(&idx_file);
@@ -1183,8 +1358,15 @@ pub async fn clips_trim(app: tauri::AppHandle, file: String, start: f64, end: f6
     let out = dir.join(&name);
     let idx_file = index_file(&app).ok_or("No encontré la galería.")?;
     let name2 = name.clone();
+    if !(start >= 0.0 && end > start + 0.5) {
+        return Err("Elige un inicio y un fin con al menos medio segundo entre los dos.".into());
+    }
+    // Recorte exacto al cuadro (con la timeline se elige cualquier momento, no solo los cuadros clave): se recodifica
+    // con el codificador que anduvo en esta PC, o con el de Windows si todavía no se grabó en esta sesión.
+    let encoder = app.state::<Clips>().inner.lock().unwrap().encoder.as_ref().map(|(_, e, _)| e.clone()).unwrap_or_else(|| "h264_mf".into());
+    let fps = load(&app).fps;
     tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
-        media::trim(&ffmpeg, &src, start, end, &out)?;
+        media::cut_ranges(&ffmpeg, &src, &[(start, end)], &encoder, media::bitrate_kbps(1080, fps), fps, &out)?;
         media::thumbnail(&ffmpeg, &out, &library::thumb_path(&dir, &name2), ((end - start) / 2.0).max(0.0));
         let mut idx = library::load_index(&idx_file);
         let orig = idx.get(&file).cloned().unwrap_or_default();
@@ -1289,6 +1471,25 @@ pub async fn clips_mic_test(app: tauri::AppHandle, settings: ClipSettings) -> Re
     r
 }
 
+/// La tira de miniaturas de la timeline del editor (`clip://localhost/tira/<archivo>`). Se arma la primera vez que
+/// se abre el clip y queda guardada.
+#[tauri::command]
+pub async fn clips_filmstrip(app: tauri::AppHandle, file: String) -> Result<(), String> {
+    let src = clip_path(&app, &file)?;
+    let ffmpeg = ffmpeg_path(&app).filter(|p| p.is_file()).ok_or("Falta ffmpeg: prende los clips primero.")?;
+    let dir = clips_dir(&app).ok_or("No encontré la carpeta de clips.")?;
+    let out = library::strip_path(&dir, &file);
+    if out.is_file() {
+        return Ok(());
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        let d = media::duration(&ffmpeg, &src).unwrap_or(30.0);
+        media::filmstrip(&ffmpeg, &src, d, 16, &out)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 /// **Probar cámara:** un cuadro de la cámara elegida (`clip://localhost/prueba/camara.jpg`).
 #[tauri::command]
 pub async fn clips_camera_test(app: tauri::AppHandle, device: String, mirror: bool) -> Result<(), String> {
@@ -1362,13 +1563,15 @@ pub fn protocol(app: &tauri::AppHandle, webview: &str, req: &tauri::http::Reques
         return serve_file(&dir.join(test), ctype, req);
     }
     let Some(dir) = clips_dir(app) else { return respond(404, "text/plain", vec![]) };
-    let (thumb, name) = match path.strip_prefix("miniatura/") {
-        Some(rest) => (true, rest),
-        None => (false, path),
+    let (kind, name) = match (path.strip_prefix("miniatura/"), path.strip_prefix("tira/")) {
+        (Some(rest), _) => ("miniatura", rest),
+        (_, Some(rest)) => ("tira", rest),
+        _ => ("video", path),
     };
     let Some(name) = percent_decode(name).filter(|n| library::valid_file(n)) else { return respond(404, "text/plain", vec![]) };
-    if thumb {
-        return match std::fs::read(library::thumb_path(&dir, &name)) {
+    if kind != "video" {
+        let img = if kind == "tira" { library::strip_path(&dir, &name) } else { library::thumb_path(&dir, &name) };
+        return match std::fs::read(img) {
             Ok(b) => respond(200, "image/jpeg", b),
             Err(_) => respond(404, "text/plain", vec![]),
         };
@@ -1485,6 +1688,32 @@ mod tests {
         c.camera_device = Some("@device_sw_{1}".into());
         assert_eq!(c.camera_config().unwrap().device, "@device_sw_{1}");
         assert!(d.camera_config().is_none());
+    }
+
+    #[test]
+    fn tramos() {
+        let seg = |p: &str, a: f64, b: f64| (p.to_string(), a, b);
+        // Dos tramos: el primero se cortó en el 20 (Alt+Tab en pantalla completa) y el segundo arrancó en el 21,5.
+        let segs = vec![
+            seg("1/seg00.ts", 10.0, 12.0),
+            seg("1/seg01.ts", 12.0, 14.0),
+            seg("1/seg02.ts", 14.0, 16.0),
+            seg("1/seg03.ts", 16.0, 18.0),
+            seg("1/seg04.ts", 18.0, 20.0),
+            seg("2/seg00.ts", 21.5, 23.5),
+            seg("2/seg01.ts", 23.5, 25.5),
+        ];
+        // Los últimos 10 s hasta el 25,5: desde el 16 (lo que no se grabó entre los dos tramos no está).
+        let p = pick_window(&segs, 25.5, 10);
+        assert_eq!(p.iter().map(|s| s.0.as_str()).collect::<Vec<_>>(), ["1/seg03.ts", "1/seg04.ts", "2/seg00.ts", "2/seg01.ts"]);
+        // El juego estuvo afuera del 19 al 22,5 (el Alt+Tab): en el clip (8 s, de 16 a 20 y de 21,5 a 25,5) se deja
+        // de 0 a 3 y de 5 a 8.
+        let fg = [(0.0, true), (19.0, false), (22.5, true)];
+        assert_eq!(clip_keep(&p, &fg, 1.0), vec![(0.0, 3.0), (5.0, 8.0)]);
+        // Sin Alt+Tab: todo, de una sola vez aunque sean dos tramos.
+        assert_eq!(clip_keep(&p, &[(0.0, true)], 1.0), vec![(0.0, 8.0)]);
+        assert!(clip_keep(&[], &[], 1.0).is_empty());
+        assert_eq!(mono() >= 0.0, true);
     }
 
     #[test]

@@ -44,7 +44,7 @@ En la pestaña **Galería** están todos, del más nuevo al más viejo:
 - Toca uno para verlo.
 - **Renombrar**: escribe el nombre y toca **Renombrar** (o Enter).
 - **Favorito**: lo marca con una estrella. En el filtro, **Favoritos** muestra solo esos.
-- **Recortar**: pon el video donde quieras que empiece y toca **Inicio aquí**, después donde quieras que termine y **Fin aquí**, y toca **Guardar recorte**. El recorte se guarda como un clip nuevo; el original queda.
+- **Recortar**: abajo del video está la **timeline**, con miniaturas del clip. Arrastra las dos manijas naranjas hasta donde quieras que empiece y termine (el video te muestra ese momento), o pon el video donde quieras y aprieta `I` (inicio) u `O` (fin). **Ver el recorte** te muestra cómo queda, y **Guardar recorte** lo guarda como un clip nuevo; el original queda. Con `Espacio` reproduces, y con las flechas avanzas o retrocedes un cuadro (con `Shift`, 1 segundo).
 - **Borrar**: el clip va a la Papelera de reciclaje de Windows. Si te equivocas, lo recuperas desde ahí.
 - **Filtrar**: por tipo (con la tecla, 3K, 4K, ACE, clutch o favoritos) y por mapa.
 
@@ -60,9 +60,14 @@ En **Clips › Configuración**:
 | Monitor | El que tiene el juego, si tienes más de uno | 1 |
 | Tecla para guardar | Toca **Cambiar** y aprieta la que quieras: una tecla (F1 a F24, Insert, Home…), una combinación (Alt+F10, Ctrl+Shift+K) o un botón lateral del mouse. Esc cancela. Una letra o un número solos no se pueden, porque los usas jugando | F8 |
 | Sonido al guardar | El "bip" | Sí |
+| Sacar lo que no es el juego | Si haces Alt+Tab, sigue grabando, y al guardar el clip saca los ratos en que el juego no estaba al frente | Sí |
 | Avisar al pasar | Te avisa cuando tus clips ocupan más de esos GB. No borra nada | 10 GB |
 
 Un clip de 30 segundos ocupa unos 45 MB.
+
+## Si haces Alt+Tab
+
+Sigue grabando. Con el juego en pantalla completa, Windows corta la grabación un instante cada vez que entras o sales del juego: el launcher la retoma sola en un segundo y no pierde lo anterior. Al guardar, lo que pasó mientras estabas en otra ventana se saca del clip (si lo quieres dejar, apaga **Sacar lo que no es el juego**).
 
 ## Audio del juego y de otras apps
 

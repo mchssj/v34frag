@@ -70,6 +70,11 @@ pub fn thumb_path(dir: &Path, file: &str) -> PathBuf {
     dir.join(".miniaturas").join(format!("{file}.jpg"))
 }
 
+/// La tira de miniaturas de la timeline del editor.
+pub fn strip_path(dir: &Path, file: &str) -> PathBuf {
+    dir.join(".miniaturas").join(format!("{file}.tira.jpg"))
+}
+
 /// Los clips de la carpeta, del más nuevo al más viejo. Los que no están en el índice (copiados a mano) aparecen igual.
 pub fn list(dir: &Path, idx: &Index) -> Vec<ClipInfo> {
     let mut out: Vec<ClipInfo> = std::fs::read_dir(dir)

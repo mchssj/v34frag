@@ -44,6 +44,12 @@ Con el ffmpeg LGPL de BtbN (`N-129349-g67240ca40f-20261128`, SHA-256 `855ed7ea�
 | **Probar micrófono** (`original.wav` y `filtrada.wav` desde stdin) | Anda: ruido de -32,6 a -54,8 dB con **Con IA** y todo prendido |
 | Cámara encima de la captura real, con una cámara simulada (`testsrc2` en tiempo real) en lugar de DirectShow | Anda: abajo a la derecha, espejada, a 30 fps. CPU 9,7 % y RAM 242 MB a 1080p60 |
 | Lista de DirectShow en esta PC | Solo el micrófono USB: **no hay cámara** para probar una de verdad |
+| Grafos con el reloj compartido (`RTCTIME`) y la entrada de audio sin análisis, con la captura real a `null` (estéreo, con micrófono, con cámara simulada) | Arrancan y graban |
+| Cortes de la captura con el juego abierto, 60 s | 2 cortes (`887a0026`) mientras Agus iba del juego a Chrome |
+| Dos tramos sintéticos pegados sin recodificar, y sacar 2 s (`cut_ranges`) | 8,03 s → 6,00 s en 1,06 s, video y audio bien |
+| Tira de miniaturas (`filmstrip`) | 2560x90, 16 cuadros |
+| Timeline en la ventana (launcher simulado, video real) | Arrastrar las manijas, clic para ir, `I`/`O`, flechas, la tira, "Ver el recorte" y el recorte con inicio y fin |
+| Desfase de audio con un destello y un clic | **Sin terminar**: Agus estaba jugando y la captura era el juego. La primera medición (antes del arreglo) dio ~0,9 s, sin estar seguro de haber detectado el destello |
 | Ventana con apps, micrófonos, cámaras y las pruebas (launcher simulado) | Sumar y sacar apps, el juego fijo, la puerta que oculta su umbral, "Primero elige una cámara", elegir DroidCam y **Probar micrófono** andan |
 
 **No se probó:** compilar; la ventana dentro del launcher; el protocolo `clip://` y el `Range`; WASAPI (audio del proceso del juego, de las apps elegidas, la salida y el micrófono, y la lista de sesiones de audio y de micrófonos); una cámara real o DroidCam por DirectShow (no hay en esta PC); la lista de procesos con `CreateToolhelp32Snapshot`; F8 con el juego en pantalla completa; `-condebug` y la lectura de `console.log` con ClientMod de verdad (que CS:S v34 escriba "X killed Y with arma." en la consola es lo esperable del motor, pero falta verlo); el anuncio de clutch en la consola; la Papelera; el "job" que cierra ffmpeg; un monitor que no sea el principal; el juego en pantalla completa exclusiva con `ddagrab` (con Windows 10 y 11 suele andar; si sale negro, ventana sin bordes).

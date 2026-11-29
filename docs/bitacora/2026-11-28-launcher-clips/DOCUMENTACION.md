@@ -41,7 +41,7 @@ Con la imagen en la GPU no hay copia a la CPU. Escalar (monitor de más de 1080p
 - **Cuándo:** el hilo de los clips mira cada 2 s si está la ventana `CS:S v34 ClientMod` (`FindWindowW`, el mismo título que usa `game_running`). Con **Grabar clips** prendido y el juego abierto, arranca ffmpeg; al cerrarse el juego o apagar el interruptor, lo para.
 - **Codificador:** se prueba en orden `h264_nvenc`, `h264_amf`, `h264_qsv` y `h264_mf` con 3 cuadros, y queda el primero que anda (por sesión y por monitor). La misma prueba da el tamaño del monitor ("with dimensions 1920x1080" del log de `ddagrab`).
 - **Anillo:** `-f segment -segment_time 2 -segment_wrap N` en `%LOCALAPPDATA%\lat.cmleague.launcher\clips-anillo\`, con la lista `buf.csv` de los segmentos terminados. N es la duración del clip más 3 segmentos. Se vacía cada vez que arranca.
-- **Si Windows corta la captura** (`AcquireNextFrame failed` en el log, casi siempre `DXGI_ERROR_ACCESS_LOST`: el juego pasa a pantalla completa o cambia de resolución, aparece el aviso de UAC de CMLauncher, se bloquea la PC), `ddagrab` no se recupera solo. El launcher vuelve a arrancar la grabación en 1 s, con el mismo codificador y el tamaño de pantalla de ahora, y lo dice como aviso, no como error. Lo grabado antes del corte se pierde. Si se corta más de 5 veces en un minuto, avisa (ventana sin bordes u otro monitor) y espera 30 s. Visto el 2026-11-28 en la PC de Agus al abrir el juego: "Terminating thread with error: Generic error in an external library", y la grabación volvía recién a los 30 s.
+- **Si Windows corta la captura** (`AcquireNextFrame failed` en el log, `DXGI_ERROR_ACCESS_LOST`), `ddagrab` no se recupera solo. Pasa cada vez que el juego entra o sale de pantalla completa (un **Alt+Tab** con el juego en pantalla completa), cambia de resolución, aparece el UAC de CMLauncher, se bloquea la PC, o aparece una ventana "siempre arriba" de pantalla completa. Medido el 2026-11-28 en la PC de Agus: 2 cortes en 60 s mientras iba del juego a Chrome. El launcher vuelve a arrancar en 1 s (5 s si pasa más de 20 veces en un minuto), con el mismo codificador y el tamaño de ahora, y **lo grabado antes queda**: ver "Tramos".
 - **Si ffmpeg se corta por otra cosa**, la ventana muestra la primera línea del log que dice qué falló (`ffmpeg.log`), se vuelve a probar el codificador y se reintenta a los 30 s.
 - **Si el launcher se cierra mal**, Windows cierra ffmpeg (está en un "job" con `KILL_ON_JOB_CLOSE`): no queda grabando solo. Al salir bien (**Salir**), se para con `RunEvent::Exit`.
 
@@ -54,6 +54,27 @@ Con la imagen en la GPU no hay copia a la CPU. Escalar (monitor de más de 1080p
 A 30 fps, el 60 % de esos valores; a 120 fps, el 160 %. 120 fps solo sirve con un monitor de 120 Hz o más: con uno de 60 Hz, `ddagrab` repite cuadros (`dup_frames`) y el clip pesa más sin verse mejor.
 
 > En esta build de ffmpeg, `scale_d3d11` y `scale_cuda` no aceptan la salida de `ddagrab`: por eso escalar pasa por la CPU.
+
+## Tramos: grabar todo, también con Alt+Tab
+
+Cada vez que ffmpeg arranca es un **tramo** nuevo, en su propia carpeta (`clips-anillo\<n>\`). Cuando Windows corta la captura, los tramos anteriores no se borran (los de los últimos 5 minutos y medio, hasta 40), y al guardar se toman los segmentos de todos los tramos que cubren los últimos N segundos, en orden. Lo que no se grabó entre un tramo y el otro (el segundo que tarda en volver) no está en el clip.
+
+- **El reloj:** cada tramo anota en qué momento del reloj del launcher (`mono`) fue su segundo 0 (`wall0`): cada 250 ms el launcher mira `buf.csv`, y cuando aparece un segmento nuevo calcula "ahora menos su fin"; se queda con el menor.
+- Solo se pegan tramos con el mismo tamaño, codificador y fps (así el .mp4 se arma sin recodificar). Si el juego cambió de resolución, el clip tiene solo lo grabado con la resolución de ahora.
+- Cuando se cierra el juego o se cambia la configuración, se empieza de cero.
+
+## Sacar lo que no es el juego
+
+Con **Sacar lo que no es el juego** (prendido de fábrica), el launcher mira cada 250 ms si la ventana del juego está al frente (`GetForegroundWindow`), y anota cada cambio. Al guardar, los ratos con el juego atrás de 1 s o más se sacan del clip (`media::keep_ranges` y `clip_keep`) y el clip se recodifica sin ellos (`trim`/`atrim` y `concat` de ffmpeg, con el mismo codificador). Sin Alt+Tab no se recodifica nada. Probado con dos tramos sintéticos: 8 s, sacando 2 s, en 1,06 s.
+
+## Audio y video sincronizados
+
+Antes el audio sonaba ~0,5 s tarde (Agus, 2026-11-28: "disparo y tarda como 0.5 segundos en sonar"). Había dos causas:
+
+1. El video contaba su tiempo desde su primer cuadro, y el audio desde la primera muestra que mandaba el launcher, que llegaba antes (ffmpeg tarda en iniciar la captura y el codificador). El audio quedaba corrido justo lo que tardaba ese inicio.
+2. ffmpeg juntaba audio para "analizar" la entrada antes de empezar (`probesize` y `analyzeduration` de fábrica), y eso se sumaba.
+
+Ahora los dos toman el tiempo del mismo reloj: el momento en que cada cuadro y cada bloque de audio llegan al filtro (`setpts` y `asetpts` con `RTCTIME-RTCSTART`; al audio se le resta lo que dura el bloque), y `aresample=async=1000:first_pts=0` rellena o recorta para que el audio quede continuo. La entrada de audio va con `-probesize 32 -analyzeduration 0 -fflags nobuffer`. Los grafos se probaron con ffmpeg real (estéreo, con micrófono y con cámara). **Falta medir el desfase con el juego**: la prueba con un destello en pantalla y un clic en el audio no se pudo terminar porque Agus estaba jugando (la captura era el juego, no el destello).
 
 ## Guardar un clip
 
@@ -155,7 +176,7 @@ El modelo de RNNoise (`resources/rnnoise-sh.rnnn`, 291 KB, de GregorR/rnnoise-mo
 |---|---|
 | Ver | Reproductor HTML con los videos por `clip://` (en Windows, `http://clip.localhost/<archivo>`), con `Range` para adelantar |
 | Renombrar y favorito | En `%LOCALAPPDATA%\lat.cmleague.launcher\clips.json` (el archivo no cambia de nombre) |
-| Recortar | Inicio y fin, sin recodificar (empieza en el cuadro clave anterior). Se guarda como un clip nuevo; el original queda |
+| Recortar | En la **timeline**: la tira de miniaturas del clip (16 cuadros, `clips_filmstrip`, guardada en `.miniaturas\<clip>.tira.jpg`), las marcas de tiempo, la posición y dos manijas para el inicio y el fin. Se arrastran las manijas (el video muestra ese cuadro), se hace clic para ir a un momento, `I` y `O` ponen el inicio y el fin, `Espacio` reproduce, las flechas mueven un cuadro (con Shift, 1 s) y **Ver el recorte** reproduce solo lo que queda. El recorte es exacto al cuadro (se recodifica con el mismo codificador) y se guarda como un clip nuevo; el original queda |
 | Borrar | A la Papelera de reciclaje (`SHFileOperationW` con `FOF_ALLOWUNDO`), con confirmación |
 | Filtrar | Por tipo (con la tecla, 3K, 4K, ACE, clutch, favoritos) y por mapa |
 | Abrir carpeta | `Videos\CMLeague Clips` en el Explorador |
@@ -185,6 +206,7 @@ Los clips copiados a mano a la carpeta aparecen igual, como "con la tecla" y sin
 | Monitor | 1 (el principal) |
 | Tecla para guardar | F8 (se elige apretándola) |
 | Sonido al guardar | Sí |
+| Sacar lo que no es el juego | Sí |
 | Audio del juego | Siempre (volumen 100 %) |
 | Otras apps | Ninguna (volumen 100 %) |
 | Micrófono | No (el predeterminado de Windows, volumen 100 %) |

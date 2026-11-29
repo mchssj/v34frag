@@ -420,6 +420,7 @@ pub fn run() {
             clips::clips_sources,
             clips::clips_mic_test,
             clips::clips_camera_test,
+            clips::clips_filmstrip,
         ])
         .build(tauri::generate_context!())
         .expect("no se pudo iniciar el launcher")
