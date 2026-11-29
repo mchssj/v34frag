@@ -2,7 +2,7 @@
 
 ## Estado
 
-Implementado el 2026-11-29 en la rama `kyan/32bits`, **sin desplegar**. El 2026-11-29 Daniel la rebasó sobre `main` (agente 0.7.0 y replanteo 167 ya desplegados): el replanteo pasó a `168` y el agente a 0.7.1. Pidió también que la web dé las dos descargas a la vista: `/anticheat` tiene dos botones (64 y 32 bits) y los links de Jugar llevan ahí. El despliegue toca la base y la API: necesita el OK de Daniel.
+Implementado el 2026-11-29 en la rama `kyan/32bits`. El 2026-11-29 Daniel la rebasó sobre `main` (agente 0.7.0 y replanteo 167 ya desplegados): el replanteo pasó a `168` y el agente a 0.7.1. Pidió también que la web dé las dos descargas a la vista: `/anticheat` tiene dos botones (64 y 32 bits) y los links de Jugar llevan ahí. **Desplegado el 2026-11-29** (abajo), con el OK de Daniel.
 
 ## Archivos
 
@@ -16,7 +16,7 @@ Implementado el 2026-11-29 en la rama `kyan/32bits`, **sin desplegar**. El 2026-
 - `web/frontend/src/config/site.ts`, `features/anticheat/AnticheatPage.tsx`, `features/admin/anticheat/AdminAnticheatTools.tsx` y `AdminAnticheatPage.tsx`.
 - `docs/manual/jugador/anticheat.md` y `docs/manual/admin/anticheat.md`.
 
-## Despliegue (pendiente)
+## Despliegue
 
 1. **Base:** respaldo y después `168_anticheat_32_bits.sql`, con el túnel al VPS. Sin la `168`, la API igual acepta `url_x86` (queda guardado en `agent_latest`), pero el latido no lo devuelve y la versión de 32 no se actualiza sola.
 2. **API y web**, como siempre.
@@ -24,6 +24,22 @@ Implementado el 2026-11-29 en la rama `kyan/32bits`, **sin desplegar**. El 2026-
    - `CMLeagueAC.exe` y `CMLeagueAC32.exe` (las últimas, sin caché);
    - `0.7.1/CMLeagueAC.exe` y `0.7.1/CMLeagueAC32.exe`.
 4. **Panel › Anticheat › Agente:** primero los dos hashes en **Hashes permitidos** y después la actualización 0.7.1 con las dos URL de su carpeta y los dos SHA-256.
+
+### Hecho el 2026-11-29
+
+| Paso | Resultado |
+|---|---|
+| Merge a `main` | `8ba23f46` (sin push). No va a `feat/frontend-fase-1`: no tiene el anticheat |
+| Respaldo | `20261129T213514Z` (VPS y R2) |
+| Salas en curso | Una en vivo. La base no la afecta; la API y la web se desplegaron igual, con el OK de Daniel ("no debería afectar a la sala en curso"): terminó bien (`finished`) y la siguiente arrancó normal |
+| Base `168` | La `ac_heartbeat` de producción era idéntica a la de la `160` (`diff`). Probada con `rollback` y aplicada como `supabase_admin` con `lock_timeout = 5s` |
+| Agente | `agentuild.bat` en `main`: `CMLeagueAC.exe` (x64) `81c0444d17977018cdb7b041c75a33ecbe998f357dcd41d9135ccd7496e3538d` y `CMLeagueAC32.exe` (x86) `a60fa0151cb569975dd9fba9dfc2491935972b1a8172f961fcd64893e272062d`, los dos 0.7.1 y con `requireAdministrator` |
+| R2 | Daniel subió los dos a `anticheat/0.7.1/` y `anticheat/`. Las cuatro URL dan su hash. `anticheat/CMLeagueAC.exe` seguía saliendo de la caché de Cloudflare con la 0.7.0 (`max-age=14400`): Daniel la purgó (Custom Purge por URL) |
+| `ac_config` | Los dos hashes en `agent_hashes` (quedan 5) y después `agent_latest` en 0.7.1 con `url_x86` y `sha256_x86`. `agent_min_version` sin cambios (vacío) |
+| API | `desplegar.sh api` → `8ba23f46fcb6`, `/api/health` bien |
+| Web | `desplegar.sh web` → `8ba23f46fcb6`. `/anticheat` con los dos botones |
+
+**Falta:** que lo pruebe el primero que tenga Windows de 32 bits, y publicar el changelog.
 
 ## Pruebas
 

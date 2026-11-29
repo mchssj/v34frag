@@ -1,4 +1,4 @@
-CMLeague 2.9.84 --  Changelog
+CMLeague 2.9.87 --  Changelog
 
 CMLeague Anticheat
 - Si tu Windows 10 es de 32 bits, ya puedes usar el anticheat: en cmleague.lat/anticheat, toca "Descargar para Windows de 32 bits". La de siempre ahora se llama "Descargar para Windows de 64 bits".
