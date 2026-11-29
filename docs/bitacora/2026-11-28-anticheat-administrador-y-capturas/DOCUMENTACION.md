@@ -88,7 +88,7 @@ La API (`POST /api/v1/anticheat/screenshots`) acepta `method=window_capture`, y 
 
 ## Términos y privacidad
 
-`/privacidad` (página y `terms/privacidad.html`): las capturas son de toda la pantalla **con el juego al frente**; si está detrás de otra ventana, solo de la ventana del juego, sin el resto de la pantalla (**En preparación** hasta publicar el agente 0.7.0); minimizado, nada. `/terminos`: sin cambios.
+`/privacidad` (página y `terms/privacidad.html`): las capturas son de toda la pantalla **con el juego al frente**; si está detrás de otra ventana, solo de la ventana del juego, sin el resto de la pantalla (estuvo **En preparación** hasta publicar el agente 0.7.0, el 2026-11-29); minimizado, nada. `/terminos`: sin cambios.
 
 ## Dónde está cada cosa
 

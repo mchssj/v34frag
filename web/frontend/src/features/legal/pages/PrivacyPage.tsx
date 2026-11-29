@@ -559,7 +559,7 @@ const SECTIONS: LegalSection[] = [
                 aviso, con el juego al frente. Si algo tuyo está en esa
                 pantalla (una notificación, un chat), puede salir en la captura.
                 Si el juego está detrás de otra ventana, se captura solo la
-                ventana del juego, sin el resto de la pantalla <Wip />.
+                ventana del juego, sin el resto de la pantalla.
                 Minimizado, no se captura nada.
               </li>
             </ul>
