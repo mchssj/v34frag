@@ -1,6 +1,6 @@
 # El launcher muestra "Algo salió mal" al encontrar partida: guía de implementación
 
-> Estado al 2026-11-28: **hecho y probado, sin commit ni despliegue.** En el worktree `C:\Users\Agus\Documents\v34frag-clips` (rama `feat/launcher-clips`, desde `origin/main` `8f220040`), junto con los clips del launcher.
+> Estado al 2026-11-29: **desplegado.** Commit `f2d10c06` (rama `feat/launcher-clips` de Kyan), en `main` con el merge `5749261c`. Web `5749261cad57` desplegada el 2026-11-29 (~02:50 UTC), con 926 de 926 pruebas; salieron también los legales de los clips del launcher, en "En preparación". No va a `feat/frontend-fase-1`: esa rama no tiene el launcher en la web (`lib/launcher`) ni cierra la notificación, así que no tiene el error. Falta publicar el changelog 2.9.84.
 
 ## Archivos
 
