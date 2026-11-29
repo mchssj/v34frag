@@ -12,6 +12,7 @@ import { Envelope, boolParam, envelope, listQuery } from '../lib/list';
 
 const Kinds = z.enum(['inventory', 'start', 'end', 'module', 'handle', 'overlay', 'driver', 'game_file']);
 const Sha = z.string().regex(/^[0-9a-f]{64}$/, 'SHA-256 en minúsculas');
+const CmleagueUrl = z.url().regex(/^https:\/\/([a-z0-9-]+\.)*cmleague\.lat\//);
 
 const FlagQuery = z.object({
   open: z.enum(['true', 'false']).default('true').transform((v) => v === 'true'),
@@ -74,7 +75,9 @@ const SignatureBody = z
 const AgentConfig = z
   .object({
     agent_config: z.record(z.string(), z.unknown()),
-    agent_latest: z.object({ version: z.string(), url: z.string(), sha256: z.string() }).nullable(),
+    agent_latest: z
+      .object({ version: z.string(), url: z.string(), sha256: z.string(), url_x86: z.string().optional(), sha256_x86: z.string().optional() })
+      .nullable(),
     agent_min_version: z.string().nullable(),
     agent_hashes: z.array(z.string()),
     capture_min_s: z.number().int(),
@@ -98,9 +101,16 @@ const AgentConfigBody = z
       })
       .partial()
       .optional(),
-    // Solo una URL de cmleague.lat: el agente no baja nada de otro lado.
+    // Solo una URL de cmleague.lat: el agente no baja nada de otro lado. La de 32 bits (replanteo 168) es opcional y va de a dos.
     agent_latest: z
-      .object({ version: z.string().regex(/^\d+\.\d+\.\d+$/), url: z.url().regex(/^https:\/\/([a-z0-9-]+\.)*cmleague\.lat\//), sha256: Sha })
+      .object({
+        version: z.string().regex(/^\d+\.\d+\.\d+$/),
+        url: CmleagueUrl,
+        sha256: Sha,
+        url_x86: CmleagueUrl.optional(),
+        sha256_x86: Sha.optional(),
+      })
+      .refine((l) => !l.url_x86 === !l.sha256_x86, 'La versión de 32 bits necesita la URL y el SHA-256')
       .nullable()
       .optional(),
     agent_min_version: z.string().regex(/^\d+\.\d+\.\d+$/).or(z.literal('')).optional(),

@@ -68,15 +68,29 @@ export function AnticheatPage() {
         </div>
       </div>
 
+      {/* Las dos versiones, a la vista: el navegador no dice con certeza si Windows es de 32 o de 64 bits
+          (docs/bitacora/2026-11-29-anticheat-32-bits). */}
       <Card className="flex flex-col items-start gap-3 p-6">
-        <Button size="lg" asChild>
-          <a href={ANTICHEAT.downloadUrl}>
-            <DownloadIcon aria-hidden />
-            Descargar para Windows
-          </a>
-        </Button>
-        <p className="text-xs text-muted-foreground">
-          Windows 10 u 11 de 64 bits. Se actualiza solo.
+        <div className="flex flex-wrap gap-3">
+          <Button size="lg" asChild>
+            <a href={ANTICHEAT.downloadUrl}>
+              <DownloadIcon aria-hidden />
+              Descargar para Windows de 64 bits
+            </a>
+          </Button>
+          <Button size="lg" variant="outline" asChild>
+            <a href={ANTICHEAT.downloadUrl32}>
+              <DownloadIcon aria-hidden />
+              Descargar para Windows de 32 bits
+            </a>
+          </Button>
+        </div>
+        <p className="max-w-[60ch] text-xs text-pretty text-muted-foreground">
+          Windows 10 u 11. Casi todas las PC son de 64 bits: si no sabes cuál
+          tienes, mira en Configuración › Sistema › Información, en{" "}
+          <span className="font-medium text-foreground">Tipo de sistema</span>.
+          La de 32 bits no abre en un Windows de 64. Las dos se actualizan
+          solas.
         </p>
       </Card>
 

@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
 import { cn } from "cn"
 import {
   InfoIcon,
@@ -11,7 +12,6 @@ import { useState, type ReactNode } from "react"
 import { toast } from "sonner"
 
 import { errorMessage } from "@/api/errors"
-import { ANTICHEAT } from "@/config/site"
 import { CountryFlag } from "@/components/brand/CountryFlag"
 import { LevelBadge } from "@/components/brand/LevelBadge"
 import { Button } from "@/components/ui/button"
@@ -383,13 +383,14 @@ function QueueInfo({
 function AnticheatLine({ anticheat }: { anticheat: MmState["anticheat"] }) {
   const ok = anticheat.status === "ok"
   // Sin el agente activo, el link para bajarlo (también cuando todavía no es obligatorio).
+  // A /anticheat, donde se elige la versión de 64 o de 32 bits.
   const download = !ok && (
-    <a
-      href={ANTICHEAT.downloadUrl}
+    <Link
+      to="/anticheat"
       className="font-medium text-foreground underline underline-offset-4"
     >
       Descargar CMLeague Anticheat
-    </a>
+    </Link>
   )
   if (!anticheat.required)
     return (

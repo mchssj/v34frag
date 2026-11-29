@@ -21,7 +21,6 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { ANTICHEAT } from "@/config/site"
 import { AcceptDialog } from "./AcceptDialog"
 import {
   alertInvite,
@@ -176,12 +175,13 @@ export function PlayPage() {
                     : state.anticheat.matches_left
                       ? `Te faltan ${state.anticheat.matches_left} ${state.anticheat.matches_left === 1 ? "partida" : "partidas"} para jugar sin el anticheat. Hasta entonces, abre CMLeague Anticheat en tu PC y vincula esta cuenta.`
                       : "Abre CMLeague Anticheat en tu PC y vincula esta cuenta."}{" "}
-                  <a
-                    href={ANTICHEAT.downloadUrl}
+                  {/* A /anticheat, donde se elige la versión de 64 o de 32 bits. */}
+                  <Link
+                    to="/anticheat"
                     className="font-medium underline underline-offset-4"
                   >
                     Descargar CMLeague Anticheat
-                  </a>
+                  </Link>
                   {" · "}
                   <Link
                     to="/anticheat/vincular"
