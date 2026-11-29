@@ -27,7 +27,7 @@ use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(default)]
 pub struct ClipSettings {
-    /// Grabar mientras ClientMod está abierto. Apagado de fábrica: al prenderlo se baja ffmpeg.
+    /// Grabar toda la pantalla mientras el launcher está abierto, con o sin el juego. Apagado de fábrica.
     pub enabled: bool,
     /// Segundos de cada clip (10 a 300: hasta 5 minutos).
     pub seconds: u32,
@@ -415,6 +415,8 @@ struct Recorder {
     child: Child,
     stop: Arc<AtomicBool>,
     tramo: Tramo,
+    /// El juego del que se graba el audio (0: sin el juego abierto). Si cambia, se vuelve a arrancar.
+    pid: u32,
 }
 
 impl Recorder {
@@ -712,7 +714,7 @@ fn start_recording(app: &tauri::AppHandle, s: &ClipSettings, pid: u32) -> Result
     if audio {
         if let Some(stdin) = child.stdin.take() {
             let opts = audio::AudioOptions {
-                game_pid: Some(pid),
+                game_pid: (pid != 0).then_some(pid),
                 apps: s.apps.clone(),
                 game_volume: s.game_volume as f32 / 100.0,
                 apps_volume: s.apps_volume as f32 / 100.0,
@@ -723,7 +725,7 @@ fn start_recording(app: &tauri::AppHandle, s: &ClipSettings, pid: u32) -> Result
             std::thread::spawn(move || audio::run(stdin, opts, stop));
         }
     }
-    Ok(Recorder { child, stop, tramo })
+    Ok(Recorder { child, stop, tramo, pid })
 }
 
 const CAMERA_MISSING: &str = "No encontré tu cámara: se graba sin ella. Revisa que esté conectada y que no la use otro programa.";
@@ -985,14 +987,10 @@ pub fn start(app: &tauri::AppHandle) {
                 streak.multikill = settings.auto_multikill;
                 streak.clutch = settings.auto_clutch;
             }
-            if game_pid.is_none() {
-                key_was_down = false;
-                last_fg = None;
-                continue;
-            }
+            // Se graba toda la pantalla, con o sin el juego (Agus, 2026-11-29): el reloj y la tecla andan siempre.
             if now.duration_since(last_clock) >= Duration::from_millis(250) {
                 last_clock = now;
-                clock_tick(&app, &mut last_fg);
+                clock_tick(&app, &mut last_fg, game_pid.is_some());
             }
             // F8 (o la tecla elegida): al apretarla, no mientras se mantiene.
             let down = hotkey.as_ref().is_some_and(|k| k.down());
@@ -1021,11 +1019,12 @@ pub fn start(app: &tauri::AppHandle) {
     });
 }
 
-/// Cada 250 ms con el juego abierto: el reloj del tramo (`wall0`, al ver cada segmento nuevo) y si el juego está al
+/// Cada 250 ms: el reloj del tramo (`wall0`, al ver cada segmento nuevo) y si el juego está al
 /// frente.
-fn clock_tick(app: &tauri::AppHandle, last_fg: &mut Option<bool>) {
+fn clock_tick(app: &tauri::AppHandle, last_fg: &mut Option<bool>, game_open: bool) {
     let now = mono();
-    let fg = game_foreground();
+    // "Sacar los Alt+Tab" solo saca los ratos fuera del juego mientras está abierto: sin el juego, se queda todo.
+    let fg = !game_open || game_foreground();
     let state = app.state::<Clips>();
     let mut i = state.inner.lock().unwrap();
     if let Some(r) = i.rec.as_mut() {
@@ -1110,7 +1109,9 @@ fn manage(app: &tauri::AppHandle, s: &ClipSettings, game_pid: Option<u32>) {
             rec.stop();
         }
     }
-    let want = s.enabled && game_pid.is_some();
+    // Toda la pantalla mientras Clips esté prendido, con o sin el juego (Agus, 2026-11-29: "que grabe toda la pantalla,
+    // no solo el clientmod").
+    let want = s.enabled;
     // El motor de Clippy: si no hace falta ffmpeg (sin cámara ni filtros del micrófono). Se vuelve a arrancar si
     // cambió algo de la grabación, y se para si ya no corresponde.
     let use_engine = want && !needs_ffmpeg(s);
@@ -1149,6 +1150,18 @@ fn manage(app: &tauri::AppHandle, s: &ClipSettings, game_pid: Option<u32>) {
         }
         return;
     }
+    // Se abrió o se cerró el juego: el audio del juego sale de su proceso, así que se vuelve a arrancar enseguida,
+    // con lo grabado hasta ahora (otro tramo).
+    let pid = game_pid.unwrap_or(0);
+    if s.has_audio() && i.rec.as_ref().is_some_and(|r| r.pid != pid) {
+        let rec = i.rec.take().unwrap();
+        i.tramos.push(rec.tramo.clone());
+        i.keep_ring = true;
+        i.retry_at = None;
+        drop(i);
+        rec.stop();
+        i = state.inner.lock().unwrap();
+    }
     if i.rec.is_some() || i.retry_at.is_some_and(|t| Instant::now() < t) {
         return;
     }
@@ -1165,7 +1178,7 @@ fn manage(app: &tauri::AppHandle, s: &ClipSettings, game_pid: Option<u32>) {
         return;
     }
     drop(i);
-    let r = start_recording(app, s, game_pid.unwrap_or(0));
+    let r = start_recording(app, s, pid);
     let mut i = state.inner.lock().unwrap();
     match r {
         Ok(rec) => {

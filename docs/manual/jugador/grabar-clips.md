@@ -5,7 +5,7 @@ orden: 25
 oculta: true
 ---
 
-El launcher de CMLeague puede grabar tus jugadas, como Medal o ShadowPlay: mientras juegas, guarda los últimos segundos de tu pantalla, y cuando aprietas **F8** los pasa a un video. No es lo mismo que los clips destacados de la web, que salen de las demos del servidor (ver [Clips, demos y lo más destacado](/help/jugador/clips-y-demos)): estos son tuyos, en tu PC, de cualquier servidor.
+El launcher de CMLeague puede grabar tus jugadas, como Medal o ShadowPlay: mientras el launcher está abierto, guarda los últimos segundos de toda tu pantalla, con o sin el juego, y cuando aprietas **F8** los pasa a un video. No es lo mismo que los clips destacados de la web, que salen de las demos del servidor (ver [Clips, demos y lo más destacado](/help/jugador/clips-y-demos)): estos son tuyos, en tu PC, de cualquier servidor.
 
 No toca el juego: graba la pantalla como lo hace Windows, así que no tiene problemas con el anticheat de CMLeague ni con el de ClientMod. Usa la placa de video, así que casi no se nota en los FPS.
 
@@ -14,13 +14,15 @@ No toca el juego: graba la pantalla como lo hace Windows, así que no tiene prob
 1. Abre el launcher (ver [Usar el launcher de CMLeague](/help/jugador/launcher)).
 2. Clic derecho en el ícono de CMLeague en la bandeja › **Clips**.
 3. Prende **Grabar clips**. No hace falta bajar nada: graba en la memoria con tu placa de video. Solo si después prendes la cámara o los filtros del micrófono, el launcher baja una vez el programa que hace eso (unos 140 MB).
-4. Abre ClientMod. Arriba a la derecha de la ventana de Clips dice **Grabando**.
+4. Arriba a la derecha de la ventana de Clips dice **Grabando**.
 
-Graba solo mientras ClientMod está abierto. Si lo apagas, no graba nada.
+Graba toda la pantalla (el monitor que elijas en **Monitor**) mientras el launcher está abierto, juegues o no. El audio del juego se suma cuando abres ClientMod. Si apagas **Grabar clips**, no graba nada.
+
+> **Ojo:** se graba todo lo que se ve en ese monitor, también tus otras ventanas y las notificaciones. Si no quieres que algo quede en los últimos segundos, apaga **Grabar clips** un momento.
 
 ## Guardar un clip
 
-En el juego, aprieta **F8**. Se guardan los últimos 30 segundos y escuchas un "bip" corto. Si no escuchas el bip, mira la ventana de Clips: ahí dice qué pasó.
+Aprieta **F8**, en el juego o fuera de él. Se guardan los últimos 30 segundos y escuchas un "bip" corto. Si no escuchas el bip, mira la ventana de Clips: ahí dice qué pasó.
 
 También puedes tocar **Guardar clip** en la ventana de Clips.
 
@@ -102,7 +104,7 @@ Puedes poner tu cámara en una esquina del clip: una webcam, **DroidCam** (el ce
 
 ## Si algo no anda
 
-- **Dice "Esperando a ClientMod" con el juego abierto:** espera unos segundos; si sigue, cierra y abre el juego.
+- **Dice "Arrancando…" mucho rato:** espera unos segundos; si sigue, apaga y prende **Grabar clips**.
 - **Dice que no encontró cómo grabar:** tu placa de video (o Windows) no deja codificar video. Prueba con otro **Monitor** o con **720p**.
 - **El clip se ve negro:** prueba el juego en ventana sin bordes, o elige el otro **Monitor**.
 - **No se oye el juego:** en Windows 10 anteriores a 2020 se graba todo lo que suena en la PC. Revisa el volumen de **Juego**.

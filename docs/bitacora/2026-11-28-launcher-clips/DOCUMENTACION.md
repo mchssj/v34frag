@@ -55,10 +55,11 @@ Con la imagen en la GPU no hay copia a la CPU. Escalar (monitor de más de 1080p
 
 ## La grabación
 
-- **Cuándo:** el hilo de los clips mira cada 2 s si está la ventana `CS:S v34 ClientMod` (`FindWindowW`, el mismo título que usa `game_running`). Con **Grabar clips** prendido y el juego abierto, arranca ffmpeg; al cerrarse el juego o apagar el interruptor, lo para.
+- **Cuándo:** desde el 2026-11-29 graba **toda la pantalla mientras el launcher está abierto y Grabar clips está prendido, con o sin el juego** (Agus: "que grabe toda la pantalla, no solo el clientmod"). F8 anda también sin el juego. El hilo de los clips mira cada 2 s si está la ventana `CS:S v34 ClientMod` (`FindWindowW`, el mismo título que usa `game_running`) solo para el audio del juego, que sale de su proceso: cuando el juego se abre o se cierra, ffmpeg se vuelve a arrancar enseguida con lo grabado hasta ahora (otro tramo). Antes grababa solo con el juego abierto.
 - **Codificador:** se prueba en orden `h264_nvenc`, `h264_amf`, `h264_qsv` y `h264_mf` con 3 cuadros, y queda el primero que anda (por sesión y por monitor). La misma prueba da el tamaño del monitor ("with dimensions 1920x1080" del log de `ddagrab`).
 - **Anillo:** `-f segment -segment_time 2 -segment_wrap N` en `%LOCALAPPDATA%\lat.cmleague.launcher\clips-anillo\`, con la lista `buf.csv` de los segmentos terminados. N es la duración del clip más 3 segmentos. Se vacía cada vez que arranca.
 - **Si Windows corta la captura** (`AcquireNextFrame failed` en el log, `DXGI_ERROR_ACCESS_LOST`), `ddagrab` no se recupera solo. Pasa cada vez que el juego entra o sale de pantalla completa (un **Alt+Tab** con el juego en pantalla completa), cambia de resolución, aparece el UAC de CMLauncher, se bloquea la PC, o aparece una ventana "siempre arriba" de pantalla completa. Medido el 2026-11-28 en la PC de Agus: 2 cortes en 60 s mientras iba del juego a Chrome. El launcher vuelve a arrancar en 1 s (5 s si pasa más de 20 veces en un minuto), con el mismo codificador y el tamaño de ahora, y **lo grabado antes queda**: ver "Tramos".
+  - Con la captura como entrada propia (`-f lavfi -i ddagrab`), el corte **no cierra ffmpeg**: sigue vivo con el audio solo y el segmento abierto no termina nunca. Pasó el 2026-11-29: los clips traían los 2 a 6 s de antes de que el juego pasara a pantalla completa (el escritorio con el launcher). Por eso el launcher también lee `ffmpeg.log` cada 2 s con ffmpeg vivo, y si dice `AcquireNextFrame failed` lo mata (el segmento a medias se descarta) y sigue como con un corte.
 - **Si ffmpeg se corta por otra cosa**, la ventana muestra la primera línea del log que dice qué falló (`ffmpeg.log`), se vuelve a probar el codificador y se reintenta a los 30 s.
 - **Si el launcher se cierra mal**, Windows cierra ffmpeg (está en un "job" con `KILL_ON_JOB_CLOSE`): no queda grabando solo. Al salir bien (**Salir**), se para con `RunEvent::Exit`.
 
@@ -78,11 +79,11 @@ Cada vez que ffmpeg arranca es un **tramo** nuevo, en su propia carpeta (`clips-
 
 - **El reloj:** cada tramo anota en qué momento del reloj del launcher (`mono`) fue su segundo 0 (`wall0`): cada 250 ms el launcher mira `buf.csv`, y cuando aparece un segmento nuevo calcula "ahora menos su fin"; se queda con el menor.
 - Solo se pegan tramos con el mismo tamaño, codificador y fps (así el .mp4 se arma sin recodificar). Si el juego cambió de resolución, el clip tiene solo lo grabado con la resolución de ahora.
-- Cuando se cierra el juego o se cambia la configuración, se empieza de cero.
+- Cuando se abre o se cierra el juego, sigue como con un corte (otro tramo). Cuando se cambia la configuración, se empieza de cero.
 
 ## Sacar lo que no es el juego
 
-Con **Sacar lo que no es el juego** (prendido de fábrica), el launcher mira cada 250 ms si la ventana del juego está al frente (`GetForegroundWindow`), y anota cada cambio. Al guardar, los ratos con el juego atrás de 1 s o más se sacan del clip (`media::keep_ranges` y `clip_keep`) y el clip se recodifica sin ellos (`trim`/`atrim` y `concat` de ffmpeg, con el mismo codificador). Sin Alt+Tab no se recodifica nada. Probado con dos tramos sintéticos: 8 s, sacando 2 s, en 1,06 s.
+Con **Sacar lo que no es el juego** (prendido de fábrica), el launcher mira cada 250 ms si la ventana del juego está al frente (`GetForegroundWindow`), y anota cada cambio. Sin el juego abierto no se saca nada. Al guardar, los ratos con el juego atrás de 1 s o más se sacan del clip (`media::keep_ranges` y `clip_keep`) y el clip se recodifica sin ellos (`trim`/`atrim` y `concat` de ffmpeg, con el mismo codificador). Sin Alt+Tab no se recodifica nada. Probado con dos tramos sintéticos: 8 s, sacando 2 s, en 1,06 s.
 
 ## Audio y video sincronizados, a los fps pedidos
 

@@ -262,7 +262,7 @@
           </div>
           <span class="grow"></span>
           <span class="status" id="chip"><span class="dot"></span><span id="chip-text">–</span></span>
-          <label class="master" title="Graba sola mientras ClientMod está abierto">Grabar clips <input type="checkbox" class="sw" id="enabled" /></label>
+          <label class="master" title="Graba toda la pantalla mientras el launcher está abierto">Grabar clips <input type="checkbox" class="sw" id="enabled" /></label>
           <button id="save-now" class="btn primary" title="Lo mismo que la tecla"><svg class="i i-sm"><use href="#i-rec"/></svg>Guardar clip</button>
           <button id="editor" class="btn" title="El editor de clips: pistas, fundidos, velocidad y exportar"><svg class="i i-sm"><use href="#i-edit"/></svg>Editor</button>
           <button id="folder" class="btn icon" title="Abrir la carpeta de clips" aria-label="Abrir la carpeta de clips"><svg class="i"><use href="#i-folder"/></svg></button>
@@ -297,8 +297,8 @@
             <div class="empty" id="empty" hidden>
               <div class="ring"><svg class="i"><use href="#i-video"/></svg></div>
               <h3 id="empty-title">Todavía no hay clips</h3>
-              <p id="empty-text">Graba sola mientras juegas: cuando pase algo bueno, aprieta la tecla y se guardan los últimos segundos.</p>
-              <div class="steps" id="empty-steps"><span><b>1</b>Prende <strong>Grabar clips</strong></span><span><b>2</b>Abre ClientMod</span><span><b>3</b>Aprieta <kbd id="empty-key">F8</kbd></span></div>
+              <p id="empty-text">Graba toda tu pantalla mientras el launcher está abierto: cuando pase algo bueno, aprieta la tecla y se guardan los últimos segundos.</p>
+              <div class="steps" id="empty-steps"><span><b>1</b>Prende <strong>Grabar clips</strong></span><span><b>2</b>Juega o usa la PC</span><span><b>3</b>Aprieta <kbd id="empty-key">F8</kbd></span></div>
             </div>
           </section>
 
@@ -321,7 +321,7 @@
                 <span class="ctl"><span class="seg" data-key="monitor" data-num role="group" aria-label="Monitor"><button data-v="0">1</button><button data-v="1">2</button><button data-v="2">3</button><button data-v="3">4</button></span></span></div>
             </div>
             <div class="group">
-              <header><h3>Guardar</h3><p>Funciona con el juego abierto, aunque esté en pantalla completa.</p></header>
+              <header><h3>Guardar</h3><p>Funciona siempre, con o sin el juego, aunque esté en pantalla completa.</p></header>
               <div class="row"><span class="txt"><span>Tecla para guardar</span><small id="hotkey-info">Toca <b>Cambiar</b> y aprieta la tecla, una combinación (Alt+F10) o un botón lateral del mouse. Esc cancela.</small></span>
                 <span class="ctl"><kbd id="hotkey-now" class="key">F8</kbd><button id="hotkey-set" class="btn sm">Cambiar</button></span></div>
               <label class="row"><span class="txt"><span>Sonido al guardar</span><small>Un "bip" corto, para saber que se guardó sin salir del juego.</small></span><input type="checkbox" class="sw" data-key="sound" /></label>
@@ -593,8 +593,7 @@
         else if (!cfg.enabled) [text, cls] = ["Apagado", ""]
         else if (!s.ffmpeg_ready) [text, cls] = ["Falta ffmpeg", "wait"]
         else if (s.recording) [text, cls] = [s.saving ? "Guardando…" : "Grabando", "rec"]
-        else if (s.game_open) [text, cls] = ["Arrancando…", "wait"]
-        else [text, cls] = ["Esperando a ClientMod", "wait"]
+        else [text, cls] = ["Arrancando…", "wait"]
         $("chip-text").textContent = text
         chip.className = `status ${cls}`
         $("save-now").disabled = !s.recording || s.saving
@@ -894,7 +893,7 @@
         $("empty-title").textContent = clips.length ? "Ningún clip con esos filtros" : "Todavía no hay clips"
         $("empty-text").textContent = clips.length
           ? "Prueba con otro tipo o con todos los mapas."
-          : "Graba sola mientras juegas: cuando pase algo bueno, aprieta la tecla y se guardan los últimos segundos."
+          : "Graba toda tu pantalla mientras el launcher está abierto: cuando pase algo bueno, aprieta la tecla y se guardan los últimos segundos."
         $("empty-steps").hidden = clips.length > 0
         $("count").textContent = clips.length ? `${list.length} de ${clips.length}` : ""
         $("count-nav").textContent = clips.length || ""

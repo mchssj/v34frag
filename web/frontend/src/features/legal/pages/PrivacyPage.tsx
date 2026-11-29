@@ -638,9 +638,11 @@ const SECTIONS: LegalSection[] = [
         </p>
         <p>
           <strong>Clips del launcher</strong> <Wip />. Si prendes{" "}
-          <strong>Grabar clips</strong>, mientras ClientMod está abierto el
-          launcher graba en la memoria de tu PC los últimos segundos de tu
-          monitor y el audio del juego. Solo si los eliges, también el audio de
+          <strong>Grabar clips</strong>, mientras el launcher está abierto
+          graba en tu PC (en la memoria o, con la cámara o los filtros del
+          micrófono, en una carpeta temporal) los últimos segundos de todo lo
+          que se ve en tu monitor, con o sin el juego, y el audio del juego
+          cuando está abierto. Solo si los eliges, también el audio de
           otras apps (por ejemplo Discord o tu navegador; sin cámara ni filtros
           del micrófono, se graba todo lo que suena en la PC menos el juego), tu
           micrófono y tu cámara. Los guarda en{" "}
