@@ -376,8 +376,10 @@ struct Inner {
     rec: Option<Recorder>,
     /// Codificador que anduvo y tamaño del monitor, por monitor.
     encoder: Option<(u32, String, (u32, u32))>,
-    /// ffmpeg bajado y con el hash correcto (se revisa una vez por sesión).
+    /// ffmpeg bajado y con el hash correcto. Se revisa de nuevo solo si el archivo cambió (`ffmpeg_seen`): así, si
+    /// aparece después de una descarga fallida, se usa sin cerrar el launcher.
     ffmpeg_ok: Option<bool>,
+    ffmpeg_seen: Option<(u64, Option<std::time::SystemTime>)>,
     /// "Bajando ffmpeg: 45 %".
     download: Option<String>,
     error: Option<String>,
@@ -840,9 +842,14 @@ fn manage(app: &tauri::AppHandle, s: &ClipSettings, game_pid: Option<u32>) {
     if i.rec.is_some() || i.retry_at.is_some_and(|t| Instant::now() < t) {
         return;
     }
-    if i.ffmpeg_ok.is_none() {
-        let ok = ffmpeg_path(app).and_then(|p| media::sha256_file(&p)).is_some_and(|h| h == media::FFMPEG_SHA256);
-        i.ffmpeg_ok = Some(ok);
+    if i.ffmpeg_ok != Some(true) {
+        let path = ffmpeg_path(app);
+        let seen = path.as_deref().and_then(|p| std::fs::metadata(p).ok()).map(|m| (m.len(), m.modified().ok()));
+        if i.ffmpeg_ok.is_none() || seen != i.ffmpeg_seen {
+            let ok = seen.is_some() && path.and_then(|p| media::sha256_file(&p)).is_some_and(|h| h == media::FFMPEG_SHA256);
+            i.ffmpeg_ok = Some(ok);
+            i.ffmpeg_seen = seen;
+        }
     }
     if i.ffmpeg_ok != Some(true) {
         return;
@@ -934,13 +941,19 @@ pub fn clips_state(app: tauri::AppHandle) -> ClipsState {
     let folder = clips_dir(&app);
     let disk = folder.as_deref().map(library::disk_usage).unwrap_or(0);
     let game = crate::game::find_game(&app).map(|g| PathBuf::from(g.dir));
-    let ffmpeg_file = ffmpeg_path(&app).is_some_and(|p| p.is_file());
+    let ffmpeg_seen = ffmpeg_path(&app).and_then(|p| std::fs::metadata(p).ok()).map(|m| (m.len(), m.modified().ok()));
     let state = app.state::<Clips>();
     let i = state.inner.lock().unwrap();
+    // Si el archivo cambió desde la última revisión (por ejemplo, apareció después de una descarga fallida), se da por
+    // listo: el hash se revisa igual antes de grabar (`manage`).
+    let ffmpeg_ready = match i.ffmpeg_ok {
+        Some(true) => true,
+        _ => ffmpeg_seen.is_some() && ffmpeg_seen != i.ffmpeg_seen,
+    };
     ClipsState {
         recording: i.rec.is_some(),
         game_open: game_window_pid().is_some(),
-        ffmpeg_ready: i.ffmpeg_ok.unwrap_or(ffmpeg_file),
+        ffmpeg_ready,
         download: i.download.clone(),
         encoder: i.encoder.as_ref().map(|(_, e, _)| e.clone()),
         error: i.error.clone(),

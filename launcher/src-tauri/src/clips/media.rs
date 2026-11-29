@@ -508,6 +508,9 @@ pub async fn download_ffmpeg(dest: &Path, progress: impl Fn(u64, Option<u64>)) -
     }
     let part: PathBuf = dest.with_extension("part");
     let mut res = reqwest::get(FFMPEG_URL).await.map_err(|e| format!("Sin conexión con descargas.cmleague.lat ({e})."))?;
+    if res.status().as_u16() == 404 {
+        return Err("ffmpeg todavía no está publicado en descargas.cmleague.lat. Prueba de nuevo más tarde.".into());
+    }
     if !res.status().is_success() {
         return Err(format!("No se pudo bajar ffmpeg (HTTP {}).", res.status().as_u16()));
     }
