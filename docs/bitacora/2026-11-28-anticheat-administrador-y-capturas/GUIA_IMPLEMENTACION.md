@@ -60,13 +60,26 @@
 
 ```sql
 update public.ac_config set
-  agent_hashes = array_append(agent_hashes, '<sha256>'),
-  agent_latest = '{"version":"0.7.0","url":"https://descargas.cmleague.lat/anticheat/0.7.0/CMLeagueAC.exe","sha256":"<sha256>"}',
+  agent_hashes = array_append(agent_hashes, '0b5dfb2c59efa133d0dc1d6d54185a17704189f263a2ea1f364551f33707bb4e'),
+  agent_latest = '{"version":"0.7.0","url":"https://descargas.cmleague.lat/anticheat/0.7.0/CMLeagueAC.exe","sha256":"0b5dfb2c59efa133d0dc1d6d54185a17704189f263a2ea1f364551f33707bb4e"}',
   updated_at = now();
 ```
 
 6. A los 30 minutos, `agent_min_version` en `0.7.0` (abajo).
 7. Sacar **En preparación** de la línea de las capturas en `/privacidad` (página y `.html`), desplegar la web y publicar el changelog 2.9.86.
+
+### Hecho el 2026-11-29
+
+| Paso | Resultado |
+|---|---|
+| Pruebas con ClientMod (Daniel) | Al frente, detrás de otra ventana y minimizado: lo esperado |
+| Merge a `main` | `b36e1d5d` |
+| Respaldo | `20261129T172450Z` (VPS y R2) |
+| Salas en curso | Ninguna |
+| Base `167` | Probada contra producción con `rollback` y aplicada como `supabase_admin` con `lock_timeout = 5s` |
+| API | `desplegar.sh api` → `b36e1d5d9ec0`, `/api/health` bien. Lleva el manual nuevo |
+| Web | `desplegar.sh web` → `b36e1d5d9ec0` |
+| Agente | `agent/build/CMLeagueAC.exe` del worktree `v34frag-acadmin`, SHA-256 `0b5dfb2c59efa133d0dc1d6d54185a17704189f263a2ea1f364551f33707bb4e`. **Falta** que Daniel lo suba a R2, y después `ac_config` |
 
 ### La actualización automática y la versión mínima
 
