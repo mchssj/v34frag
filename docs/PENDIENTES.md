@@ -2,16 +2,18 @@
 
 Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-11-28** (el anticheat y a quién se le exige).
 
-## Clips en el launcher y el error al encontrar partida (2026-11-28): sin compilar ni commit
+## Clips en el launcher y el error al encontrar partida (2026-11-28): compilado en GitHub, sin publicar
 
-- **Qué es:** el launcher graba clips como Medal (F8, 3K/4K/ACE y clutch opcionales, galería, solo en la PC), y se arregló el "Algo salió mal" de la web al aceptar una partida en el launcher con la ventana sin foco. Detalle: [`2026-11-28-launcher-clips`](bitacora/2026-11-28-launcher-clips/GUIA_IMPLEMENTACION.md) y [`2026-11-28-launcher-error-partida-encontrada`](bitacora/2026-11-28-launcher-error-partida-encontrada/GUIA_IMPLEMENTACION.md).
-- **Dónde:** worktree `C:\Users\Agus\Documents\v34frag-clips`, rama `feat/launcher-clips` desde `origin/main` (`8f220040`), **sin commit** (pedido de Agus).
-- **Falta:**
-  1. Commit del arreglo de la web en `main` y `feat/frontend-fase-1`, y `desplegar.sh web`.
-  2. Compilar el launcher con los clips (`cargo test` y `pnpm build`): en esta PC no hay Rust. `wasapi` 0.27 es una dependencia nueva.
-  3. Subir el ffmpeg a R2 (`launcher/ffmpeg/ffmpeg-N-129349-lgpl.exe`, el hash está en `clips/media.rs`).
-  4. Probar con ClientMod: F8, audio del juego, `-condebug` y los automáticos, pantalla completa.
-  5. Publicar el launcher 0.2.0 y, al publicarlo, mostrar `jugador/grabar-clips.md`, sumar **Clips** a `jugador/launcher.md` y sacar "En preparación" de **Clips del launcher** en `/privacidad` y `/terminos`.
+- **Qué es:** el launcher graba clips como Medal (F8 o la tecla que se elija, hasta 5 min y 120 fps, 3K/4K/ACE y clutch opcionales, micrófono con supresión de ruido, otras apps, cámara, galería, solo en la PC), y se arregló el "Algo salió mal" de la web al aceptar una partida en el launcher con la ventana sin foco. Detalle: [`2026-11-28-launcher-clips`](bitacora/2026-11-28-launcher-clips/GUIA_IMPLEMENTACION.md) y [`2026-11-28-launcher-error-partida-encontrada`](bitacora/2026-11-28-launcher-error-partida-encontrada/GUIA_IMPLEMENTACION.md).
+- **Dónde:** rama `feat/launcher-clips` (desde `origin/main` `8f220040`, en GitHub), worktree `C:\Users\Agus\Documents\v34frag-clips` en la PC de Agus. El arreglo de la web es el commit `f2d10c06`.
+- **Hecho:** GitHub Actions compiló el launcher con los clips: pruebas de Rust, instalador (3,64 MB, antes 3,35 MB), "Abre y no se cierra" y "Configuración se guarda" en verde (corrida `46209934104`), sin publicar en R2.
+- **Falta (Daniel):**
+  1. **Subir ffmpeg a R2** (bucket de `descargas.cmleague.lat`), si no, el launcher dice que no está publicado. El archivo exacto es `bin/ffmpeg.exe` de `https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-11-28-13-45/ffmpeg-N-129349-g67240ca40f-win64-lgpl.zip` (BtbN borra los autobuilds viejos: bajarlo pronto). Su SHA-256 tiene que ser `855ed7eae0091b62bba0ac44fbc849c6483babb55c40ec32221e83260eed68f0` (`certutil -hashfile ffmpeg.exe SHA256`). Se sube como `launcher/ffmpeg/ffmpeg-N-129349-lgpl.exe`. Comprobar con `curl -I https://descargas.cmleague.lat/launcher/ffmpeg/ffmpeg-N-129349-lgpl.exe` (200).
+  2. Revisar la rama y llevarla a `main`.
+  3. El arreglo de la web (`f2d10c06`) en `main` y `feat/frontend-fase-1`, y `desplegar.sh web`. Va con los legales nuevos en "En preparación".
+  4. Probar con ClientMod: F8, el audio del juego y de una app, el micrófono con **Probar micrófono**, una cámara o DroidCam, `-condebug` y los automáticos, pantalla completa.
+  5. Publicar el launcher 0.2.0: la versión en `launcher/src-tauri/tauri.conf.json` y `Cargo.toml`, y **Launcher › Run workflow** con **Publicar en R2**.
+  6. Al publicarlo: sacar `oculta` de `jugador/grabar-clips.md`, sumar **Clips** a `jugador/launcher.md`, sacar "En preparación" de **Clips del launcher** en `/privacidad` y `/terminos` (web y `.html`), decir en `/launcher` que usa ffmpeg (LGPL) con un link a ffmpeg.org, desplegar web y API, y publicar los changelogs 2.9.82 (el arreglo) y 2.9.83 (los clips).
 
 
 ## A quién se le exige el anticheat (2026-11-28): desplegado
