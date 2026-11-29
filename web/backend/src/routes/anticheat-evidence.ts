@@ -41,7 +41,7 @@ const ScreenshotQuery = z.object({
   sha256: z.string().regex(/^[0-9a-f]{64}$/),
   width: z.coerce.number().int().min(1).max(16384),
   height: z.coerce.number().int().min(1).max(16384),
-  method: z.enum(['desktop_duplication', 'bitblt_screen']),
+  method: z.enum(['desktop_duplication', 'bitblt_screen', 'window_capture']),
   kind: z.enum(['auto', 'manual']),
   request_id: z.uuid().optional(),
   taken_at: z.iso.datetime(),

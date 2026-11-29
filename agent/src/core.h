@@ -9,7 +9,7 @@
 #include <thread>
 #include <vector>
 
-#define AC_VERSION L"0.6.1"
+#define AC_VERSION L"0.7.0"
 #define AC_NAME L"CMLeague Anticheat"
 
 enum class Screen { Consent, Unlinked, Linking, Ready, Session, Offline };
@@ -77,6 +77,7 @@ bool ConsentGiven();
 void SaveConsent();
 bool Install(std::wstring* installedExe);
 void Uninstall();
+bool IsElevated();  // El .exe pide administrador (manifiesto): sin eso no ve el juego, que CM Launcher abre elevado
 
 // ---------- evidence.cpp ----------
 struct EvidenceOptions {
@@ -88,6 +89,9 @@ struct EvidenceOptions {
 void EvidenceStart(const std::wstring& api, const EvidenceOptions& opt);
 void EvidenceUpdate(const std::wstring& session, int minS, int maxS, const std::vector<std::wstring>& requests);
 void EvidenceStop();
+#ifdef AC_TEST
+std::wstring EvidenceTestCapture(const std::wstring& title, const std::wstring& jpgPath);
+#endif
 void EvidenceForget();  // Desvinculado: lo pendiente, la cadena y la clave ya no sirven
 GameState GameScan();   // Solo nombres de proceso: no guarda ni envía la lista
 std::wstring FileSha256(const std::wstring& path);

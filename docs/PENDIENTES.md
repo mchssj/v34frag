@@ -2,6 +2,18 @@
 
 Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-11-28** (el anticheat, a quién se le exige, el freno de VPN y los bloqueos de KACR).
 
+## Agente 0.7.0: administrador y capturas con Alt+Tab (2026-11-28): en `feat/anticheat-admin-captura`, sin desplegar
+
+- **Qué es:** el agente pide administrador al abrirse (UAC), mira por proceso si el juego está al frente y elige el `CMLauncher.exe` del juego, captura solo la ventana del juego si está detrás de otra (`window_capture`), reintenta cada 5 s si está minimizado y espera hasta 4 minutos las capturas del staff. Detalle: [`2026-11-28-anticheat-administrador-y-capturas`](bitacora/2026-11-28-anticheat-administrador-y-capturas/GUIA_IMPLEMENTACION.md).
+- **Dónde:** rama `feat/anticheat-admin-captura`, worktree `E:\Css V34 Web34frag-acadmin`, sin commit.
+- **Hecho:** compila sin advertencias; la captura de una ventana tapada y la minimizada probadas con ventanas de prueba; replanteo `167` probado con `rollback`; API (755) y web (13) con pruebas; manual y privacidad ("En preparación").
+- **Falta:**
+  1. ~~Probarlo con ClientMod~~ **Hecho el 2026-11-29** (Daniel, `--grab -` elevado): al frente, detrás de otra ventana y minimizado dan lo esperado. Falta ver en una sesión real que los módulos ya no den "acceso denegado".
+  2. Commit y merge a `main`. No va a `feat/frontend-fase-1` ni a `feat/mm-claim-en-sala`: no tienen el anticheat.
+  3. Base `167`, API y web, y después el `.exe` en R2 con su hash en `ac_config` (en ese orden).
+  4. **Decidido (Daniel, 2026-11-29):** se actualiza sola, y a los 30 minutos `agent_min_version` en `0.7.0` (`AC-4` para las anteriores).
+  5. Sacar "En preparación" de `/privacidad` y publicar el changelog 2.9.86.
+
 ## Clips en el launcher y el error al encontrar partida (2026-11-28): en `main`, sin publicar
 
 - **Qué es:** el launcher graba clips como Medal (F8 o la tecla que se elija, hasta 5 min y 120 fps, 3K/4K/ACE y clutch opcionales, micrófono con supresión de ruido, otras apps, cámara, galería, solo en la PC), y se arregló el "Algo salió mal" de la web al aceptar una partida en el launcher con la ventana sin foco. Detalle: [`2026-11-28-launcher-clips`](bitacora/2026-11-28-launcher-clips/GUIA_IMPLEMENTACION.md) y [`2026-11-28-launcher-error-partida-encontrada`](bitacora/2026-11-28-launcher-error-partida-encontrada/GUIA_IMPLEMENTACION.md).

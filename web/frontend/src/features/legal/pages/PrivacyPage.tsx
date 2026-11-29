@@ -556,8 +556,11 @@ const SECTIONS: LegalSection[] = [
               <li>
                 <strong>Capturas de toda la pantalla</strong> donde está el
                 juego, cada 30 a 35 segundos y cuando el staff pide una, sin
-                aviso, solo con el juego al frente. Si algo tuyo está en esa
+                aviso, con el juego al frente. Si algo tuyo está en esa
                 pantalla (una notificación, un chat), puede salir en la captura.
+                Si el juego está detrás de otra ventana, se captura solo la
+                ventana del juego, sin el resto de la pantalla <Wip />.
+                Minimizado, no se captura nada.
               </li>
             </ul>
           </li>

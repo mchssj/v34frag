@@ -1,0 +1,8 @@
+CMLeague 2.9.86 --  Changelog
+
+CMLeague Anticheat 0.7.0
+
+- Ahora Windows te pide permiso de administrador cada vez que abres el anticheat, igual que CM Launcher. Toca "Sí": sin eso no puede ver el juego.
+- Si sales del juego con Alt+Tab, el anticheat sigue funcionando: captura solo la ventana del juego, nada de lo que tengas abierto. Con el juego minimizado no captura nada.
+- Se arregló un error por el que en algunas PC el anticheat no reconocía la ventana del juego.
+- Si ya lo tienes vinculado, se actualiza solo cuando no estés en una partida, y en ese momento Windows te pide el permiso de administrador. Si dices que no, se cierra: vuelve a abrirlo y toca "Sí".

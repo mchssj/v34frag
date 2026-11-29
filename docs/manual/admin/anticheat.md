@@ -49,12 +49,12 @@ En la ficha de cada jugador (Administración › [Jugadores](/admin/players)), l
    - **Acceso a la memoria del juego**: los programas que abrieron el juego, con qué permisos y si es el programa que lo abrió (un launcher, por ejemplo).
    - **Overlays**: las ventanas que se dibujan encima del juego y cuánto lo tapan.
    - **Archivos del juego**, **drivers** que no son de Microsoft, **módulos** del juego y **programas**.
-   - Las **capturas**: una cada 30 a 35 segundos, de toda la pantalla.
+   - Las **capturas**: una cada 30 a 35 segundos. Con el juego al frente, de toda la pantalla. Si el jugador estaba en otra ventana (Alt+Tab), dice **Solo la ventana del juego**: sale el juego y nada más. Con el juego minimizado no hay captura, y sale la siguiente apenas vuelve.
 3. Con cada marca que ya miraste, escribe una nota (opcional, pero ayuda al siguiente que la mire: qué era y qué decidiste) y toca **Revisada**.
 
 Una marca no es una prueba. Un overlay puede ser Discord o el contador de FPS, y un programa con acceso a la memoria puede ser el launcher. Mira la captura del mismo momento antes de decidir.
 
-Para una captura en el momento, en **Pedir una captura** escribe el motivo y toca **Pedir**. **El jugador no se entera.** Solo se toma con el juego al frente.
+Para una captura en el momento, en **Pedir una captura** escribe el motivo y toca **Pedir**. **El jugador no se entera.** Si el juego está minimizado, la captura espera hasta 4 minutos a que vuelva; si no vuelve, la solicitud queda como que no se pudo tomar.
 
 ## Marcas de todas las sesiones
 
