@@ -1065,7 +1065,20 @@ fn manage(app: &tauri::AppHandle, s: &ClipSettings, game_pid: Option<u32>) {
     // ¿Se cortó ffmpeg solo?
     {
         let mut i = state.inner.lock().unwrap();
-        let died = i.rec.as_mut().is_some_and(|r| matches!(r.child.try_wait(), Ok(Some(_))));
+        // Con la captura como entrada propia, un corte de la captura no cierra ffmpeg: sigue vivo con el audio solo y
+        // el segmento abierto no se cierra nunca (los clips quedaban con los segundos de antes del corte). Si el log ya
+        // dice que se cortó, se lo mata (el segmento a medias se descarta) y se sigue como si se hubiera cerrado solo.
+        let died = i.rec.as_mut().is_some_and(|r| {
+            if matches!(r.child.try_wait(), Ok(Some(_))) {
+                return true;
+            }
+            if classify_ffmpeg_log(&ffmpeg_log(&r.tramo.dir)) == Cut::CaptureLost {
+                let _ = r.child.kill();
+                let _ = r.child.wait();
+                return true;
+            }
+            false
+        });
         if died {
             let rec = i.rec.take().unwrap();
             let now = Instant::now();
