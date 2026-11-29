@@ -2,7 +2,7 @@
 
 ## Estado
 
-Implementado el 2026-11-28 y en `main` desde ese día, **sin desplegar**. Falta todo el despliegue: el replanteo `162`, la API, la web y el reporter 2.13.0 en **#1, #2 y #3**.
+Implementado el 2026-11-28. **Base, API y web desplegadas el 2026-11-29** (con el freno de VPN: respaldo `20261129T003604Z`, `162` probada contra producción con `rollback` y aplicada, API y web `f4ca86fa9b57`). Falta el reporter 2.13.0 en **#1, #2 y #3**: hasta entonces, la sección **Bloqueos por reconexión** queda vacía.
 
 ## Archivos
 
@@ -35,9 +35,9 @@ Implementado el 2026-11-28 y en `main` desde ese día, **sin desplegar**. Falta 
 ## Despliegue
 
 1. **Commit** en `main` (hecho el 2026-11-28) y en `feat/frontend-fase-1` (falta) (la web y el reporter van en las dos; no en `feat/mm-claim-en-sala`, porque no es del matchmaking).
-2. `162` como `supabase_admin` en el VPS. Antes, `prueba_162.sql` contra producción con `rollback` (como en la guía del `154`).
-3. API y web desde `main`.
-4. Sin mixes en curso, `pruebas/desplegar.py .env` (revisa que los tres tengan la 2.12.1, `877d2e02…`) y después con `--hacer`: la 2.12.1 a `plugins/disabled/csstv_reporter_2.12.1.smx` y la 2.13.0 en su lugar en **#1, #2 y #3**, comparadas. No se recarga: entra en el próximo cambio de mapa de cada uno.
+2. **Hecho el 2026-11-29.** `162` como `supabase_admin` en el VPS. Antes, `prueba_162.sql` contra producción con `rollback` (como en la guía del `154`).
+3. **Hecho el 2026-11-29** (`f4ca86fa9b57`). API y web desde `main`.
+4. **#2 y #3 hechos el 2026-11-29 (02:20 UTC)** con `--solo=#2,#3` (Daniel: #1 tenía un mix en vivo); en `disabled/` quedaron 2.12.1, 2.12.0 y 2.10.3. **Falta #1** con `--solo=#1`. Sin mixes en curso, `pruebas/desplegar.py .env` (revisa que los tres tengan la 2.12.1, `877d2e02…`) y después con `--hacer`: la 2.12.1 a `plugins/disabled/csstv_reporter_2.12.1.smx` y la 2.13.0 en su lugar en **#1, #2 y #3**, comparadas. No se recarga: entra en el próximo cambio de mapa de cada uno.
 5. Después del cambio de mapa de cada uno: `sm plugins info csstv_reporter.smx` (2.13.0) y probar con una persona: dos `retry` seguidos, ver el bloqueo en la web, **Levantar** y que entre; lo mismo con `!desbloquear`.
 6. Publicar el `CHANGELOG_DISCORD.txt` (2.9.80: la 2.9.79 es la del anticheat, que todavía no salió; si este sale antes, se renumeran).
 

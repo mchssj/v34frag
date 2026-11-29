@@ -2,7 +2,6 @@
 
 Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-11-28** (el anticheat, a quién se le exige, el freno de VPN y los bloqueos de KACR).
 
-
 ## Agente 0.6.1: "Abrir la web otra vez" (2026-11-28): desplegado
 
 - **Qué es:** un jugador tocaba **Abrir la web otra vez** y no se abría nada. La 0.6.1 pone el navegador al frente, prueba por el Explorador y, si igual falla, le copia el link. Detalle: [`2026-11-28-anticheat-abrir-la-web`](bitacora/2026-11-28-anticheat-abrir-la-web/GUIA_IMPLEMENTACION.md).
@@ -12,29 +11,25 @@ Todo lo que se planteó o se empezó y todavía no está terminado o desplegado.
   2. Sacar el hash de la 0.6.0 de `agent_hashes` cuando nadie la use.
   3. Que el jugador del reporte confirme que ahora se le abre la web.
 
-## Frenar las VPN y los proxies (2026-11-28): en `main`, sin desplegar
+## Frenar las VPN y los proxies (2026-11-28): desplegado el 2026-11-29, en "marcar"
 
 - **Qué es:** la web compara la IP con listas públicas de VPN, datacenters y relevos (un timer del VPS las baja una vez por día). Primero **marca** las cuentas; después, cuando Daniel lo active en Administración › Usuarios › **VPN**, **frena** crear cuenta, cola, grupo y aceptar. Los relevos (WARP, iCloud) no se frenan salvo que se active. Detalle: [`2026-11-28-bloqueo-vpn`](bitacora/2026-11-28-bloqueo-vpn/DOCUMENTACION.md).
-- **Dónde está:** en `main` (`d866f4f4`), sin desplegar. Replanteo `165`, API, timer, web, manual y legales. Pruebas: base con `rollback` en la copia local (también con las listas reales), API 750, web 920.
-- **Falta** (pasos en la [guía](bitacora/2026-11-28-bloqueo-vpn/GUIA_IMPLEMENTACION.md)):
-  1. No va a `feat/frontend-fase-1` ni a `feat/mm-claim-en-sala`: no tienen el baneo por IP (`149` y `150`).
-  2. Respaldo, prueba del `165` contra producción con `rollback` y aplicarlo. Queda en **marcar**.
-  3. API y web, sin salas en curso.
-  4. Timer: `cmleague-vpn.service` y `.timer`, y `VPN_NEVER` (las IPs del VPS) en `/etc/cmleague/season.env`; una corrida a mano.
-  5. Probar en marcar y en frenar (con una cuenta de prueba), y volver a marcar.
-  6. Dos semanas en marcar; Daniel decide si pasa a frenar y ese día se le quita "En preparación" a `/terminos`. Publicar el changelog 2.9.82.
-  7. **Caddy (último):** el cambio ya está en `deploy/vps/Caddyfile` (cierra `/auth/v1/signup`, `/otp` y `/magiclink` de `db.cmleague.lat` para lo que no venga de la API); falta instalarlo en el VPS, validarlo y `reload`. La web vieja no está publicada en GitHub Pages (Daniel, 2026-11-28).
+- **Desplegado el 2026-11-29 (00:36-00:46 UTC)**, con una sala en vivo que no se tocó: respaldo `20261129T003604Z`, base `165` (probada antes contra producción con `rollback`), API y web `f4ca86fa9b57`, timer `cmleague-vpn` (primera carga: 80.563 rangos de las cuatro listas) y Caddy (registro directo a Supabase Auth cerrado: 403 desde afuera). Detalle en la [guía](bitacora/2026-11-28-bloqueo-vpn/GUIA_IMPLEMENTACION.md).
+- **Falta:**
+  1. Probar en marcar (iniciar sesión desde una VPN y ver la marca) y en frenar con una cuenta de prueba, y volver a marcar. Mirar la pestaña **VPN** con una cuenta admin real: no se probó en el navegador.
+  2. Dos semanas en marcar; Daniel decide si pasa a frenar y ese día se le quita "En preparación" a `/terminos`. Publicar el changelog 2.9.82.
+  3. No va a `feat/frontend-fase-1` ni a `feat/mm-claim-en-sala`: no tienen el baneo por IP (`149` y `150`).
 - **Decidido (Daniel, 2026-11-28):** **tomar un reemplazo** (`mm_replace_take`) no pasa por el freno de VPN ni por el de la IP baneada, y se deja así.
 
-## Levantar los bloqueos de KACR por reconexión (2026-11-28): en `main`, sin desplegar
+## Levantar los bloqueos de KACR por reconexión (2026-11-28): base, API y web desplegadas; falta el reporter
 
 - **Qué es:** KACR (`kacr_client_antispamconnect "15"`) le bloquea la IP 1 minuto a quien vuelve a conectar antes de 15 s (muchos `retry`). El 2026-11-28 había 48 casos en el `KACR.log` del #1, 13 en el del #2 y 8 en el del #3. Ahora soporte, moderadores y admins lo levantan desde Administración › Baneos › **Bloqueos por reconexión** o con `!desbloquear`. Detalle: [`2026-11-28-desbloqueo-kacr`](bitacora/2026-11-28-desbloqueo-kacr/GUIA_IMPLEMENTACION.md).
 - **Hecho:** replanteo `162` probado sobre la copia local con `rollback`, reporter 2.13.0 compilado, API y web con pruebas, manual y privacidad.
 - **Falta:**
   1. Commit en `feat/frontend-fase-1` (en `main` desde el 2026-11-28).
-  2. Probar el `162` contra producción con `rollback` y aplicarlo; API y web.
+  2. ~~Base, API y web~~: hechas el 2026-11-29 (`162` probada contra producción con `rollback` junto con la `165`; API y web `f4ca86fa9b57`). Hasta que los servidores tengan la 2.13.0, la sección **Bloqueos por reconexión** queda vacía.
   3. Probar el reporter en el servidor local (que KACR dispare el anotado y que `removeip` deje entrar).
-  4. Subir la 2.13.0 a **#1, #2 y #3** en la misma tanda, sin mixes en curso (`pruebas/desplegar.py`), y probar con una persona después del cambio de mapa.
+  4. **#2 y #3 tienen la 2.13.0 desde el 2026-11-29 (02:20 UTC)**, decidido por Daniel porque #1 tenía un mix en vivo; entra en el próximo cambio de mapa de cada uno. **Falta #1** (cuando no tenga mix): `pruebas/desplegar.py .env --solo=#1` y, con `--hacer`, se sube. Después del cambio de mapa de cada uno, confirmar la 2.13.0 en el log y probar con una persona. No se probó antes en el servidor local.
   5. Publicar el changelog 2.9.80.
 
 ## A quién se le exige el anticheat (2026-11-28): desplegado

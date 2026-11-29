@@ -2,7 +2,7 @@
 
 ## Estado
 
-En `main` desde el 2026-11-28 (`d866f4f4`), **sin desplegar**. Falta: el `165` en producción, la API y la web, el timer, y el último paso (Caddy).
+**Desplegado el 2026-11-29 (00:36-00:46 UTC)**, en modo **marcar**: base `165`, API y web `f4ca86fa9b57`, timer y Caddy. Falta probarlo con una VPN real (marcar y frenar) y decidir el paso a frenar.
 
 ## Archivos
 
@@ -31,7 +31,22 @@ En `main` desde el 2026-11-28 (`d866f4f4`), **sin desplegar**. Falta: el `165` e
 | `web/frontend/src/features/legal/pages/PrivacyPage.tsx`, `TermsPage.tsx`, `terms/privacidad.html`, `terms/terminos.html` | Legales |
 | `docs/manual/admin/vpn.md` (nueva), `admin/usuarios-y-fichas.md`, `soporte/banear-jugador.md`, `moderador/banear-jugador.md`, `jugador/buscar-partida.md`, `jugador/crear-cuenta.md` | Manual |
 
-## Despliegue (pendiente)
+## Despliegue (hecho el 2026-11-29)
+
+Lo que se hizo, desde `main` (`v34frag`):
+
+- **00:34 UTC, antes de empezar:** una sala 5v5 en vivo (`dcf1a1c2…`, desde las 00:23) y 2 en la cola. Se siguió porque nada de esto la toca: el reporter y el Bridge hablan con la base (no con la API), el worker del matchmaking es otro servicio, la API da 30 s para reconectarse antes de sacar a nadie de la cola y el anticheat tolera 90 s sin latido. La sala siguió en vivo después.
+- **Respaldo** `20261129T003604Z` (VPS y R2).
+- **Base:** `162` y `165` juntas, con `prueba_162.sql` y `prueba_165.sql`, contra producción en una transacción con `rollback`: pasaron. Después, una por una, como `supabase_admin` con `lock_timeout=5s`. Quedó `vpn_config.mode = marcar`.
+- **El firewall cortó el SSH** unos 3 minutos: por el `limit` de ufw (más de 6 conexiones en 30 s) después de las consultas, el respaldo y la base. Lo siguiente se hizo con las conexiones espaciadas y el timer y Caddy en una sola.
+- **API:** `desplegar.sh api` → `f4ca86fa9b57` (el `HEAD` de `main` tenía encima un commit de otra sesión, solo SQL ya aplicado: la `166`). `/api/health` bien, sin errores en el log. El manual salió del directorio de trabajo, que tenía sin commit un cambio de otra sesión en `jugador/anticheat.md` (agente 0.6.1): quedó publicado antes que el agente.
+- **Web:** `desplegar.sh web` → `f4ca86fa9b57`.
+- **Timer:** `cmleague-vpn.service` y `.timer` instalados, `VPN_NEVER=151.242.41.157` en `/etc/cmleague/season.env` (el VPS no tiene IPv6 pública), `enable --now` y una corrida: `x4b_vpn` 11.955, `x4b_datacenter` 54.658, `icloud_relay` 13.948 y `cloudflare_warp` 2, todas `ok`. Próxima a las 09:20 UTC (más el retraso al azar).
+- **Caddy:** respaldo en `/etc/caddy/Caddyfile.anterior`, el `Caddyfile` nuevo validó y `reload`. Desde el VPS (como entra la API), `POST /auth/v1/signup` da 401 (pasa Caddy); desde afuera, `signup`, `otp` y `magiclink` dan 403 con "Las cuentas se crean desde https://cmleague.lat", y `token` y `health` siguen como siempre. `POST /auth/signup` de la API responde (400 sin datos).
+
+No se probó con una VPN real ni en el navegador: queda en los pasos 5 y 6.
+
+### Los pasos, como estaban planeados
 
 1. **Commit** en `main`: hecho el 2026-11-28 (`d866f4f4`). El plan pedía también `feat/frontend-fase-1` y `feat/mm-claim-en-sala`, pero ninguna de las dos tiene el baneo por IP (`149`, `150`, `routes/admin-ban-ips.ts`), del que depende todo esto: como la `163`, no se puede llevar sola. Si antes aparece otro replanteo `165`, se corre al siguiente.
 2. **Base:** respaldo, y la prueba contra producción con `rollback` (como supabase_admin):
