@@ -13,7 +13,7 @@ No toca el juego: graba la pantalla como lo hace Windows, así que no tiene prob
 
 1. Abre el launcher (ver [Usar el launcher de CMLeague](/help/jugador/launcher)).
 2. Clic derecho en el ícono de CMLeague en la bandeja › **Clips**.
-3. Prende **Grabar clips**. La primera vez el launcher baja el programa que graba (unos 140 MB, una sola vez).
+3. Prende **Grabar clips**. No hace falta bajar nada: graba en la memoria con tu placa de video. Solo si después prendes la cámara o los filtros del micrófono, el launcher baja una vez el programa que hace eso (unos 140 MB).
 4. Abre ClientMod. Arriba a la derecha de la ventana de Clips dice **Grabando**.
 
 Graba solo mientras ClientMod está abierto. Si lo apagas, no graba nada.
@@ -44,7 +44,7 @@ En la pestaña **Galería** están todos, del más nuevo al más viejo:
 - Toca uno para verlo.
 - **Renombrar**: escribe el nombre y toca **Renombrar** (o Enter).
 - **Favorito**: lo marca con una estrella. En el filtro, **Favoritos** muestra solo esos.
-- **Recortar**: abajo del video está la **timeline**, con miniaturas del clip. Arrastra las dos manijas naranjas hasta donde quieras que empiece y termine (el video te muestra ese momento), o pon el video donde quieras y aprieta `I` (inicio) u `O` (fin). **Ver el recorte** te muestra cómo queda, y **Guardar recorte** lo guarda como un clip nuevo; el original queda. Con `Espacio` reproduces, y con las flechas avanzas o retrocedes un cuadro (con `Shift`, 1 segundo).
+- **Editar**: toca **Editar en el editor** (o **Abrir el editor**, arriba) y se abre el editor de clips: recortas, unes varios clips, pones fundidos, cambias la velocidad y exportas el resultado.
 - **Borrar**: el clip va a la Papelera de reciclaje de Windows. Si te equivocas, lo recuperas desde ahí.
 - **Filtrar**: por tipo (con la tecla, 3K, 4K, ACE, clutch o favoritos) y por mapa.
 
@@ -67,13 +67,13 @@ Un clip de 30 segundos ocupa unos 45 MB.
 
 ## Si haces Alt+Tab
 
-Sigue grabando. Con el juego en pantalla completa, Windows corta la grabación un instante cada vez que entras o sales del juego: el launcher la retoma sola en un segundo y no pierde lo anterior. Al guardar, lo que pasó mientras estabas en otra ventana se saca del clip (si lo quieres dejar, apaga **Sacar lo que no es el juego**).
+Sigue grabando, sin perder lo anterior. Con la cámara o los filtros del micrófono prendidos, además, al guardar se saca del clip lo que pasó mientras estabas en otra ventana (si lo quieres dejar, apaga **Sacar lo que no es el juego**); sin ellos, el clip lo muestra tal cual y lo puedes recortar en el editor.
 
 ## Audio del juego y de otras apps
 
 El audio de ClientMod se graba **siempre**. Con **Juego** cambias su volumen (de 0 a 200 %).
 
-Si quieres que se oiga algo más (tu llamada de Discord, música, el navegador), en **Otras apps** prende las que quieras. La lista muestra las que están usando el audio ahora; si falta una, ábrela, haz que suene algo y toca **Actualizar**. Las que elegiste quedan guardadas aunque las cierres, y se graban solas cuando las abres. **Volumen de las apps** cambia el de todas juntas.
+Si quieres que se oiga algo más (tu llamada de Discord, música, el navegador), en **Otras apps** prende las que quieras. **Ojo:** sin la cámara ni los filtros del micrófono, al prender cualquiera se graba todo lo que suena en la PC menos el juego. La lista muestra las que están usando el audio ahora; si falta una, ábrela, haz que suene algo y toca **Actualizar**. Las que elegiste quedan guardadas aunque las cierres, y se graban solas cuando las abres. **Volumen de las apps** cambia el de todas juntas.
 
 ## Micrófono
 

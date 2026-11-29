@@ -639,15 +639,20 @@ const SECTIONS: LegalSection[] = [
         <p>
           <strong>Clips del launcher</strong> <Wip />. Si prendes{" "}
           <strong>Grabar clips</strong>, mientras ClientMod está abierto el
-          launcher graba en tu PC los últimos segundos de tu monitor y el audio
-          del juego. Solo si los eliges, también el audio de otras apps (por
-          ejemplo Discord o tu navegador), tu micrófono y tu cámara. Los guarda
-          en <code>{"Videos\\CMLeague Clips"}</code> cuando aprietas la tecla.
-          Para los clips automáticos lee la consola que escribe el juego (
+          launcher graba en la memoria de tu PC los últimos segundos de tu
+          monitor y el audio del juego. Solo si los eliges, también el audio de
+          otras apps (por ejemplo Discord o tu navegador; sin cámara ni filtros
+          del micrófono, se graba todo lo que suena en la PC menos el juego), tu
+          micrófono y tu cámara. Los guarda en{" "}
+          <code>{"Videos\\CMLeague Clips"}</code> cuando aprietas la tecla. Para
+          los clips automáticos lee la consola que escribe el juego (
           <code>console.log</code>, con <code>-condebug</code>, que agrega a{" "}
           <code>clientmod.ini</code> mientras estén prendidos) y tu nombre de{" "}
-          <code>config.cfg</code>. Todo queda en tu PC: no se sube nada a
-          CMLeague. La primera vez baja ffmpeg (el programa que graba) de{" "}
+          <code>config.cfg</code>. La grabadora guarda en tu PC su configuración
+          y un registro técnico (qué placa usa y sus errores, sin imágenes ni
+          audio). Todo queda en tu PC: no se sube nada a CMLeague. Solo si
+          prendes la cámara o los filtros del micrófono, la primera vez baja
+          ffmpeg (el programa que hace eso) de{" "}
           <code>descargas.cmleague.lat</code>.
         </p>
       </>

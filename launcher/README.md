@@ -1,5 +1,7 @@
 # Launcher de escritorio de CMLeague
 
+> **Licencia:** GPL-3.0-or-later desde el 2026-11-29 ([`LICENSE`](LICENSE)), porque incluye el motor de grabación y el editor de clips de [Clippy](https://github.com/santiremedi/clippy) (© Santiago Remedi). Qué viene de Clippy y qué se cambió: [`NOTICE.md`](NOTICE.md).
+
 Es la web de CMLeague (`https://cmleague.lat`) en una ventana propia, como el cliente de FACEIT. No es un anticheat. Tiene la misma sesión, las mismas secciones y el mismo matchmaking, más lo que el navegador no puede hacer:
 
 - **Abrir ClientMod conectado a la sala.** En la web, "Conectar" (sala del matchmaking), "Volver a la partida" y "Entrar" (PCW) abren el juego en lugar de `steam://connect`, que no funciona con ClientMod. Agrega `+connect` y `+password` a `Params=` de `clientmod.ini`, abre `CMLauncher.exe` (con el aviso de UAC, nunca `hl2.exe`) y restaura el `.ini` cuando aparece el juego. Con el juego ya abierto, solo copia el `connect`. El `connect` siempre queda copiado.

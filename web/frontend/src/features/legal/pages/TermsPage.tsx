@@ -737,6 +737,15 @@ const SECTIONS: LegalSection[] = [
           incluidas las voces de otras personas que se oigan en el audio del
           juego o de las apps que grabas (por ejemplo, una llamada de Discord).
         </p>
+        <p>
+          <strong>El código del launcher</strong> <Wip />. El launcher es
+          software libre: su código se publica bajo la licencia GPL-3.0 (o una
+          versión posterior), porque usa la grabadora y el editor de clips de
+          Clippy, de Santiago Remedi, que tienen esa licencia. Puedes usarlo,
+          estudiarlo, cambiarlo y compartirlo según esa licencia. Esto no te da
+          permiso para usar el nombre, el logo ni la marca de CMLeague en
+          versiones modificadas, ni cambia nada del resto del servicio.
+        </p>
       </>
     ),
   },

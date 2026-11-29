@@ -21,6 +21,23 @@ flowchart LR
     M --> V["Ventana Clips<br/>(clip://)"]
 ```
 
+## El motor de Clippy y la licencia (desde el 2026-11-29)
+
+Pedido de Agus: usar el motor de grabación y el editor de **Clippy** (<https://github.com/santiremedi/clippy>, commit `be07adf`, versión 0.4.5, © Santiago Remedi, GPL-3.0-or-later). Por eso **el launcher pasa a GPL-3.0-or-later** (`launcher/LICENSE`, `launcher/NOTICE.md`, `license` en `Cargo.toml` y `package.json`). La licencia cubre el código del launcher, no la marca CMLeague, y no cambia la web, la API ni el servidor.
+
+| Qué | Cómo |
+|---|---|
+| Código | `launcher/src-tauri/src/clippy/`: su grabadora (`record/`), su editor (`editor/`), `ui_kit/`, `mf.rs`, `clipcache.rs`, `config.rs`, `i18n.rs`, `log.rs` y `app/mode.rs`. Cada archivo dice de dónde viene y qué se cambió |
+| Cambios | Rutas en `crate::clippy`; sin sus modos de prueba, bandeja, ajustes, actualizaciones ni atajos; sin el nombre "Clippy" en textos, carpetas y archivos (su licencia lo pide para versiones modificadas): clips `CMLeague_…`, datos en `%APPDATA%\lat.cmleague.launcher\grabadora`; `editor::media` público |
+| Cuándo graba | **Por defecto, el motor de Clippy**: DXGI Desktop Duplication → D3D11 NV12 → H.264 de la placa por Media Foundation, con el buffer **en la RAM** (el máximo de segundos sale de la RAM de la PC: un cuarto, como mucho) y el audio en crudo por fuente, que mezcla y pasa a AAC al guardar. No hace falta bajar nada |
+| Cuándo graba ffmpeg | Con la **cámara** o los **filtros del micrófono** (`clips::needs_ffmpeg`): ahí se usa lo de abajo, que necesita bajar ffmpeg |
+| Configuración del motor | `clips::engine_config`: duración, fps, resolución (1080/720/monitor), bitrate (la misma tabla), volumen del juego, "otras apps" → **el escritorio entero menos el juego** (`desktop_audio`), micrófono (el mismo id de WASAPI), sonido al guardar. Se escribe en su `config.json`, de donde la lee el editor |
+| Guardar | F8 y los automáticos llaman a `Recorder::save()`; al avisar `Saved`, el launcher lo renombra (fecha, mapa, tipo), lee la duración con `editor::media::probe`, saca la miniatura si hay ffmpeg y lo suma a la galería |
+| Editor | El de Clippy (egui): pistas, fundidos, velocidad, imán, deshacer y exportar. Se abre en su propio proceso (`CMLeague.exe --editor [clip]`) desde **Abrir el editor** o **Editar en el editor**. Reemplaza a la timeline propia |
+| Instalador | 5,55 MB (antes 3,64 MB): el editor suma ~1,9 MB |
+
+**Lo que el motor de Clippy todavía no hace** (con ffmpeg sí): sacar del clip los ratos con Alt+Tab (el motor no se corta con los Alt+Tab, pero tampoco los saca), elegir apps sueltas (graba el escritorio entero menos el juego) y la miniatura de la galería.
+
 ## Consumo medido
 
 En la PC de Agus (RTX 2060, 12 hilos, monitor 1920x1080), el 2026-11-28, con ffmpeg grabando el anillo a 1080p60 con NVENC:
@@ -231,6 +248,8 @@ CMLeague no guarda ni publica nada nuevo: los clips, su configuración y la cons
 | Página | Qué se agregó |
 |---|---|
 | `/privacidad` (`PrivacyPage.tsx` y `terms/privacidad.html`), "Launcher de escritorio" | "salvo los del juego que usan los clips" y el párrafo **Clips del launcher**: qué graba (la pantalla y el juego; las otras apps, el micrófono y la cámara solo si se eligen), qué lee, que queda en la PC y que la primera vez baja ffmpeg de `descargas.cmleague.lat` |
+| `/terminos`, "Launcher de escritorio" | **El código del launcher**: es GPL-3.0 por Clippy (de Santiago Remedi); se puede usar, estudiar, cambiar y compartir según esa licencia, sin usar la marca CMLeague |
+| `/privacidad`, **Clips del launcher** (2026-11-29) | Graba en la memoria; sin cámara ni filtros, "otras apps" graba todo menos el juego; la grabadora guarda su configuración y un registro técnico; ffmpeg solo para la cámara o los filtros |
 | `/terminos` (`TermsPage.tsx` y `terms/terminos.html`), "Launcher de escritorio" | **Clips del launcher**: quedan en la PC, y quien comparte un clip es responsable de lo que muestra, incluidas las voces de otras personas del juego o de las apps que graba (una llamada de Discord) |
 
 Si algún día se suben clips a la web, eso vuelve a cambiar `/privacidad`.

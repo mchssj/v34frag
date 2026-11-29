@@ -4,12 +4,12 @@ CLIPS EN EL LAUNCHER
 
 Ahora el launcher graba tus jugadas, como Medal o ShadowPlay. Todo queda en tu PC.
 
-- Prende Grabar clips desde el ícono de la bandeja › Clips. La primera vez baja el programa que graba.
+- Prende Grabar clips desde el ícono de la bandeja › Clips. Graba en la memoria con tu placa de video, sin bajar nada.
 - Con ClientMod abierto, aprieta F8 y se guardan los últimos 30 segundos, con el audio del juego. Suena un bip para que sepas que se guardó.
 - Si quieres, se guardan solos tus 3K, 4K, ACE y los clutch que ganes en nuestros servidores.
 - Sigue grabando aunque hagas Alt+Tab, y al guardar saca solo lo que no era el juego.
 - En la galería ves tus clips, les cambias el nombre, marcas favoritos y filtras por mapa o por tipo.
-- Editor con timeline: arrastras el inicio y el fin sobre las miniaturas del clip y guardas el recorte, exacto al cuadro.
+- Editor de clips completo: recortas, unes clips, pones fundidos y cambias la velocidad, y exportas.
 - Clips de 15 segundos a 5 minutos, a 30, 60 o 120 fps.
 - La tecla la eliges apretándola: cualquier F, una combinación como Alt+F10 o un botón lateral del mouse.
 - El audio del juego se graba siempre, y puedes sumar otras apps: tu llamada de Discord, la música, el navegador.
