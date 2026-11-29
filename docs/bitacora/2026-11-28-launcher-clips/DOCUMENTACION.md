@@ -67,14 +67,14 @@ Cada vez que ffmpeg arranca es un **tramo** nuevo, en su propia carpeta (`clips-
 
 Con **Sacar lo que no es el juego** (prendido de fábrica), el launcher mira cada 250 ms si la ventana del juego está al frente (`GetForegroundWindow`), y anota cada cambio. Al guardar, los ratos con el juego atrás de 1 s o más se sacan del clip (`media::keep_ranges` y `clip_keep`) y el clip se recodifica sin ellos (`trim`/`atrim` y `concat` de ffmpeg, con el mismo codificador). Sin Alt+Tab no se recodifica nada. Probado con dos tramos sintéticos: 8 s, sacando 2 s, en 1,06 s.
 
-## Audio y video sincronizados
+## Audio y video sincronizados, a los fps pedidos
 
-Antes el audio sonaba ~0,5 s tarde (Agus, 2026-11-28: "disparo y tarda como 0.5 segundos en sonar"). Había dos causas:
+Antes el audio sonaba ~0,5 s tarde (Agus, 2026-11-28: "disparo y tarda como 0.5 segundos en sonar"). El video contaba su tiempo desde su primer cuadro y el audio desde la primera muestra que mandaba el launcher, que llegaba antes: ffmpeg tarda en iniciar la captura y el codificador, y además juntaba audio para "analizar" la entrada (`probesize` y `analyzeduration` de fábrica).
 
-1. El video contaba su tiempo desde su primer cuadro, y el audio desde la primera muestra que mandaba el launcher, que llegaba antes (ffmpeg tarda en iniciar la captura y el codificador). El audio quedaba corrido justo lo que tardaba ese inicio.
-2. ffmpeg juntaba audio para "analizar" la entrada antes de empezar (`probesize` y `analyzeduration` de fábrica), y eso se sumaba.
-
-Ahora los dos toman el tiempo del mismo reloj: el momento en que cada cuadro y cada bloque de audio llegan al filtro (`setpts` y `asetpts` con `RTCTIME-RTCSTART`; al audio se le resta lo que dura el bloque), y `aresample=async=1000:first_pts=0` rellena o recorta para que el audio quede continuo. La entrada de audio va con `-probesize 32 -analyzeduration 0 -fflags nobuffer`. Los grafos se probaron con ffmpeg real (estéreo, con micrófono y con cámara). **Falta medir el desfase con el juego**: la prueba con un destello en pantalla y un clic en el audio no se pudo terminar porque Agus estaba jugando (la captura era el juego, no el destello).
+- **Primer intento (commit `df36d503`, descartado):** los dos tomaban el tiempo de `RTCTIME` (el momento en que llegaban al filtro) con `aresample`. Con el juego al frente, los clips salían a 9-13 fps (Agus, 2026-11-29: "los clips ahora se guardan en 20fps"): la captura iba en el mismo grafo que el audio, y el hilo del grafo, esperando audio, no le pedía cuadros a la captura. Medido con el juego al frente: 72 y 106 cuadros en 8 s; la captura sola, 479.
+- **Ahora:** la captura es una **entrada propia** de ffmpeg (`-f lavfi -i ddagrab=…`), con su propio hilo y el tiempo de `ddagrab` (el de cada captura). El audio va en otra entrada (y, con micrófono, en otro grafo), sin análisis previo (`-probesize 32 -analyzeduration 0 -fflags nobuffer`). Medido con la captura real: 479, 478 y 472 cuadros en 8 s (estéreo, con micrófono, con cámara simulada).
+- **El reanclaje:** el audio lleva el tiempo de su contador de muestras. Al arrancar, ffmpeg no lee stdin hasta que empieza a grabar, y la escritura del launcher se queda esperando. Si una escritura tarda 30 ms o más en los primeros 8 s, el launcher vuelve a arrancar su reloj en ese momento (cuando ffmpeg empieza a leer, que es cuando arranca la captura) y descarta lo capturado mientras tanto (`audio::run`, prueba `reancla_cuando_ffmpeg_arranca`). Lo que queda de diferencia es lo que entra en el pipe antes de esa espera (unos milisegundos).
+- **Falta medirlo con el juego:** la prueba con un destello en pantalla y un clic en el audio no se pudo hacer porque Agus estaba jugando.
 
 ## Guardar un clip
 

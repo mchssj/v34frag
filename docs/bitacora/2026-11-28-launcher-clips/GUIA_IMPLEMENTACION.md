@@ -44,7 +44,9 @@ Con el ffmpeg LGPL de BtbN (`N-129349-g67240ca40f-20261128`, SHA-256 `855ed7ea�
 | **Probar micrófono** (`original.wav` y `filtrada.wav` desde stdin) | Anda: ruido de -32,6 a -54,8 dB con **Con IA** y todo prendido |
 | Cámara encima de la captura real, con una cámara simulada (`testsrc2` en tiempo real) en lugar de DirectShow | Anda: abajo a la derecha, espejada, a 30 fps. CPU 9,7 % y RAM 242 MB a 1080p60 |
 | Lista de DirectShow en esta PC | Solo el micrófono USB: **no hay cámara** para probar una de verdad |
-| Grafos con el reloj compartido (`RTCTIME`) y la entrada de audio sin análisis, con la captura real a `null` (estéreo, con micrófono, con cámara simulada) | Arrancan y graban |
+| Grafos con el reloj compartido (`RTCTIME`) y la entrada de audio sin análisis, con la captura real a `null` | Arrancan y graban, pero con el juego al frente dan **9-13 fps** (72 y 106 cuadros en 8 s): se descartó |
+| La captura como entrada propia (`-f lavfi`), con el juego al frente, a `null` | 60 fps: 479 (estéreo), 478 (micrófono), 472 (cámara simulada) cuadros en 8 s |
+| Prioridad de GPU de ffmpeg (`D3DKMTSetProcessSchedulingPriorityClass`) | No hizo falta: la captura sola ya daba 60 fps con el juego |
 | Cortes de la captura con el juego abierto, 60 s | 2 cortes (`887a0026`) mientras Agus iba del juego a Chrome |
 | Dos tramos sintéticos pegados sin recodificar, y sacar 2 s (`cut_ranges`) | 8,03 s → 6,00 s en 1,06 s, video y audio bien |
 | Tira de miniaturas (`filmstrip`) | 2560x90, 16 cuadros |

@@ -292,7 +292,10 @@ pub fn run(mut sink: impl Write, opts: AudioOptions, stop: Arc<AtomicBool>) {
     #[cfg(windows)]
     let mut mic = if opts.mic { sys::mic(opts.mic_device.as_deref()) } else { None };
 
-    let start = Instant::now();
+    let opened = Instant::now();
+    let mut start = Instant::now();
+    // Descartar lo capturado mientras ffmpeg arrancaba (ver el reanclaje, abajo).
+    let mut flush = false;
     let mut sent: u64 = 0;
     let mut gbuf: Vec<f32> = Vec::new();
     let mut mbuf: Vec<f32> = Vec::new();
@@ -327,6 +330,14 @@ pub fn run(mut sink: impl Write, opts: AudioOptions, stop: Arc<AtomicBool>) {
         if n == 0 {
             continue;
         }
+        #[cfg(windows)]
+        if std::mem::take(&mut flush) {
+            for q in game.iter_mut().map(|s| &mut s.queue).chain(apps.values_mut().map(|s| &mut s.queue)).chain(mic.iter_mut().map(|s| &mut s.queue)) {
+                q.clear();
+            }
+        }
+        #[cfg(not(windows))]
+        let _ = std::mem::take(&mut flush);
         gbuf.clear();
         gbuf.resize(n * SRC_CH, 0.0);
         mbuf.clear();
@@ -347,12 +358,25 @@ pub fn run(mut sink: impl Write, opts: AudioOptions, stop: Arc<AtomicBool>) {
             }
         }
         interleave(&gbuf, opts.mic.then_some(mbuf.as_slice()), &mut bytes);
+        let writing = Instant::now();
         if sink.write_all(&bytes).is_err() {
             break;
         }
         sent += n as u64;
+        // El reanclaje: al arrancar, ffmpeg tarda en empezar a leer (inicia la captura y el codificador) y la escritura
+        // se queda esperando. Cuando por fin lee, es cuando arranca la captura: desde ahí cuenta el reloj del audio, y lo
+        // capturado mientras tanto se descarta. Sin esto, el audio quedaba corrido justo lo que tardaba ffmpeg en
+        // arrancar (Agus, 2026-11-28: "disparo y tarda como 0.5 segundos en sonar").
+        if opened.elapsed() < REANCHOR_WINDOW && writing.elapsed() >= REANCHOR_BLOCK {
+            start = Instant::now();
+            flush = true;
+        }
     }
 }
+
+/// Una escritura que tarda más que esto en los primeros segundos quiere decir que ffmpeg todavía no leía.
+const REANCHOR_BLOCK: Duration = Duration::from_millis(30);
+const REANCHOR_WINDOW: Duration = Duration::from_secs(8);
 
 /// Graba `secs` segundos de un micrófono, en mono (para **Probar micrófono**).
 #[cfg(windows)]
@@ -450,6 +474,43 @@ mod tests {
         let mut big: VecDeque<u8> = std::iter::repeat(0u8).take((MAX_QUEUE_FRAMES + 100) * FRAME).collect();
         trim_queue(&mut big);
         assert_eq!(big.len(), MAX_QUEUE_FRAMES * FRAME);
+    }
+
+    /// Un stdin de ffmpeg que no lee durante los primeros 200 ms (como mientras arranca la captura).
+    struct SlowStart {
+        first: bool,
+        buf: Vec<u8>,
+    }
+
+    impl Write for SlowStart {
+        fn write(&mut self, b: &[u8]) -> std::io::Result<usize> {
+            if std::mem::take(&mut self.first) {
+                std::thread::sleep(Duration::from_millis(200));
+            }
+            self.buf.extend_from_slice(b);
+            Ok(b.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn reancla_cuando_ffmpeg_arranca() {
+        let stop = Arc::new(AtomicBool::new(false));
+        let s2 = stop.clone();
+        let t = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(420));
+            s2.store(true, Ordering::Relaxed);
+        });
+        let mut sink = SlowStart { first: true, buf: Vec::new() };
+        let opts = AudioOptions { game_pid: None, apps: vec![], game_volume: 1.0, apps_volume: 1.0, mic: false, mic_device: None };
+        run(&mut sink, opts, stop);
+        t.join().unwrap();
+        // Sin reanclar se mandarían los 200 ms de espera de golpe (unos 20.000 cuadros en 420 ms). Reanclado, solo lo
+        // que pasó después de que ffmpeg empezó a leer (unos 10.000).
+        let frames = sink.buf.len() / 8;
+        assert!(frames > 6_000 && frames < 14_000, "{frames}");
     }
 
     #[test]

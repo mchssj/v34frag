@@ -72,29 +72,23 @@ pub fn bitrate_kbps(height: u32, fps: u32) -> u32 {
     }
 }
 
-/// El reloj de la grabación: cada cuadro de video y cada bloque de audio toman su tiempo del momento en que llegan al
-/// filtro (`RTCTIME`, el reloj de la PC), y no de un contador propio. Antes el video contaba desde su primer cuadro y
-/// el audio desde la primera muestra que mandaba el launcher, que llegaba antes (ffmpeg tarda en iniciar la captura y
-/// el codificador): el audio quedaba corrido (Agus, 2026-11-28: "disparo y tarda como 0.5 segundos en sonar").
-pub const VIDEO_CLOCK: &str = "setpts=(RTCTIME-RTCSTART)/(TB*1000000)";
-/// Al audio se le resta lo que dura el bloque (su primera muestra llegó antes), y `aresample` rellena o recorta para que
-/// quede continuo aunque los bloques lleguen de a saltos.
-pub const AUDIO_CLOCK: &str = "asetpts=(RTCTIME-RTCSTART)/(TB*1000000)-NB_SAMPLES/SR/TB,aresample=async=1000:first_pts=0";
-
-/// La cadena de filtros del video: captura y, si hace falta, el paso por la CPU para escalar o para el codificador.
-pub fn video_filter(monitor_idx: u32, fps: u32, encoder: &str, monitor: (u32, u32), out: (u32, u32)) -> String {
+/// La captura de pantalla, como entrada propia de ffmpeg (`-f lavfi -i ddagrab=…`): corre en su propio hilo y nunca
+/// espera al audio. Cuando iba en el mismo grafo que el audio, con el juego al frente la captura daba 9 a 13 fps (PC de
+/// Agus, 2026-11-29: "los clips ahora se guardan en 20fps"); separada, 60. Los cuadros llevan el tiempo de la captura
+/// (el reloj de `ddagrab`), y el audio se alinea en el launcher (`audio::run`).
+pub fn capture_source(monitor_idx: u32, fps: u32, encoder: &str, monitor: (u32, u32), out: (u32, u32), cpu: bool) -> String {
     let mut f = format!("ddagrab=output_idx={monitor_idx}:framerate={fps}:draw_mouse=0");
     let scale = out != (monitor.0 & !1, monitor.1 & !1);
-    if scale || !takes_gpu_frames(encoder) {
+    if cpu || scale || !takes_gpu_frames(encoder) {
         f.push_str(",hwdownload,format=bgra");
         if scale {
             f.push_str(&format!(",scale={}:{}:flags=bilinear", out.0, out.1));
         }
-        f.push_str(",format=nv12");
+        // Con cámara, el overlay trabaja en bgra y después pasa a nv12.
+        if !cpu {
+            f.push_str(",format=nv12");
+        }
     }
-    f.push(',');
-    f.push_str(VIDEO_CLOCK);
-    f.push_str("[v]");
     f
 }
 
@@ -113,12 +107,9 @@ pub struct Camera {
 }
 
 /// Con cámara, la imagen del juego pasa por la CPU para superponerla (no hay `overlay` para la captura de Windows):
-/// a 1080p60 subió de 0,2 % a 9,7 % de CPU en la PC de Agus (2026-11-28). La cámara va a 30 fps.
-pub fn video_filter_with_camera(monitor_idx: u32, fps: u32, monitor: (u32, u32), out: (u32, u32), cam: &Camera, cam_input: usize) -> String {
-    let mut f = format!("ddagrab=output_idx={monitor_idx}:framerate={fps}:draw_mouse=0,hwdownload,format=bgra");
-    if out != (monitor.0 & !1, monitor.1 & !1) {
-        f.push_str(&format!(",scale={}:{}:flags=bilinear", out.0, out.1));
-    }
+/// a 1080p60 subió de 0,2 % a 9,7 % de CPU en la PC de Agus (2026-11-28). La cámara va a 30 fps. La captura es la
+/// entrada 0 (ya en bgra, ver `capture_source`) y la cámara la `cam_input`.
+pub fn camera_graph(out: (u32, u32), cam: &Camera, cam_input: usize) -> String {
     let w = ((out.0 * cam.size_pct.clamp(10, 40) / 100) & !1).max(64);
     let m = (out.1 / 40).max(8);
     let (x, y) = match cam.position.as_str() {
@@ -128,11 +119,10 @@ pub fn video_filter_with_camera(monitor_idx: u32, fps: u32, monitor: (u32, u32),
         _ => (format!("W-w-{m}"), format!("H-h-{m}")),
     };
     let mirror = if cam.mirror { ",hflip" } else { "" };
-    f.push_str(&format!(
-        "[scr];[{cam_input}:v]setpts=PTS-STARTPTS,fps=30,scale={w}:-2{mirror},format=bgra[cam];\
-         [scr][cam]overlay=x={x}:y={y}:eof_action=pass:repeatlast=1,format=nv12,{VIDEO_CLOCK}[v]"
-    ));
-    f
+    format!(
+        "[{cam_input}:v]setpts=PTS-STARTPTS,fps=30,scale={w}:-2{mirror},format=bgra[cam];\
+         [0:v][cam]overlay=x={x}:y={y}:eof_action=pass:repeatlast=1,format=nv12[v]"
+    )
 }
 
 /// Las cámaras de DirectShow, de `ffmpeg -list_devices true -f dshow -i dummy`: (nombre, nombre alternativo).
@@ -292,48 +282,44 @@ pub fn wrap_for(seconds: u32) -> u32 {
     seconds.div_ceil(SEGMENT_SECS) + 3
 }
 
-/// Los argumentos de ffmpeg para grabar el anillo en la carpeta actual. El audio llega por stdin (PCM float de 32
-/// bits, 48 kHz) desde el launcher: en estéreo, o en 3 canales con el micrófono aparte para filtrarlo antes de
-/// mezclarlo.
+/// Los argumentos de ffmpeg para grabar el anillo en la carpeta actual. Entradas: 0 la captura (`-f lavfi`), 1 el
+/// audio por stdin (PCM float de 32 bits, 48 kHz, en estéreo o en 3 canales con el micrófono aparte) y después la
+/// cámara. El video y el audio van en grafos separados (cada uno en su hilo), así uno nunca frena al otro.
 pub fn record_args(p: &RecordPlan) -> Vec<String> {
     let out = output_size(p.monitor, &p.resolution);
     let kbps = bitrate_kbps(out.1, p.fps);
     let mut a: Vec<String> = ["-hide_banner", "-nostats", "-loglevel", "error", "-y"].iter().map(|s| s.to_string()).collect();
-    // Entradas: el audio por stdin (si hay) y después la cámara (si hay).
-    let cam_input = if p.audio == Audio::None { 0 } else { 1 };
-    let mut graph = match &p.camera {
-        Some(cam) => video_filter_with_camera(p.monitor_idx, p.fps, p.monitor, out, cam, cam_input),
-        None => video_filter(p.monitor_idx, p.fps, &p.encoder, p.monitor, out),
-    };
-    match &p.audio {
-        Audio::None => {}
-        Audio::Stereo => graph.push_str(&format!(";[0:a]{AUDIO_CLOCK}[a]")),
-        Audio::WithMic(f) => graph.push_str(&format!(
-            ";[0:a]{AUDIO_CLOCK},asplit=2[ga][mi];[ga]pan=stereo|c0=c0|c1=c1[g];[mi]pan=mono|c0=c2,{},pan=stereo|c0=c0|c1=c0[m];\
-             [g][m]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95:level=0[a]",
-            mic_chain(f)
-        )),
-    }
-    a.push("-filter_complex".into());
-    a.push(graph);
-    match &p.audio {
-        Audio::None => {}
-        Audio::Stereo | Audio::WithMic(_) => {
-            let layout = if matches!(p.audio, Audio::WithMic(_)) { "3.0" } else { "stereo" };
-            a.extend(
-                ["-probesize", "32", "-analyzeduration", "0", "-fflags", "nobuffer", "-f", "f32le", "-ar", "48000", "-ch_layout", layout, "-i", "pipe:0"]
-                    .iter()
-                    .map(|s| s.to_string()),
-            )
-        }
+    let audio = p.audio != Audio::None;
+    a.extend(["-f".to_string(), "lavfi".to_string(), "-i".to_string()]);
+    a.push(capture_source(p.monitor_idx, p.fps, &p.encoder, p.monitor, out, p.camera.is_some()));
+    if audio {
+        // Sin esperar a "analizar" la entrada de audio: con lo de fábrica, ffmpeg juntaba segundos de audio antes de
+        // empezar.
+        let layout = if matches!(p.audio, Audio::WithMic(_)) { "3.0" } else { "stereo" };
+        a.extend(
+            ["-probesize", "32", "-analyzeduration", "0", "-fflags", "nobuffer", "-f", "f32le", "-ar", "48000", "-ch_layout", layout, "-i", "pipe:0"]
+                .iter()
+                .map(|s| s.to_string()),
+        );
     }
     if let Some(cam) = &p.camera {
         a.extend(camera_input_args(cam));
+        let cam_input = if audio { 2 } else { 1 };
+        a.extend(["-filter_complex".to_string(), camera_graph(out, cam, cam_input)]);
     }
-    a.extend(["-map".to_string(), "[v]".to_string()]);
+    if let Audio::WithMic(f) = &p.audio {
+        a.push("-filter_complex".into());
+        a.push(format!(
+            "[1:a]asplit=2[ga][mi];[ga]pan=stereo|c0=c0|c1=c1[g];[mi]pan=mono|c0=c2,{},pan=stereo|c0=c0|c1=c0[m];\
+             [g][m]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95:level=0[a]",
+            mic_chain(f)
+        ));
+    }
+    a.extend(["-map".to_string(), if p.camera.is_some() { "[v]".to_string() } else { "0:v".to_string() }]);
     match &p.audio {
         Audio::None => {}
-        Audio::Stereo | Audio::WithMic(_) => a.extend(["-map", "[a]", "-c:a", "aac", "-b:a", "160k"].iter().map(|s| s.to_string())),
+        Audio::Stereo => a.extend(["-map", "1:a", "-c:a", "aac", "-b:a", "160k"].iter().map(|s| s.to_string())),
+        Audio::WithMic(_) => a.extend(["-map", "[a]", "-c:a", "aac", "-b:a", "160k"].iter().map(|s| s.to_string())),
     }
     a.extend(encoder_args(&p.encoder, kbps, p.fps));
     let wrap = p.wrap.to_string();
@@ -681,18 +667,17 @@ mod tests {
     #[test]
     fn filtros() {
         // NVENC sin escalar: todo en la GPU.
+        assert_eq!(capture_source(0, 60, "h264_nvenc", (1920, 1080), (1920, 1080), false), "ddagrab=output_idx=0:framerate=60:draw_mouse=0");
         assert_eq!(
-            video_filter(0, 60, "h264_nvenc", (1920, 1080), (1920, 1080)),
-            "ddagrab=output_idx=0:framerate=60:draw_mouse=0,setpts=(RTCTIME-RTCSTART)/(TB*1000000)[v]"
+            capture_source(1, 60, "h264_nvenc", (2560, 1440), (1920, 1080), false),
+            "ddagrab=output_idx=1:framerate=60:draw_mouse=0,hwdownload,format=bgra,scale=1920:1080:flags=bilinear,format=nv12"
         );
         assert_eq!(
-            video_filter(1, 60, "h264_nvenc", (2560, 1440), (1920, 1080)),
-            "ddagrab=output_idx=1:framerate=60:draw_mouse=0,hwdownload,format=bgra,scale=1920:1080:flags=bilinear,format=nv12,setpts=(RTCTIME-RTCSTART)/(TB*1000000)[v]"
+            capture_source(0, 30, "h264_mf", (1920, 1080), (1920, 1080), false),
+            "ddagrab=output_idx=0:framerate=30:draw_mouse=0,hwdownload,format=bgra,format=nv12"
         );
-        assert_eq!(
-            video_filter(0, 30, "h264_mf", (1920, 1080), (1920, 1080)),
-            "ddagrab=output_idx=0:framerate=30:draw_mouse=0,hwdownload,format=bgra,format=nv12,setpts=(RTCTIME-RTCSTART)/(TB*1000000)[v]"
-        );
+        // Con cámara: en bgra, para el overlay.
+        assert_eq!(capture_source(0, 60, "h264_nvenc", (1920, 1080), (1920, 1080), true), "ddagrab=output_idx=0:framerate=60:draw_mouse=0,hwdownload,format=bgra");
     }
 
     #[test]
@@ -708,22 +693,22 @@ mod tests {
             wrap: wrap_for(30),
         };
         let a = record_args(&p).join(" ");
-        // Lo mismo que se probó a mano con el ffmpeg de BtbN el 2026-11-28.
-        // Lo mismo que se probó con el ffmpeg de BtbN el 2026-11-28: video y audio con el mismo reloj, y la entrada de
-        // audio sin esperar a analizarla.
-        assert!(a.contains("-filter_complex ddagrab=output_idx=0:framerate=60:draw_mouse=0,setpts=(RTCTIME-RTCSTART)/(TB*1000000)[v];[0:a]asetpts=(RTCTIME-RTCSTART)/(TB*1000000)-NB_SAMPLES/SR/TB,aresample=async=1000:first_pts=0[a] -probesize 32 -analyzeduration 0 -fflags nobuffer -f f32le -ar 48000 -ch_layout stereo -i pipe:0 -map [v] -map [a] -c:a aac"));
+        // Lo que se probó con el ffmpeg de BtbN el 2026-11-29 con el juego al frente (60 fps, 479 cuadros en 8 s): la
+        // captura como entrada propia, el audio sin análisis previo y sin RTCTIME.
+        assert!(a.contains("-f lavfi -i ddagrab=output_idx=0:framerate=60:draw_mouse=0 -probesize 32 -analyzeduration 0 -fflags nobuffer -f f32le -ar 48000 -ch_layout stereo -i pipe:0 -map 0:v -map 1:a -c:a aac"));
+        assert!(!a.contains("RTCTIME"));
+        assert!(!a.contains("-filter_complex"));
         assert!(a.contains("-c:v h264_nvenc -preset p4 -tune ll -rc vbr -b:v 12000k -maxrate 16000k -bf 0 -g 120 -force_key_frames expr:gte(t,n_forced*2)"));
         assert!(a.ends_with("-segment_wrap 18 -segment_format mpegts -segment_list buf.csv -segment_list_type csv -segment_list_size 18 seg%02d.ts"));
         let mic = MicFilters { noise: "ia".into(), highpass: true, gate: true, gate_db: -40, compressor: true, volume: 1.0 };
-        let con = record_args(&RecordPlan { audio: Audio::WithMic(mic), ..RecordPlan { audio: Audio::None, ..clone_plan(&p) } }).join(" ");
-        // El grafo que se probó con la captura real y 3 canales por stdin.
+        let con = record_args(&RecordPlan { audio: Audio::WithMic(mic), ..clone_plan(&p) }).join(" ");
         assert!(con.contains(
-            "draw_mouse=0,setpts=(RTCTIME-RTCSTART)/(TB*1000000)[v];[0:a]asetpts=(RTCTIME-RTCSTART)/(TB*1000000)-NB_SAMPLES/SR/TB,aresample=async=1000:first_pts=0,asplit=2[ga][mi];[ga]pan=stereo|c0=c0|c1=c1[g];[mi]pan=mono|c0=c2,highpass=f=90,arnndn=m=rnnoise.rnnn,afftdn=nr=12:nf=-50:tn=1,agate=threshold=0.01000:ratio=10:attack=3:release=200:range=0.003,acompressor=threshold=0.125:ratio=3:attack=10:release=150:makeup=2,volume=1.00,pan=stereo|c0=c0|c1=c0[m];[g][m]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95:level=0[a]"
+            "-filter_complex [1:a]asplit=2[ga][mi];[ga]pan=stereo|c0=c0|c1=c1[g];[mi]pan=mono|c0=c2,highpass=f=90,arnndn=m=rnnoise.rnnn,afftdn=nr=12:nf=-50:tn=1,agate=threshold=0.01000:ratio=10:attack=3:release=200:range=0.003,acompressor=threshold=0.125:ratio=3:attack=10:release=150:makeup=2,volume=1.00,pan=stereo|c0=c0|c1=c0[m];[g][m]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95:level=0[a]"
         ));
-        assert!(con.contains("-ch_layout 3.0 -i pipe:0 -map [v] -map [a] -c:a aac"));
+        assert!(con.contains("-ch_layout 3.0 -i pipe:0 -filter_complex") && con.contains("-map 0:v -map [a] -c:a aac"));
         let sin = record_args(&RecordPlan { audio: Audio::None, ..p }).join(" ");
         assert!(!sin.contains("pipe:0"));
-        assert!(!sin.contains("0:a"));
+        assert!(!sin.contains(":a"));
     }
 
     fn clone_plan(p: &RecordPlan) -> RecordPlan {
@@ -742,18 +727,17 @@ mod tests {
     #[test]
     fn camara() {
         let cam = Camera { device: "@device_sw_{860BB310}\\{A1}".into(), position: "abajo-der".into(), size_pct: 25, mirror: true };
-        // El grafo que se probó el 2026-11-28 con una cámara simulada encima de la captura real.
+        // El overlay que se probó el 2026-11-28 con una cámara simulada encima de la captura real.
         assert_eq!(
-            video_filter_with_camera(0, 60, (1920, 1080), (1920, 1080), &cam, 1),
-            "ddagrab=output_idx=0:framerate=60:draw_mouse=0,hwdownload,format=bgra[scr];[1:v]setpts=PTS-STARTPTS,fps=30,scale=480:-2,hflip,format=bgra[cam];[scr][cam]overlay=x=W-w-27:y=H-h-27:eof_action=pass:repeatlast=1,format=nv12,setpts=(RTCTIME-RTCSTART)/(TB*1000000)[v]"
+            camera_graph((1920, 1080), &cam, 2),
+            "[2:v]setpts=PTS-STARTPTS,fps=30,scale=480:-2,hflip,format=bgra[cam];[0:v][cam]overlay=x=W-w-27:y=H-h-27:eof_action=pass:repeatlast=1,format=nv12[v]"
         );
         let arriba = Camera { position: "arriba-izq".into(), size_pct: 99, mirror: false, ..cam.clone() };
-        let g = video_filter_with_camera(1, 30, (2560, 1440), (1920, 1080), &arriba, 0);
-        assert!(g.contains(",scale=1920:1080:flags=bilinear[scr];[0:v]"));
+        let g = camera_graph((1920, 1080), &arriba, 1);
         // 40 % como mucho, sin espejo.
-        assert!(g.contains("scale=768:-2,format=bgra[cam]"));
+        assert!(g.contains("[1:v]setpts=PTS-STARTPTS,fps=30,scale=768:-2,format=bgra[cam]"));
         assert!(g.contains("overlay=x=27:y=27:"));
-        // Sin audio, la cámara es la entrada 0; con audio, la 1.
+        // Sin audio, la cámara es la entrada 1; con audio, la 2 (la 0 es la captura).
         let mut p = RecordPlan {
             monitor_idx: 0,
             monitor: (1920, 1080),
@@ -765,10 +749,12 @@ mod tests {
             wrap: 18,
         };
         let a = record_args(&p).join(" ");
-        assert!(a.contains("[0:v]setpts") && a.contains("-f dshow -rtbufsize 64M -i video=@device_sw_{860BB310}\\{A1} -map [v]"));
+        assert!(a.contains("-f lavfi -i ddagrab=output_idx=0:framerate=60:draw_mouse=0,hwdownload,format=bgra -f dshow"));
+        assert!(a.contains("-filter_complex [1:v]setpts") && a.contains("-map [v]"));
         p.audio = Audio::Stereo;
         let a = record_args(&p).join(" ");
-        assert!(a.contains("[1:v]setpts") && a.contains("-i pipe:0 -f dshow"));
+        assert!(a.contains("-i pipe:0 -f dshow -rtbufsize 64M -i video=@device_sw_{860BB310}\\{A1} -filter_complex [2:v]setpts"));
+        assert!(a.contains("-map [v] -map 1:a"));
         assert_eq!(camera_input_args(&cam).last().unwrap(), "video=@device_sw_{860BB310}\\{A1}");
     }
 
