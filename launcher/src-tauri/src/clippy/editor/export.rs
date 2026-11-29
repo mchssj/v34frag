@@ -1,7 +1,8 @@
 // Basado en Clippy (https://github.com/santiremedi/clippy, commit be07adf), © Santiago Remedi, GPL-3.0-or-later.
 // Modificado para el launcher de CMLeague el 2026-11-29: rutas dentro de `crate::clippy`, sin los modos de prueba,
 // y sin el nombre "Clippy" en textos, carpetas y archivos (lo pide su licencia para versiones modificadas). Ver
-// launcher/LICENSE y launcher/NOTICE.md.
+// launcher/LICENSE y launcher/NOTICE.md. Los cuadros por segundo muestran siempre los números (120, 60, 30), con el
+// del clip marcado como original y un aviso cuando el clip no llega a 120.
 //! Exportar: diálogo, plan (tamaño, calidad, copiar o renderizar) y el trabajo en segundo plano.
 
 use std::path::{Path, PathBuf};
@@ -243,10 +244,15 @@ impl EditorApp {
                         let opts: Vec<(u32, &str)> = res_opts.iter().map(|(v, l)| (*v, l.as_str())).collect();
                         seg(ui, &mut d.height, &opts);
                     });
-                    let orig_fps = format!("Original · {src_fps}");
-                    let mut fps_opts: Vec<(u32, String)> = vec![(0, orig_fps)];
-                    for f in [60u32, 30] {
-                        if f < src_fps {
+                    // Siempre los números (120, 60, 30): el del clip va marcado como original y vale 0 (sin cambiar).
+                    // Un valor guardado que el clip no alcanza vuelve al original.
+                    if d.fps != 0 && d.fps + 5 >= src_fps {
+                        d.fps = 0;
+                    }
+                    let mut fps_opts: Vec<(u32, String)> =
+                        vec![(0, trf!("{src_fps} · original", "{src_fps} · original", "{src_fps} · original"))];
+                    for f in [120u32, 60, 30] {
+                        if f + 5 < src_fps {
                             fps_opts.push((f, f.to_string()));
                         }
                     }
@@ -254,6 +260,17 @@ impl EditorApp {
                         let opts: Vec<(u32, &str)> = fps_opts.iter().map(|(v, l)| (*v, l.as_str())).collect();
                         seg(ui, &mut d.fps, &opts);
                     });
+                    if src_fps < 115 {
+                        ui.label(
+                            RichText::new(trf!(
+                                "Este clip se grabó a {src_fps} fps, así que no se puede exportar a 120. Para clips de 120, elegí 120 fps en Clips › Grabación.",
+                                "This clip was recorded at {src_fps} fps, so it can't be exported at 120. For 120 fps clips, pick 120 fps in Clips › Recording.",
+                                "Este clipe foi gravado a {src_fps} fps, então não dá para exportar a 120. Para clipes de 120, escolha 120 fps em Clipes › Gravação."
+                            ))
+                            .small()
+                            .color(MUTED),
+                        );
+                    }
                     row(ui, tr!("Calidad", "Quality", "Qualidade"), 170.0, |ui| {
                         seg(
                             ui,
