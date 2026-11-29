@@ -1,12 +1,20 @@
 // Procesos, módulos del juego (CMLauncher.exe) y capturas, solo mientras hay una sesión abierta. Lo pendiente queda en una cola local y se sube aunque la sesión ya haya
 // cerrado, pero no se recopila nada nuevo. Sin leer memoria, sin inyectar y sin hooks: solo APIs de consulta.
-// Captura: Desktop Duplication y, si falla, BitBlt de la pantalla. BitBlt de la ventana queda prohibido: devuelve imágenes congeladas
-// (docs/bitacora/2026-10-30-anticheat-captura).
+// Captura con el juego al frente: Desktop Duplication y, si falla, BitBlt de la pantalla. Con el juego detrás de otra ventana, solo la
+// ventana del juego con Windows Graphics Capture (docs/bitacora/2026-11-28-anticheat-administrador-y-capturas). BitBlt de la ventana
+// queda prohibido: devuelve imágenes congeladas (docs/bitacora/2026-10-30-anticheat-captura).
 #include "core.h"
 #include "obf.h"
 #include <bcrypt.h>
 #include <d3d11.h>
+#include <dwmapi.h>
 #include <dxgi1_2.h>
+#include <windows.graphics.capture.interop.h>
+#include <windows.graphics.directx.direct3d11.interop.h>
+#include <winrt/Windows.Foundation.h>
+#include <winrt/Windows.Graphics.Capture.h>
+#include <winrt/Windows.Graphics.DirectX.Direct3D11.h>
+#include <winrt/Windows.Security.Authorization.AppCapabilityAccess.h>
 #include <mscat.h>
 #include <softpub.h>
 #include <tlhelp32.h>
@@ -24,7 +32,9 @@
 
 #pragma comment(lib, "bcrypt")
 #pragma comment(lib, "d3d11")
+#pragma comment(lib, "dwmapi")
 #pragma comment(lib, "dxgi")
+#pragma comment(lib, "windowsapp")
 #pragma comment(lib, "wintrust")
 
 namespace {
@@ -480,40 +490,161 @@ bool GrabScreen(RECT rc, Shot& out) {
     return ok;
 }
 
-enum class CapResult { Ok, NotForeground, Failed };
+// Solo la ventana del juego, aunque esté detrás de otra: Windows Graphics Capture le pide la imagen al compositor, no a la pantalla.
+// Sin el cursor y, en Windows 11, sin el borde amarillo. Recorta el área del cliente (sin la barra de título).
+bool GrabWindow(HWND hwnd, Shot& out) {
+    namespace wgc = winrt::Windows::Graphics::Capture;
+    namespace wdx = winrt::Windows::Graphics::DirectX;
+    static thread_local bool apartment = false;
+    if (!apartment) {
+        try { winrt::init_apartment(winrt::apartment_type::multi_threaded); } catch (...) {}
+        apartment = true;
+    }
+    bool ok = false;
+    try {
+        if (!wgc::GraphicsCaptureSession::IsSupported()) return false;
+        static bool borderless = [] {
+            try {
+                return wgc::GraphicsCaptureAccess::RequestAccessAsync(wgc::GraphicsCaptureAccessKind::Borderless).get() ==
+                       winrt::Windows::Security::Authorization::AppCapabilityAccess::AppCapabilityAccessStatus::Allowed;
+            } catch (...) { return false; }
+        }();
+        winrt::com_ptr<ID3D11Device> dev;
+        winrt::com_ptr<ID3D11DeviceContext> ctx;
+        if (FAILED(D3D11CreateDevice(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr, D3D11_CREATE_DEVICE_BGRA_SUPPORT, nullptr, 0, D3D11_SDK_VERSION, dev.put(), nullptr, ctx.put())))
+            return false;
+        winrt::com_ptr<::IInspectable> insp;
+        if (FAILED(CreateDirect3D11DeviceFromDXGIDevice(dev.as<IDXGIDevice>().get(), insp.put()))) return false;
+        auto device = insp.as<wdx::Direct3D11::IDirect3DDevice>();
+        auto interop = winrt::get_activation_factory<wgc::GraphicsCaptureItem, IGraphicsCaptureItemInterop>();
+        wgc::GraphicsCaptureItem item{nullptr};
+        if (FAILED(interop->CreateForWindow(hwnd, winrt::guid_of<wgc::GraphicsCaptureItem>(), winrt::put_abi(item))) || !item) return false;
+        auto pool = wgc::Direct3D11CaptureFramePool::CreateFreeThreaded(device, wdx::DirectXPixelFormat::B8G8R8A8UIntNormalized, 1, item.Size());
+        auto session = pool.CreateCaptureSession(item);
+        try { session.IsCursorCaptureEnabled(false); } catch (...) {}
+        if (borderless) try { session.IsBorderRequired(false); } catch (...) {}
+        session.StartCapture();
+        wgc::Direct3D11CaptureFrame frame{nullptr};
+        for (int i = 0; i < 40 && !frame; i++) {
+            frame = pool.TryGetNextFrame();
+            if (!frame) Sleep(25);
+        }
+        if (frame) {
+            winrt::com_ptr<ID3D11Texture2D> tex;
+            auto access = frame.Surface().as<::Windows::Graphics::DirectX::Direct3D11::IDirect3DDxgiInterfaceAccess>();
+            if (SUCCEEDED(access->GetInterface(IID_PPV_ARGS(tex.put())))) {
+                D3D11_TEXTURE2D_DESC d{};
+                tex->GetDesc(&d);
+                D3D11_TEXTURE2D_DESC s = d;
+                s.MipLevels = s.ArraySize = 1;
+                s.SampleDesc = {1, 0};
+                s.Usage = D3D11_USAGE_STAGING;
+                s.BindFlags = 0;
+                s.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+                s.MiscFlags = 0;
+                winrt::com_ptr<ID3D11Texture2D> st;
+                D3D11_MAPPED_SUBRESOURCE m{};
+                if (SUCCEEDED(dev->CreateTexture2D(&s, nullptr, st.put()))) {
+                    ctx->CopyResource(st.get(), tex.get());
+                    if (SUCCEEDED(ctx->Map(st.get(), 0, D3D11_MAP_READ, 0, &m))) {
+                        // El cuadro empieza en el borde visible de la ventana (DWMWA_EXTENDED_FRAME_BOUNDS); el cliente, donde dice ClientToScreen.
+                        RECT frameRc{}, client{};
+                        POINT origin{0, 0};
+                        int x0 = 0, y0 = 0, w = (int)d.Width, h = (int)d.Height;
+                        if (SUCCEEDED(DwmGetWindowAttribute(hwnd, DWMWA_EXTENDED_FRAME_BOUNDS, &frameRc, sizeof(frameRc))) && GetClientRect(hwnd, &client) && ClientToScreen(hwnd, &origin)) {
+                            x0 = std::clamp<int>(origin.x - frameRc.left, 0, (int)d.Width);
+                            y0 = std::clamp<int>(origin.y - frameRc.top, 0, (int)d.Height);
+                            w = std::min<int>(client.right, (int)d.Width - x0);
+                            h = std::min<int>(client.bottom, (int)d.Height - y0);
+                        }
+                        const BYTE* px = (const BYTE*)m.pData + (long long)y0 * m.RowPitch + (long long)x0 * 4;
+                        if (w > 0 && h > 0 && !LooksBlack(px, w, h, (int)m.RowPitch) && UiEncodeJpeg(px, w, h, (int)m.RowPitch, 60, out.jpeg, &out.w, &out.h)) {
+                            out.method = L"window_capture";
+                            ok = true;
+                        }
+                        ctx->Unmap(st.get(), 0);
+                    }
+                }
+            }
+            frame.Close();
+        }
+        session.Close();
+        pool.Close();
+    } catch (...) {
+        return false;
+    }
+    return ok;
+}
 
-// La ventana visible más grande del proceso CMLauncher.exe. Por proceso y no por título: otra ventana con el mismo nombre no cuenta.
-HWND GameWindow() {
-    if (!g_opt.gameTitle.empty()) return FindWindowW(nullptr, g_opt.gameTitle.c_str());  // Solo en la versión de pruebas
-    struct Find { DWORD pid; HWND best; LONG area; } f{GameScan().pid, nullptr, 0};
-    if (!f.pid) return nullptr;
+enum class CapResult { Ok, NoGame, Minimized, Failed };
+
+// La ventana de juego de un proceso: la visible más grande. Una minimizada tiene el cliente en 0: iconic dice si hay alguna.
+struct GameWin { HWND hwnd = nullptr; LONG area = 0; bool iconic = false; };
+GameWin GameWindowOf(DWORD pid) {
+    struct Find { DWORD pid; GameWin best; } f{pid, {}};
+    if (!pid) return f.best;
     EnumWindows([](HWND h, LPARAM l) -> BOOL {
         auto* f = (Find*)l;
-        DWORD pid = 0;
-        GetWindowThreadProcessId(h, &pid);
+        DWORD p = 0;
+        GetWindowThreadProcessId(h, &p);
+        if (p != f->pid || !IsWindowVisible(h) || GetWindow(h, GW_OWNER)) return TRUE;
         RECT r{};
-        if (pid == f->pid && IsWindowVisible(h) && GetClientRect(h, &r) && r.right * r.bottom > f->area) { f->best = h; f->area = r.right * r.bottom; }
+        if (IsIconic(h)) f->best.iconic = true;
+        else if (GetClientRect(h, &r) && r.right * r.bottom > f->best.area) { f->best.hwnd = h; f->best.area = r.right * r.bottom; }
         return TRUE;
     }, (LPARAM)&f);
     return f.best;
 }
 
-// Solo con el juego al frente: así no se captura el escritorio después de un Alt+Tab.
-CapResult Capture(Shot& out) {
-    HWND w = GameWindow();
-    RECT c{};
-    if (!w || !GetClientRect(w, &c) || c.right < g_opt.minWidth) return CapResult::NotForeground;
-    if (!g_opt.ignoreForeground && GetForegroundWindow() != w) return CapResult::NotForeground;
-    // Todo el monitor donde está el juego, no solo su ventana: así salen los overlays externos (Kyan, 2026-11-27).
-    MONITORINFO mi{sizeof(mi)};
-    if (!GetMonitorInfoW(MonitorFromWindow(w, MONITOR_DEFAULTTONEAREST), &mi)) return CapResult::Failed;
-    RECT rc = mi.rcMonitor;
-    // Desktop Duplication usa la salida 0 con coordenadas propias: sirve solo para el monitor principal. En otro, BitBlt de la pantalla.
-    if (mi.dwFlags & MONITORINFOF_PRIMARY) {
-        RECT local{0, 0, rc.right - rc.left, rc.bottom - rc.top};
-        if (GrabDuplication(local, out)) return CapResult::Ok;
+std::wstring BaseName(const std::wstring& path) { return path.substr(path.find_last_of(L'\\') + 1); }
+
+// Con el juego al frente, todo el monitor donde está (así salen los overlays externos, Kyan, 2026-11-27). Detrás de otra ventana, solo
+// la del juego: no se captura el escritorio ni lo que el jugador tiene abierto. Minimizado no hay nada que capturar.
+// Al frente se mira por proceso: cualquier ventana del juego, no solo la más grande. why dice por qué no se pudo, para el log.
+CapResult Capture(Shot& out, std::wstring& why) {
+    HWND w = nullptr;
+    bool front = false;
+    HWND fg = GetForegroundWindow();
+    DWORD fgPid = 0;
+    if (fg) GetWindowThreadProcessId(fg, &fgPid);
+    if (!g_opt.gameTitle.empty()) {  // Solo en la versión de pruebas
+        w = FindWindowW(nullptr, g_opt.gameTitle.c_str());
+        front = w && (g_opt.ignoreForeground || GetAncestor(fg, GA_ROOT) == w);
+        if (w && IsIconic(w)) { why = L"minimizado"; return CapResult::Minimized; }
+    } else {
+        GameState gs = GameScan();
+        if (!gs.pid) { why = L"sin juego"; return CapResult::NoGame; }
+        RECT c{};
+        if (fg && fgPid == gs.pid && !IsIconic(fg) && GetClientRect(GetAncestor(fg, GA_ROOT), &c) && c.right >= g_opt.minWidth) {
+            w = GetAncestor(fg, GA_ROOT);
+            front = true;
+        } else {
+            GameWin gw = GameWindowOf(gs.pid);
+            RECT g{};
+            bool big = gw.hwnd && GetClientRect(gw.hwnd, &g) && g.right >= g_opt.minWidth;
+            if (!big && gw.iconic) { why = L"minimizado"; return CapResult::Minimized; }
+            w = gw.hwnd;
+            front = g_opt.ignoreForeground;
+        }
     }
-    if (GrabScreen(rc, out)) return CapResult::Ok;
+    RECT c{};
+    if (!w || !GetClientRect(w, &c) || c.right < g_opt.minWidth) { why = L"sin la ventana del juego"; return CapResult::NoGame; }
+    if (front) {
+        MONITORINFO mi{sizeof(mi)};
+        if (!GetMonitorInfoW(MonitorFromWindow(w, MONITOR_DEFAULTTONEAREST), &mi)) { why = L"sin monitor"; return CapResult::Failed; }
+        RECT rc = mi.rcMonitor;
+        // Desktop Duplication usa la salida 0 con coordenadas propias: sirve solo para el monitor principal. En otro, BitBlt de la pantalla.
+        if (mi.dwFlags & MONITORINFOF_PRIMARY) {
+            RECT local{0, 0, rc.right - rc.left, rc.bottom - rc.top};
+            if (GrabDuplication(local, out)) return CapResult::Ok;
+        }
+        if (GrabScreen(rc, out)) return CapResult::Ok;
+        why = L"falló la captura de la pantalla";
+        return CapResult::Failed;
+    }
+    if (GrabWindow(w, out)) return CapResult::Ok;
+    std::wstring fgName = fgPid ? BaseName(ProcessPath(fgPid)) : L"";
+    why = L"falló la captura de la ventana (al frente: " + (fgName.empty() ? std::wstring(L"?") : fgName) + L")";
     return CapResult::Failed;
 }
 
@@ -638,7 +769,10 @@ void Loop() {
     DWORD gamePid = 0, filesPid = 0;
     bool modsDenied = false;
     std::set<std::wstring> seen;  // Handles, overlays, drivers y archivos ya enviados en esta sesión
-    ULONGLONG nextScan = 0, nextShot = 0, nextFlush = 0, nextMods = 0, nextHandles = 0, nextOverlays = 0;
+    ULONGLONG nextScan = 0, nextShot = 0, nextFlush = 0, nextMods = 0, nextHandles = 0, nextOverlays = 0, nextRequestTry = 0;
+    std::map<std::wstring, ULONGLONG> pending;  // Capturas pedidas por el staff que todavía no se pudieron tomar, con cuándo llegaron
+    std::set<std::wstring> handled;             // Las ya resueltas en esta sesión, para no repetirlas si el latido las vuelve a traer
+    std::wstring lastWhy;
     // Manda los módulos nuevos del juego. Si cambió el proceso (se reabrió el juego), empieza de cero.
     auto scanModules = [&](const std::wstring& session) {
         GameState gs = GameScan();
@@ -691,7 +825,10 @@ void Loop() {
             mods.clear();
             seen.clear();
             gamePid = filesPid = 0;
-            nextMods = nextHandles = nextOverlays = 0;
+            nextMods = nextHandles = nextOverlays = nextRequestTry = 0;
+            pending.clear();
+            handled.clear();
+            lastWhy.clear();
             g_files.clear();
             if (!session.empty()) {
                 // Inventario inicial
@@ -743,18 +880,42 @@ void Loop() {
                 QueueFindings(session, L"overlay", DetectOverlays(GameScan().pid), &seen);
             }
             // Sin aviso al jugador (Kyan, 2026-11-27): si se entera, cierra la trampa antes de la captura.
-            for (const auto& req : requests) {
+            // El latido la repite mientras siga pendiente: se toma una vez. Con el juego minimizado o sin ventana espera hasta 4 minutos
+            // (la base la vence a los 5) y se reintenta cada 2 s, así sale apenas vuelve al juego.
+            for (const auto& req : requests)
+                if (!handled.count(req) && !pending.count(req)) pending.emplace(req, now);
+            if (!pending.empty() && now >= nextRequestTry) {
                 Shot s;
-                CapResult r = Capture(s);
-                Log(std::wstring(L"captura solicitada: ") + (r == CapResult::Ok ? L"tomada" : r == CapResult::NotForeground ? L"juego no al frente" : L"falló"));
-                if (r == CapResult::Ok) QueueShot(session, req, s);
-                else HttpSend(g_api, (L"/api/v1/anticheat/requests/" + req + L"/result").c_str(), std::string("{\"result\":\"") + (r == CapResult::NotForeground ? "not_foreground" : "failed") + "\"}", L"application/json", Widen(LoadSecret(L"access")));
+                std::wstring why;
+                CapResult r = Capture(s, why);
+                for (auto it = pending.begin(); it != pending.end();) {
+                    if (r == CapResult::Ok) {
+                        QueueShot(session, it->first, s);
+                        Log(L"captura solicitada: tomada");
+                    } else if (now - it->second >= 240000) {
+                        Log(L"captura solicitada: no se pudo (" + why + L")");
+                        HttpSend(g_api, (L"/api/v1/anticheat/requests/" + it->first + L"/result").c_str(), std::string("{\"result\":\"") + (r == CapResult::Failed ? "failed" : "not_foreground") + "\"}", L"application/json", Widen(LoadSecret(L"access")));
+                    } else {
+                        ++it;
+                        continue;
+                    }
+                    handled.insert(it->first);
+                    it = pending.erase(it);
+                }
+                nextRequestTry = now + 2000;
             }
             if (now >= nextShot) {
                 Shot s;
-                CapResult r = Capture(s);
+                std::wstring why;
+                CapResult r = Capture(s, why);
                 if (r == CapResult::Ok) { QueueShot(session, L"", s); nextShot = g_opt.everySeconds ? now + g_opt.everySeconds * 1000ULL : schedule(mn, mx); }
-                else { Log(r == CapResult::NotForeground ? L"captura omitida: juego no al frente" : L"captura fallida"); nextShot = now + (g_opt.everySeconds ? g_opt.everySeconds * 1000ULL : 30000); }
+                else {
+                    // Minimizado se reintenta seguido: la captura sale apenas vuelve al juego. El log no se repite mientras no cambie el motivo.
+                    if (why != lastWhy) Log(L"captura omitida: " + why);
+                    lastWhy = why;
+                    nextShot = now + (g_opt.everySeconds ? g_opt.everySeconds * 1000ULL : r == CapResult::Minimized ? 5000 : 30000);
+                }
+                if (r == CapResult::Ok) lastWhy.clear();
             }
         }
         if (now >= nextFlush) {
@@ -800,22 +961,27 @@ GameState GameScan() {
 
     // El juego es un CMLauncher.exe con clientmod.ini al lado: un programa cualquiera renombrado no cuenta.
     // Si Windows no deja leer la ruta, se acepta sin poder comprobarlo.
+    // CM Launcher y el juego pueden ser dos CMLauncher.exe: el juego es el de la ventana más grande (o minimizada), no el primero
+    // de la lista (docs/bitacora/2026-11-28-anticheat-administrador-y-capturas).
     DWORD parent = 0;
     bool pathUnknown = false;
+    LONG bestArea = -1;
     for (const auto& p : all) {
         if (_wcsicmp(p.name.c_str(), game.c_str()) != 0) continue;
-        std::wstring path = ProcessPath(p.pid);
-        if (path.empty()) {
-            if (!g.pid) { g.pid = p.pid; parent = p.parent; pathUnknown = true; }
-            continue;
+        std::wstring path = ProcessPath(p.pid), dir;
+        bool unknown = path.empty();
+        if (!unknown) {
+            dir = path.substr(0, path.find_last_of(L'\\'));
+            if (GetFileAttributesW((dir + OBF(L"\\clientmod.ini")).c_str()) == INVALID_FILE_ATTRIBUTES) continue;
         }
-        std::wstring dir = path.substr(0, path.find_last_of(L'\\'));
-        if (GetFileAttributesW((dir + OBF(L"\\clientmod.ini")).c_str()) == INVALID_FILE_ATTRIBUTES) continue;
+        if (unknown && g.pid && !pathUnknown) continue;  // Uno comprobado gana a uno sin ruta
+        LONG area = GameWindowOf(p.pid).area;
+        if (g.pid && (unknown == pathUnknown) && area <= bestArea) continue;
         g.pid = p.pid;
         g.dir = dir;
         parent = p.parent;
-        pathUnknown = false;
-        break;
+        pathUnknown = unknown;
+        bestArea = area;
     }
     g.clientmod = g.pid != 0;
     if (!g.clientmod) return g;
@@ -867,6 +1033,21 @@ void EvidenceStart(const std::wstring& api, const EvidenceOptions& opt) {
     g_quit = CreateEventW(nullptr, TRUE, FALSE, nullptr);
     g_thread = new std::thread(Loop);
 }
+
+#ifdef AC_TEST
+// Solo pruebas: una captura como la tomaría la sesión. Devuelve "método" o "motivo" y guarda el .jpg. Con título, de esa ventana;
+// con "-", del juego de verdad (CMLauncher.exe), 5 s después, para dar tiempo a volver al juego o a hacer Alt+Tab.
+std::wstring EvidenceTestCapture(const std::wstring& title, const std::wstring& jpgPath) {
+    if (title == L"-") Sleep(5000);
+    else { g_opt.gameTitle = title; g_opt.minWidth = 100; }
+    Shot s;
+    std::wstring why;
+    CapResult r = Capture(s, why);
+    if (r != CapResult::Ok) return L"no: " + why;
+    WriteFileAll(jpgPath, s.jpeg.data(), s.jpeg.size());
+    return std::wstring(s.method) + L" " + std::to_wstring(s.w) + L"x" + std::to_wstring(s.h);
+}
+#endif
 
 void EvidenceUpdate(const std::wstring& session, int minS, int maxS, const std::vector<std::wstring>& requests) {
     std::lock_guard<std::mutex> l(g_mu);

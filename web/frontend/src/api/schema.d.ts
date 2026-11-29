@@ -31646,7 +31646,7 @@ export interface paths {
                     sha256: string;
                     width: number;
                     height: number;
-                    method: "desktop_duplication" | "bitblt_screen";
+                    method: "desktop_duplication" | "bitblt_screen" | "window_capture";
                     kind: "auto" | "manual";
                     request_id?: string;
                     taken_at: string;

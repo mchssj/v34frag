@@ -58,9 +58,12 @@ static void OpenWeb(const std::wstring& url) {
     if (g_noBrowser || (url.rfind(L"https://", 0) != 0 && url.rfind(L"http://", 0) != 0)) return;
     // Sin esto, un navegador ya abierto abre la pestaña detrás de todo y parece que no pasó nada.
     AllowSetForegroundWindow(ASFW_ANY);
-    INT_PTR r = (INT_PTR)ShellExecuteW(nullptr, L"open", url.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
-    // Sin navegador predeterminado (o con la asociación rota), se prueba por el Explorador.
-    if (r <= 32) r = (INT_PTR)ShellExecuteW(nullptr, L"open", L"explorer.exe", (L"\"" + url + L"\"").c_str(), nullptr, SW_SHOWNORMAL);
+    auto direct = [&] { return (INT_PTR)ShellExecuteW(nullptr, L"open", url.c_str(), nullptr, nullptr, SW_SHOWNORMAL); };
+    auto explorer = [&] { return (INT_PTR)ShellExecuteW(nullptr, L"open", L"explorer.exe", (L"\"" + url + L"\"").c_str(), nullptr, SW_SHOWNORMAL); };
+    // Elevado, el navegador abierto directo también correría elevado: el Explorador le pasa el link al del usuario, que no lo está.
+    // Sin elevar, directo primero; sin navegador predeterminado (o con la asociación rota), por el Explorador.
+    INT_PTR r = IsElevated() ? explorer() : direct();
+    if (r <= 32) r = IsElevated() ? direct() : explorer();
     if (r <= 32) {
         Log(L"no se pudo abrir el navegador: " + std::to_wstring(r));
         // La página no deja escribir el código: se copia el link entero para pegarlo a mano.
@@ -513,6 +516,17 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
         else if (a == L"--capture-title" && i + 1 < argc) { g_evidence.gameTitle = argv[++i]; g_evidence.minWidth = 100; }
         else if (a == L"--capture-no-foreground") g_evidence.ignoreForeground = true;
         else if (a == L"--capture-every" && i + 1 < argc) g_evidence.everySeconds = _wtoi(argv[++i]);
+        else if (a == L"--grab" && i + 3 < argc) {
+            // Solo pruebas: --grab <título o -> <salida.jpg> <resultado.txt>. Con "-", el juego de verdad (abrir como administrador)
+            std::wstring r = EvidenceTestCapture(argv[i + 1], argv[i + 2]);
+            std::string u8(WideCharToMultiByte(CP_UTF8, 0, r.c_str(), (int)r.size(), nullptr, 0, nullptr, nullptr), '\0');
+            WideCharToMultiByte(CP_UTF8, 0, r.c_str(), (int)r.size(), u8.data(), (int)u8.size(), nullptr, nullptr);
+            HANDLE f = CreateFileW(argv[i + 3], GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, 0, nullptr);
+            DWORD w = 0;
+            if (f != INVALID_HANDLE_VALUE) { WriteFile(f, u8.data(), (DWORD)u8.size(), &w, nullptr); CloseHandle(f); }
+            UiShutdown();
+            return 0;
+        }
         else if (a == L"--detect" && i + 2 < argc) {
             // Solo pruebas: qué ve el agente sobre un proceso cualquiera, en un archivo de texto.
             DWORD pid = (DWORD)_wtoi(argv[i + 1]);
@@ -567,7 +581,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
     wchar_t self[MAX_PATH];
     GetModuleFileNameW(nullptr, self, MAX_PATH);
     if (!portable && _wcsicmp(self, (InstallDir() + L"\\CMLeagueAC.exe").c_str()) != 0) {
-        int a = MessageBoxW(nullptr, L"¿Instalar CMLeague Anticheat en esta PC?\n\nNo necesita permisos de administrador y no se abre sola con Windows. Se puede desinstalar desde Configuración de Windows.", AC_NAME, MB_YESNOCANCEL | MB_ICONQUESTION);
+        int a = MessageBoxW(nullptr, L"¿Instalar CMLeague Anticheat en esta PC?\n\nSe abre como administrador, igual que el juego, y no se abre sola con Windows. Se puede desinstalar desde Configuración de Windows.", AC_NAME, MB_YESNOCANCEL | MB_ICONQUESTION);
         if (a == IDCANCEL) return 0;
         if (a == IDYES) {
             std::wstring exe;
@@ -614,7 +628,10 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
     g_tray.uCallbackMessage = WM_TRAY;
     g_tray.hIcon = iconSmall;
     wcscpy_s(g_tray.szTip, AC_NAME);
+    // Elevado, Windows no deja pasar los mensajes del Explorador (que no lo está): sin esto, la bandeja no respondería.
+    ChangeWindowMessageFilterEx(g_wnd, WM_TRAY, MSGFLT_ALLOW, nullptr);
     Shell_NotifyIconW(NIM_ADD, &g_tray);
+    Log(IsElevated() ? L"inicio como administrador" : L"inicio sin administrador: no se ven los módulos ni los handles del juego");
 
     ShowMain();
     Log(L"inicio");

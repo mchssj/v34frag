@@ -356,7 +356,9 @@ function Evidence({ session }: { session: AcSession }) {
       {session.status === "open" && (
         <PanelSection title="Pedir una captura">
           <p className="text-xs text-muted-foreground">
-            El jugador no ve ningún aviso. Solo se toma con el juego al frente.
+            El jugador no ve ningún aviso. Con el juego al frente sale toda la
+            pantalla; detrás de otra ventana, solo la del juego. Si está
+            minimizado, espera hasta 4 minutos a que vuelva.
           </p>
           <div className="flex gap-2">
             <Input
@@ -414,6 +416,12 @@ function Evidence({ session }: { session: AcSession }) {
                 <figcaption className="text-xs text-muted-foreground">
                   {fmtDate(s.taken_at)} ·{" "}
                   {s.kind === "manual" ? "Pedida" : "Automática"}
+                  {s.method === "window_capture" && (
+                    <span title="El juego no estaba al frente: se capturó solo su ventana, sin el resto de la pantalla">
+                      {" "}
+                      · Solo la ventana del juego
+                    </span>
+                  )}
                   <br />
                   <span className="font-mono" title={s.sha256}>
                     SHA-256 {s.sha256.slice(0, 12)}…

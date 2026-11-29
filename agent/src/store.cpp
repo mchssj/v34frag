@@ -125,3 +125,12 @@ void Uninstall() {
         CloseHandle(pi.hProcess);
     }
 }
+
+bool IsElevated() {
+    HANDLE t = nullptr;
+    TOKEN_ELEVATION e{};
+    DWORD n = 0;
+    bool r = OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &t) && GetTokenInformation(t, TokenElevation, &e, sizeof(e), &n) && e.TokenIsElevated;
+    if (t) CloseHandle(t);
+    return r;
+}
