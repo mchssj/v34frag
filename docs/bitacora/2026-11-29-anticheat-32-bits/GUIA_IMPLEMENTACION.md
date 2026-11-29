@@ -31,11 +31,14 @@ Implementado el 2026-11-29 en la rama `kyan/32bits`, **sin desplegar**. El 2026-
 
 - `agent\build.bat` compila las dos versiones sin avisos (`/W4 /WX`): `CMLeagueAC.exe` es x64 (`0x8664`) y `CMLeagueAC32.exe` es x86 (`0x14c`).
 - `CMLeagueAC32.exe --silent` en esta PC (Windows 11 de 64 bits) sale con código 1 sin abrir nada.
-- **Falta:** abrirla en un Windows de 32 bits real (una máquina virtual con Windows 10 de 32), vincularla, jugar y probar una actualización. Probar también que pida administrador y que capture con Alt+Tab, como la de 64.
+- **No se probó en un Windows de 32 bits** (Daniel, 2026-11-29: "No tenemos donde probar, lo subiremos así y que prueben los usuarios"). Si falla, solo afecta a los que tienen Windows de 32, que antes tampoco podían jugar. Quedaría por ver: abrirla en un Windows de 32 bits real (una máquina virtual con Windows 10 de 32), vincularla, jugar y probar una actualización. Probar también que pida administrador y que capture con Alt+Tab, como la de 64.
 
 ### Base
 
-- **Falta:** probar la `168` en la base local (Docker no estaba corriendo). Es la función de la `160` con dos claves más: se comparó con `diff` y es lo único que cambia.
+- **Hecho (Daniel, 2026-11-29):** la `ac_heartbeat` de la base local (la de la `160`) comparada con `diff` contra la `168` y su inversa: la `168` solo suma `update_url_x86` y `update_sha256_x86`, y la inversa deja la función como estaba (solo cambia un comentario, "la 157" por "la 158").
+- **Hecho:** cinco casos con un equipo de prueba, en una transacción que después se deshizo: con `url_x86` y `sha256_x86` el latido los devuelve; con la misma versión, no hay actualización; sin `url_x86`, el de 64 se actualiza y el de 32 no; sin `agent_latest`, nada; después de la inversa, el latido ya no trae `update_url_x86`. La ruta del latido de la API devuelve tal cual lo que da la base.
+- La `168` quedó aplicada en la base local. Esa base no tiene la `167` de las capturas de la ventana, que no toca `ac_heartbeat`.
+- No se corrió la prueba de integración del anticheat contra la copia local: llama a `runRetention`, que puede borrar evidencia vieja de la copia.
 
 ### API y web
 
