@@ -417,6 +417,8 @@ struct Recorder {
     tramo: Tramo,
     /// El juego del que se graba el audio (0: sin el juego abierto). Si cambia, se vuelve a arrancar.
     pid: u32,
+    /// Si ya tiene la prioridad alta en la placa (`boost_child`).
+    boosted: bool,
 }
 
 impl Recorder {
@@ -599,6 +601,60 @@ fn kill_with_launcher(child: &Child) {
 #[cfg(not(windows))]
 fn kill_with_launcher(_child: &Child) {}
 
+/// Prioridad alta para la captura, como OBS: en la placa de video (la clase "realtime" del programador de la GPU, que
+/// Windows deja sin admin) y en el procesador. Sin esto, con el juego al frente (ClientMod arranca con `-high`) la
+/// captura llegaba tarde y `ddagrab` rellenaba con copias: el clip decía 120 fps y se veía a unos 24 (PC de Agus,
+/// 2026-11-29). La de la placa solo se puede poner cuando el proceso ya usa la placa: `false` si todavía no.
+#[cfg(windows)]
+fn boost_capture(process: *mut core::ffi::c_void) -> bool {
+    #[link(name = "gdi32")]
+    extern "system" {
+        fn D3DKMTSetProcessSchedulingPriorityClass(process: *mut core::ffi::c_void, priority: i32) -> i32;
+    }
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn SetPriorityClass(process: *mut core::ffi::c_void, class: u32) -> i32;
+    }
+    const HIGH_PRIORITY_CLASS: u32 = 0x80;
+    const GPU_REALTIME: i32 = 5;
+    const GPU_HIGH: i32 = 4;
+    unsafe {
+        SetPriorityClass(process, HIGH_PRIORITY_CLASS);
+        D3DKMTSetProcessSchedulingPriorityClass(process, GPU_REALTIME) == 0
+            || D3DKMTSetProcessSchedulingPriorityClass(process, GPU_HIGH) == 0
+    }
+}
+
+#[cfg(windows)]
+fn boost_child(child: &Child) -> bool {
+    use std::os::windows::io::AsRawHandle;
+    boost_capture(child.as_raw_handle() as _)
+}
+
+#[cfg(not(windows))]
+fn boost_child(_child: &Child) -> bool {
+    true
+}
+
+/// El motor de Clippy graba dentro del launcher: la prioridad de la placa va al launcher (solo la de la placa: el
+/// procesador queda como está).
+#[cfg(windows)]
+fn boost_self_gpu() {
+    #[link(name = "gdi32")]
+    extern "system" {
+        fn D3DKMTSetProcessSchedulingPriorityClass(process: *mut core::ffi::c_void, priority: i32) -> i32;
+    }
+    let me = -1isize as *mut core::ffi::c_void;
+    unsafe {
+        if D3DKMTSetProcessSchedulingPriorityClass(me, 5) != 0 {
+            D3DKMTSetProcessSchedulingPriorityClass(me, 4);
+        }
+    }
+}
+
+#[cfg(not(windows))]
+fn boost_self_gpu() {}
+
 /// El mapa de la partida: el que cuenta la web (matchmaking) o el último que se vio en la consola.
 fn current_map(app: &tauri::AppHandle) -> Option<String> {
     let web = app.state::<crate::status::Shared>().status.lock().unwrap().map.clone().filter(|m| !m.is_empty());
@@ -725,7 +781,8 @@ fn start_recording(app: &tauri::AppHandle, s: &ClipSettings, pid: u32) -> Result
             std::thread::spawn(move || audio::run(stdin, opts, stop));
         }
     }
-    Ok(Recorder { child, stop, tramo, pid })
+    let boosted = boost_child(&child);
+    Ok(Recorder { child, stop, tramo, pid, boosted })
 }
 
 const CAMERA_MISSING: &str = "No encontré tu cámara: se graba sin ella. Revisa que esté conectada y que no la use otro programa.";
@@ -1135,6 +1192,7 @@ fn manage(app: &tauri::AppHandle, s: &ClipSettings, game_pid: Option<u32>) {
         }
         if state.inner.lock().unwrap().engine.is_none() {
             let e = start_engine(app, s);
+            boost_self_gpu();
             let mut i = state.inner.lock().unwrap();
             i.engine = Some(e);
             i.engine_key = key;
@@ -1161,6 +1219,10 @@ fn manage(app: &tauri::AppHandle, s: &ClipSettings, game_pid: Option<u32>) {
         drop(i);
         rec.stop();
         i = state.inner.lock().unwrap();
+    }
+    // La prioridad de la placa, en cuanto ffmpeg ya la usa (al arrancar todavía no).
+    if let Some(r) = i.rec.as_mut().filter(|r| !r.boosted) {
+        r.boosted = boost_child(&r.child);
     }
     if i.rec.is_some() || i.retry_at.is_some_and(|t| Instant::now() < t) {
         return;
