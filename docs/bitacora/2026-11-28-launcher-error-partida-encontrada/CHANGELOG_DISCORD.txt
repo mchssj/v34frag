@@ -1,0 +1,5 @@
+CMLeague 2.9.82 --  Changelog
+
+LAUNCHER
+
+- Arreglado: al aceptar una partida en el launcher mientras jugabas o tenías otra ventana abierta, a veces aparecía "Algo salió mal". Ya no pasa.
