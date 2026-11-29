@@ -72,6 +72,17 @@ db.cmleague.lat {
 		root * /srv/supabase/plantillas
 		file_server
 	}
+	# Las cuentas se crean solo por la API (/auth/signup), que revisa la IP baneada, la VPN y los correos temporales
+	# (plan docs/bitacora/2026-11-28-bloqueo-vpn). Con el registro por correo prendido, GoTrue también crea la cuenta en
+	# /otp y /magiclink si el correo no existe; la web no los usa. remote_ip es la conexión real (la API entra por
+	# 127.0.0.1, por /etc/hosts), no el header: desde Cloudflare da la IP de Cloudflare y se corta.
+	@alta_directa {
+		path /auth/v1/signup /auth/v1/signup/* /auth/v1/otp /auth/v1/otp/* /auth/v1/magiclink /auth/v1/magiclink/*
+		not remote_ip 127.0.0.1 ::1
+	}
+	handle @alta_directa {
+		respond "Las cuentas se crean desde https://cmleague.lat" 403
+	}
 	@publico path /rest/v1/* /auth/v1/* /storage/v1/*
 	handle @publico {
 		reverse_proxy 127.0.0.1:8000 {

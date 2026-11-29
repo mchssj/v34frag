@@ -51,7 +51,14 @@ En `main` desde el 2026-11-28 (`d866f4f4`), **sin desplegar**. Falta: el `165` e
 5. **Probar en marcar:** iniciar sesión desde una VPN y ver la marca en Usuarios › VPN.
 6. **Probar en frenar** con una cuenta de prueba, y volver a **marcar**: cola, grupo, aceptar y registro desde una VPN (frena), con WARP (pasa), con excepción (pasa) y `mm_join` directo a la base con un JWT (frena).
 7. **Dos semanas en marcar.** Después, Daniel decide si pasa a frenar; ese día se le quita "En preparación" a `/terminos` (página y `.html`).
-8. **Último, Caddy:** en `deploy/vps/Caddyfile`, bloque `db.cmleague.lat`, antes de `@publico`, 403 a `path /auth/v1/signup` con `not remote_ip 127.0.0.1 ::1`. Antes hay que descartar que la web vieja (`index.html` de la raíz, que llama a `signUp` directo) siga publicada en algún hosting fuera del repo (GitHub Pages): en la PC no está `gh`. **Pendiente de la respuesta de Daniel.**
+8. **Último, Caddy.** El cambio ya está en `deploy/vps/Caddyfile` (bloque `db.cmleague.lat`, `@alta_directa`, antes de `@publico`): 403 a `/auth/v1/signup`, `/auth/v1/otp` y `/auth/v1/magiclink` para todo lo que no venga de `127.0.0.1` o `::1`. El plan nombraba solo `/signup`, pero con el registro por correo prendido (`ENABLE_EMAIL_SIGNUP=true`), GoTrue también crea la cuenta en `/otp` y `/magiclink` si el correo no existe; ni la web ni la API los usan. No hay login con OAuth. La web vieja no está publicada: Daniel revisó el 2026-11-28 `mchssj.github.io/v34frag` y los despliegues del repo, y no hay sitio de GitHub Pages. En el VPS:
+   ```bash
+   sudo cp /etc/caddy/Caddyfile /etc/caddy/Caddyfile.anterior
+   sudo install -m 644 deploy/vps/Caddyfile /etc/caddy/Caddyfile
+   sudo caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile && sudo systemctl reload caddy
+   curl -s -o /dev/null -w '%{http_code}\n' -X POST https://db.cmleague.lat/auth/v1/signup   # desde la PC: 403
+   ```
+   Después, crear una cuenta de prueba desde la web (tiene que andar) y borrarla. Si algo falla: `Caddyfile.anterior` en su lugar y `reload` (no corta conexiones).
 
 ## Pruebas
 
@@ -86,6 +93,7 @@ Validado con el build de la API (79 páginas).
 
 ## En qué se apartó del plan
 
+- **Caddy** cierra también `/auth/v1/otp` y `/auth/v1/magiclink`, no solo `/signup`: con el registro por correo prendido, también crean cuentas.
 - **Ramas:** solo `main` (ver el paso 1 del despliegue): `feat/frontend-fase-1` y `feat/mm-claim-en-sala` no tienen el `149` ni el `150`.
 - **La pestaña** es Administración › **Usuarios** › **VPN**, junto a **Correos bloqueados** (que también frena el registro), y no una sección nueva de Administración.
 - **`mm_my_state` no cambia:** `vpn_blocked` lo suma la API al estado completo (`GET /mm/state`), con `request_vpn_blocked()` en paralelo. Redefinir `mm_my_state` (la función más grande del matchmaking) para un booleano era más riesgo que beneficio.

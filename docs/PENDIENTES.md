@@ -14,7 +14,7 @@ Todo lo que se planteó o se empezó y todavía no está terminado o desplegado.
   4. Timer: `cmleague-vpn.service` y `.timer`, y `VPN_NEVER` (las IPs del VPS) en `/etc/cmleague/season.env`; una corrida a mano.
   5. Probar en marcar y en frenar (con una cuenta de prueba), y volver a marcar.
   6. Dos semanas en marcar; Daniel decide si pasa a frenar y ese día se le quita "En preparación" a `/terminos`. Publicar el changelog 2.9.82.
-  7. **Caddy (último):** cerrar `/auth/v1/signup` de `db.cmleague.lat` para lo que no venga de la API. Falta que Daniel confirme que la web vieja (`index.html` de la raíz) no está publicada en otro hosting, como GitHub Pages.
+  7. **Caddy (último):** el cambio ya está en `deploy/vps/Caddyfile` (cierra `/auth/v1/signup`, `/otp` y `/magiclink` de `db.cmleague.lat` para lo que no venga de la API); falta instalarlo en el VPS, validarlo y `reload`. La web vieja no está publicada en GitHub Pages (Daniel, 2026-11-28).
 - **Decidido (Daniel, 2026-11-28):** **tomar un reemplazo** (`mm_replace_take`) no pasa por el freno de VPN ni por el de la IP baneada, y se deja así.
 
 ## Levantar los bloqueos de KACR por reconexión (2026-11-28): en `main`, sin desplegar
