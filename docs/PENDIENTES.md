@@ -2,6 +2,20 @@
 
 Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-11-28** (el anticheat, a quién se le exige, el freno de VPN y los bloqueos de KACR).
 
+## Clips en el launcher y el error al encontrar partida (2026-11-28): en `main`, sin publicar
+
+- **Qué es:** el launcher graba clips como Medal (F8 o la tecla que se elija, hasta 5 min y 120 fps, 3K/4K/ACE y clutch opcionales, micrófono con supresión de ruido, otras apps, cámara, galería, solo en la PC), y se arregló el "Algo salió mal" de la web al aceptar una partida en el launcher con la ventana sin foco. Detalle: [`2026-11-28-launcher-clips`](bitacora/2026-11-28-launcher-clips/GUIA_IMPLEMENTACION.md) y [`2026-11-28-launcher-error-partida-encontrada`](bitacora/2026-11-28-launcher-error-partida-encontrada/GUIA_IMPLEMENTACION.md).
+- **Dónde:** rama `feat/launcher-clips` (desde `origin/main` `8f220040`, en GitHub), worktree `C:\Users\Agus\Documents\v34frag-clips` en la PC de Agus. El arreglo de la web es el commit `f2d10c06`.
+- **Hecho:** GitHub Actions compiló el launcher con los clips: pruebas de Rust, instalador (3,64 MB, antes 3,35 MB), "Abre y no se cierra" y "Configuración se guarda" en verde (corrida `46209934104`), sin publicar en R2.
+- **Falta (Daniel):**
+  1. ~~Subir ffmpeg a R2~~ **Hecho el 2026-11-28:** `bin/ffmpeg.exe` del autobuild `2026-11-28-13-45` de BtbN (SHA-256 `855ed7eae0091b62bba0ac44fbc849c6483babb55c40ec32221e83260eed68f0`, verificado) en el bucket `cmleague-descargas` como `launcher/ffmpeg/ffmpeg-N-129349-lgpl.exe`. `https://descargas.cmleague.lat/launcher/ffmpeg/ffmpeg-N-129349-lgpl.exe` responde 200 y lo bajado tiene el mismo hash.
+  2. ~~Revisar la rama y llevarla a `main`~~ **Hecho el 2026-11-28** (merge de `feat/launcher-clips` hasta `df36d503`).
+  3. El arreglo de la web (`f2d10c06`) en `main` y `feat/frontend-fase-1`, y `desplegar.sh web`. Va con los legales nuevos en "En preparación".
+  4. Probar con ClientMod: F8, el audio del juego y de una app, el micrófono con **Probar micrófono**, una cámara o DroidCam, `-condebug` y los automáticos, pantalla completa.
+  5. Publicar el launcher 0.2.0: la versión en `launcher/src-tauri/tauri.conf.json` y `Cargo.toml`, y **Launcher › Run workflow** con **Publicar en R2**.
+  6. Al publicarlo: sacar `oculta` de `jugador/grabar-clips.md`, sumar **Clips** a `jugador/launcher.md`, sacar "En preparación" de **Clips del launcher** en `/privacidad` y `/terminos` (web y `.html`), decir en `/launcher` que usa ffmpeg (LGPL) con un link a ffmpeg.org, desplegar web y API, y publicar los changelogs 2.9.84 (el arreglo) y 2.9.85 (los clips; eran 2.9.82 y 2.9.83, que ya usan el freno de VPN y el agente 0.6.1).
+
+
 ## Agente 0.6.1: "Abrir la web otra vez" (2026-11-28): desplegado
 
 - **Qué es:** un jugador tocaba **Abrir la web otra vez** y no se abría nada. La 0.6.1 pone el navegador al frente, prueba por el Explorador y, si igual falla, le copia el link. Detalle: [`2026-11-28-anticheat-abrir-la-web`](bitacora/2026-11-28-anticheat-abrir-la-web/GUIA_IMPLEMENTACION.md).

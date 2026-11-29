@@ -738,6 +738,12 @@ const SECTIONS: LegalSection[] = [
           vez. No es un anticheat. Lo usas bajo tu responsabilidad, y puedes
           desinstalarlo cuando quieras.
         </p>
+        <p>
+          <strong>Clips del launcher</strong> <Wip />. Los clips se graban y
+          quedan en tu PC. Si compartes uno, eres responsable de lo que muestra,
+          incluidas las voces de otras personas que se oigan en el audio del
+          juego o de las apps que grabas (por ejemplo, una llamada de Discord).
+        </p>
       </>
     ),
   },

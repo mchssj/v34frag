@@ -112,7 +112,7 @@ fn valid_password(p: &str) -> bool {
 /// Título de la ventana del juego. Con ClientMod no hay hl2.exe: el juego y los procesos de ayuda del launcher
 /// corren todos como CMLauncher.exe (visto en una PC con el juego abierto, 2026-11-24). El juego es el único con
 /// esta ventana. FALTA confirmar el título de la ventana del launcher con el juego cerrado (launcher/README.md).
-const GAME_WINDOW: &str = "CS:S v34 ClientMod";
+pub(crate) const GAME_WINDOW: &str = "CS:S v34 ClientMod";
 
 /// Si el juego está abierto: un CMLauncher.exe con la ventana del juego.
 pub fn game_running() -> bool {
@@ -233,9 +233,59 @@ pub fn game_launch(app: tauri::AppHandle, address: String, password: Option<Stri
 }
 
 
+/// Agrega o saca un parámetro (por ejemplo `-condebug`, para los clips automáticos) de `Params=` de clientmod.ini, de
+/// forma permanente. Devuelve si cambió el archivo.
+pub fn set_param(ini: &Path, param: &str, on: bool) -> Result<bool, String> {
+    let original = std::fs::read(ini).map_err(|e| format!("No pude leer clientmod.ini: {e}."))?;
+    let out = with_param(&original, param, on);
+    if out == original {
+        return Ok(false);
+    }
+    std::fs::write(ini, &out).map_err(|e| format!("No pude escribir clientmod.ini: {e}."))?;
+    Ok(true)
+}
+
+fn with_param(content: &[u8], param: &str, on: bool) -> Vec<u8> {
+    let mut out = Vec::with_capacity(content.len() + param.len() + 2);
+    for line in content.split_inclusive(|&b| b == b'\n') {
+        let body_len = line.iter().rposition(|&b| b != b'\n' && b != b'\r').map_or(0, |i| i + 1);
+        let (body, end) = line.split_at(body_len);
+        if !body.to_ascii_lowercase().starts_with(b"params=") {
+            out.extend_from_slice(line);
+            continue;
+        }
+        let text = String::from_utf8_lossy(&body[7..]).into_owned();
+        let has = text.split_whitespace().any(|w| w.eq_ignore_ascii_case(param));
+        let new = if on && !has {
+            let t = text.trim_end();
+            if t.is_empty() { param.to_string() } else { format!("{t} {param} ") }
+        } else if !on && has {
+            text.split_whitespace().filter(|w| !w.eq_ignore_ascii_case(param)).collect::<Vec<_>>().join(" ") + " "
+        } else {
+            text
+        };
+        out.extend_from_slice(&body[..7]);
+        out.extend_from_slice(new.as_bytes());
+        out.extend_from_slice(end);
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn condebug() {
+        let real = b"[Game]\r\nParams=-console -tickrate 128 -high +exec autoexec.cfg \r\nInstalled=true\r\n";
+        let on = with_param(real, "-condebug", true);
+        assert_eq!(on, b"[Game]\r\nParams=-console -tickrate 128 -high +exec autoexec.cfg -condebug \r\nInstalled=true\r\n".to_vec());
+        // Ya estaba: no cambia.
+        assert_eq!(with_param(&on, "-condebug", true), on);
+        let off = with_param(&on, "-condebug", false);
+        assert_eq!(off, real.to_vec());
+        assert_eq!(with_param(b"[Game]\r\nParams=\r\n", "-condebug", true), b"[Game]\r\nParams=-condebug\r\n".to_vec());
+    }
 
     #[test]
     fn direcciones() {

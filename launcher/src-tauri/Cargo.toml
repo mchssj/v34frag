@@ -26,10 +26,28 @@ tauri-plugin-deep-link = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-dialog = "2"
 reqwest = { version = "0.13", default-features = false, features = ["native-tls"] }
+# Clips: el hash de ffmpeg al bajarlo (ya estaba en Cargo.lock por otras dependencias).
+sha2 = "0.10"
 
 # Colores de la barra de título nativa (DwmSetWindowAttribute, Windows 11). Ya viene con Tauri: no suma descargas.
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Dwm"] }
+# Clips: la ventana del juego y su PID (sin abrir el proceso), la tecla, el sonido, la Papelera, la hora local y el
+# "job" que cierra ffmpeg con el launcher.
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Media_Audio",
+    "Win32_Security",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_JobObjects",
+    "Win32_System_SystemInformation",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+# Clips: el audio del juego (captura de un proceso) y del micrófono. 0.27 (2026-11-06): más de 7 días, como pide
+# la política de paquetes del proyecto.
+wasapi = "0.27"
 
 [features]
 # Solo para la prueba de Configuración en GitHub Actions (CMLEAGUE_AUTOPRUEBA). El instalador no la trae.

@@ -1,0 +1,3 @@
+
+# Modelo de RNNoise de los clips del launcher (include_bytes!): sin conversión de saltos de línea.
+launcher/src-tauri/resources/*.rnnn binary

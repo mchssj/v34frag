@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 
-import { launcherAttention } from "@/lib/launcher"
+import { inLauncher, launcherAttention } from "@/lib/launcher"
 
 // Avisos con sonido y notificación del navegador (si la pestaña está en segundo plano): partida
 // encontrada e invitación al grupo.
@@ -98,7 +98,7 @@ export function useMatchFoundRepeat(
 ) {
   useEffect(
     () => () => {
-      foundNotice?.close()
+      closeNotice(foundNotice)
       foundNotice = null
     },
     []
@@ -117,7 +117,7 @@ export function useMatchFoundRepeat(
       clearInterval(repeat)
       current?.pause()
       document.title = before
-      foundNotice?.close()
+      closeNotice(foundNotice)
       foundNotice = null
     }
   }, [active, soundUrl])
@@ -133,9 +133,27 @@ export function alertInvite(from: string) {
   )
 }
 
-/** Notificación del navegador si la ventana no tiene el foco (otra pestaña, otra ventana u otro monitor). */
+/**
+ * Cierra una notificación sin romper nada. En el launcher, `window.Notification` es el reemplazo del plugin de Tauri:
+ * devuelve un objeto sin `close()`, y llamarlo tiraba un error al aceptar la partida, que la web mostraba como "Algo
+ * salió mal" (2026-11-28).
+ */
+function closeNotice(n: Notification | null) {
+  try {
+    if (typeof n?.close === "function") n.close()
+  } catch {
+    // Ya estaba cerrada.
+  }
+}
+
+/**
+ * Notificación del navegador si la ventana no tiene el foco (otra pestaña, otra ventana u otro monitor). En el
+ * launcher no: el aviso de Windows lo muestra el propio launcher (`window_attention`), y el `Notification` que pone
+ * Tauri en la página no tiene permiso para mostrarlo desde la web.
+ */
 function notify(title: string, body: string, tag: string, sticky = false) {
   if (
+    inLauncher() ||
     typeof Notification === "undefined" ||
     Notification.permission !== "granted" ||
     document.hasFocus()

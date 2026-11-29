@@ -116,10 +116,11 @@ pub fn tray_menu(
     let accept = MenuItem::with_id(app, "accept", "Aceptar partida", status.state == "found", None::<&str>)?;
     let sep = PredefinedMenuItem::separator(app)?;
     let show = MenuItem::with_id(app, "show", "Abrir CMLeague", true, None::<&str>)?;
+    let clips = MenuItem::with_id(app, "clips", "Clips", true, None::<&str>)?;
     let settings = MenuItem::with_id(app, "settings", "Configuración", true, None::<&str>)?;
     let sep2 = PredefinedMenuItem::separator(app)?;
     let quit = MenuItem::with_id(app, "quit", "Salir", true, None::<&str>)?;
-    let menu = Menu::with_items(app, &[&state, &accept, &sep, &show, &settings])?;
+    let menu = Menu::with_items(app, &[&state, &accept, &sep, &show, &clips, &settings])?;
     if let Some(v) = update {
         let item = MenuItem::with_id(app, "update", format!("Instalar la actualización {v}"), true, None::<&str>)?;
         menu.append(&item)?;
