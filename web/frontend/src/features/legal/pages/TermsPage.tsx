@@ -268,6 +268,15 @@ const SECTIONS: LegalSection[] = [
           asigna un servidor. Si confirmas, te comprometes a jugarla entera.
         </li>
         <li>
+          La partida la aceptas tú. Está prohibido usar extensiones, scripts o
+          programas que la acepten por ti (para eso está el autoaceptar de los
+          VIP). Una aceptación hecha por código o que llega antes de que una
+          persona pueda reaccionar (menos de 0,8 segundos) no cuenta: si no la
+          aceptas tú a tiempo, la partida se cancela con la sanción de siempre.
+          El staff puede revisar cuánto tardas en aceptar y sancionar a quien lo
+          haga.
+        </li>
+        <li>
           Si alguien abandona una partida del matchmaking, la liga puede
           publicar en su Discord un aviso con un link para entrar en su lugar.
           El aviso muestra el modo, el mapa y el marcador, no los nombres de los

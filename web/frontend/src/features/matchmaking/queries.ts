@@ -1,4 +1,5 @@
 import {
+  keepPreviousData,
   queryOptions,
   useMutation,
   useQueryClient,
@@ -8,7 +9,13 @@ import { useEffect, useRef, useState } from "react"
 import type { QueryClient } from "@tanstack/react-query"
 
 import type { MmSource } from "./source"
-import type { MmEvent, MmLobby, MmPlayer, MmState } from "./types"
+import type {
+  MmAcceptFilter,
+  MmEvent,
+  MmLobby,
+  MmPlayer,
+  MmState,
+} from "./types"
 
 // Polling de respaldo cuando el socket no está (plan, sección 5).
 export const MM_FALLBACK_MS = 5_000
@@ -512,6 +519,14 @@ export function adminStatsOptions(source: MmSource, days: number) {
   return queryOptions({
     queryKey: ["mm", "admin", "stats", days] as const,
     queryFn: ({ signal }) => source.adminStats(days, signal),
+  })
+}
+
+export function adminAcceptTimesOptions(source: MmSource, f: MmAcceptFilter) {
+  return queryOptions({
+    queryKey: ["mm", "admin", "accept-times", f] as const,
+    queryFn: ({ signal }) => source.adminAcceptTimes(f, signal),
+    placeholderData: keepPreviousData,
   })
 }
 

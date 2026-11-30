@@ -156,6 +156,13 @@ const SECTIONS: LegalSection[] = [
           <li>
             Tus preferencias del matchmaking, como el autoaceptar partida (VIP).
           </li>
+          <li>
+            Cuánto tardas en aceptar cada partida del matchmaking (desde que se
+            arma la sala hasta que tocas Aceptar) y cuántas veces la aceptaste
+            antes de tiempo. Se guarda con la sala, solo lo ven los
+            administradores y se usa para detectar extensiones o programas que
+            aceptan solos. No se publica.
+          </li>
         </ul>
 
         <h3>Si juegas en un servidor de la liga</h3>

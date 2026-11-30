@@ -243,3 +243,28 @@ export const BlockedHitQuery = listQuery(['kind', 'name'], { sort: 'kind', order
 });
 export const BlockedHitList = Envelope(BlockedHit).openapi('BlockedHitList');
 
+// Cuánto tarda cada jugador en aceptar la partida (replanteo 169, docs/bitacora/2026-11-29-aceptar-a-mano). Solo admin.
+export const ACCEPT_SIGNALS = ['muy_rapido', 'rapido', 'parejo'] as const;
+export const AcceptTime = z
+  .object({
+    user_id: z.uuid(),
+    player_id: z.uuid(),
+    nick: z.string().nullable(),
+    accepts: z.number().int().openapi({ description: 'Partidas que aceptó tocando Aceptar (sin el VIP automático ni los reemplazos)' }),
+    median_ms: z.number().int().nullable().openapi({ description: 'Mediana de lo que tardó, desde que se armó la sala' }),
+    min_ms: z.number().int().nullable(),
+    spread_ms: z.number().int().nullable().openapi({ description: 'Desvío estándar; null con una sola' }),
+    fast: z.number().int().openapi({ description: 'Cuántas aceptó en menos de 1,5 s' }),
+    too_fast: z.number().int().openapi({ description: 'Cuántas veces tocó Aceptar antes de 800 ms (no se contaron)' }),
+    last_at: z.string(),
+    signals: z.array(z.enum(ACCEPT_SIGNALS)).openapi({
+      description: '`muy_rapido`: alguna antes de 800 ms. `rapido`: mediana bajo 1,5 s (con 3 o más). `parejo`: dispersión bajo 500 ms (con 5 o más)',
+    }),
+  })
+  .openapi('AcceptTime');
+export const AcceptTimeQuery = listQuery(['median_ms', 'min_ms', 'spread_ms', 'accepts', 'too_fast', 'last_at'], { sort: 'median_ms', order: 'asc' }).extend({
+  days: z.coerce.number().int().refine((d) => [7, 30, 90].includes(d), 'Solo 7, 30 o 90').default(30).openapi({ description: 'Período: 7, 30 (por defecto) o 90 días' }),
+  signals: boolParam('Solo los que tienen alguna señal'),
+  q: z.string().trim().max(60).optional().openapi({ description: 'Nick o SteamID64' }),
+});
+export const AcceptTimeList = Envelope(AcceptTime).openapi('AcceptTimeList');

@@ -1,6 +1,6 @@
 ---
 titulo: Configurar el matchmaking
-resumen: Abrir y cerrar la cola, los modos, quién puede jugar, los grupos, los tiempos, la ventana de ELO, los reemplazos, las sanciones, los mapas, las contraseñas y las salas.
+resumen: Abrir y cerrar la cola, los modos, quién puede jugar, los grupos, los tiempos, la ventana de ELO, los reemplazos, las sanciones, los mapas, las contraseñas, las salas y cuánto tarda cada uno en aceptar.
 orden: 3
 ---
 
@@ -48,3 +48,26 @@ La pestaña **Salas** lista las salas en curso, con su modo, estado, mapa y serv
 ## Métricas
 
 La pestaña **Métricas** resume: salas armadas, jugadas, porcentaje de canceladas y por qué (no aceptaron, no se conectaron, sin servidor, por un admin), abandonos, la espera promedio y la diferencia de ELO entre equipos.
+
+## Aceptaciones
+
+La pestaña **Aceptaciones** sirve para ver quién usa una extensión o un programa que acepta la partida solo. Para cada jugador muestra, en los últimos 7, 30 o 90 días:
+
+| Columna | Qué es |
+|---|---|
+| **Aceptadas** | Cuántas partidas aceptó tocando **Aceptar**, y cuántas de esas en menos de 1,5 s. No entran el **Autoaceptar** de los VIP ni los reemplazos |
+| **Mediana** | Lo que tarda normalmente, desde que se arma la sala |
+| **Más rápida** | Su aceptación más rápida |
+| **Dispersión** | Cuánto cambia de una vez a otra |
+| **Antes de tiempo** | Cuántas veces tocó **Aceptar** antes de 0,8 s. Esas no cuentan: siguió sin aceptar |
+| **Última** | Cuándo aceptó por última vez |
+
+Una persona tarda distinto cada vez, casi siempre más de 2 segundos (con lo jugado hasta el 2026-11-20, nadie bajó de 1,25 s). Un programa tarda muy poco o siempre lo mismo. Por eso hay tres señales:
+
+- **Antes de tiempo:** tocó **Aceptar** antes de 0,8 s alguna vez.
+- **Muy rápido:** la mitad de las veces acepta en menos de 1,5 s (con 3 aceptadas o más).
+- **Siempre igual:** tarda casi lo mismo cada vez, con menos de 0,5 s de diferencia (con 5 aceptadas o más).
+
+Con **Solo con señales** ves solo a esos. Toca el título de una columna para ordenar por ella, y el nick para abrir su perfil.
+
+> **Ojo:** las señales son para mirar, no sancionan. Si decides que alguien hace trampa, sanciónalo como siempre (exclusión del matchmaking o baneo). Un clic hecho por una extensión ya no acepta la partida, así que lo que se ve acá son sobre todo programas que llaman a la web directo.

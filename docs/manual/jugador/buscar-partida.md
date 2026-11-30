@@ -45,6 +45,8 @@ Cuando aparece **Partida encontrada** tienes **{{mm.aceptar}}** para tocar **Ace
 
 > **Ojo:** no aceptar a tiempo o rechazar la partida te da una sanción: un rato sin poder buscar (ver "Sanciones" abajo).
 
+**Acepta tú.** Las extensiones del navegador y los programas que tocan **Aceptar** por ti no funcionan: el botón solo responde a un clic tuyo, a Enter o a la barra espaciadora. Si una extensión acepta sola, no queda aceptada y, si no la aceptas tú a tiempo, te llega la sanción de siempre. Tampoco cuenta una aceptación que llega antes de que se pueda reaccionar (menos de un segundo desde que aparece la ventana): si te pasa, vuelve a tocar **Aceptar**. Si quieres que se acepte sola, está el **Autoaceptar** de los VIP.
+
 ### Autoaceptar (VIP)
 
 Si eres VIP, en Jugar toca **Configuración** y prende **Autoaceptar partida**. Desde ahí, cuando se arma una partida la aceptamos por ti apenas aparece, aunque no estés mirando la web. Igual suena el aviso y la ventana dice **Aceptada sola**.

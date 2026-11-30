@@ -9,6 +9,8 @@ import { env } from "@/lib/env"
 import { syncServerClock } from "./serverClock"
 import type {
   InvitePref,
+  MmAcceptFilter,
+  MmAcceptTime,
   MmAdminConfig,
   MmAdminLobby,
   MmAdminBan,
@@ -31,6 +33,7 @@ import type {
   QueuePingStatus,
   ReportReason,
 } from "./types"
+import { MM_ACCEPTS_PER } from "./types"
 
 /**
  * De dónde salen los datos del matchmaking. La página no sabe si habla con la API o con la demo.
@@ -130,6 +133,11 @@ export type MmSource = {
   /** Corta la espera y baja un nivel de la escalera (replanteo 61). */
   liftPenalty(userId: string, reason: string): Promise<void>
   adminStats(days: number, signal?: AbortSignal): Promise<MmStatsDay[]>
+  /** Aceptaciones (replanteo 169): por jugador, paginado, filtrado y ordenado en la base. */
+  adminAcceptTimes(
+    f: MmAcceptFilter,
+    signal?: AbortSignal
+  ): Promise<{ items: MmAcceptTime[]; total: number }>
   setServerEnabled(serverId: string, enabled: boolean): Promise<MmAdminServer>
   adminLobbies(signal?: AbortSignal): Promise<MmAdminLobby[]>
   cancelLobby(lobbyId: string): Promise<void>
@@ -412,6 +420,18 @@ export function createApiSource(openSocket: MmSocketFactory): MmSource {
       }),
     adminStats: (days, signal) =>
       call(`/api/v1/admin/mm/stats?days=${days}`, { signal }),
+    adminAcceptTimes: (f, signal) => {
+      const q = new URLSearchParams({
+        days: String(f.days),
+        sort: f.sort,
+        order: f.order,
+        page: String(f.page),
+        per: String(MM_ACCEPTS_PER),
+      })
+      if (f.signals !== undefined) q.set("signals", String(f.signals))
+      if (f.q) q.set("q", f.q)
+      return call(`/api/v1/admin/mm/accept-times?${q}`, { signal })
+    },
     setServerEnabled: (id, mm_enabled) =>
       // `mm_enabled` es un campo más del PATCH de servidores que ya existe.
       send(

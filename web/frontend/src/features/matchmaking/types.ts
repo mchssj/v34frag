@@ -591,6 +591,33 @@ export type MmStatsDay = {
   abandons: number
 }
 
+// Administración › Matchmaking › Aceptaciones (replanteo 169): cuánto tarda cada jugador en aceptar.
+export type MmAcceptSignal = "muy_rapido" | "rapido" | "parejo"
+export type MmAcceptTime = {
+  user_id: string
+  player_id: string
+  nick: string | null
+  accepts: number
+  median_ms: number | null
+  min_ms: number | null
+  spread_ms: number | null
+  fast: number
+  too_fast: number
+  last_at: string
+  signals: MmAcceptSignal[]
+}
+export type MmAcceptSort =
+  "median_ms" | "min_ms" | "spread_ms" | "accepts" | "too_fast" | "last_at"
+export type MmAcceptFilter = {
+  days: 7 | 30 | 90
+  signals?: boolean
+  q?: string
+  sort: MmAcceptSort
+  order: "asc" | "desc"
+  page: number
+}
+export const MM_ACCEPTS_PER = 20
+
 export type MmAdminLobby = {
   id: string
   mode: string

@@ -1,4 +1,4 @@
-import { act, screen } from "@testing-library/react"
+import { act, screen, within } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 
 import { renderWithQuery } from "@/test/render"
@@ -115,13 +115,17 @@ describe("Administración › Matchmaking", () => {
     const { user, source } = setup()
     const sw = await screen.findByRole("switch", { name: "Apagado" })
     expect(sw).not.toBeChecked()
-    expect(screen.getByText(/1,40 de rating en 20 mapas, el ELO de armado es \+64/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/1,40 de rating en 20 mapas, el ELO de armado es \+64/)
+    ).toBeInTheDocument()
 
     await user.click(sw)
     const cap = screen.getByLabelText("Tope del ajuste (±)")
     await user.clear(cap)
     await user.type(cap, "50")
-    expect(screen.getByText(/1,40 de rating en 20 mapas, el ELO de armado es \+50/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/1,40 de rating en 20 mapas, el ELO de armado es \+50/)
+    ).toBeInTheDocument()
 
     await user.click(screen.getByRole("button", { name: "Guardar cambios" }))
     const cfg = await source.adminConfig()
@@ -178,5 +182,29 @@ describe("Administración › Matchmaking", () => {
       screen.getByRole("switch", { name: "CM League #1 en el matchmaking" })
     )
     expect((await source.adminServers())[0]!.mm_enabled).toBe(false)
+  })
+  it("Aceptaciones: las señales, el filtro y el orden", async () => {
+    const { user } = setup()
+    await user.click(screen.getByRole("tab", { name: "Aceptaciones" }))
+    const table = await screen.findByRole("table", {
+      name: "Aceptaciones por jugador",
+    })
+    const rows = () => within(table).getAllByRole("row").slice(1)
+    // Por defecto, de la mediana más rápida a la más lenta: arriba el que acepta solo.
+    expect(within(rows()[0]!).getByText("autoclick")).toBeInTheDocument()
+    expect(within(rows()[0]!).getByText("Antes de tiempo")).toBeInTheDocument()
+    expect(within(rows()[0]!).getByText("0,91 s")).toBeInTheDocument()
+    expect(rows()).toHaveLength(6)
+
+    await user.click(screen.getByRole("button", { name: "Solo con señales" }))
+    await vi.waitFor(() => expect(rows()).toHaveLength(2))
+    expect(within(rows()[1]!).getByText("reloj")).toBeInTheDocument()
+    expect(within(rows()[1]!).getByText("Siempre igual")).toBeInTheDocument()
+
+    // Tocar la mediana otra vez la da vuelta.
+    await user.click(screen.getByRole("button", { name: "Mediana" }))
+    await vi.waitFor(() =>
+      expect(within(rows()[0]!).getByText("reloj")).toBeInTheDocument()
+    )
   })
 })

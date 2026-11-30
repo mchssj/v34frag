@@ -7587,6 +7587,87 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/mm/accept-times": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cuánto tarda cada jugador en aceptar la partida
+         * @description Una fila por jugador que aceptó tocando Aceptar en el período (sin el VIP automático ni los reemplazos). Las señales son avisos para mirar, no sancionan.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Página, desde 1 */
+                    page?: number;
+                    /** @description Elementos por página (máximo 100) */
+                    per?: number;
+                    /** @description Campo de orden: `median_ms`, `min_ms`, `spread_ms`, `accepts`, `too_fast`, `last_at` */
+                    sort?: "median_ms" | "min_ms" | "spread_ms" | "accepts" | "too_fast" | "last_at";
+                    /** @description `asc` o `desc` */
+                    order?: "asc" | "desc";
+                    /** @description Período: 7, 30 (por defecto) o 90 días */
+                    days?: number;
+                    /** @description Solo los que tienen alguna señal */
+                    signals?: "true" | "false";
+                    /** @description Nick o SteamID64 */
+                    q?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Jugadores */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AcceptTimeList"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/teams": {
         parameters: {
             query?: never;
@@ -24289,6 +24370,37 @@ export interface components {
             name: string;
             word: string;
         };
+        AcceptTimeList: {
+            items: components["schemas"]["AcceptTime"][];
+            /** @description Total con los filtros aplicados */
+            total: number;
+            page: number;
+            per: number;
+            sort: string;
+            /** @enum {string} */
+            order: "asc" | "desc";
+        };
+        AcceptTime: {
+            /** Format: uuid */
+            user_id: string;
+            /** Format: uuid */
+            player_id: string;
+            nick: string | null;
+            /** @description Partidas que aceptó tocando Aceptar (sin el VIP automático ni los reemplazos) */
+            accepts: number;
+            /** @description Mediana de lo que tardó, desde que se armó la sala */
+            median_ms: number | null;
+            min_ms: number | null;
+            /** @description Desvío estándar; null con una sola */
+            spread_ms: number | null;
+            /** @description Cuántas aceptó en menos de 1,5 s */
+            fast: number;
+            /** @description Cuántas veces tocó Aceptar antes de 800 ms (no se contaron) */
+            too_fast: number;
+            last_at: string;
+            /** @description `muy_rapido`: alguna antes de 800 ms. `rapido`: mediana bajo 1,5 s (con 3 o más). `parejo`: dispersión bajo 500 ms (con 5 o más) */
+            signals: ("muy_rapido" | "rapido" | "parejo")[];
+        };
         AdminTeamCreate: {
             name: string;
             tag: string;
@@ -25684,7 +25796,7 @@ export interface components {
         };
         ChatBody: {
             message: string;
-            /** @description En una sala de matchmaking: solo a tu equipo */
+            /** @description En una sala de matchmaking o de PCW: solo a tu equipo (403 si no jugás en ninguno) */
             team_only?: boolean;
         };
         VetoBody: {

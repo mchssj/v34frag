@@ -1,0 +1,6 @@
+CMLeague 2.9.88 --  Changelog
+
+Matchmaking
+- La partida la aceptas tú: el botón Aceptar ya no responde a las extensiones ni a los programas que lo tocan por ti. Si usabas una, desactívala: si no aceptas a tiempo, te llega la sanción de siempre.
+- Si quieres que se acepte sola, está el Autoaceptar de los VIP, que sigue igual.
+- Si tocas Aceptar en el mismo instante en que aparece la ventana, puede que no cuente: vuelve a tocarlo.
