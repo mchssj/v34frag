@@ -21,6 +21,7 @@ import { adminEmailDomains } from './routes/admin-email-domains';
 import { adminBanIps } from './routes/admin-ban-ips';
 import { adminVpn } from './routes/admin-vpn';
 import { adminConnBlocks } from './routes/admin-conn-blocks';
+import { adminMmAccepts } from './routes/admin-mm-accepts';
 import { adminServers } from './routes/admin-servers';
 import { adminTeams } from './routes/admin-teams';
 import { auth } from './routes/auth';
@@ -124,6 +125,7 @@ export function createApp(options: AppOptions = {}) {
   app.route('/', adminBanIps); // (replanteo 149) baneo por IP
   app.route('/', adminVpn); // (replanteo 165) freno de VPN
   app.route('/', adminConnBlocks); // (replanteo 162) bloqueos de KACR por reconexión
+  app.route('/', adminMmAccepts); // (replanteo 169) cuánto tarda cada uno en aceptar la partida
   app.route('/', adminTeams);
   app.route('/', adminServers);
   app.route('/', adminDemos);

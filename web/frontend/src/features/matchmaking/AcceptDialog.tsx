@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { useMatchFoundRepeat } from "./alert"
+import { onlyHuman } from "./humanClick"
 import { secondsLeft } from "./labels"
 import type { MmLobby } from "./types"
 import { useNow } from "./useNow"
@@ -117,7 +118,8 @@ export function AcceptDialog({
           </Button>
           <Button
             size="md"
-            onClick={onAccept}
+            // (replanteo 169) Un clic hecho por código (extensiones de auto-aceptar) no acepta.
+            onClick={onlyHuman(onAccept)}
             disabled={pending || meAccepted}
             autoFocus
           >

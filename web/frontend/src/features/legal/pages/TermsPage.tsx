@@ -328,6 +328,15 @@ const SECTIONS: LegalSection[] = [
           asigna un servidor. Si confirmas, te comprometes a jugarla entera.
         </li>
         <li>
+          La partida la aceptas tú. Está prohibido usar extensiones, scripts o
+          programas que la acepten por ti (para eso está el autoaceptar de los
+          VIP). Una aceptación hecha por código o que llega antes de que una
+          persona pueda reaccionar (menos de 0,8 segundos) no cuenta: si no la
+          aceptas tú a tiempo, la partida se cancela con la sanción de siempre.
+          El staff puede revisar cuánto tardas en aceptar y sancionar a quien lo
+          haga.
+        </li>
+        <li>
           Para que los equipos queden parejos, la liga también puede aplicar
           ajustes internos y temporales a cuánto pesa un jugador al repartir los
           equipos. Esos ajustes no cambian tu ELO, tu rating ni lo que ganas o

@@ -2,8 +2,11 @@ import { ApiError } from "@/api/errors"
 import type { RoomPlayer } from "@/features/mixes/lib/room"
 import { REASON_TEXT, mapLabel } from "./labels"
 import type { MmSource } from "./source"
+import { MM_ACCEPTS_PER } from "./types"
 import type {
   InvitePref,
+  MmAcceptSignal,
+  MmAcceptTime,
   MmAdminConfig,
   MmAdminBan,
   MmAdminLobby,
@@ -1675,6 +1678,27 @@ export function createDemoSource({
     async adminStats(days) {
       return demoStats(days, now())
     },
+    async adminAcceptTimes(f) {
+      let rows = demoAcceptTimes(now())
+      if (f.signals !== undefined)
+        rows = rows.filter((r) => r.signals.length > 0 === f.signals)
+      const q = f.q?.trim().toLowerCase()
+      if (q) rows = rows.filter((r) => (r.nick ?? "").toLowerCase().includes(q))
+      const sign = f.order === "asc" ? 1 : -1
+      rows.sort((a, b) => {
+        const x = a[f.sort]
+        const y = b[f.sort]
+        if (x === y) return 0
+        if (x === null) return 1
+        if (y === null) return -1
+        return (x < y ? -1 : 1) * sign
+      })
+      const from = (f.page - 1) * MM_ACCEPTS_PER
+      return {
+        items: rows.slice(from, from + MM_ACCEPTS_PER),
+        total: rows.length,
+      }
+    },
     async setServerEnabled(serverId, enabled) {
       const srv = servers.find((x) => x.id === serverId)
       if (!srv) throw new DemoError("Ese servidor no existe")
@@ -1850,6 +1874,46 @@ export function eloWindow(waitedMs: number): number | null {
 }
 
 /** Métricas inventadas pero estables (el mismo día da los mismos números). */
+/** Aceptaciones de la demo: dos con señales (un script y uno que acepta parejo) y el resto, personas. */
+export function demoAcceptTimes(now: number): MmAcceptTime[] {
+  const at = (h: number) => new Date(now - h * 3_600_000).toISOString()
+  const row = (
+    i: number,
+    nick: string,
+    accepts: number,
+    median: number,
+    min: number,
+    spread: number | null,
+    fast: number,
+    tooFast: number,
+    signals: MmAcceptSignal[]
+  ): MmAcceptTime => ({
+    user_id: `demo-accept-${i}`,
+    player_id: `demo-accept-player-${i}`,
+    nick,
+    accepts,
+    median_ms: median,
+    min_ms: min,
+    spread_ms: spread,
+    fast,
+    too_fast: tooFast,
+    last_at: at(i * 3),
+    signals,
+  })
+  return [
+    row(1, "autoclick", 18, 910, 820, 60, 18, 7, [
+      "muy_rapido",
+      "rapido",
+      "parejo",
+    ]),
+    row(2, "reloj", 9, 2450, 2300, 140, 0, 0, ["parejo"]),
+    row(3, "nahuel", 31, 3900, 1700, 5200, 0, 0, []),
+    row(4, "tincho", 22, 5100, 2100, 7300, 0, 0, []),
+    row(5, "lolero2", 1, 2430, 2430, null, 0, 0, []),
+    row(6, "JESHO", 13, 3082, 2233, 3661, 0, 0, []),
+  ]
+}
+
 export function demoStats(days: number, now: number): MmStatsDay[] {
   const out: MmStatsDay[] = []
   for (let d = days - 1; d >= 0; d--) {

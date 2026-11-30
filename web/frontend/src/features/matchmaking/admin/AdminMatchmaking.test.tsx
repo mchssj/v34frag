@@ -240,4 +240,28 @@ describe("Administración › Matchmaking", () => {
     await user.click(screen.getByRole("button", { name: "Salas" }))
     expect(await screen.findByText("No hay salas activas.")).toBeInTheDocument()
   })
+  it("Aceptaciones: las señales, el filtro y el orden", async () => {
+    const { user } = setup()
+    await user.click(screen.getByRole("tab", { name: "Aceptaciones" }))
+    const table = await screen.findByRole("table", {
+      name: "Aceptaciones por jugador",
+    })
+    const rows = () => within(table).getAllByRole("row").slice(1)
+    // Por defecto, de la mediana más rápida a la más lenta: arriba el que acepta solo.
+    expect(within(rows()[0]!).getByText("autoclick")).toBeInTheDocument()
+    expect(within(rows()[0]!).getByText("Antes de tiempo")).toBeInTheDocument()
+    expect(within(rows()[0]!).getByText("0,91 s")).toBeInTheDocument()
+    expect(rows()).toHaveLength(6)
+
+    await user.click(screen.getByRole("button", { name: "Solo con señales" }))
+    await vi.waitFor(() => expect(rows()).toHaveLength(2))
+    expect(within(rows()[1]!).getByText("reloj")).toBeInTheDocument()
+    expect(within(rows()[1]!).getByText("Siempre igual")).toBeInTheDocument()
+
+    // Tocar la mediana otra vez la da vuelta.
+    await user.click(screen.getByRole("button", { name: "Mediana" }))
+    await vi.waitFor(() =>
+      expect(within(rows()[0]!).getByText("reloj")).toBeInTheDocument()
+    )
+  })
 })

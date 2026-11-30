@@ -223,6 +223,13 @@ const SECTIONS: LegalSection[] = [
             cada mapa prevetado, no quién votó.
           </li>
           <li>
+            Cuánto tardas en aceptar cada partida del matchmaking (desde que se
+            arma la sala hasta que tocas Aceptar) y cuántas veces la aceptaste
+            antes de tiempo. Se guarda con la sala, solo lo ven los
+            administradores y se usa para detectar extensiones o programas que
+            aceptan solos. No se publica.
+          </li>
+          <li>
             Si la liga te aplica un ajuste interno para repartir los equipos del
             matchmaking: los puntos, el motivo, quién lo puso y hasta cuándo
             vale. No se publica.
@@ -556,11 +563,11 @@ const SECTIONS: LegalSection[] = [
               <li>
                 <strong>Capturas de toda la pantalla</strong> donde está el
                 juego, cada 30 a 35 segundos y cuando el staff pide una, sin
-                aviso, con el juego al frente. Si algo tuyo está en esa
-                pantalla (una notificación, un chat), puede salir en la captura.
-                Si el juego está detrás de otra ventana, se captura solo la
-                ventana del juego, sin el resto de la pantalla.
-                Minimizado, no se captura nada.
+                aviso, con el juego al frente. Si algo tuyo está en esa pantalla
+                (una notificación, un chat), puede salir en la captura. Si el
+                juego está detrás de otra ventana, se captura solo la ventana
+                del juego, sin el resto de la pantalla. Minimizado, no se
+                captura nada.
               </li>
             </ul>
           </li>

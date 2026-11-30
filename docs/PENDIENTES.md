@@ -1,6 +1,17 @@
 # Pendientes
 
-Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-11-28** (el anticheat, a quién se le exige, el freno de VPN y los bloqueos de KACR).
+Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-11-29** (aceptar la partida a mano).
+
+## Aceptar la partida a mano (2026-11-29): probado, sin commit
+
+- **Qué es:** frena las extensiones que aceptan solas la partida. El botón **Aceptar** ignora los clics hechos por código (`isTrusted`), `mm_accept()` no cuenta lo que llega antes de 800 ms desde que se armó la sala (lo anota en `accept_too_fast`) y Administración › Matchmaking › **Aceptaciones** muestra cuánto tarda cada jugador, con señales que no sancionan. Planteado por Kyan. Detalle: [`2026-11-29-aceptar-a-mano`](bitacora/2026-11-29-aceptar-a-mano/GUIA_IMPLEMENTACION.md).
+- **Dónde:** rama `feat/aceptar-a-mano`, worktree `E:\Css V34 Web\v34frag-aceptar`, sin commit.
+- **Hecho:** replanteo `169` probado sobre la copia local con `rollback` (también la inversa), API con pruebas (759), web con pruebas (930), manual, legales y changelog 2.9.88.
+- **Falta:**
+  1. Commit en `main` y `feat/frontend-fase-1` (todo) y en `feat/mm-claim-en-sala` (solo el `169`). Al llevarlo a `main`, este archivo choca con los cambios sin commit de `main` (los del 2026-11-29): juntar las dos versiones a mano.
+  2. Base `169` (prueba contra producción con `rollback` antes), API y web.
+  3. Probar en el navegador que aceptar con el mouse, Enter y desde el inicio sigue andando, y que un `click()` desde la consola no acepta. Mirar la pestaña con una cuenta admin.
+  4. Publicar el changelog 2.9.88.
 
 ## Agente 0.7.0: administrador y capturas con Alt+Tab (2026-11-28): en `feat/anticheat-admin-captura`, sin desplegar
 

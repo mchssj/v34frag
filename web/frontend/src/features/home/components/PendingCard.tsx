@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { fmtClock, secondsLeft } from "@/features/matchmaking/labels"
+import { onlyHuman } from "@/features/matchmaking/humanClick"
 import { useMmAction, useMmMutation } from "@/features/matchmaking/queries"
 import type { MmInvite } from "@/features/matchmaking/types"
 import { useNow } from "@/features/matchmaking/useNow"
@@ -217,7 +218,8 @@ function AcceptRow({
         <Button
           size="sm"
           disabled={accept.isPending}
-          onClick={() => accept.mutate()}
+          // (replanteo 169) Un clic hecho por código (extensiones de auto-aceptar) no acepta.
+          onClick={onlyHuman(() => accept.mutate())}
         >
           Aceptar
         </Button>
