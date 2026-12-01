@@ -1,10 +1,14 @@
 import { z } from '@hono/zod-openapi';
+import { BAN_REASON_CODES } from '../lib/ban-reasons';
 import { Envelope, listQuery } from '../lib/list';
 import { STEAM64 } from './claim';
 
 // Baneos de los servidores gestionados desde la web (plan docs/bitacora/2026-10-25-baneos-web, replanteo 31).
 
-const reason = z.string().trim().min(1, 'El motivo es obligatorio').max(200, 'Hasta 200 caracteres');
+const liftReason = z.string().trim().min(1, 'El motivo es obligatorio').max(200, 'Hasta 200 caracteres');
+const reasonCode = z.enum([...BAN_REASON_CODES]).openapi({ description: 'Motivo del dropdown (replanteo 170)' });
+const description = z.string().trim().max(200, 'Hasta 200 caracteres')
+  .openapi({ description: 'Detalle libre del caso concreto. Opcional, salvo con `reason_code = "other"`. `""` al cambiar: borra la descripción' });
 
 /** Techo técnico de `minutes`: el máximo de `site_config` no pasa de un día. El tope real lo pone la base (replanteo 121). */
 export const BAN_LIMIT_MAX_MINUTES = 1440;
@@ -24,7 +28,9 @@ export const Ban = z
     steam_id: z.string().nullable().openapi({
       description: 'SteamID baneado. Sin ficha es público (como los perfiles sin reclamar); con ficha, solo para moderadores y admins. `null`: ficha sin SteamID (replanteo 147)',
     }),
-    reason: z.string(),
+    reason: z.string().openapi({ description: 'Texto público: `<label>: <descripción>`, o la descripción sola si viene sin código. Los baneos puestos antes del replanteo 170 lo tienen tal cual' }),
+    reason_code: reasonCode.nullable().openapi({ description: 'Código del dropdown. `null`: los baneos viejos y los que llegaron por `!ban` del juego' }),
+    description: z.string().nullable().openapi({ description: 'La descripción como la escribió el moderador' }),
     created_at: z.string(),
     expires_at: z.string().nullable().openapi({ description: '`null`: permanente' }),
     permanent: z.boolean(),
@@ -71,7 +77,8 @@ export const BanCreate = z
     steam_id: z.string().regex(STEAM64, 'SteamID64 inválido').optional().openapi({
       description: 'SteamID64 sin ficha. Si tiene ficha, se banea la ficha',
     }),
-    reason: reason.openapi({ description: 'Se muestra en la lista pública y al echarlo del servidor' }),
+    reason_code: reasonCode.optional(),
+    description: description.optional(),
     expires_at: z.iso.datetime({ offset: true }).optional().openapi({ description: 'Vencimiento, futuro' }),
     permanent: z.literal(true).optional().openapi({ description: 'Sin vencimiento. Solo un admin' }),
     minutes: supportMinutes.optional(),
@@ -81,12 +88,18 @@ export const BanCreate = z
       ctx.addIssue({ code: 'custom', path: ['player_id'], message: 'Elegí una ficha (`player_id`) o un SteamID (`steam_id`), uno de los dos' });
     if ([v.expires_at, v.permanent, v.minutes].filter((x) => x !== undefined).length !== 1)
       ctx.addIssue({ code: 'custom', path: ['expires_at'], message: 'Elegí un vencimiento (`expires_at`), `minutes` o `permanent`, uno solo' });
+    // Al menos un motivo. La base vuelve a validar y, con `other`, pide la descripción (replanteo 170).
+    if (v.reason_code === undefined && (v.description === undefined || v.description === ''))
+      ctx.addIssue({ code: 'custom', path: ['reason_code'], message: 'Elegí un motivo o escribí una descripción' });
+    if (v.reason_code === 'other' && (v.description === undefined || v.description === ''))
+      ctx.addIssue({ code: 'custom', path: ['description'], message: 'Con "Otros" la descripción es obligatoria' });
   })
   .openapi('BanCreate');
 
 export const BanPatch = z
   .object({
-    reason: reason.optional(),
+    reason_code: reasonCode.optional(),
+    description: description.optional(),
     expires_at: z.iso.datetime({ offset: true }).optional().openapi({ description: 'Nuevo vencimiento, futuro' }),
     permanent: z.literal(true).optional().openapi({ description: 'Sin vencimiento. Solo un admin' }),
     minutes: supportMinutes.optional().openapi({
@@ -94,14 +107,17 @@ export const BanPatch = z
     }),
   })
   .superRefine((v, ctx) => {
-    if (v.reason === undefined && v.expires_at === undefined && v.permanent === undefined && v.minutes === undefined)
-      ctx.addIssue({ code: 'custom', path: ['reason'], message: 'No hay nada que cambiar' });
+    if (v.reason_code === undefined && v.description === undefined && v.expires_at === undefined
+      && v.permanent === undefined && v.minutes === undefined)
+      ctx.addIssue({ code: 'custom', path: ['reason_code'], message: 'No hay nada que cambiar' });
     if ([v.expires_at, v.permanent, v.minutes].filter((x) => x !== undefined).length > 1)
       ctx.addIssue({ code: 'custom', path: ['expires_at'], message: 'Elegí un vencimiento, `minutes` o `permanent`, uno solo' });
+    if (v.reason_code === 'other' && v.description === '')
+      ctx.addIssue({ code: 'custom', path: ['description'], message: 'Con "Otros" la descripción es obligatoria' });
   })
   .openapi('BanPatch');
 
-export const BanLift = z.object({ reason: reason.openapi({ description: 'Por qué se levanta' }) }).openapi('BanLift');
+export const BanLift = z.object({ reason: liftReason.openapi({ description: 'Por qué se levanta' }) }).openapi('BanLift');
 
 // ---------- Soporte (replanteo 117) ----------
 

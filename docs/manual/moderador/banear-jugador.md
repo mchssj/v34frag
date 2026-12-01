@@ -24,9 +24,12 @@ No se le suma una sanción de la cola: el baneo ya es la sanción.
    - Una ficha **sin SteamID** también se puede banear: no puede buscar partida en el matchmaking.
    - Si eres **admin**, también encuentras las **cuentas sin ficha** (nunca buscaron partida, como una cuenta recién creada): al banearla se le crea la ficha y queda baneada.
    - Si pegas un SteamID que tiene ficha, se banea la ficha entera.
-3. Escribe el **motivo**. Se ve en la lista: escríbelo claro y sin insultos.
-4. Elige la duración: **Horas** (escribe cuántas, de 1 a 72), **1 día**, **3 días**, **1 semana**, **1 mes** o **Hasta una fecha**. Abajo ves el día y la hora en que vence.
-5. Toca **Banear**.
+3. Elige el **motivo** de la lista. Abajo ves el tiempo recomendado según las [reglas de moderación](/help/soporte/reglas-de-moderacion). Es una guía: puedes salirte del rango, pero conviene explicar por qué en la descripción. Si eliges **Otros**, la descripción es obligatoria.
+4. Escribe una **descripción** (opcional, pero recomendada): qué pasó, claro y sin insultos. En la lista se ve el motivo y, debajo, la descripción.
+5. Elige la duración: **Horas** (escribe cuántas, de 1 a 72), **1 día**, **3 días**, **1 semana**, **1 mes** o **Hasta una fecha**. Abajo ves el día y la hora en que vence.
+6. Toca **Banear**.
+
+Los baneos anteriores a la lista de motivos (y los que se ponen con `!ban` en el juego) muestran el texto tal como se escribió. Si cambias uno de esos, puedes elegirle un motivo: su texto queda como descripción.
 
 > **Ojo:** el baneo **Permanente** solo lo puede poner un admin. Tampoco puedes cambiar ni levantar uno permanente: pídeselo a un admin.
 

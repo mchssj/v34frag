@@ -8683,10 +8683,10 @@ isOneToOne: false
         isSetofReturn: true
       } },
 "ban_create":
-{ Args: { "p_expires": string,"p_player": string,"p_reason": string,"p_steam": string }; Returns: string
+{ Args: { "p_expires": string,"p_player": string,"p_reason_code": string,"p_description": string,"p_steam": string }; Returns: string
                            },
 "ban_insert":
-{ Args: { "p_by": string,"p_by_name": string,"p_by_steam": string,"p_expires": string,"p_nick": string,"p_player": string,"p_reason": string,"p_server": string,"p_source": string,"p_steam": string }; Returns: string
+{ Args: { "p_by": string,"p_by_name": string,"p_by_steam": string,"p_expires": string,"p_nick": string,"p_player": string,"p_reason": string,"p_server": string,"p_source": string,"p_steam": string,"p_reason_code"?: string,"p_description"?: string }; Returns: string
                            },
 "ban_lift":
 { Args: { "p_id": string,"p_reason": string }; Returns: undefined
@@ -8710,7 +8710,13 @@ isOneToOne: false
 { Args: { "p_expires": string }; Returns: number
                            },
 "ban_update":
-{ Args: { "p_expires": string,"p_id": string,"p_permanent"?: boolean,"p_reason": string }; Returns: undefined
+{ Args: { "p_expires": string,"p_id": string,"p_permanent"?: boolean,"p_reason_code": string,"p_description": string }; Returns: undefined
+                           },
+"ban_reason_label":
+{ Args: { "p_code": string }; Returns: string
+                           },
+"ban_compose_reason":
+{ Args: { "p_code": string,"p_description": string }; Returns: string
                            },
 "blocked_names_hits":
 { Args: Record<PropertyKey, never>; Returns: {

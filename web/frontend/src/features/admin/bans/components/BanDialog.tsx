@@ -6,6 +6,7 @@ import { useId, useState } from "react"
 import { toast } from "sonner"
 
 import { errorMessage } from "@/api/errors"
+import { useMe } from "@/auth/queries"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
@@ -17,6 +18,13 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { pickPlayerOptions, useCreatePlayer } from "../../players/api/queries"
 import { usersOptions } from "../../users/api/queries"
@@ -46,6 +54,11 @@ import {
   validBanMinutes,
 } from "../lib/bans"
 import type { Duration } from "../lib/bans"
+import {
+  BAN_REASON_CODES,
+  BAN_REASONS,
+  type BanReasonCode,
+} from "../lib/ban-reasons"
 
 /** Al cambiar un baneo, "keep" deja el vencimiento como está. "minutes": el soporte (replanteo 117). */
 type Choice = Duration | "keep" | "minutes"
@@ -101,6 +114,7 @@ export function BanDialog({
   const create = useCreateBan()
   const createPlayer = useCreatePlayer()
   const update = useUpdateBan()
+  const me = useMe()
   const mutation = ban ? update : create
   const [target, setTarget] = useState<BanTarget | null>(fixed ?? null)
   const [q, setQ] = useState("")
@@ -112,7 +126,21 @@ export function BanDialog({
     ...usersOptions(debounced, "noplayer", 1),
     enabled: accounts && !ban && !fixed && !!debounced && !steam64(debounced),
   })
-  const [reason, setReason] = useState(ban?.reason ?? "")
+  // Motivo (replanteo 170): dropdown + descripción libre opcional. En bans viejos reason_code es null;
+  // conservamos el texto viejo como descripción para que al guardar sin elegir motivo no se borre.
+  const [reasonCode, setReasonCode] = useState<BanReasonCode | "">(
+    ban?.reason_code ?? ""
+  )
+  const [description, setDescription] = useState(
+    ban?.description ?? (ban && !ban.reason_code ? ban.reason : "")
+  )
+  const trimmedDesc = description.trim()
+  const chosen = reasonCode ? BAN_REASONS[reasonCode] : null
+  const otherNeedsDesc = reasonCode === "other" && !trimmedDesc
+  const hasMotivo = !!reasonCode || !!trimmedDesc
+  const isSupport = support || me.data?.role === "support"
+  const escalate = !!chosen && isSupport && chosen.supportEscalate
+  const reasonHint = escalate ? null : (chosen?.recommended ?? null)
   const [dur, setDur] = useState<Choice>(
     ban ? "keep" : support ? "minutes" : "7"
   )
@@ -182,7 +210,8 @@ export function BanDialog({
         : banExpiry(dur, date, new Date(), hoursN)
   const ready =
     !!target &&
-    reason.trim().length > 0 &&
+    hasMotivo &&
+    !otherNeedsDesc &&
     dateOk &&
     hoursOk &&
     minutesOk &&
@@ -190,6 +219,31 @@ export function BanDialog({
     !supportBlocked &&
     !mutation.isPending &&
     !createPlayer.isPending
+
+  /** Motivo y descripción para create (reason_code se omite si viene vacío). */
+  function reasonFields(): {
+    reason_code?: BanReasonCode
+    description?: string
+  } {
+    return {
+      ...(reasonCode ? { reason_code: reasonCode } : {}),
+      ...(trimmedDesc ? { description: trimmedDesc } : {}),
+    }
+  }
+
+  /** Para patch: envía "" explícito cuando el admin borró la descripción de un ban existente. */
+  function patchReasonFields(): {
+    reason_code?: BanReasonCode
+    description?: string
+  } {
+    const code = reasonCode && reasonCode !== ban?.reason_code ? reasonCode : undefined
+    const prevDesc = ban?.description ?? (ban && !ban.reason_code ? ban.reason : "")
+    const desc = trimmedDesc === prevDesc.trim() ? undefined : trimmedDesc
+    return {
+      ...(code ? { reason_code: code } : {}),
+      ...(desc !== undefined ? { description: desc } : {}),
+    }
+  }
 
   function submit() {
     if (!target) return
@@ -209,14 +263,14 @@ export function BanDialog({
     }
     if (ban) {
       update.mutate(
-        { id: ban.id, body: { reason: reason.trim(), ...timing } },
+        { id: ban.id, body: { ...patchReasonFields(), ...timing } },
         { onSuccess: (saved) => done("Baneo actualizado.", saved) }
       )
       return
     }
     const banWith = (who: { player_id: string } | { steam_id: string }) =>
       create.mutate(
-        { reason: reason.trim(), ...timing, ...who },
+        { ...reasonFields(), ...timing, ...who },
         {
           onSuccess: (saved) => done(`${targetLabel(target)} baneado.`, saved),
         }
@@ -374,20 +428,80 @@ export function BanDialog({
         )}
 
         <div className="flex flex-col gap-1.5">
+          <Label htmlFor={`${id}-rc`}>Motivo</Label>
+          <Select
+            value={reasonCode}
+            onValueChange={(v) => setReasonCode(v as BanReasonCode)}
+          >
+            <SelectTrigger id={`${id}-rc`}>
+              <SelectValue placeholder="Elige un motivo" />
+            </SelectTrigger>
+            <SelectContent>
+              {BAN_REASON_CODES.map((c) => (
+                <SelectItem key={c} value={c}>
+                  {BAN_REASONS[c].label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {(escalate || reasonHint) && (
+            <Alert variant={escalate ? "warning" : "default"}>
+              {escalate ? (
+                <TriangleAlertIcon aria-hidden />
+              ) : (
+                <InfoIcon aria-hidden />
+              )}
+              <AlertDescription>
+                {escalate
+                  ? "Pásale el caso a un moderador, con la prueba."
+                  : `Recomendado: ${reasonHint}.`}{" "}
+                <a
+                  href="/help/soporte/reglas-de-moderacion"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline"
+                >
+                  Ver reglas de moderación
+                </a>
+                .
+              </AlertDescription>
+            </Alert>
+          )}
+          {ban && !ban.reason_code && !reasonCode && (
+            <p className="text-xs text-muted-foreground">
+              Este baneo es de antes de la lista de motivos. Puedes elegirle
+              uno: su texto queda como descripción.
+            </p>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-1.5">
           <Label htmlFor={`${id}-r`} className="flex justify-between">
-            <span>Motivo</span>
+            <span>
+              Descripción{" "}
+              <span className="font-normal text-muted-foreground">
+                {reasonCode === "other"
+                  ? "(obligatoria)"
+                  : "(opcional, recomendada)"}
+              </span>
+            </span>
             <span className="font-mono font-normal text-muted-foreground">
-              {reason.length}/200
+              {description.length}/200
             </span>
           </Label>
           <Textarea
             id={`${id}-r`}
             rows={2}
             maxLength={200}
-            value={reason}
-            placeholder="Se ve en la lista pública y al intentar entrar al servidor"
-            onChange={(e) => setReason(e.target.value)}
+            value={description}
+            placeholder="Qué pasó. Se muestra en la lista pública y al intentar entrar al servidor."
+            onChange={(e) => setDescription(e.target.value)}
           />
+          {otherNeedsDesc && (
+            <p className="text-xs text-destructive">
+              Con "Otros" la descripción es obligatoria.
+            </p>
+          )}
         </div>
 
         <div className="flex flex-col gap-2">

@@ -68,13 +68,13 @@ const rpcCount = (calls: Call[], fn: string) => calls.filter((x) => x.url.includ
 
 describe('esquemas de baneo con minutos', () => {
   it('minutes de 1 a 1440 (el tope de verdad lo pone la base), y uno solo entre minutes, expires_at y permanent', () => {
-    expect(BanCreate.safeParse({ player_id: PLAYER, reason: 'x', minutes: 30 }).success).toBe(true);
-    expect(BanCreate.safeParse({ player_id: PLAYER, reason: 'x', minutes: 121 }).success).toBe(true);
-    expect(BanCreate.safeParse({ player_id: PLAYER, reason: 'x', minutes: 1440 }).success).toBe(true);
-    expect(BanCreate.safeParse({ player_id: PLAYER, reason: 'x', minutes: 1441 }).success).toBe(false);
-    expect(BanCreate.safeParse({ player_id: PLAYER, reason: 'x', minutes: 0 }).success).toBe(false);
-    expect(BanCreate.safeParse({ player_id: PLAYER, reason: 'x', minutes: 1.5 }).success).toBe(false);
-    expect(BanCreate.safeParse({ player_id: PLAYER, reason: 'x', minutes: 30, permanent: true }).success).toBe(false);
+    expect(BanCreate.safeParse({ player_id: PLAYER, reason_code: 'toxicity', minutes: 30 }).success).toBe(true);
+    expect(BanCreate.safeParse({ player_id: PLAYER, reason_code: 'toxicity', minutes: 121 }).success).toBe(true);
+    expect(BanCreate.safeParse({ player_id: PLAYER, reason_code: 'toxicity', minutes: 1440 }).success).toBe(true);
+    expect(BanCreate.safeParse({ player_id: PLAYER, reason_code: 'toxicity', minutes: 1441 }).success).toBe(false);
+    expect(BanCreate.safeParse({ player_id: PLAYER, reason_code: 'toxicity', minutes: 0 }).success).toBe(false);
+    expect(BanCreate.safeParse({ player_id: PLAYER, reason_code: 'toxicity', minutes: 1.5 }).success).toBe(false);
+    expect(BanCreate.safeParse({ player_id: PLAYER, reason_code: 'toxicity', minutes: 30, permanent: true }).success).toBe(false);
     expect(BanPatch.safeParse({ minutes: 45 }).success).toBe(true);
     expect(BanPatch.safeParse({ minutes: 45, expires_at: '2026-12-01T00:00:00Z' }).success).toBe(false);
   });
@@ -84,10 +84,10 @@ describe('baneos del soporte', () => {
   it('banea por minutos: la API manda el vencimiento desde ahora', async () => {
     const calls = postgrest('support', rpcs({ ban_create: BAN }));
     const before = Date.now();
-    const res = await call('POST', '/api/v1/admin/bans', { player_id: PLAYER, reason: 'Tóxico', minutes: 30 });
+    const res = await call('POST', '/api/v1/admin/bans', { player_id: PLAYER, reason_code: 'toxicity', minutes: 30 });
     expect(res.status).toBe(201);
     const b = rpcBody(calls, 'ban_create');
-    expect(b).toMatchObject({ p_player: PLAYER, p_steam: null, p_reason: 'Tóxico' });
+    expect(b).toMatchObject({ p_player: PLAYER, p_steam: null, p_reason_code: 'toxicity', p_description: null });
     const ms = Date.parse(b.p_expires) - before;
     expect(ms).toBeGreaterThanOrEqual(30 * 60_000 - 1000);
     expect(ms).toBeLessThanOrEqual(30 * 60_000 + 5000);
@@ -95,8 +95,8 @@ describe('baneos del soporte', () => {
 
   it('no puede usar un vencimiento exacto ni permanente', async () => {
     const calls = postgrest('support', rpcs({ ban_create: BAN }));
-    const a = await call('POST', '/api/v1/admin/bans', { player_id: PLAYER, reason: 'x', expires_at: '2026-12-01T00:00:00Z' });
-    const b = await call('POST', '/api/v1/admin/bans', { player_id: PLAYER, reason: 'x', permanent: true });
+    const a = await call('POST', '/api/v1/admin/bans', { player_id: PLAYER, reason_code: 'toxicity', expires_at: '2026-12-01T00:00:00Z' });
+    const b = await call('POST', '/api/v1/admin/bans', { player_id: PLAYER, reason_code: 'toxicity', permanent: true });
     const c = await call('PATCH', `/api/v1/admin/bans/${BAN}`, { permanent: true });
     expect([a.status, b.status, c.status]).toEqual([403, 403, 403]);
     expect(rpcCount(calls, 'ban_create') + rpcCount(calls, 'ban_update')).toBe(0);
@@ -105,14 +105,14 @@ describe('baneos del soporte', () => {
   it('cambia con minutos y levanta', async () => {
     const calls = postgrest('support', rpcs({ ban_update: null, ban_lift: null }));
     expect((await call('PATCH', `/api/v1/admin/bans/${BAN}`, { minutes: 10 })).status).toBe(200);
-    expect(rpcBody(calls, 'ban_update')).toMatchObject({ p_id: BAN, p_reason: null, p_permanent: false });
+    expect(rpcBody(calls, 'ban_update')).toMatchObject({ p_id: BAN, p_reason_code: null, p_description: null, p_permanent: false });
     expect((await call('POST', `/api/v1/admin/bans/${BAN}/lift`, { reason: 'Se calmó' })).status).toBe(200);
     expect(rpcBody(calls, 'ban_lift')).toEqual({ p_id: BAN, p_reason: 'Se calmó' });
   });
 
   it('el moderador sigue pudiendo banear con fecha', async () => {
     const calls = postgrest('moderator', rpcs({ ban_create: BAN }));
-    const res = await call('POST', '/api/v1/admin/bans', { player_id: PLAYER, reason: 'x', expires_at: '2026-12-01T00:00:00Z' });
+    const res = await call('POST', '/api/v1/admin/bans', { player_id: PLAYER, reason_code: 'toxicity', expires_at: '2026-12-01T00:00:00Z' });
     expect(res.status).toBe(201);
     expect(rpcBody(calls, 'ban_create').p_expires).toBe('2026-12-01T00:00:00Z');
   });
@@ -130,7 +130,7 @@ describe('baneos del soporte', () => {
   it('un usuario común no ve el cupo ni banea', async () => {
     const calls = postgrest('user');
     expect((await call('GET', `/api/v1/admin/bans/support-quota?player_id=${PLAYER}`)).status).toBe(403);
-    expect((await call('POST', '/api/v1/admin/bans', { player_id: PLAYER, reason: 'x', minutes: 5 })).status).toBe(403);
+    expect((await call('POST', '/api/v1/admin/bans', { player_id: PLAYER, reason_code: 'toxicity', minutes: 5 })).status).toBe(403);
     expect(calls.some((x) => x.url.includes('/rpc/'))).toBe(false);
   });
 });

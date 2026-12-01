@@ -40,7 +40,9 @@ const ban = {
   player: { id: PLAYER, alias: "Tormenta" },
   nick: null,
   steam_id: null,
-  reason: "Multicuenta",
+  reason: "Evasión de ban: Multicuenta",
+  reason_code: "ban_evasion" as const,
+  description: "Multicuenta",
   permanent: true,
   expires_at: null,
   status: "active",
@@ -95,7 +97,15 @@ describe("BanDialog: cuenta sin ficha", () => {
     await userEvent.click(
       await screen.findByRole("radio", { name: /Tormenta/ })
     )
-    await userEvent.type(screen.getByLabelText(/Motivo/), "Multicuenta")
+    // Motivo desde el dropdown (replanteo 170) + descripción libre.
+    await userEvent.click(screen.getByRole("combobox", { name: "Motivo" }))
+    await userEvent.click(
+      await screen.findByRole("option", { name: /Evasión de ban/ })
+    )
+    await userEvent.type(
+      screen.getByLabelText(/Descripción/),
+      "Multicuenta"
+    )
     await userEvent.click(screen.getByText("Permanente"))
     await userEvent.click(screen.getByRole("button", { name: "Banear" }))
     await waitFor(() => expect(createdBan).toHaveBeenCalled())
@@ -106,7 +116,8 @@ describe("BanDialog: cuenta sin ficha", () => {
       force: false,
     })
     expect(createdBan).toHaveBeenCalledWith({
-      reason: "Multicuenta",
+      reason_code: "ban_evasion",
+      description: "Multicuenta",
       permanent: true,
       player_id: PLAYER,
     })
@@ -119,5 +130,65 @@ describe("BanDialog: cuenta sin ficha", () => {
       screen.getByText(/Lo saca de la cola del matchmaking/)
     ).toBeInTheDocument()
     expect(screen.queryByText(/syncbans/)).not.toBeInTheDocument()
+  })
+
+  it("al elegir motivo muestra el recomendado y el link a las reglas", async () => {
+    api()
+    renderWithQuery(<BanDialog canPermanent onClose={vi.fn()} />)
+    await userEvent.click(screen.getByRole("combobox", { name: "Motivo" }))
+    await userEvent.click(
+      await screen.findByRole("option", { name: /Trolear/ })
+    )
+    expect(screen.getByText(/Recomendado: 1–12 h/)).toBeInTheDocument()
+    expect(
+      screen.getByRole("link", { name: "Ver reglas de moderación" })
+    ).toHaveAttribute("href", "/help/soporte/reglas-de-moderacion")
+  })
+
+  it("al soporte, con cheats, le pide pasar el caso a un moderador", async () => {
+    api()
+    server.use(
+      http.get(`${API}/api/v1/admin/bans/limits`, () =>
+        HttpResponse.json({
+          max_minutes: 120,
+          max_bans: 3,
+          window_days: 7,
+          updated_at: null,
+          updated_by: null,
+        })
+      )
+    )
+    renderWithQuery(<BanDialog canPermanent={false} support onClose={vi.fn()} />)
+    await userEvent.click(screen.getByRole("combobox", { name: "Motivo" }))
+    await userEvent.click(
+      await screen.findByRole("option", { name: /Cheats/ })
+    )
+    expect(
+      screen.getByText(/Pásale el caso a un moderador/)
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/Recomendado:/)).not.toBeInTheDocument()
+  })
+
+  it('con "Otros" la descripción es obligatoria', async () => {
+    api()
+    renderWithQuery(<BanDialog canPermanent accounts onClose={vi.fn()} />)
+    await userEvent.type(screen.getByLabelText("Jugador o SteamID"), "Torm")
+    await userEvent.click(
+      await screen.findByRole("radio", { name: /Tormenta/ })
+    )
+    await userEvent.click(screen.getByRole("combobox", { name: "Motivo" }))
+    await userEvent.click(
+      await screen.findByRole("option", { name: /^Otros$/ })
+    )
+    // Sin descripción: el botón queda deshabilitado y aparece el aviso.
+    expect(screen.getByRole("button", { name: "Banear" })).toBeDisabled()
+    expect(
+      screen.getByText(/Con "Otros" la descripción es obligatoria/)
+    ).toBeInTheDocument()
+    await userEvent.type(
+      screen.getByLabelText(/Descripción/),
+      "caso aparte"
+    )
+    expect(screen.getByRole("button", { name: "Banear" })).toBeEnabled()
   })
 })

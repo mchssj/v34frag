@@ -47,7 +47,9 @@ const call = async (method: string, path: string, body?: unknown, token = true) 
   );
 
 const row = (o: Record<string, unknown> = {}) => ({
-  id: BAN, player_id: PLAYER, nick: 'Ficha', steam_id: S, reason: 'Wallhack', created_at: '2026-10-26T00:00:00Z',
+  id: BAN, player_id: PLAYER, nick: 'Ficha', steam_id: S, reason: 'Cheats confirmados: Wallhack',
+  reason_code: 'cheats', description: 'Wallhack',
+  created_at: '2026-10-26T00:00:00Z',
   expires_at: '2026-11-02T00:00:00Z', permanent: false, status: 'active', source: 'web', server_id: null, server_name: null,
   created_by: USER, created_by_alias: 'Mod', created_by_name: null, lifted_at: null, lift_reason: null, lifted_by: null,
   lifted_by_alias: null, lifted_by_name: null, replaced_by: null, ...o,
@@ -58,20 +60,31 @@ const rpcBody = (calls: Call[], fn: string) => JSON.parse(calls.find((x) => x.ur
 describe('esquemas', () => {
   it('banear: ficha o SteamID, y vencimiento o permanente, uno de cada uno', () => {
     const until = '2026-12-01T00:00:00Z';
-    expect(BanCreate.safeParse({ player_id: PLAYER, reason: 'x', expires_at: until }).success).toBe(true);
-    expect(BanCreate.safeParse({ steam_id: S, reason: 'x', permanent: true }).success).toBe(true);
-    expect(BanCreate.safeParse({ player_id: PLAYER, steam_id: S, reason: 'x', permanent: true }).success).toBe(false);
-    expect(BanCreate.safeParse({ reason: 'x', permanent: true }).success).toBe(false);
-    expect(BanCreate.safeParse({ player_id: PLAYER, reason: 'x' }).success).toBe(false);
-    expect(BanCreate.safeParse({ player_id: PLAYER, reason: 'x', expires_at: until, permanent: true }).success).toBe(false);
-    expect(BanCreate.safeParse({ steam_id: '123', reason: 'x', permanent: true }).success).toBe(false);
-    expect(BanCreate.safeParse({ player_id: PLAYER, reason: '  ', permanent: true }).success).toBe(false);
-    expect(BanCreate.safeParse({ player_id: PLAYER, reason: 'x', permanent: false }).success).toBe(false);
+    expect(BanCreate.safeParse({ player_id: PLAYER, reason_code: 'trolling', expires_at: until }).success).toBe(true);
+    expect(BanCreate.safeParse({ steam_id: S, reason_code: 'cheats', permanent: true }).success).toBe(true);
+    expect(BanCreate.safeParse({ player_id: PLAYER, steam_id: S, reason_code: 'cheats', permanent: true }).success).toBe(false);
+    expect(BanCreate.safeParse({ reason_code: 'cheats', permanent: true }).success).toBe(false);
+    expect(BanCreate.safeParse({ player_id: PLAYER, reason_code: 'trolling' }).success).toBe(false);
+    expect(BanCreate.safeParse({ player_id: PLAYER, reason_code: 'trolling', expires_at: until, permanent: true }).success).toBe(false);
+    expect(BanCreate.safeParse({ steam_id: '123', reason_code: 'cheats', permanent: true }).success).toBe(false);
+  });
+
+  it('motivo: sin código y sin descripción falla; con "other" la descripción es obligatoria (replanteo 170)', () => {
+    const until = '2026-12-01T00:00:00Z';
+    expect(BanCreate.safeParse({ player_id: PLAYER, expires_at: until }).success).toBe(false);
+    expect(BanCreate.safeParse({ player_id: PLAYER, description: '   ', expires_at: until }).success).toBe(false);
+    expect(BanCreate.safeParse({ player_id: PLAYER, description: 'solo texto', expires_at: until }).success).toBe(true);
+    expect(BanCreate.safeParse({ player_id: PLAYER, reason_code: 'other', expires_at: until }).success).toBe(false);
+    expect(BanCreate.safeParse({ player_id: PLAYER, reason_code: 'other', description: 'detalle', expires_at: until }).success).toBe(true);
+    expect(BanCreate.safeParse({ player_id: PLAYER, reason_code: 'inventado' as 'trolling', expires_at: until }).success).toBe(false);
   });
 
   it('cambiar: algo que cambiar, y no vencimiento y permanente a la vez', () => {
     expect(BanPatch.safeParse({}).success).toBe(false);
-    expect(BanPatch.safeParse({ reason: 'otro' }).success).toBe(true);
+    expect(BanPatch.safeParse({ reason_code: 'insults_minor' }).success).toBe(true);
+    expect(BanPatch.safeParse({ description: 'detalle nuevo' }).success).toBe(true);
+    expect(BanPatch.safeParse({ description: '' }).success).toBe(true);
+    expect(BanPatch.safeParse({ reason_code: 'other', description: '' }).success).toBe(false);
     expect(BanPatch.safeParse({ expires_at: '2026-12-01T00:00:00Z', permanent: true }).success).toBe(false);
   });
 });
@@ -112,24 +125,35 @@ describe('lista pública', () => {
 describe('admin', () => {
   it('un usuario común no banea', async () => {
     const calls = postgrest('user', () => undefined);
-    const res = await call('POST', '/api/v1/admin/bans', { player_id: PLAYER, reason: 'x', expires_at: '2026-12-01T00:00:00Z' });
+    const res = await call('POST', '/api/v1/admin/bans', { player_id: PLAYER, reason_code: 'trolling', expires_at: '2026-12-01T00:00:00Z' });
     expect(res.status).toBe(403);
     expect(calls.some((x) => x.url.includes('/rpc/'))).toBe(false);
   });
 
-  it('banear: los que no se usan van en null y devuelve el baneo', async () => {
+  it('banear: pasa reason_code y description a la base, y devuelve el baneo', async () => {
     const calls = postgrest('moderator', (url) =>
       url.pathname.endsWith('/rpc/ban_create') ? Response.json(BAN) : banList([row()])(url),
     );
-    const res = await call('POST', '/api/v1/admin/bans', { steam_id: S, reason: ' Smurf ', expires_at: '2026-12-01T00:00:00Z' });
+    const res = await call('POST', '/api/v1/admin/bans',
+      { steam_id: S, reason_code: 'cheats', description: ' Wallhack ', expires_at: '2026-12-01T00:00:00Z' });
     expect(res.status).toBe(201);
-    expect(rpcBody(calls, 'ban_create')).toEqual({ p_player: null, p_steam: S, p_reason: 'Smurf', p_expires: '2026-12-01T00:00:00Z' });
+    expect(rpcBody(calls, 'ban_create')).toEqual({
+      p_player: null, p_steam: S, p_reason_code: 'cheats', p_description: 'Wallhack', p_expires: '2026-12-01T00:00:00Z',
+    });
     expect((await json(res)).steam_id).toBe(S);
+  });
+
+  it('solo motivo, sin descripción: p_description null', async () => {
+    const calls = postgrest('moderator', (url) =>
+      url.pathname.endsWith('/rpc/ban_create') ? Response.json(BAN) : banList([row()])(url),
+    );
+    await call('POST', '/api/v1/admin/bans', { player_id: PLAYER, reason_code: 'trolling', expires_at: '2026-12-01T00:00:00Z' });
+    expect(rpcBody(calls, 'ban_create')).toMatchObject({ p_reason_code: 'trolling', p_description: null });
   });
 
   it('permanente: p_expires en null', async () => {
     const calls = postgrest('admin', (url) => (url.pathname.endsWith('/rpc/ban_create') ? Response.json(BAN) : banList([row()])(url)));
-    await call('POST', '/api/v1/admin/bans', { player_id: PLAYER, reason: 'x', permanent: true });
+    await call('POST', '/api/v1/admin/bans', { player_id: PLAYER, reason_code: 'cheats', permanent: true });
     expect(rpcBody(calls, 'ban_create')).toMatchObject({ p_player: PLAYER, p_steam: null, p_expires: null });
   });
 
@@ -139,14 +163,14 @@ describe('admin', () => {
         ? Response.json({ code: '42501', message: 'Solo un admin puede banear de forma permanente' }, { status: 403 })
         : undefined,
     );
-    const res = await call('POST', '/api/v1/admin/bans', { player_id: PLAYER, reason: 'x', permanent: true });
+    const res = await call('POST', '/api/v1/admin/bans', { player_id: PLAYER, reason_code: 'cheats', permanent: true });
     expect(res.status).toBe(403);
     expect((await json(res)).error.message).toBe('Solo un admin puede banear de forma permanente');
   });
 
   it('cambiar o levantar uno que no existe: 404 sin llamar a la función', async () => {
     const calls = postgrest('moderator', banList([]));
-    expect((await call('PATCH', `/api/v1/admin/bans/${BAN}`, { reason: 'otro' })).status).toBe(404);
+    expect((await call('PATCH', `/api/v1/admin/bans/${BAN}`, { reason_code: 'insults_minor' })).status).toBe(404);
     expect((await call('POST', `/api/v1/admin/bans/${BAN}/lift`, { reason: 'perdón' })).status).toBe(404);
     expect(calls.some((x) => x.url.includes('/rpc/'))).toBe(false);
   });
@@ -154,8 +178,16 @@ describe('admin', () => {
   it('cambiar y levantar', async () => {
     const calls = postgrest('admin', (url) => (url.pathname.includes('/rpc/') ? new Response(null, { status: 204 }) : banList([row()])(url)));
     expect((await call('PATCH', `/api/v1/admin/bans/${BAN}`, { permanent: true })).status).toBe(200);
-    expect(rpcBody(calls, 'ban_update')).toEqual({ p_id: BAN, p_reason: null, p_expires: null, p_permanent: true });
+    expect(rpcBody(calls, 'ban_update')).toEqual({
+      p_id: BAN, p_reason_code: null, p_description: null, p_expires: null, p_permanent: true,
+    });
     expect((await call('POST', `/api/v1/admin/bans/${BAN}/lift`, { reason: 'Apelación' })).status).toBe(200);
     expect(rpcBody(calls, 'ban_lift')).toEqual({ p_id: BAN, p_reason: 'Apelación' });
+  });
+
+  it('cambiar solo la descripción: cadena vacía la borra', async () => {
+    const calls = postgrest('admin', (url) => (url.pathname.includes('/rpc/') ? new Response(null, { status: 204 }) : banList([row()])(url)));
+    await call('PATCH', `/api/v1/admin/bans/${BAN}`, { description: '' });
+    expect(rpcBody(calls, 'ban_update')).toMatchObject({ p_description: '', p_reason_code: null });
   });
 });

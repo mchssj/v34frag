@@ -11,6 +11,7 @@ import {
 } from "@/auth/permissions"
 import { useMe } from "@/auth/queries"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Select,
@@ -33,6 +34,7 @@ import {
 } from "@/features/matchmaking/queries"
 import { MmSourceContext } from "@/features/matchmaking/source"
 import { SearchBox } from "@/components/brand/SearchBox"
+import { BAN_REASONS } from "../lib/ban-reasons"
 import { fmtDate, fmtDateTime } from "../../lib/format"
 import {
   AdminHeader,
@@ -108,7 +110,22 @@ const BAN_COLUMNS: DataColumn<Ban>[] = [
     id: "reason",
     header: "Motivo",
     cellClassName: "max-w-[280px] py-3 whitespace-normal",
-    cell: ({ row }) => row.original.reason,
+    cell: ({ row: { original: b } }) => {
+      if (!b.reason_code) return b.reason
+      const label = BAN_REASONS[b.reason_code].label
+      return (
+        <span className="flex flex-col gap-1">
+          <Badge variant="soft" className="w-fit">
+            {label}
+          </Badge>
+          {b.description && (
+            <span className="text-xs text-muted-foreground">
+              {b.description}
+            </span>
+          )}
+        </span>
+      )
+    },
   },
   {
     id: "expires",

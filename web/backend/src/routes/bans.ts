@@ -153,10 +153,11 @@ export const bans = createRouter()
   .openapi(create, async (c) => {
     const b = c.req.valid('json');
     await supportUsesMinutes(c, b);
-    // La función no tiene valores por defecto: lo que no se usa va en null.
+    // La base compone `reason` desde `reason_code` + `description` (replanteo 170); la API solo valida y pasa.
     const id = mustHave(
       await c.var.sb.rpc('ban_create', {
-        p_player: (b.player_id ?? null) as string, p_steam: (b.steam_id ?? null) as string, p_reason: b.reason,
+        p_player: (b.player_id ?? null) as string, p_steam: (b.steam_id ?? null) as string,
+        p_reason_code: (b.reason_code ?? null) as string, p_description: (b.description ?? null) as string,
         p_expires: (b.minutes !== undefined ? inMinutes(b.minutes) : (b.expires_at ?? null)) as string,
       }),
     );
@@ -167,9 +168,11 @@ export const bans = createRouter()
     const b = c.req.valid('json');
     await supportUsesMinutes(c, b);
     await readBan(c, id);
+    // `description: ""` borra la descripción (la base lo toma literal); `undefined` la deja como está.
     must(
       await c.var.sb.rpc('ban_update', {
-        p_id: id, p_reason: (b.reason ?? null) as string,
+        p_id: id, p_reason_code: (b.reason_code ?? null) as string,
+        p_description: (b.description ?? null) as string,
         p_expires: (b.minutes !== undefined ? inMinutes(b.minutes) : (b.expires_at ?? null)) as string, p_permanent: b.permanent === true,
       }),
     );

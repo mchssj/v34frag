@@ -1,0 +1,10 @@
+CMLeague 2.9.89 --  Changelog
+
+Reglas de convivencia
+- Ya están publicadas en Ayuda las reglas con las que el staff sanciona: qué se sanciona (trolear, insultos, toxicidad, abandonar, no comunicarse en competitivo, cheats y más) y cuánto se suele aplicar en cada caso.
+- Los tiempos van en rangos y suben si la falta se repite. También vas a ver qué cosas suben o bajan una sanción.
+- El micrófono no es obligatorio: si te comunicas por el chat y ayudas a tu equipo, no hay sanción. Si no tienes micrófono, puedes usar WO Mic con tu celular.
+
+Baneos
+- Cada baneo nuevo muestra el motivo de una lista fija (por ejemplo, "Trolear / sabotaje") y, si hace falta, el detalle de lo que pasó. Así queda más claro por qué te sancionaron.
+- Los baneos que ya estaban no cambian.

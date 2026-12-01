@@ -1,6 +1,17 @@
 # Pendientes
 
-Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-11-29** (aceptar la partida a mano).
+Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-12-01** (reglas de moderación y motivos en el baneo).
+
+## Reglas de moderación y motivos en el baneo (2026-12-01): en `main`, sin desplegar
+
+- **Qué es:** las reglas de moderación en Ayuda (`jugador/reglas-de-convivencia`, `soporte/reglas-de-moderacion` y `moderador/reglas-de-moderacion`) y el baneo con un motivo de una lista de 11 más una descripción opcional, con el recomendado de cada motivo (al soporte, "Pásale el caso a un moderador" en los graves). Los baneos viejos y los del `!ban` del juego quedan sin código. Pedido por Daniel. Detalle: [`2026-12-01-reglas-de-moderacion`](bitacora/2026-12-01-reglas-de-moderacion/GUIA_IMPLEMENTACION.md).
+- **Hecho:** replanteo `170` con su prueba (11 de 11) y su inversa, probados con `rollback` sobre la copia local y **contra producción** (2026-12-01, con 2 mixes en vivo: sin efectos); API (762 pruebas), web (`BanDialog` y la columna Motivo; 931 pruebas más 2 nuevas), manual (compila), changelog 2.9.89.
+- **Falta:**
+  1. ~~Probar el `170` contra producción con `rollback`~~ Hecho.
+  2. Regenerar `web/backend/src/db/types.ts` y `web/frontend/src/api/schema.d.ts`, que se escribieron a mano. Necesita una base local con todos los replanteos.
+  3. ~~Commit en `main`~~ Hecho el 2026-12-01. Falta la web también en `feat/frontend-fase-1` (no es matchmaking: no va a `feat/mm-claim-en-sala`).
+  4. Desplegar base, API y web **juntas**: el `170` cambia la firma de `ban_create` y `ban_update`, y con la API vieja nadie puede banear desde la web.
+  5. Probarlo en el navegador (soporte y moderador) y publicar el changelog 2.9.89.
 
 ## Aceptar la partida a mano (2026-11-29): probado, sin commit
 

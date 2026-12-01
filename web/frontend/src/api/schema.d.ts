@@ -37366,7 +37366,15 @@ export interface components {
             nick: string | null;
             /** @description SteamID baneado. Sin ficha es público (como los perfiles sin reclamar); con ficha, solo para moderadores y admins. `null`: ficha sin SteamID (replanteo 147) */
             steam_id: string | null;
+            /** @description Texto público: `<label>: <descripción>`, o la descripción sola si viene sin código. Los baneos puestos antes del replanteo 170 lo tienen tal cual */
             reason: string;
+            /**
+             * @description Código del dropdown. `null`: los baneos viejos y los que llegaron por `!ban` del juego
+             * @enum {string|null}
+             */
+            reason_code: "trolling" | "insults_minor" | "insults_major" | "toxicity" | "abandon" | "no_mic" | "cheats" | "ban_evasion" | "boosting" | "doxxing_threats" | "other" | null;
+            /** @description La descripción como la escribió el moderador */
+            description: string | null;
             created_at: string;
             /** @description `null`: permanente */
             expires_at: string | null;
@@ -37414,8 +37422,13 @@ export interface components {
             player_id?: string;
             /** @description SteamID64 sin ficha. Si tiene ficha, se banea la ficha */
             steam_id?: string;
-            /** @description Se muestra en la lista pública y al echarlo del servidor */
-            reason: string;
+            /**
+             * @description Motivo del dropdown (replanteo 170)
+             * @enum {string}
+             */
+            reason_code?: "trolling" | "insults_minor" | "insults_major" | "toxicity" | "abandon" | "no_mic" | "cheats" | "ban_evasion" | "boosting" | "doxxing_threats" | "other";
+            /** @description Detalle libre del caso concreto. Opcional, salvo con `reason_code = "other"` */
+            description?: string;
             /**
              * Format: date-time
              * @description Vencimiento, futuro
@@ -37430,7 +37443,13 @@ export interface components {
             minutes?: number;
         };
         BanPatch: {
-            reason?: string;
+            /**
+             * @description Motivo del dropdown (replanteo 170)
+             * @enum {string}
+             */
+            reason_code?: "trolling" | "insults_minor" | "insults_major" | "toxicity" | "abandon" | "no_mic" | "cheats" | "ban_evasion" | "boosting" | "doxxing_threats" | "other";
+            /** @description Detalle. `""` borra la descripción; omitido la deja como está */
+            description?: string;
             /**
              * Format: date-time
              * @description Nuevo vencimiento, futuro

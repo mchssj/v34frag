@@ -1,14 +1,16 @@
+import type { BanReasonCode } from '../lib/ban-reasons';
 import { must } from '../lib/db';
 import type { Db } from '../lib/supabase';
 
 // Baneos (plan docs/bitacora/2026-10-25-baneos-web): filas de ban_list a la respuesta de la API.
 
 export const BAN_FIELDS =
-  'id, player_id, nick, steam_id, reason, created_at, expires_at, permanent, status, source, server_id, server_name, ' +
+  'id, player_id, nick, steam_id, reason, reason_code, description, created_at, expires_at, permanent, status, source, server_id, server_name, ' +
   'created_by, created_by_alias, created_by_name, lifted_at, lift_reason, lifted_by, lifted_by_alias, lifted_by_name, replaced_by';
 
 export type BanRow = {
   id: string | null; player_id: string | null; nick: string | null; steam_id: string | null; reason: string | null;
+  reason_code: BanReasonCode | null; description: string | null;
   created_at: string | null; expires_at: string | null; permanent: boolean | null; status: string | null; source: string | null;
   server_id: string | null; server_name: string | null; created_by: string | null; created_by_alias: string | null;
   created_by_name: string | null; lifted_at: string | null; lift_reason: string | null; lifted_by: string | null;
@@ -22,6 +24,8 @@ export const toBan = (r: BanRow, seesSteam: boolean) => ({
   nick: r.nick,
   steam_id: !r.player_id || seesSteam ? r.steam_id : null,
   reason: r.reason ?? '',
+  reason_code: r.reason_code,
+  description: r.description,
   created_at: r.created_at!,
   expires_at: r.expires_at,
   permanent: !!r.permanent,
