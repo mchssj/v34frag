@@ -8355,7 +8355,7 @@ isOneToOne: false
 { Args: { "p_session": string }; Returns: Json
                            },
 "ac_admin_sessions":
-{ Args: { "p_limit"?: number,"p_offset"?: number,"p_status"?: string }; Returns: Json
+{ Args: { "p_limit"?: number,"p_offset"?: number,"p_q"?: string,"p_status"?: string }; Returns: Json
                            },
 "ac_admin_signatures":
 { Args: Record<PropertyKey, never>; Returns: Json

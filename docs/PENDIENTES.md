@@ -2,6 +2,12 @@
 
 Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-12-01** (reglas de moderación y motivos en el baneo).
 
+## Buscar y paginar las sesiones del anticheat (2026-12-02): desplegado el 2026-12-02
+
+- **Qué es:** buscador por nick o SteamID y páginas de 50 en Administración › Anticheat › **Sesiones** (antes solo se veían las 50 más recientes). Pedido por Daniel. Detalle: [`2026-12-02-buscar-sesiones-anticheat`](bitacora/2026-12-02-buscar-sesiones-anticheat/GUIA_IMPLEMENTACION.md).
+- **Desplegado** el 2026-12-02 a las 13:20 UTC: base `171`, API y web `00de126748da-local12021320`.
+- **Falta:** probarlo en el navegador y correr la prueba de integración. Se desplegó sin commit y después se commiteó en `main` y `feat/frontend-fase-1`.
+
 ## Reglas de moderación y motivos en el baneo (2026-12-01): en `main`, sin desplegar
 
 - **Qué es:** las reglas de moderación en Ayuda (`jugador/reglas-de-convivencia`, `soporte/reglas-de-moderacion` y `moderador/reglas-de-moderacion`) y el baneo con un motivo de una lista de 11 más una descripción opcional, con el recomendado de cada motivo (al soporte, "Pásale el caso a un moderador" en los graves). Los baneos viejos y los del `!ban` del juego quedan sin código. Pedido por Daniel. Detalle: [`2026-12-01-reglas-de-moderacion`](bitacora/2026-12-01-reglas-de-moderacion/GUIA_IMPLEMENTACION.md).

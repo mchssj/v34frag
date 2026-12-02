@@ -1015,7 +1015,7 @@ function LabeledSelect({
   )
 }
 
-function Pager({
+export function Pager({
   page,
   pages,
   onPage,

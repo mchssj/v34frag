@@ -111,13 +111,21 @@ export const approveAgent = (userCode: string) =>
     body: JSON.stringify({ user_code: userCode }),
   })
 
-export const sessionsOptions = (status: AcSession["status"] | undefined) =>
+export const sessionsOptions = (q: {
+  status?: AcSession["status"]
+  q?: string
+  page: number
+}) =>
   queryOptions({
-    queryKey: ["admin", "anticheat", "sessions", status ?? "all"],
-    queryFn: () =>
-      call<{ items: AcSession[] }>(
-        `/api/v1/admin/anticheat/sessions${status ? `?status=${status}` : ""}`
-      ),
+    queryKey: ["admin", "anticheat", "sessions", q],
+    queryFn: () => {
+      const p = new URLSearchParams({ page: String(q.page), per: "50" })
+      if (q.status) p.set("status", q.status)
+      if (q.q) p.set("q", q.q)
+      return call<{ items: AcSession[]; total: number; per: number }>(
+        `/api/v1/admin/anticheat/sessions?${p.toString()}`
+      )
+    },
     refetchInterval: 15_000,
   })
 

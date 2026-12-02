@@ -4,6 +4,7 @@ import { optionalUser, requireAdmin, requireUser } from '../lib/auth';
 import { must, mustHave, notFound } from '../lib/db';
 import { AppError } from '../lib/errors';
 import { clientIp, rateLimit, RATE_RULES } from '../lib/ratelimit';
+import { envelope } from '../lib/list';
 import { createRouter } from '../lib/router';
 import { anonClient } from '../lib/supabase';
 import type { AppEnv } from '../lib/types';
@@ -242,9 +243,9 @@ anticheat.openapi(publicStatus, async (c) => {
 
 anticheat.openapi(sessions, async (c) => {
   const q = c.req.valid('query');
-  const params = { p_limit: q.limit, p_offset: q.offset, ...(q.status ? { p_status: q.status } : {}) };
-  const items = mustHave(await c.var.sb.rpc('ac_admin_sessions', params));
-  return c.json({ items: items as never[] }, 200);
+  const params = { p_limit: q.per, p_offset: (q.page - 1) * q.per, ...(q.status ? { p_status: q.status } : {}), ...(q.q ? { p_q: q.q } : {}) };
+  const r = mustHave(await c.var.sb.rpc('ac_admin_sessions', params)) as { items: never[]; total: number };
+  return c.json(envelope(r.items, r.total, q), 200);
 });
 
 anticheat.openapi(open, async (c) => {

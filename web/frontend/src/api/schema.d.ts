@@ -31510,9 +31510,17 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    /** @description Página, desde 1 */
+                    page?: number | null;
+                    /** @description Elementos por página (máximo 100) */
+                    per?: number | null;
+                    /** @description Campo de orden: `started_at` */
+                    sort?: "started_at";
+                    /** @description `asc` o `desc` */
+                    order?: "asc" | "desc";
                     status?: "open" | "closed" | "lost";
-                    limit?: number;
-                    offset?: number | null;
+                    /** @description Parte del nick o el SteamID exacto */
+                    q?: string;
                 };
                 header?: never;
                 path?: never;
@@ -40994,6 +41002,13 @@ export interface components {
         };
         AcAdminSessionList: {
             items: components["schemas"]["AcAdminSession"][];
+            /** @description Total con los filtros aplicados */
+            total: number;
+            page: number;
+            per: number;
+            sort: string;
+            /** @enum {string} */
+            order: "asc" | "desc";
         };
         AcAdminSession: {
             /** Format: uuid */

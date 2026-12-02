@@ -1,4 +1,5 @@
 import { z } from '@hono/zod-openapi';
+import { Envelope, listQuery } from '../lib/list';
 
 const Code = z.string().trim().min(1).max(128);
 
@@ -99,10 +100,9 @@ export const PublicStatus = z
   .object({ agent_linked: z.boolean(), sessions_30d: z.number().int(), last_session_at: z.string().nullable() })
   .openapi('AcPublicStatus');
 
-export const SessionQuery = z.object({
+export const SessionQuery = listQuery(['started_at'] as const, { sort: 'started_at', order: 'desc' }).extend({
   status: z.enum(['open', 'closed', 'lost']).optional(),
-  limit: z.coerce.number().int().min(1).max(100).default(50),
-  offset: z.coerce.number().int().min(0).default(0),
+  q: z.string().trim().max(64).optional().openapi({ description: 'Parte del nick o el SteamID exacto' }),
 });
 
 export const AdminSession = z
@@ -121,7 +121,7 @@ export const AdminSession = z
     end_reason: z.string().nullable(),
   })
   .openapi('AcAdminSession');
-export const AdminSessionList = z.object({ items: z.array(AdminSession) }).openapi('AcAdminSessionList');
+export const AdminSessionList = Envelope(AdminSession).openapi('AcAdminSessionList');
 
 export const OpenBody = z.object({ minutes: z.number().int().min(0).max(720) }).openapi('AcOpenBody');
 export const OpenResult = z.object({ open_until: z.string().nullable() }).openapi('AcOpenResult');

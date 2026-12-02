@@ -42,7 +42,7 @@ En la ficha de cada jugador (Administración › [Jugadores](/admin/players)), l
 
 ## Revisar una sesión
 
-1. En **Sesiones**, busca al jugador. La columna **Marcas** dice cuántas tiene sin revisar, y el punto rojo indica que hay alguna grave.
+1. En **Sesiones**, escribe en el buscador parte del nick del jugador o su SteamID completo. Se combina con el filtro de estado: para ver todas sus sesiones, elige **Todas**. Se muestran 50 por página, de la más nueva a la más vieja, con **Anterior** y **Siguiente** abajo. La columna **Marcas** dice cuántas tiene sin revisar, y el punto rojo indica que hay alguna grave.
 2. Toca la sesión. La evidencia se ordena así:
    - **Marcas** sin revisar, con su gravedad (de 1, leve, a 3, grave), el archivo y su hash.
    - **Máquina**: las cuentas que usaron esa PC, sus baneos y los intentos de entrar estando baneada.

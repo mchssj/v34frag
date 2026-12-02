@@ -1,6 +1,11 @@
 import type { ReactNode } from "react"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useState } from "react"
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query"
+import { useEffect, useState } from "react"
 
 import { errorMessage } from "@/api/errors"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -38,7 +43,7 @@ import {
   SignaturesTab,
   severityTone,
 } from "@/features/admin/anticheat/AdminAnticheatTools"
-import { RequiredTab } from "@/features/admin/anticheat/RequiredTab"
+import { Pager, RequiredTab } from "@/features/admin/anticheat/RequiredTab"
 import {
   AdminHeader,
   AdminTabs,
@@ -202,21 +207,57 @@ export function AdminAnticheatPage() {
 function Sessions() {
   const [status, setStatus] = useState<AcSession["status"] | undefined>("open")
   const [picked, setPicked] = useState<AcSession | null>(null)
-  const sessions = useQuery(sessionsOptions(status))
+  const [q, setQ] = useState("")
+  const [debounced, setDebounced] = useState("")
+  const [page, setPage] = useState(1)
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setDebounced(q.trim())
+      setPage(1)
+    }, 300)
+    return () => clearTimeout(t)
+  }, [q])
+  const sessions = useQuery({
+    ...sessionsOptions({ status, q: debounced || undefined, page }),
+    placeholderData: keepPreviousData,
+  })
+  const pages = sessions.data
+    ? Math.max(1, Math.ceil(sessions.data.total / sessions.data.per))
+    : 1
 
   return (
     <>
-      <FilterChips
-        label="Estado"
-        value={status}
-        onChange={setStatus}
-        options={[
-          { value: "open", label: "Abiertas" },
-          { value: "lost", label: "Perdidas" },
-          { value: "closed", label: "Cerradas" },
-          { value: undefined, label: "Todas" },
-        ]}
-      />
+      <div className="flex flex-wrap items-end gap-3">
+        <FilterChips
+          label="Estado"
+          value={status}
+          onChange={(v) => {
+            setStatus(v)
+            setPage(1)
+          }}
+          options={[
+            { value: "open", label: "Abiertas" },
+            { value: "lost", label: "Perdidas" },
+            { value: "closed", label: "Cerradas" },
+            { value: undefined, label: "Todas" },
+          ]}
+        />
+        <Input
+          type="search"
+          aria-label="Buscar sesiones por nick o SteamID"
+          placeholder="Nick o SteamID"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          className="h-9 w-52"
+        />
+        {sessions.data && (
+          <span className="text-xs text-muted-foreground">
+            {sessions.data.total === 1
+              ? "1 sesión"
+              : `${sessions.data.total} sesiones`}
+          </span>
+        )}
+      </div>
       <SplitLayout
         main={
           sessions.isError ? (
@@ -271,6 +312,11 @@ function Sessions() {
                   ))}
                 </TableBody>
               </Table>
+              {pages > 1 && (
+                <div className="flex justify-end border-t p-2">
+                  <Pager page={page} pages={pages} onPage={setPage} />
+                </div>
+              )}
             </TableBox>
           )
         }

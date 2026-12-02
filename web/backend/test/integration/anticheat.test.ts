@@ -458,10 +458,18 @@ describe('permisos', () => {
     expect((await get('/api/v1/admin/anticheat/sessions')).status).toBe(401);
     expect((await get('/api/v1/admin/anticheat/sessions', owner.token)).status).toBe(403);
     const antes = (await admin().from('ac_admin_actions').select('id', { count: 'exact', head: true }).eq('action', 'sessions_read')).count ?? 0;
-    const r = await get('/api/v1/admin/anticheat/sessions', adminToken);
+    const r = await get(`/api/v1/admin/anticheat/sessions?q=ac${seed}&per=1`, adminToken);
     expect(r.status).toBe(200);
-    const b = await r.json() as { items: { player_id: string }[] };
-    expect(b.items.some((s) => s.player_id === player)).toBe(true);
+    const b = await r.json() as { items: { player_id: string }[]; total: number; per: number };
+    expect(b.per).toBe(1);
+    expect(b.items).toHaveLength(1);
+    expect(b.items[0]!.player_id).toBe(player);
+    expect(b.total).toBeGreaterThanOrEqual(1);
+    // Por SteamID exacto, y una búsqueda sin resultados.
+    const bySteam = await (await get(`/api/v1/admin/anticheat/sessions?q=${steam}`, adminToken)).json() as { items: { player_id: string }[] };
+    expect(bySteam.items.every((s) => s.player_id === player) && bySteam.items.length > 0).toBe(true);
+    const none = await (await get(`/api/v1/admin/anticheat/sessions?q=nadie-${seed}`, adminToken)).json() as { items: unknown[]; total: number };
+    expect(none).toMatchObject({ items: [], total: 0 });
     const despues = (await admin().from('ac_admin_actions').select('id', { count: 'exact', head: true }).eq('action', 'sessions_read')).count ?? 0;
     expect(despues).toBeGreaterThan(antes);
   });
