@@ -6,7 +6,7 @@ Todo lo que se planteó o se empezó y todavía no está terminado o desplegado.
 
 - **Qué es:** buscador por nick o SteamID y páginas de 50 en Administración › Anticheat › **Sesiones** (antes solo se veían las 50 más recientes). Pedido por Daniel. Detalle: [`2026-12-02-buscar-sesiones-anticheat`](bitacora/2026-12-02-buscar-sesiones-anticheat/GUIA_IMPLEMENTACION.md).
 - **Desplegado** el 2026-12-02 a las 13:20 UTC: base `171`, API y web `00de126748da-local12021320`.
-- **Falta:** probarlo en el navegador y correr la prueba de integración. Se desplegó sin commit y después se commiteó en `main` y `feat/frontend-fase-1`.
+- **Falta:** probarlo en el navegador y correr la prueba de integración. Se desplegó sin commit y después se commiteó en `main` (`66093639`); no va en `feat/frontend-fase-1` ni en `feat/mm-claim-en-sala`, que no tienen el anticheat (ni el `157`, que define la función que cambia la `171`).
 
 ## Reglas de moderación y motivos en el baneo (2026-12-01): en `main`, sin desplegar
 

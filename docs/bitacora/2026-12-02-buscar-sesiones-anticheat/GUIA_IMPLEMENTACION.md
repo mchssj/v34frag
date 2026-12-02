@@ -2,7 +2,7 @@
 
 ## Estado
 
-**Desplegado el 2026-12-02 (13:20 UTC):** base `171`, API y web `00de126748da-local12021320` (desde el árbol de trabajo, **sin commit**). La `171` y su inversa, probadas con `rollback` contra producción. Después se commiteó en `main` y `feat/frontend-fase-1`. Falta probarlo en el navegador y correr la prueba de integración.
+**Desplegado el 2026-12-02 (13:20 UTC):** base `171`, API y web `00de126748da-local12021320` (desde el árbol de trabajo, **sin commit**). La `171` y su inversa, probadas con `rollback` contra producción. Después se commiteó en `main` (`66093639`). Falta probarlo en el navegador y correr la prueba de integración.
 
 ## Archivos
 
@@ -34,7 +34,7 @@
 
 Entre la base y la API (unos 3 s) la pestaña **Sesiones** no cargaba. La web vieja funciona con la API nueva (sigue recibiendo `items`), así que la web no tuvo corte.
 
-La versión lleva `-local` porque se desplegó sin commit. El commit se hizo después, en `main` y en `feat/frontend-fase-1`; no va en `feat/mm-claim-en-sala`, porque no es del matchmaking.
+La versión lleva `-local` porque se desplegó sin commit. El commit se hizo después, en `main` (`66093639`). No va en `feat/frontend-fase-1` ni en `feat/mm-claim-en-sala`, que no tienen el anticheat (ni el `157`, que define la función que cambia la `171`).
 
 ## Pruebas
 
