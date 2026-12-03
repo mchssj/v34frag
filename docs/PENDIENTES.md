@@ -1,6 +1,17 @@
 # Pendientes
 
-Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-12-01** (reglas de moderación y motivos en el baneo).
+Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-12-03** (agente 0.7.2: sin marcas de csrss ni lsass).
+
+## Agente 0.7.2: sin marcas de csrss ni lsass (2026-12-03): sin desplegar
+
+- **Qué es:** en **Acceso a la memoria del juego**, el `?` con `0x001fffff` era `csrss.exe` (Windows no deja leer su ruta) y salía como marca grave a 39 jugadores (600 marcas). Desde la 0.7.2, sin ruta, se descartan el `csrss.exe` de la sesión y `lsass.exe` por el PID que da Windows. Detalle: [`2026-12-03-handles-csrss-lsass`](bitacora/2026-12-03-handles-csrss-lsass/).
+- **Hecho:** código, build (64 y 32) y prueba de los PID en la PC de Daniel.
+- **Falta:**
+  1. ~~Commit en `main`~~ Hecho el 2026-12-03. No va a las ramas del matchmaking, que no tienen el anticheat.
+  2. Subir los `.exe` al R2 (`anticheat/` y `anticheat/0.7.2/`), purgar la caché y cargar hashes y `agent_latest` en el panel.
+  3. Comprobar en una sesión real con la 0.7.2 que no sale el `?`.
+  4. Revisar (o marcar como revisadas) las marcas `handle_to_game` con `?:0x001fffff` que ya existen.
+  5. Publicar el changelog 2.9.90.
 
 ## Buscar y paginar las sesiones del anticheat (2026-12-02): desplegado el 2026-12-02
 

@@ -64,6 +64,23 @@ bool IsWindowsService(const std::wstring& name) {
     return kNames.count(name) > 0;
 }
 
+// csrss.exe de esta sesión y lsass.exe, por el PID que da Windows (un nombre se falsifica, el PID no). 0 si no se pudo saber.
+void SystemPids(DWORD& csrss, DWORD& lsass) {
+    using CsrGetPid = DWORD(NTAPI*)();
+    static CsrGetPid fn = (CsrGetPid)GetProcAddress(GetModuleHandleW(OBF(L"ntdll.dll").c_str()), "CsrGetProcessId");
+    csrss = fn ? fn() : 0;
+    lsass = 0;
+    if (SC_HANDLE scm = OpenSCManagerW(nullptr, nullptr, SC_MANAGER_CONNECT)) {
+        if (SC_HANDLE svc = OpenServiceW(scm, OBF(L"SamSs").c_str(), SERVICE_QUERY_STATUS)) {  // El servicio corre dentro de lsass.exe
+            SERVICE_STATUS_PROCESS st{};
+            DWORD need = 0;
+            if (QueryServiceStatusEx(svc, SC_STATUS_PROCESS_INFO, (BYTE*)&st, sizeof(st), &need)) lsass = st.dwProcessId;
+            CloseServiceHandle(svc);
+        }
+        CloseServiceHandle(scm);
+    }
+}
+
 // ---------- handles ----------
 struct HandleEntry {
     PVOID Object;
@@ -174,11 +191,15 @@ std::vector<DetectItem> DetectHandles(DWORD gamePid) {
     CloseHandle(mine);
 
     const std::wstring win = SystemDir();
+    DWORD csrss = 0, lsass = 0;
+    if (!owners.empty()) SystemPids(csrss, lsass);
     for (auto& [pid, access] : owners) {
         DetectItem d;
         d.pid = pid;
         d.path = ProcessPath(pid);
         d.name = d.path.empty() ? L"?" : BaseName(d.path);
+        // Windows no deja leer la ruta de csrss ni de lsass, que tienen handles a todo: se reconocen por su PID.
+        if (d.path.empty() && (pid == csrss || pid == lsass)) continue;
         if (d.path.empty()) d.note = L"access_denied";
         // Los servicios de Windows que tienen handles a todo (csrss, lsass…), solo desde System32: no son indicio.
         else if (Lower(d.path).rfind(win + L"\\system32\\", 0) == 0 && IsWindowsService(Lower(BaseName(d.path)))) continue;

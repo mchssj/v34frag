@@ -1,0 +1,5 @@
+CMLeague 2.9.90 --  Changelog
+
+CMLeague Anticheat
+- Arreglamos un aviso de más: el anticheat ya no confunde un proceso normal de Windows con un programa que lee la memoria del juego.
+- Se actualiza solo, como siempre, cuando no estás jugando.
