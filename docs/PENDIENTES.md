@@ -2,6 +2,17 @@
 
 Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-12-03** (agente 0.7.2: sin marcas de csrss ni lsass).
 
+## El capitán del veto elige el lado tras el cuchillo (2026-12-03): sin desplegar
+
+- **Qué es:** en el matchmaking, el capitán del servidor (elige el lado tras el cuchillo y pide `!rr`) era uno al azar, no el que vetó en la web. `csstv_mm_poll` manda `cap1`/`cap2` (replanteo `172`) y el reporter **2.13.3** los usa, también si el capitán se reconecta. Reportado por Daniel. Detalle: [`2026-12-03-capitan-del-veto-elige-lado`](bitacora/2026-12-03-capitan-del-veto-elige-lado/GUIA_IMPLEMENTACION.md).
+- **Hecho:** replanteo `172` y su inversa, reporter 2.13.3 compilado (`55a8b20d…`, sin avisos, sobre la 2.13.2 sin commit), manual y changelog 2.9.91.
+- **Falta:**
+  1. Probar el `172` con `rollback` (Docker estaba apagado) y aplicarlo en producción con respaldo.
+  2. Subir la 2.13.3 a **#1, #2 y #3** en la misma tanda, sin recargar el plugin (entra en el próximo cambio de mapa), y confirmarla en el log de cada uno.
+  3. Probarlo en una sala real: elige el lado el capitán del veto.
+  4. Commit en `main`, `feat/frontend-fase-1` y `feat/mm-claim-en-sala` (base y plugin del matchmaking), cuando Daniel lo pida.
+  5. Publicar el changelog 2.9.91.
+
 ## Agente 0.7.2: sin marcas de csrss ni lsass (2026-12-03): sin desplegar
 
 - **Qué es:** en **Acceso a la memoria del juego**, el `?` con `0x001fffff` era `csrss.exe` (Windows no deja leer su ruta) y salía como marca grave a 39 jugadores (600 marcas). Desde la 0.7.2, sin ruta, se descartan el `csrss.exe` de la sesión y `lsass.exe` por el PID que da Windows. Detalle: [`2026-12-03-handles-csrss-lsass`](bitacora/2026-12-03-handles-csrss-lsass/).
@@ -19,38 +30,56 @@ Todo lo que se planteó o se empezó y todavía no está terminado o desplegado.
 - **Desplegado** el 2026-12-02 a las 13:20 UTC: base `171`, API y web `00de126748da-local12021320`.
 - **Falta:** probarlo en el navegador y correr la prueba de integración. Se desplegó sin commit y después se commiteó en `main` (`66093639`); no va en `feat/frontend-fase-1` ni en `feat/mm-claim-en-sala`, que no tienen el anticheat (ni el `157`, que define la función que cambia la `171`).
 
-## Reglas de moderación y motivos en el baneo (2026-12-01): en `main`, sin desplegar
+## Reglas de moderación y motivos en el baneo (2026-12-01): desplegado el 2026-12-01
 
 - **Qué es:** las reglas de moderación en Ayuda (`jugador/reglas-de-convivencia`, `soporte/reglas-de-moderacion` y `moderador/reglas-de-moderacion`) y el baneo con un motivo de una lista de 11 más una descripción opcional, con el recomendado de cada motivo (al soporte, "Pásale el caso a un moderador" en los graves). Los baneos viejos y los del `!ban` del juego quedan sin código. Pedido por Daniel. Detalle: [`2026-12-01-reglas-de-moderacion`](bitacora/2026-12-01-reglas-de-moderacion/GUIA_IMPLEMENTACION.md).
 - **Hecho:** replanteo `170` con su prueba (11 de 11) y su inversa, probados con `rollback` sobre la copia local y **contra producción** (2026-12-01, con 2 mixes en vivo: sin efectos); API (762 pruebas), web (`BanDialog` y la columna Motivo; 931 pruebas más 2 nuevas), manual (compila), changelog 2.9.89.
 - **Falta:**
   1. ~~Probar el `170` contra producción con `rollback`~~ Hecho.
   2. Regenerar `web/backend/src/db/types.ts` y `web/frontend/src/api/schema.d.ts`, que se escribieron a mano. Necesita una base local con todos los replanteos.
-  3. ~~Commit en `main`~~ Hecho el 2026-12-01. Falta la web también en `feat/frontend-fase-1` (no es matchmaking: no va a `feat/mm-claim-en-sala`).
-  4. Desplegar base, API y web **juntas**: el `170` cambia la firma de `ban_create` y `ban_update`, y con la API vieja nadie puede banear desde la web.
-  5. Probarlo en el navegador (soporte y moderador) y publicar el changelog 2.9.89.
+  3. ~~Commit en `main`~~ Hecho el 2026-12-01 (`00de1267`). **No va a `feat/frontend-fase-1`:** esa rama no tiene el rol soporte (`117`), sus límites (`121`) ni el `147`, del que depende el `170`; sus baneos son los del `31`. Portarlo arrastraría todo eso, que no es matchmaking. Tampoco va a `feat/mm-claim-en-sala`.
+  4. ~~Desplegar base, API y web juntas~~ **Hecho el 2026-12-01 (20:02-20:08 UTC):** respaldo `20261201T200208Z`, base `170`, API y web `00de126748da`.
+  5. Probarlo en el navegador: banear con una cuenta de soporte (el recomendado, y "Pásale el caso a un moderador" con cheats) y con una de moderador, cambiar un baneo viejo, y ver las tres páginas en Ayuda con cada rol.
+  6. Publicar el changelog 2.9.89.
 
-## Aceptar la partida a mano (2026-11-29): probado, sin commit
+## Recuperar la contraseña en el VPS de São Paulo (2026-12-01): arreglado
+
+- Desde la migración del 2026-11-26, Auth no podía bajar la plantilla del correo de recuperación (el `/etc/hosts` del VPS le llegaba a los contenedores por `systemd-resolved`) y el enlace del correo no funcionaba. Arreglado con `ReadEtcHosts=no` en `/etc/systemd/resolved.conf.d/cmleague-sin-etc-hosts.conf`. Detalle en la guía de [`2026-11-26-migracion-vps-brasil`](bitacora/2026-11-26-migracion-vps-brasil/GUIA_IMPLEMENTACION.md).
+- **Falta:** avisar a los jugadores que lo intentaron que pidan otro correo, y que alguien lo pruebe de punta a punta con una cuenta real.
+
+## Aceptar la partida a mano (2026-11-29): desplegado el 2026-11-30
 
 - **Qué es:** frena las extensiones que aceptan solas la partida. El botón **Aceptar** ignora los clics hechos por código (`isTrusted`), `mm_accept()` no cuenta lo que llega antes de 800 ms desde que se armó la sala (lo anota en `accept_too_fast`) y Administración › Matchmaking › **Aceptaciones** muestra cuánto tarda cada jugador, con señales que no sancionan. Planteado por Kyan. Detalle: [`2026-11-29-aceptar-a-mano`](bitacora/2026-11-29-aceptar-a-mano/GUIA_IMPLEMENTACION.md).
-- **Dónde:** rama `feat/aceptar-a-mano`, worktree `E:\Css V34 Web\v34frag-aceptar`, sin commit.
+- **Dónde:** `main` `a6b48b44` (con push el 2026-12-03), `feat/frontend-fase-1` `1228ad8f` (portado a mano) y `feat/mm-claim-en-sala` `bb08286f` (solo el `169`, su inversa y la bitácora). Lo que `v34frag-frontend` tenía sin commit (del 2026-11-13) quedó en la rama `archivo/frontend-fase-1-sin-commit` (`f2f1fc9b`), y el worktree, limpio.
 - **Hecho:** replanteo `169` probado sobre la copia local con `rollback` (también la inversa), API con pruebas (759), web con pruebas (930), manual, legales y changelog 2.9.88.
 - **Falta:**
-  1. Commit en `main` y `feat/frontend-fase-1` (todo) y en `feat/mm-claim-en-sala` (solo el `169`). Al llevarlo a `main`, este archivo choca con los cambios sin commit de `main` (los del 2026-11-29): juntar las dos versiones a mano.
-  2. Base `169` (prueba contra producción con `rollback` antes), API y web.
-  3. Probar en el navegador que aceptar con el mouse, Enter y desde el inicio sigue andando, y que un `click()` desde la consola no acepta. Mirar la pestaña con una cuenta admin.
-  4. Publicar el changelog 2.9.88.
+  1. ~~Base, API y web~~ **Hecho el 2026-11-30 (03:55-04:00 UTC):** respaldo `20261130T035503Z`, base `169` (probada antes contra producción con `rollback`), API y web `a6b48b442315`. La primera sala con el código nuevo guardó los tiempos bien (7 a mano entre 2,5 y 5,4 s, 3 VIP automáticos).
+  2. Probar en el navegador que aceptar con el mouse, Enter y desde el inicio sigue andando, y que un `click()` desde la consola no acepta. Mirar la pestaña con una cuenta admin.
+  3. Publicar el changelog 2.9.88.
 
-## Agente 0.7.0: administrador y capturas con Alt+Tab (2026-11-28): en `feat/anticheat-admin-captura`, sin desplegar
+## ffmpeg en el VPS de São Paulo (2026-11-29): hecho
+
+- Faltaba desde la migración del 2026-11-26, y por eso no se podían subir avatares ni fondos animados. Se instaló (6.1.1) y se reinició `cmleague-api`. Detalle en la [guía de la migración](bitacora/2026-11-26-migracion-vps-brasil/GUIA_IMPLEMENTACION.md) ("Después del corte", paso 5).
+
+## Agente 0.7.1: CMLeague Anticheat para Windows de 32 bits (2026-11-29): desplegado
+
+- **Qué es:** `CMLeagueAC32.exe`, el agente compilado para x86, para los que tienen Windows de 32 bits (antes no abría y no podían jugar con el anticheat obligatorio). No abre en un Windows de 64. Se actualiza solo con su propio `.exe` (`agent_latest.url_x86` y `sha256_x86`, replanteo `168`). `/anticheat` da dos botones, 64 y 32 bits, y los links de Jugar llevan ahí. Pedido por Kyan (rama `kyan/32bits`), rebasado por Daniel sobre la 0.7.0. Detalle: [`2026-11-29-anticheat-32-bits`](bitacora/2026-11-29-anticheat-32-bits/GUIA_IMPLEMENTACION.md).
+- **Desplegado el 2026-11-29:** merge a `main` (`8ba23f46`, con push el 2026-12-03; no va a `feat/frontend-fase-1`, que no tiene el anticheat); respaldo `20261129T213514Z`; base `168`; API y web `8ba23f46fcb6` (con una sala en curso, que siguió bien); `.exe` en `anticheat/0.7.1/` y `anticheat/` del R2 (64 `81c0444d…6e3538d`, 32 `a60fa015…3e272062d`, los subió Daniel, y se purgó la caché de `anticheat/CMLeagueAC.exe`); `ac_config` con los dos hashes y `agent_latest` en 0.7.1.
+- **Falta:**
+  1. **Nadie lo probó en un Windows de 32 bits** (Daniel: "lo subiremos así y que prueben los usuarios"). Ver con el primero que lo use que se vincule, abra sesión, capture y se actualice.
+  2. ~~Push de `main`~~ Hecho el 2026-12-03. Falta decidir qué pasa con `origin/kyan/32bits` (la local está rebasada: subirla pisa la de Kyan).
+  3. Publicar el changelog (`CHANGELOG_DISCORD.txt` de la carpeta).
+
+## Agente 0.7.0: administrador y capturas con Alt+Tab (2026-11-28): desplegado; reemplazado por la 0.7.1
 
 - **Qué es:** el agente pide administrador al abrirse (UAC), mira por proceso si el juego está al frente y elige el `CMLauncher.exe` del juego, captura solo la ventana del juego si está detrás de otra (`window_capture`), reintenta cada 5 s si está minimizado y espera hasta 4 minutos las capturas del staff. Detalle: [`2026-11-28-anticheat-administrador-y-capturas`](bitacora/2026-11-28-anticheat-administrador-y-capturas/GUIA_IMPLEMENTACION.md).
 - **Dónde:** rama `feat/anticheat-admin-captura`, worktree `E:\Css V34 Web34frag-acadmin`, sin commit.
 - **Hecho:** compila sin advertencias; la captura de una ventana tapada y la minimizada probadas con ventanas de prueba; replanteo `167` probado con `rollback`; API (755) y web (13) con pruebas; manual y privacidad ("En preparación").
 - **Falta:**
   1. ~~Probarlo con ClientMod~~ **Hecho el 2026-11-29** (Daniel, `--grab -` elevado): al frente, detrás de otra ventana y minimizado dan lo esperado. Falta ver en una sesión real que los módulos ya no den "acceso denegado".
-  2. Commit y merge a `main`. No va a `feat/frontend-fase-1` ni a `feat/mm-claim-en-sala`: no tienen el anticheat.
-  3. Base `167`, API y web, y después el `.exe` en R2 con su hash en `ac_config` (en ese orden).
-  4. **Decidido (Daniel, 2026-11-29):** se actualiza sola, y a los 30 minutos `agent_min_version` en `0.7.0` (`AC-4` para las anteriores).
+  2. ~~Commit y merge a `main`~~ **Hecho el 2026-11-29** (`b36e1d5d`). No va a `feat/frontend-fase-1` ni a `feat/mm-claim-en-sala`: no tienen el anticheat.
+  3. ~~Base `167`, API y web~~ **Hecho el 2026-11-29** (respaldo `20261129T172450Z`, API y web `b36e1d5d9ec0`). El `.exe` (SHA-256 `0b5dfb2c…07bb4e`) quedó en el R2 y en `ac_config`; desde el 2026-11-29 `agent_latest` es la 0.7.1.
+  4. **Decidido (Daniel, 2026-11-29):** se actualiza sola, y a los 30 minutos `agent_min_version` en `0.7.0` (`AC-4` para las anteriores). **Hecho el 2026-11-29** (después de publicar la 0.7.1): `agent_min_version` en `0.7.0`. En las 24 horas anteriores se habían visto 30 equipos con la 0.7.1, 5 con la 0.7.0, 9 con la 0.6.1 y 2 con la 0.6.0. Falta sacar de `agent_hashes` los de la 0.6.0 y la 0.6.1.
   5. Sacar "En preparación" de `/privacidad` y publicar el changelog 2.9.86.
 
 ## Clips en el launcher y el error al encontrar partida (2026-11-28): en `main`, sin publicar
@@ -86,7 +115,7 @@ Todo lo que se planteó o se empezó y todavía no está terminado o desplegado.
   3. No va a `feat/frontend-fase-1` ni a `feat/mm-claim-en-sala`: no tienen el baneo por IP (`149` y `150`).
 - **Decidido (Daniel, 2026-11-28):** **tomar un reemplazo** (`mm_replace_take`) no pasa por el freno de VPN ni por el de la IP baneada, y se deja así.
 
-## Levantar los bloqueos de KACR por reconexión (2026-11-28): base, API y web desplegadas; falta el reporter
+## Levantar los bloqueos de KACR por reconexión (2026-11-28): 2.13.2 subida a los tres; falta probar el levantado
 
 - **Qué es:** KACR (`kacr_client_antispamconnect "15"`) le bloquea la IP 1 minuto a quien vuelve a conectar antes de 15 s (muchos `retry`). El 2026-11-28 había 48 casos en el `KACR.log` del #1, 13 en el del #2 y 8 en el del #3. Ahora soporte, moderadores y admins lo levantan desde Administración › Baneos › **Bloqueos por reconexión** o con `!desbloquear`. Detalle: [`2026-11-28-desbloqueo-kacr`](bitacora/2026-11-28-desbloqueo-kacr/GUIA_IMPLEMENTACION.md).
 - **Hecho:** replanteo `162` probado sobre la copia local con `rollback`, reporter 2.13.0 compilado, API y web con pruebas, manual y privacidad.
@@ -94,8 +123,9 @@ Todo lo que se planteó o se empezó y todavía no está terminado o desplegado.
   1. Commit en `feat/frontend-fase-1` (en `main` desde el 2026-11-28).
   2. ~~Base, API y web~~: hechas el 2026-11-29 (`162` probada contra producción con `rollback` junto con la `165`; API y web `f4ca86fa9b57`). Hasta que los servidores tengan la 2.13.0, la sección **Bloqueos por reconexión** queda vacía.
   3. Probar el reporter en el servidor local (que KACR dispare el anotado y que `removeip` deje entrar).
-  4. **#2 y #3 tienen la 2.13.0 desde el 2026-11-29 (02:20 UTC)**, decidido por Daniel porque #1 tenía un mix en vivo; entra en el próximo cambio de mapa de cada uno. **Falta #1** (cuando no tenga mix): `pruebas/desplegar.py .env --solo=#1` y, con `--hacer`, se sube. Después del cambio de mapa de cada uno, confirmar la 2.13.0 en el log y probar con una persona. No se probó antes en el servidor local.
+  4. **#2 y #3 tienen la 2.13.0 desde el 2026-11-29 (02:20 UTC)**, decidido por Daniel porque #1 tenía un mix en vivo; entra en el próximo cambio de mapa de cada uno. **#1 la tiene desde el 2026-11-29 (07:10 UTC)**, subida sin mix en curso. Después del cambio de mapa de cada uno, confirmar la 2.13.0 en el log y probar con una persona. No se probó antes en el servidor local.
   5. Publicar el changelog 2.9.80.
+  6. **La 2.13.0 no anota ningún bloqueo** (probado por Daniel en el #1 el 2026-11-29): KACR llama a `BanIdentity` sin `command` y SourceMod no dispara `OnBanIdentity`. La **2.13.1** toma el `addip` del motor: **subida a #1, #2 y #3 el 2026-11-29 (07:21 UTC)**, entra en el próximo cambio de mapa de cada uno. Probada por Daniel en el #1: el bloqueo aparece en la web y **Levantar** hace `removeip`, pero KACR vuelve a bloquear al reconectar enseguida. La **2.13.2** frena 60 s el `addip` de KACR para la IP recién levantada: **subida a #1, #2 y #3 el 2026-11-29 (07:30 UTC)**. Falta probar que al levantar se pueda entrar (en el log, `Bloqueo de KACR frenado…`).
 
 ## A quién se le exige el anticheat (2026-11-28): desplegado
 
@@ -652,7 +682,7 @@ Pedidos por Kyan. Bitácoras [`2026-11-09-autoaceptar-vip`](bitacora/2026-11-09-
 - **Falta:**
   1. Mirarlo en `https://cmleague.lat` con una cuenta real.
   2. Publicar los tres `CHANGELOG_DISCORD.txt` (2.9.26) y los términos estáticos (`terms/`).
-  3. Push de `main`, `feat/frontend-fase-1` y `feat/mm-claim-en-sala` (los commits están solo en la PC).
+  3. ~~Push de `main`~~ Hecho el 2026-12-03. Falta el de `feat/frontend-fase-1` y `feat/mm-claim-en-sala`.
 - **Visto al probar, sin tocar:** en la base de producción (y en la copia local) `notify_due` se puede ejecutar como `anon` y `authenticated`, y `anon` tiene permiso de `select` sobre `player_ips`. Por eso fallan `notify-due.test.ts` e `ips.test.ts`. Parece haber quedado de la mudanza al VPS (los `revoke` de las migraciones no están). Hay que revisarlo con Daniel.
 
 ## El nivel con el anillo de 10 segmentos (2026-11-07): desplegado el 2026-11-08
