@@ -2,7 +2,7 @@
 
 ## Estado
 
-Base `172` en producción desde el 2026-12-04 (01:34 UTC). Reporter 2.13.3 subido a **#1 y #2** el 2026-12-04 (01:36 UTC); **#3 pendiente**, con un vigía que lo sube cuando quede libre. Commits: `main` `7a716cc9` (sobre `597625c5`, la 2.13.2, que estaba subida y sin commit), `feat/frontend-fase-1` `86d586d1` y `feat/mm-claim-en-sala` `48a10641`.
+Base `172` en producción desde el 2026-12-04 (01:34 UTC). Reporter 2.13.3 subido a **#1 y #2** el 2026-12-04 (01:36 UTC) y al **#3** a las 02:04:56 UTC, por el vigía, 49 s después de que terminara su mix (resultado enviado a las 02:04:23). Entra en el próximo cambio de mapa de cada uno. Commits: `main` `7a716cc9` (sobre `597625c5`, la 2.13.2, que estaba subida y sin commit), `feat/frontend-fase-1` `86d586d1` y `feat/mm-claim-en-sala` `48a10641`.
 
 ## Archivos
 
@@ -17,7 +17,7 @@ Base `172` en producción desde el 2026-12-04 (01:34 UTC). Reporter 2.13.3 subid
 
 La 2.13.3 va sobre la 2.13.2 ([`2026-11-28-desbloqueo-kacr`](../2026-11-28-desbloqueo-kacr/)), que está subida a los tres servidores y sin commit: el `.smx` y los cambios de `bans.inc` y `connblocks.inc` van juntos.
 
-## Despliegue (hecho el 2026-12-04, salvo el #3)
+## Despliegue (hecho el 2026-12-04)
 
 | Paso | Resultado |
 |---|---|
@@ -25,7 +25,7 @@ La 2.13.3 va sobre la 2.13.2 ([`2026-11-28-desbloqueo-kacr`](../2026-11-28-desbl
 | Respaldo | `20261204T012738Z` (`cmleague-respaldar`, VPS y R2) |
 | Base `172` | Por el túnel de `PG_*`, con `lock_timeout = 5s`, a las 01:34 UTC, con un mix en vivo en el #3 (no cambia firmas). Los tres servidores siguieron consultando bien con la 2.13.2 |
 | Commits | `main`: `597625c5` (la 2.13.2 de [`2026-11-28-desbloqueo-kacr`](../2026-11-28-desbloqueo-kacr/), con su `.sp` y su `.smx`) y `7a716cc9` (todo esto). `feat/frontend-fase-1` `86d586d1`: el `172`, su inversa, la bitácora, el manual y las filas de los índices. `feat/mm-claim-en-sala` `48a10641`: el `172`, su inversa y la bitácora, como el `169`. **El reporter no va a esas ramas:** tienen la 2.10.0 y la 2.9.1 (de la 2.11 a la 2.13 no se portaron) e ignoran `cap1`/`cap2` |
-| Plugin | [`pruebas/desplegar_2.13.3.py`](pruebas/desplegar_2.13.3.py) por la API del panel: solo sube a un servidor libre (sin sala ni reserva en la base y sin partida abierta en el log), con la 2.13.2 en `disabled/`. **#1 y #2 a las 01:36 UTC** (se borró la 2.12.1 de `disabled/`). **#3** tenía un mix en vivo: el script quedó vigilando cada 60 s (hasta 12 h) y lo sube al liberarse. Salida en `pruebas/despliegue_2.13.3.log` |
+| Plugin | [`pruebas/desplegar_2.13.3.py`](pruebas/desplegar_2.13.3.py) por la API del panel: solo sube a un servidor libre (sin sala ni reserva en la base y sin partida abierta en el log), con la 2.13.2 en `disabled/`. **#1 y #2 a las 01:36 UTC** (se borró la 2.12.1 de `disabled/`). **#3** tenía un mix en vivo: el script lo vigiló cada 60 s y lo subió a las 02:04:56 UTC, con la partida ya cerrada en su log (terminada a las 02:04:07 y enviada a las 02:04:23). A las 02:06 los tres tenían la 2.13.3. Salida en `pruebas/despliegue_2.13.3.log` |
 
 ### Los pasos, como estaban planeados
 

@@ -2,13 +2,13 @@
 
 Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-12-03** (agente 0.7.2: sin marcas de csrss ni lsass).
 
-## El capitán del veto elige el lado tras el cuchillo (2026-12-03): base y #1/#2 desplegados; falta el #3
+## El capitán del veto elige el lado tras el cuchillo (2026-12-03): desplegado el 2026-12-04
 
 - **Qué es:** en el matchmaking, el capitán del servidor (elige el lado tras el cuchillo y pide `!rr`) era uno al azar, no el que vetó en la web. `csstv_mm_poll` manda `cap1`/`cap2` (replanteo `172`) y el reporter **2.13.3** los usa, también si el capitán se reconecta. Reportado por Daniel. Detalle: [`2026-12-03-capitan-del-veto-elige-lado`](bitacora/2026-12-03-capitan-del-veto-elige-lado/GUIA_IMPLEMENTACION.md).
 - **Hecho:** replanteo `172` y su inversa (probados con `rollback` sobre la copia local), reporter 2.13.3 compilado (`55a8b20d…`, sin avisos, sobre la 2.13.2 sin commit), manual y changelog 2.9.91.
 - **Falta:**
   1. ~~Probar el `172` y aplicarlo~~ Hecho: copia local y producción con `rollback` (5 de 5), respaldo `20261204T012738Z` y `172` en producción el 2026-12-04 (01:34 UTC).
-  2. Subir la 2.13.3: **#1 y #2 hechos** (2026-12-04, 01:36 UTC). **#3 pendiente**: tenía un mix en vivo y quedó un vigía (`pruebas/desplegar_2.13.3.py --vigilar`, hasta 12 h) que la sube cuando se libere. Si el vigía se corta, volver a correrlo. Después, confirmar la 2.13.3 en el log de cada uno tras su cambio de mapa.
+  2. ~~Subir la 2.13.3~~ Hecho el 2026-12-04: #1 y #2 a las 01:36 UTC; #3 a las 02:04 UTC, por el vigía, al terminar su mix. Falta confirmar la 2.13.3 en el log de cada uno después de su cambio de mapa (o en `mm_server_state.plugin_version`).
   3. Probarlo en una sala real: elige el lado el capitán del veto.
   4. ~~Commits~~ Hechos el 2026-12-04: `main` `597625c5` (la 2.13.2, que faltaba) y `7a716cc9`; `feat/frontend-fase-1` `86d586d1` y `feat/mm-claim-en-sala` `48a10641` (base, inversa y bitácora; el reporter de esas ramas sigue en 2.10.0 y 2.9.1). Sin push.
   5. Publicar el changelog 2.9.91.
