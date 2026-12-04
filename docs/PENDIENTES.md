@@ -10,7 +10,7 @@ Todo lo que se planteó o se empezó y todavía no está terminado o desplegado.
   1. ~~Probar el `172` y aplicarlo~~ Hecho: copia local y producción con `rollback` (5 de 5), respaldo `20261204T012738Z` y `172` en producción el 2026-12-04 (01:34 UTC).
   2. ~~Subir la 2.13.3~~ Hecho el 2026-12-04: #1 y #2 a las 01:36 UTC; #3 a las 02:04 UTC, por el vigía, al terminar su mix. Falta confirmar la 2.13.3 en el log de cada uno después de su cambio de mapa (o en `mm_server_state.plugin_version`).
   3. Probarlo en una sala real: elige el lado el capitán del veto.
-  4. ~~Commits~~ Hechos el 2026-12-04: `main` `597625c5` (la 2.13.2, que faltaba) y `7a716cc9`; `feat/frontend-fase-1` `86d586d1` y `feat/mm-claim-en-sala` `48a10641` (base, inversa y bitácora; el reporter de esas ramas sigue en 2.10.0 y 2.9.1). Sin push.
+  4. ~~Commits~~ Hechos el 2026-12-04: `main` `597625c5` (la 2.13.2, que faltaba) y `7a716cc9`; `feat/frontend-fase-1` `86d586d1` y `feat/mm-claim-en-sala` `48a10641` (base, inversa y bitácora; el reporter de esas ramas sigue en 2.10.0 y 2.9.1). Con push el 2026-12-04 (las dos ramas del matchmaking subieron también el `169`).
   5. Publicar el changelog 2.9.91.
 
 ## Agente 0.7.2: sin marcas de csrss ni lsass (2026-12-03): sin desplegar
