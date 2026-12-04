@@ -10,7 +10,7 @@ Todo lo que se planteó o se empezó y todavía no está terminado o desplegado.
   1. ~~Probar el `172` y aplicarlo~~ Hecho: copia local y producción con `rollback` (5 de 5), respaldo `20261204T012738Z` y `172` en producción el 2026-12-04 (01:34 UTC).
   2. Subir la 2.13.3: **#1 y #2 hechos** (2026-12-04, 01:36 UTC). **#3 pendiente**: tenía un mix en vivo y quedó un vigía (`pruebas/desplegar_2.13.3.py --vigilar`, hasta 12 h) que la sube cuando se libere. Si el vigía se corta, volver a correrlo. Después, confirmar la 2.13.3 en el log de cada uno tras su cambio de mapa.
   3. Probarlo en una sala real: elige el lado el capitán del veto.
-  4. Commit en `main`, `feat/frontend-fase-1` y `feat/mm-claim-en-sala` (base y plugin del matchmaking), cuando Daniel lo pida.
+  4. ~~Commits~~ Hechos el 2026-12-04: `main` `597625c5` (la 2.13.2, que faltaba) y `7a716cc9`; `feat/frontend-fase-1` `86d586d1` y `feat/mm-claim-en-sala` `48a10641` (base, inversa y bitácora; el reporter de esas ramas sigue en 2.10.0 y 2.9.1). Sin push.
   5. Publicar el changelog 2.9.91.
 
 ## Agente 0.7.2: sin marcas de csrss ni lsass (2026-12-03): sin desplegar
