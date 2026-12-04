@@ -1,0 +1,5 @@
+CMLeague 2.9.91 --  Changelog
+
+Matchmaking
+- Arreglamos quién elige el lado después de la ronda de cuchillo: ahora lo elige el mismo capitán que vetó los mapas en la web.
+- Si el capitán se desconecta y vuelve, sigue siendo el capitán.

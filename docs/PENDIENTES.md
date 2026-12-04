@@ -2,13 +2,13 @@
 
 Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-12-03** (agente 0.7.2: sin marcas de csrss ni lsass).
 
-## El capitán del veto elige el lado tras el cuchillo (2026-12-03): sin desplegar
+## El capitán del veto elige el lado tras el cuchillo (2026-12-03): base y #1/#2 desplegados; falta el #3
 
 - **Qué es:** en el matchmaking, el capitán del servidor (elige el lado tras el cuchillo y pide `!rr`) era uno al azar, no el que vetó en la web. `csstv_mm_poll` manda `cap1`/`cap2` (replanteo `172`) y el reporter **2.13.3** los usa, también si el capitán se reconecta. Reportado por Daniel. Detalle: [`2026-12-03-capitan-del-veto-elige-lado`](bitacora/2026-12-03-capitan-del-veto-elige-lado/GUIA_IMPLEMENTACION.md).
-- **Hecho:** replanteo `172` y su inversa, reporter 2.13.3 compilado (`55a8b20d…`, sin avisos, sobre la 2.13.2 sin commit), manual y changelog 2.9.91.
+- **Hecho:** replanteo `172` y su inversa (probados con `rollback` sobre la copia local), reporter 2.13.3 compilado (`55a8b20d…`, sin avisos, sobre la 2.13.2 sin commit), manual y changelog 2.9.91.
 - **Falta:**
-  1. Probar el `172` con `rollback` (Docker estaba apagado) y aplicarlo en producción con respaldo.
-  2. Subir la 2.13.3 a **#1, #2 y #3** en la misma tanda, sin recargar el plugin (entra en el próximo cambio de mapa), y confirmarla en el log de cada uno.
+  1. ~~Probar el `172` y aplicarlo~~ Hecho: copia local y producción con `rollback` (5 de 5), respaldo `20261204T012738Z` y `172` en producción el 2026-12-04 (01:34 UTC).
+  2. Subir la 2.13.3: **#1 y #2 hechos** (2026-12-04, 01:36 UTC). **#3 pendiente**: tenía un mix en vivo y quedó un vigía (`pruebas/desplegar_2.13.3.py --vigilar`, hasta 12 h) que la sube cuando se libere. Si el vigía se corta, volver a correrlo. Después, confirmar la 2.13.3 en el log de cada uno tras su cambio de mapa.
   3. Probarlo en una sala real: elige el lado el capitán del veto.
   4. Commit en `main`, `feat/frontend-fase-1` y `feat/mm-claim-en-sala` (base y plugin del matchmaking), cuando Daniel lo pida.
   5. Publicar el changelog 2.9.91.

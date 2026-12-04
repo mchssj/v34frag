@@ -34,6 +34,10 @@
  * vuelve, queda de espectador (Mm_LiveSide, que usa Recon). !callreplace abre un voto entre los compañeros conectados del que
  * falta; si pasa con más del porcentaje (el que no vota cuenta como No), se avisa "callreplace" y la base lo da por abandonado
  * y llama al reemplazo en Discord.
+ *
+ * Capitanes (2.13.3, bitácora 2026-12-03-capitan-del-veto-elige-lado): el poll trae cap1/cap2, los SteamID del capitán de
+ * cada equipo que vetó en la web (replanteo 172). Al empezar, ese es el capitán (g_iCaptain): elige el lado tras el
+ * cuchillo y pide !rr. Si no está en su lado o la base no lo manda, queda el del azar de PickTeamNames.
  */
 
 #if defined _csstv_mm_included
@@ -63,6 +67,7 @@ int g_iMmWaitNagAt;
 char g_sMmLobby[40];           // sala tomada, o terminada si g_bMmDone
 char g_sMmMap[PLATFORM_MAX_PATH];
 char g_sMmPassword[33];        // contraseña de la sala
+char g_sMmCaptain[2][256];     // cap1/cap2 de la sala (2.13.3): SteamID del capitán del veto, ",STEAM_0:X:Y,…,"; vacío si no viene
 bool g_bMmDone;
 bool g_bMmDoneAborted;
 int g_iMmDoneAt;
@@ -574,6 +579,7 @@ void Mm_RosterSizes(const char[] text, const char[] t1, const char[] t2, int &n1
  */
 void Mm_UpdateRoster(const char[] text)
 {
+	Mm_ReadCaptains(text);
 	char t1[1024], t2[1024], r1[1024], r2[1024];
 	Link_Field(text, "t1", t1, sizeof(t1));
 	Link_Field(text, "t2", t2, sizeof(t2));
@@ -671,6 +677,7 @@ void Mm_Take(const char[] lobby, const char[] text, bool announce)
 	Format(g_sLinkTitle, sizeof(g_sLinkTitle), "Matchmaking: %s vs %s", g_sLinkTeamName[0], g_sLinkTeamName[1]);
 	Format(g_sLinkRoster[0], sizeof(g_sLinkRoster[]), ",%s,", t1);
 	Format(g_sLinkRoster[1], sizeof(g_sLinkRoster[]), ",%s,", t2);
+	Mm_ReadCaptains(text);
 	int n1, n2;
 	Mm_RosterSizes(text, t1, t2, n1, n2);
 	g_iMmRosterTotal = n1 + n2;
@@ -877,6 +884,8 @@ void Mm_Forget()
 	g_sMmLobby[0] = '\0';
 	g_sMmMap[0] = '\0';
 	g_sMmPassword[0] = '\0';
+	g_sMmCaptain[0][0] = '\0';
+	g_sMmCaptain[1][0] = '\0';
 	g_bMmDone = false;
 	g_bMmDoneAborted = false;
 	g_bMmLive = false;
@@ -1356,7 +1365,66 @@ void Mm_OnClientJoin(int client)
 {
 	if (!Mm_On() || !Mm_HasLobby() || Mm_IsBooking() || !Link_TeamOf(client))
 		return;
+	// El capitán que se reconecta con la partida empezada vuelve a serlo (su userid cambió).
+	if (g_bMmLive && g_iMatchLinkSideA)
+	{
+		int k = Link_TeamOf(client);
+		if (Mm_IsCaptain(client, k))
+			g_iCaptain[k == g_iMatchLinkSideA ? 0 : 1] = GetClientUserId(client);
+	}
 	Mm_ReportClient(g_bMmLive ? "back" : "connected", client);
+}
+
+// ---------------------------------------------------------------------------
+// Capitanes (2.13.3, bitácora 2026-12-03-capitan-del-veto-elige-lado)
+// ---------------------------------------------------------------------------
+
+/** cap1/cap2 del poll (replanteo 172): todos los SteamID de la ficha del capitán de cada equipo, el que vetó en la web. */
+void Mm_ReadCaptains(const char[] text)
+{
+	char c[240];
+	for (int k = 0; k < 2; k++)
+	{
+		Link_Field(text, k == 0 ? "cap1" : "cap2", c, sizeof(c));
+		if (c[0])
+			Format(g_sMmCaptain[k], sizeof(g_sMmCaptain[]), ",%s,", c);
+		else
+			g_sMmCaptain[k][0] = '\0';
+	}
+}
+
+/** Si el jugador es el capitán de la web del equipo k (1 o 2) de la sala. */
+bool Mm_IsCaptain(int client, int k)
+{
+	if (k < 1 || k > 2 || !g_sMmCaptain[k - 1][0] || IsFakeClient(client))
+		return false;
+	char key[40], needle[48];
+	if (!Link_ClientKey(client, key, sizeof(key)))
+		return false;
+	Format(needle, sizeof(needle), ",%s,", key);
+	return StrContains(g_sMmCaptain[k - 1], needle, false) != -1;
+}
+
+/**
+ * StartMatch, después de PickTeamNames y Match_ApplyTeamNames: en una sala, el capitán de cada equipo es el de la web
+ * (elige el lado tras el cuchillo y pide !rr), no uno al azar. Si no está en su lado, queda el del azar.
+ */
+void Mm_ApplyCaptains()
+{
+	if (!Mm_On() || !Mm_HasLobby() || Mm_IsBooking() || !g_iMatchLinkSideA)
+		return;
+	for (int t = 0; t < 2; t++)
+	{
+		int k = t == 0 ? g_iMatchLinkSideA : 3 - g_iMatchLinkSideA;
+		for (int i = 1; i <= MaxClients; i++)
+		{
+			if (IsClientInGame(i) && IsTeamSide(GetClientTeam(i)) && TeamIndexOf(i) == t && Mm_IsCaptain(i, k))
+			{
+				g_iCaptain[t] = GetClientUserId(i);
+				break;
+			}
+		}
+	}
 }
 
 void Mm_OnClientLeave(int client)

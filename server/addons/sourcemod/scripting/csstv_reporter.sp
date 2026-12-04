@@ -38,7 +38,7 @@
 #include <adminmenu>
 #define REQUIRE_PLUGIN
 
-#define PLUGIN_VERSION "2.13.2"
+#define PLUGIN_VERSION "2.13.3"
 // Prefijo de los mensajes: [<csstv_chat_tag>] en verde. Se usa siempre como argumento "%s".
 char g_sTag[32] = "CMLeague";
 char g_sPrefix[48] = "\x04[CMLeague]\x01";
@@ -735,6 +735,7 @@ void StartMatch(int maxRounds = 0, bool knife = false)
 	Mm_OnMatchStart();
 	PickTeamNames();
 	Match_ApplyTeamNames();
+	Mm_ApplyCaptains();
 	Recon_RememberAll();
 	if (knife)
 		Knife_Begin();

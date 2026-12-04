@@ -4,7 +4,7 @@ resumen: Elegir lado después del cuchillo, repetir una ronda, vincular la parti
 orden: 6
 ---
 
-En el juego, el **capitán** de cada equipo es el jugador que le da nombre al equipo en el marcador. Si se va del servidor, lo que le toca al capitán lo puede hacer cualquiera de su equipo. Los comandos se escriben en el chat del juego.
+En el juego, el **capitán** de cada equipo es el jugador que le da nombre al equipo en el marcador. En una partida del matchmaking es el mismo que vetó los mapas en la web, y si se va y vuelve, sigue siendo el capitán. Mientras no está en el servidor, lo que le toca al capitán lo puede hacer cualquiera de su equipo. Los comandos se escriben en el chat del juego.
 
 ## Elegir lado después del cuchillo
 
