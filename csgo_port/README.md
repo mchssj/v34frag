@@ -30,6 +30,8 @@ Port de los plugins de CMLeague a CS:GO (Legacy, 1.38.8.1), más la base y la we
 
 ## Armar un servidor de CS:GO (Windows o Linux)
 
+**Atajo:** [`servidor/`](servidor/) tiene la carpeta `csgo/` armada (Metamod, SourceMod, extensiones, plugins y cfg) para copiar encima, y dice qué completar en cada servidor.
+
 1. **Servidor dedicado:** con SteamCMD, `app_update 740` (CS:GO Legacy).
 2. **Metamod y SourceMod oficiales.** Probados: Metamod 1.11.0 (git1163 en Windows, git1156 en Linux) y SourceMod 1.12.0.7264.
 3. **Extensiones:**
