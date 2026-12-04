@@ -30,15 +30,17 @@ Si `!desbloquear` se usa en el mismo servidor del bloqueo, el `removeip` es en e
 
 ## Qué bloqueos se toman
 
-`OnBanIdentity` y `OnBanClient` (en `csstv/bans.inc`) pasan a `ConnBlocks_OnIpBan` todo baneo con `BANFLAG_IP` que cumple:
+**Desde la 2.13.1** el reporter engancha el comando `addip` del motor (`RegServerCmd`, que lo deja seguir). KACR llama a `BanIdentity` **sin `command`**, y en ese caso SourceMod no dispara `OnBanIdentity` (`banning.inc`): por eso la 2.13.0, que esperaba ese aviso, no anotó ningún bloqueo (`conn_blocks` vacía el 2026-11-29). El motor sí recibe el `addip`. Se anota todo `addip` que cumple:
 
 | Condición | Por qué |
 |---|---|
 | IPv4 exacta | Es lo que banea KACR; un rango es un `!banip` |
 | De 1 a 60 minutos | KACR usa 1; los largos son de un admin |
-| `source` 0 (no lo pidió un jugador) | Un `!banip` de un admin sigue yendo a los baneos de la web |
+| Sin un baneo pedido de esa IP en los 10 s anteriores | `OnBanIdentity` y `OnBanClient` (con `command`: `sm_banip`, `sm_addban`, `!ban`…) marcan la IP (`ConnBlocks_SkipNext`) para que su `addip` no se tome como bloqueo |
 
-El bloqueo lo sigue poniendo el motor como antes: el reporter solo lo anota, con el nick y el SteamID (si ya estaba validado) del cliente que estaba conectando con esa IP.
+El bloqueo lo sigue poniendo el motor como antes: el reporter solo lo anota y deja en el log de SourceMod `Bloqueo de KACR (1 min) de "<nick>": se anota en la web.`. Como KACR ya rechazó la conexión, el nick y el SteamID salen de la última conexión de esa IP, que el reporter guarda al conectar y al desconectar (`g_hCbSeen`).
+
+**Después de levantarlo (2.13.2):** KACR lleva su propia cuenta de reconexiones (15 s) y, si el jugador vuelve a conectar enseguida, lo bloquea otra vez. Durante 60 s después del `removeip`, el reporter frena el `addip` de 1 a 60 minutos de esa IP (`Plugin_Handled`, y en el log `Bloqueo de KACR frenado…`). KACR rechaza igual ese intento (*Please wait one minute*), pero no queda bloqueado: el intento siguiente entra.
 
 ## Datos (replanteo `162`)
 
@@ -98,7 +100,7 @@ Lo que levanta el soporte queda en `support_actions` con la acción `conn_block_
 | Qué | Dónde |
 |---|---|
 | Base | `supabase/replanteo/162_bloqueos_kacr.sql`; inversa en `docs/bitacora/2026-10-14-replanteo-modelo-datos/reversas/162_bloqueos_kacr.sql` |
-| Plugin | `server/addons/sourcemod/scripting/csstv/connblocks.inc`, el enganche en `csstv/bans.inc` (`OnBanIdentity`) y `csstv_reporter.sp` (2.13.0) |
+| Plugin | `server/addons/sourcemod/scripting/csstv/connblocks.inc`, el `addip` y la marca de los baneos pedidos en `csstv/bans.inc` (`OnBanIdentity`, `OnBanClient`) y `csstv_reporter.sp` (2.13.1) |
 | API | `web/backend/src/routes/admin-conn-blocks.ts`, `ConnBlock*` en `src/schemas/admin.ts` |
 | Web | `web/frontend/src/features/admin/bans/components/ConnBlocksPanel.tsx`, `api/queries.ts`, `lib/search.ts`, `lib/support.ts`, `pages/AdminBansPage.tsx` |
 | Pruebas | `pruebas/prueba_162.sql`, `web/backend/test/unit/conn-blocks-routes.test.ts`, `ConnBlocksPanel.test.tsx` |

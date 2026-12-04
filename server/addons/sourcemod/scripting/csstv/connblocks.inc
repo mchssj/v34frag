@@ -2,9 +2,14 @@
  * Bloqueos de KACR por reconexión (2.13.0; plan docs/bitacora/2026-11-28-desbloqueo-kacr).
  *
  * KACR (kacr_client_antispamconnect) banea la IP 1 minuto en el motor (addip) si vuelve a conectar antes de 15 s.
- *  - OnBanIdentity (bans.inc) pasa acá cada baneo por IP exacta de 1 a 60 minutos que no pide nadie (source 0): se anota
- *    en la web (csstv_conn_block_add) con el nick y el SteamID del que estaba conectando. El bloqueo lo sigue poniendo
- *    el motor, como siempre.
+ *  - 2.13.1: KACR llama a BanIdentity sin `command`, y así SourceMod no dispara OnBanIdentity (banning.inc): se escucha
+ *    el `addip` que termina mandando el motor. Cada addip de una IP exacta de 1 a 60 minutos se anota en la web
+ *    (csstv_conn_block_add) con el nick y el SteamID de la última conexión de esa IP (el cliente ya fue rechazado).
+ *    Los baneos que llegan con `command` (sm_banip, sm_addban, un !ban…) los ve OnBanIdentity / OnBanClient (bans.inc),
+ *    que marca la IP para que su addip no se tome como bloqueo. El bloqueo lo sigue poniendo el motor, como siempre.
+ *  - 2.13.2: KACR lleva su propia cuenta de reconexiones (15 s) y, al volver a entrar enseguida de levantado, bloquea
+ *    otra vez. Durante CB_GRACE_SECONDS después de levantar, el addip de KACR para esa IP se frena (Plugin_Handled):
+ *    KACR rechaza ese intento, pero no queda el bloqueo de 1 minuto y el siguiente entra.
  *  - Mientras haya un bloqueo vigente, cada 5 s pregunta a la web (csstv_conn_block_poll) qué se levantó y hace removeip.
  *  - !desbloquear: soporte, moderadores y admins de la web (la base decide por el SteamID). Sin número, la lista de los
  *    vigentes de los tres servidores; con número, lo levanta. Con la web caída, solo con el flag b y solo los de acá.
@@ -17,7 +22,11 @@
 
 #define CB_POLL_SECONDS 5.0
 #define CB_MAX_LIST     20
+#define CB_GRACE_SECONDS 60
 
+StringMap g_hCbSkip;         // IP -> hasta cuándo (unix) su próximo addip es de un baneo pedido (no de KACR)
+StringMap g_hCbGrace;        // IP -> hasta cuándo (unix) se frena el addip de KACR (recién levantada)
+StringMap g_hCbSeen;         // IP -> "nick|steam" de la última conexión desde esa IP
 ArrayList g_hCbLocal;        // {vence (unix)} de cada bloqueo de este servidor, mismo índice que g_hCbLocalText
 ArrayList g_hCbLocalText;    // "IP|nick"
 bool g_bCbPolling;
@@ -29,12 +38,92 @@ void ConnBlocks_Init()
 {
 	g_hCbLocal = new ArrayList();
 	g_hCbLocalText = new ArrayList(ByteCountToCells(112));
+	g_hCbSkip = new StringMap();
+	g_hCbSeen = new StringMap();
+	g_hCbGrace = new StringMap();
+	RegServerCmd("addip", ConnBlocks_OnAddIp);   // engancha el del motor y lo deja seguir
 	RegConsoleCmd("sm_desbloquear", Cmd_Desbloquear, "sm_desbloquear [número]: los bloqueos de KACR por reconexión y levantarlos (soporte, moderadores y admins).");
 	CreateTimer(CB_POLL_SECONDS, Timer_CbPoll, _, TIMER_REPEAT);
 }
 
+/** OnClientConnect: el nick de quien conecta (sin pisar el SteamID que haya de una conexión anterior). */
+void ConnBlocks_OnConnect(int client)
+{
+	if (IsFakeClient(client))
+		return;
+	char ip[48], nick[64], old[112], steam[40];
+	if (!GetClientIP(client, ip, sizeof(ip)) || !GetClientName(client, nick, sizeof(nick)))
+		return;
+	if (g_hCbSeen.GetString(ip, old, sizeof(old)))
+	{
+		int bar = FindCharInString(old, '|');
+		if (bar >= 0)
+			strcopy(steam, sizeof(steam), old[bar + 1]);
+	}
+	ConnBlocks_See(ip, nick, steam);
+}
+
+void ConnBlocks_See(const char[] ip, const char[] nick, const char[] steam)
+{
+	if (g_hCbSeen.Size > 512)
+		g_hCbSeen.Clear();
+	char v[112];
+	Format(v, sizeof(v), "%s|%s", nick, steam);
+	g_hCbSeen.SetString(ip, v);
+}
+
+/** OnBanIdentity / OnBanClient con BANFLAG_IP: un baneo pedido. Su addip no es un bloqueo de KACR. */
+void ConnBlocks_SkipNext(const char[] ip)
+{
+	g_hCbSkip.SetValue(ip, GetTime() + 10);
+}
+
+/** El addip del motor: `addip <minutos> <IP>`. */
+public Action ConnBlocks_OnAddIp(int argc)
+{
+	if (argc < 2)
+		return Plugin_Continue;
+	char args[96], parts[2][48];
+	GetCmdArgString(args, sizeof(args));
+	StripQuotes(args);
+	TrimString(args);
+	if (ExplodeString(args, " ", parts, 2, sizeof(parts[])) != 2)
+		return Plugin_Continue;
+	TrimString(parts[1]);
+	StripQuotes(parts[1]);
+	int until;
+	if (g_hCbSkip.GetValue(parts[1], until))
+	{
+		g_hCbSkip.Remove(parts[1]);
+		if (until >= GetTime())
+			return Plugin_Continue;
+	}
+	int minutes = StringToInt(parts[0]);
+	if (minutes >= 1 && minutes <= 60 && g_hCbGrace.GetValue(parts[1], until))
+	{
+		if (until >= GetTime())
+		{
+			LogMessage("[csstv] Bloqueo de KACR frenado: la IP se levantó hace menos de %d s.", CB_GRACE_SECONDS);
+			return Plugin_Handled;   // el motor no hace el addip
+		}
+		g_hCbGrace.Remove(parts[1]);
+	}
+	ConnBlocks_OnIpBan(parts[1], minutes);
+	return Plugin_Continue;
+}
+
 void ConnBlocks_OnClientDisconnect(int client)
 {
+	if (client > 0 && IsClientConnected(client) && !IsFakeClient(client))
+	{
+		char ip[48], nick[64], steam[40];
+		if (GetClientIP(client, ip, sizeof(ip)) && GetClientName(client, nick, sizeof(nick)))
+		{
+			if (!Link_ClientKey(client, steam, sizeof(steam)))
+				steam[0] = '\0';
+			ConnBlocks_See(ip, nick, steam);
+		}
+	}
 	g_iCbIds[client] = 0;
 	g_bCbLocalList[client] = false;
 }
@@ -62,12 +151,13 @@ bool ConnBlocks_IsIpv4(const char[] s)
 	return dots == 3 && digits > 0;
 }
 
-/** Desde OnBanIdentity: un baneo por IP. Solo los cortos y automáticos (KACR); un !banip sigue yendo a la web. */
-void ConnBlocks_OnIpBan(const char[] identity, int time, int source)
+/** Desde el addip: un bloqueo por IP corto y automático (KACR). Un !banip sigue yendo a la web. */
+void ConnBlocks_OnIpBan(const char[] identity, int time)
 {
-	if (source != 0 || time < 1 || time > 60 || !ConnBlocks_IsIpv4(identity))
+	if (time < 1 || time > 60 || !ConnBlocks_IsIpv4(identity))
 		return;
-	char nick[64], steam[40], ip[48];
+	char nick[64], steam[40], ip[48], seen[112];
+	bool found;
 	for (int i = 1; i <= MaxClients; i++)
 	{
 		if (IsClientConnected(i) && !IsFakeClient(i) && GetClientIP(i, ip, sizeof(ip)) && StrEqual(ip, identity))
@@ -75,9 +165,21 @@ void ConnBlocks_OnIpBan(const char[] identity, int time, int source)
 			GetClientName(i, nick, sizeof(nick));
 			if (!Link_ClientKey(i, steam, sizeof(steam)))
 				steam[0] = '\0';
+			found = true;
 			break;
 		}
 	}
+	if (!found && g_hCbSeen.GetString(identity, seen, sizeof(seen)))
+	{
+		int bar = FindCharInString(seen, '|');
+		if (bar >= 0)
+		{
+			strcopy(steam, sizeof(steam), seen[bar + 1]);
+			seen[bar] = '\0';
+		}
+		strcopy(nick, sizeof(nick), seen);
+	}
+	LogMessage("[csstv] Bloqueo de KACR (%d min) de \"%s\": se anota en la web.", time, nick);
 	ConnBlocks_RememberLocal(identity, nick, GetTime() + time * 60);
 
 	char eNick[128], body[400];
@@ -149,6 +251,9 @@ void ConnBlocks_RemoveIp(const char[] ip)
 		return;
 	ServerCommand("removeip %s", ip);
 	ConnBlocks_Forget(ip);
+	if (g_hCbGrace.Size > 256)
+		g_hCbGrace.Clear();
+	g_hCbGrace.SetValue(ip, GetTime() + CB_GRACE_SECONDS);
 	LogMessage("[csstv] Bloqueo de KACR levantado: removeip %s", ip);
 }
 

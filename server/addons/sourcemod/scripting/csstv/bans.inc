@@ -15,6 +15,7 @@
  *    hasta cuándo y motivo. El texto filtra (SteamID, IP, nombre o motivo).
  *  - Si la web no responde, el pedido queda en data/csstv/bans_pend.txt y se reintenta en la próxima sincronización.
  *  - 2.13.0: los baneos por IP cortos y automáticos (KACR) pasan a connblocks.inc, para levantarlos con !desbloquear.
+ *    2.13.1: se toman del addip, porque KACR no dispara OnBanIdentity.
  *  - csstv_bans 0 lo apaga (vuelve el banned_user.cfg de SourceMod).
  *  - csstv_bans_fake <userid> <minutos> <motivo> simula que la base lo da por baneado (pruebas con bots), y
  *    csstv_bans_test <SteamID> <IP> dice qué responde la copia local.
@@ -590,12 +591,12 @@ public Action Bans_OnCmdBan(int client, const char[] command, int argc)
 
 public Action OnBanClient(int client, int time, int flags, const char[] reason, const char[] kick_message, const char[] command, any source)
 {
-	// 2.13.0: por si el bloqueo corto por IP llega con BanClient en vez de BanIdentity (connblocks.inc).
+	// 2.13.1: un baneo pedido por IP: su addip no es un bloqueo de KACR (connblocks.inc).
 	if (flags & BANFLAG_IP)
 	{
 		char cip[48];
 		if (GetClientIP(client, cip, sizeof(cip)))
-			ConnBlocks_OnIpBan(cip, time, source);
+			ConnBlocks_SkipNext(cip);
 	}
 	if (!Bans_On() || (flags & BANFLAG_IP))
 		return Plugin_Continue;
@@ -613,9 +614,10 @@ public Action OnBanClient(int client, int time, int flags, const char[] reason, 
 
 public Action OnBanIdentity(const char[] identity, int time, int flags, const char[] reason, const char[] command, any source)
 {
-	// 2.13.0: los bloqueos cortos por IP (KACR por reconexión) se anotan para poder levantarlos (connblocks.inc).
+	// 2.13.1: un baneo pedido por IP (con `command`): su addip no es un bloqueo de KACR. KACR llama sin `command`, así
+	// que no pasa por acá: su bloqueo se toma del addip (connblocks.inc).
 	if (flags & BANFLAG_IP)
-		ConnBlocks_OnIpBan(identity, time, source);
+		ConnBlocks_SkipNext(identity);
 	if (!Bans_On() || (flags & BANFLAG_IP) || StrContains(identity, "STEAM_", false) != 0)
 		return Plugin_Continue;
 	if (time == 0 && !Bans_IsAdmin(source))
