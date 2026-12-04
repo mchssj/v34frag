@@ -1,0 +1,9 @@
+CMLeague X.Y.Z --  Changelog
+
+TIENDA (CS:GO)
+- Ponle nombre a tus cuchillos y skins de CS:GO: lo ven todos en el servidor. Es gratis.
+- StatTrak gratis en tus cuchillos y skins: cuenta tus kills con esa arma, contra el otro equipo y fuera del calentamiento. Si lo apagas, el contador se guarda.
+- Llegan los stickers: casi 7000 del juego, con su rareza: los de siempre, los de equipos y torneos, y los autógrafos de los jugadores. Son VIP y los compras uno por uno con monedas VIP. Hasta 4 en cada skin de arma.
+- Los stickers más buscados cuestan lo que valen: Crown (Foil), Howling Dawn y las holo de Katowice 2014.
+- Todo se elige en la tienda, con "Ajustar" en cada arma, y se ve en el servidor desde la ronda siguiente.
+- La web se pone al día sola: lo que cambias en el juego con !knife y !ws, y las kills del StatTrak, aparecen sin recargar la página.

@@ -1,0 +1,286 @@
+# csgo_port: CMLeague para CS:GO
+
+Port de los plugins de CMLeague a CS:GO (Legacy, 1.38.8.1), más la base y la web para jugar varios juegos. Está todo en esta carpeta: lo de v34 (`server/`, `supabase/`, `web/`) no se toca, y lo de CSSO sigue en `csso_port/`.
+
+**No hay nada desplegado ni aplicado.** La migración de la base necesita el visto bueno de Daniel. Mientras tanto, el reporter en CS:GO va con `csstv_send "0"`.
+
+## Qué hay
+
+| Carpeta | Qué es |
+|---|---|
+| `scripting/` | Los 9 plugins. `csstv/game.inc` detecta el juego por la carpeta: `cstrike` (v34), `csso` o `csgo`. El mismo código compila para los tres |
+| `plugins/` | Los `.smx`, compilados con el `spcomp` del SourceMod 1.12 oficial |
+| `extensions/windows/`, `extensions/linux/` | System2 3.3.2 y Socket 3.0.2 (JoinedSenses), de sus releases oficiales. En CS:GO sirven tal cual, no hace falta compilarlas |
+| `extensions/system2.zip` | El paquete completo de System2. Trae `data/system2/ca-bundle.crt`, que en Linux hace falta para HTTPS |
+| `cfg/` | `cfg/csstv/*.cfg` y `cfg/sourcemod/*.cfg` de plantilla, y `cfg/gamemode_competitive_server.cfg` (obligatorio, ver abajo) |
+| `supabase/168_juegos.sql` | Replanteo 168: varios juegos en la base (modos, servidores, partidas y ELO por juego) |
+| `supabase/reversas/168_juegos.sql` | La inversa |
+| `web/168_juegos.patch` | La API y la web para varios juegos, como parche sobre `web/` |
+| `scripting/cml_skins.sp` | Cuchillos y skins de la tienda (`!knife` y `!ws`), solo CS:GO. Ver "Cuchillos y skins" |
+| `supabase/169_cuchillos_y_skins.sql` | Replanteo 169: cuchillos y skins en la tienda (después del 168), con su inversa en `supabase/reversas/` |
+| `skins/` | `catalogo.mjs`, que arma el catálogo con los archivos del juego, y lo que genera: `catalogo_csgo.sql` y `catalogo_csgo.json`. `imagenes.mjs` y `vpk.mjs` sacan las imágenes del cliente a `skins/img/` |
+| `web/tienda_csgo_imagenes.patch` | La tienda de CS:GO rehecha, con imágenes (va después de `169_cuchillos_y_skins.patch`). Ver "La tienda con imágenes" |
+| `web/tienda_csgo_vista_previa.patch` | La vista previa de CS:GO y "Probar en la vista previa" (va después de `tienda_csgo_imagenes.patch`). Ver "Vista previa, inventario y sincronización" |
+| `supabase/172_nombre_stattrak_stickers.sql` | Replanteo 172: nombre, StatTrak y stickers (después del 169), con su inversa en `supabase/reversas/`. Después, `skins/catalogo_stickers.sql` (6945 stickers) |
+| `web/172_nombre_stattrak_stickers.patch` | La API y el editor "Ajustar" con nombre, StatTrak y stickers, y la pestaña Stickers (va después de `tienda_csgo_vista_previa.patch`). Ver "Nombre, StatTrak y stickers" |
+| `extensions/*/PTaH.ext.2.csgo.*`, `extensions/gamedata/PTaH.games.txt` | PTaH 1.1.4, de su release oficial: la usa `cml_skins` para los stickers (opcional) |
+| `capturas/` | Capturas de la tienda con datos de ejemplo |
+| `web/169_cuchillos_y_skins.patch` | La API y la pestaña "CS:GO" de la tienda, como parche después del 168 |
+| `pruebas/` | Plugins de prueba (`fase0_*`, `fase1_partida`, `fase2_socket`, `fase3_skins`) y `mock_supabase.mjs` (un Supabase y un relay del HUD falsos) |
+
+## Armar un servidor de CS:GO (Windows o Linux)
+
+1. **Servidor dedicado:** con SteamCMD, `app_update 740` (CS:GO Legacy).
+2. **Metamod y SourceMod oficiales.** Probados: Metamod 1.11.0 (git1163 en Windows, git1156 en Linux) y SourceMod 1.12.0.7264.
+3. **Extensiones:**
+   - Windows: `extensions/windows/*.dll` a `addons/sourcemod/extensions/`.
+   - Linux: `extensions/linux/*.so` a `addons/sourcemod/extensions/`.
+   - En Linux, además, `data/system2/` de `system2.zip` a `addons/sourcemod/data/`.
+4. **Plugins y cfgs:**
+   - `plugins/*.smx` a `addons/sourcemod/plugins/`.
+   - `cfg/` a `csgo/cfg/`, también `gamemode_competitive_server.cfg`.
+   - Lo propio de cada servidor va en `cfg/sourcemod/csstv_reporter.cfg`: token, tag, `csstv_mm` y `csstv_hud_*`.
+5. **Línea de arranque:** `-game csgo -tickrate <el que se elija> +game_type 0 +game_mode 1 +mapgroup mg_active +sv_hibernate_when_empty 0 +map de_dust2`.
+   - `+sv_hibernate_when_empty 0` hace falta porque, hibernando, CS:GO frena los timers de los plugins.
+   - El `+mapgroup` evita que el modo competitivo busque un grupo de mapas que no existe.
+6. **`tv_enable 1` y `tv_port`** van en el `server.cfg`, antes de cargar el mapa, como en v34. Si no, no se graba el demo.
+7. **Juego en Administración › Servidores:** ponerle "CS:GO" (con el parche de la web y el replanteo 168).
+
+### Por qué `gamemode_competitive_server.cfg`
+
+CS:GO ejecuta `gamemode_competitive.cfg` al cargar el mapa y en cada reinicio de la partida, o sea en el LO3 del reporter, y pisa `live.cfg`:
+
+- Cambia de lado solo a las 15 rondas (`mp_halftime 1`).
+- Termina la partida por tiempo (`mp_timelimit 5`) o a las 30 rondas.
+- Pasa al mapa siguiente.
+
+Después de ese archivo ejecuta `gamemode_competitive_server.cfg`, que es donde va lo nuestro. El medio tiempo, la prórroga y el final los decide el plugin, como en v34.
+
+**`mp_maxrounds` en CS:GO es 999, nunca 0.** En CS:S, 0 es "sin límite"; en CS:GO, da la partida por terminada al instante: "Going to intermission" al cargar el mapa, la partida trabada en la ronda de cuchillo y SourceMod pasando al mapa siguiente. El reporter 2.15.0 pone 999 en CS:GO, y `warmup.cfg` y `gamemode_competitive_server.cfg` también.
+
+## Diferencias de CS:GO que cubre el port
+
+- **Armas con la misma clase:**
+  - Algunas comparten clase con otra:
+    - la M4A1-S con la M4A4 (`weapon_m4a1`);
+    - la USP-S con la P2000 (`weapon_hkp2000`);
+    - la CZ75 con la P250 (`weapon_p250`);
+    - el R8 con la Deagle (`weapon_deagle`);
+    - la MP5-SD con la MP7 (`weapon_mp7`).
+  - `Game_WeaponClass` las separa por `m_iItemDefinitionIndex` (60, 61, 63, 64 y 23).
+  - Las stats usan los nombres de CS:GO (decisión de Kyan): `m4a1` es la M4A4, `glock` es la Glock-18 y `sg556` es la SG 553. Son 53 armas, con los precios de `items_game.txt`.
+- **Granadas:** en `m_iAmmo`, HE 14, flash 15, smoke 16, molotov e incendiaria 17, decoy 18. La incendiaria es `weapon_incgrenade`, y el cuchillo del T es `weapon_knife_t`.
+- **`player_death`:** `attackerblind` y `thrusmoke`.
+- **`round_end`:** el motivo es el de CS:S + 1. `Game_NormalizeRoundReason` lo pasa a la numeración de v34.
+- **Mensajes de usuario en protobuf:** SourceMod no tiene los `BfRead` en CS:GO.
+  - El chat de todos (`csstv_allchat`) lee y escribe `SayText2` en protobuf.
+  - El menú de modelos (`Msg_VguiMenu`) no se toca.
+  - El chat con colores RGB de `calladmin`, `password` y `qol` usa `PrintToChat`, con los colores de CS:GO.
+- **`mp_buytime` en segundos** (en CS:S son minutos) y `mp_roundtime_defuse`/`_hostage`, porque CS:GO usa esos y no `mp_roundtime`.
+- **Cvars que no existen en CS:GO,** sacadas de las cfg: `mp_flashlight`, `mp_footsteps`, `mp_fadetoblack` y `mp_winlimit`.
+- **`m_iClass`** existe, como en v34: el cambio de lado usa el camino de siempre.
+- **Anticheat:** desde el agente 0.7.0 y el Bridge 1.7.0 (replanteo 171, [`2026-12-03-anticheat-csgo-y-csso`](../docs/bitacora/2026-12-03-anticheat-csgo-y-csso/)) se exige el agente también en CS:GO: reconoce `csgo.exe` junto a su carpeta `csgo`.
+
+## La base: replanteo 168 (`supabase/168_juegos.sql`)
+
+Sirve para CSSO y CS:GO a la vez. Lo de v34 queda igual.
+
+- **Juegos y modos:**
+  - Tabla `games` (`v34`, `csso`, `csgo`) y `game_modes.game`.
+  - Modos nuevos `csgo_5v5`, `csgo_2v2`, `csso_5v5` y `csso_2v2`, apagados (`active = false`).
+  - Mapas de CS:GO en `map_pool`: overpass, vertigo, ancient y anubis, sin mixes ni veto.
+  - Pool de los modos de CS:GO: ancient, anubis, inferno, mirage, nuke, overpass y vertigo.
+- **Servidores y partidas:**
+  - `game_servers.game` y `matches.game`. Un trigger le pone a la partida el juego de su servidor.
+  - `server_free` y `mm_free_server` reciben el juego (por defecto `v34`, así `booking_assign` sigue igual). Una sala de CS:GO solo toma un servidor de CS:GO.
+  - `admin_set_server_game` lo cambia. Rechaza el cambio si el servidor tiene partidas de otro juego o una sala abierta.
+- **Resultados:** `csstv_ingest` rechaza un resultado cuyo `game` (el reporter lo manda desde la 2.14.0; sin él, v34) no sea el del servidor.
+- **ELO por juego:**
+  - Las claves de `player_elo` de los otros juegos llevan el juego delante (`csgo:7656…`).
+  - `elo_key` mira `cml.elo_game`, que pone `elo_apply_match` con el juego de la partida y que se restablece después, también si hay error. Lo mismo hace `mm_elo_stake`.
+  - `mm_join` arma los equipos con el ELO del juego del modo (`mm_player_elo_game`).
+  - `game_ranking(juego)` da la tabla de un juego.
+- **Temporadas:** el reinicio y el pico solo tocan v34.
+- **Respaldo para volver atrás:** guarda las funciones que cambia, con sus permisos, en `replanteo168_funciones`. La inversa las vuelve a poner.
+
+### Probado en una copia local (PostgreSQL 17 portable, todos los replanteos y un shim de Supabase)
+
+- **Servidores:** cada sala elige un servidor de su juego. v34 toma el de v34, CS:GO el de CS:GO, y CSSO ninguno, porque no había.
+- **Resultado de CS:GO:**
+  - La partida queda con `game = 'csgo'`.
+  - El ELO va a las claves `csgo:` (1029 y 967), y el de v34 no cambia.
+  - Una partida de v34 solo mueve las claves de v34.
+- **Rechazos:** un resultado de otro juego que el del servidor se rechaza, en los dos sentidos.
+- **Consultas:**
+  - `mm_player_elo_game`: csgo 1029, csso 1000, v34 1029.
+  - `game_ranking('csgo')` da la tabla, y `game_ranking('v34')` vuelve vacía.
+- **`elo_recompute_all`:** reproduce exactamente las 16 filas, y `cml.elo_game` queda vacío después.
+- **Cierre de temporada:** reinicia v34 (2500 → 1750) y deja CS:GO en 2500.
+- **Ida y vuelta:** se aplicó el 168 y su inversa, y el `pg_dump` del esquema queda idéntico al de antes, permisos incluidos.
+
+### Lo que no entra en el 168
+
+- Temporadas por juego.
+- ELO por juego en el perfil y en el historial: hoy muestran el de v34.
+- El medidor de ELO de Jugar: muestra el de v34 aunque se elija CS:GO.
+- Avisos de ELO de CSSO y CS:GO: `tg_notify_player_elo` no encuentra la ficha de esas claves.
+- `elo_recompute_player` para esas claves: al sumar o quitar un SteamID, solo se recalcula v34.
+- Mixes en vivo sin el juego.
+- Torneos y PCW, que siguen solo en v34.
+
+## La web (`web/168_juegos.patch`)
+
+Para aplicarlo, desde la raíz: `git apply csgo_port/web/168_juegos.patch`. Después hay que regenerar los tipos:
+
+- `pnpm gen:api` en `web/frontend`, con la API corriendo;
+- `pnpm db:types` en `web/backend`, con la base local.
+
+Mientras tanto, el parche trae a mano lo que agregaría la regeneración.
+
+- **Jugar:**
+  - Si hay modos de más de un juego, aparece "Juego" (CS:S v34, CS:S Offensive, CS:GO) y después sus modos. Sin modos de otros juegos activos, se ve igual que hoy.
+  - Los modos se muestran sin el prefijo ("5v5"), y en la lista de la cola con el juego ("CS:GO 5v5").
+- **Administración › Servidores:** campo "Juego". Al guardar, va por `admin_set_server_game`:
+  - `400` si el servidor ya tiene partidas de otro juego;
+  - `409` si tiene una sala abierta.
+  
+  También se puede filtrar la lista por juego (`?game=`).
+- **Ranking:** pestañas por juego. CSSO y CS:GO muestran la tabla por ELO de su juego, de `GET /api/v1/mm/ranking/{game}`, con sesión. v34 sigue con lo de siempre.
+
+Probado sobre una copia de `web/`:
+
+- `tsc` de la API y de la web sin errores;
+- ESLint sin errores en los archivos que cambian;
+- las pruebas de la API: 754;
+- las pruebas de la web de Jugar, Administración › Servidores y Ranking: 161.
+
+## Prueba en local (2026-12-03, Windows)
+
+Servidor dedicado de CS:GO, los 9 plugins y `node pruebas\mock_supabase.mjs <salida> 8787 27599`, con el reporter apuntado al Supabase falso.
+
+- **Carga:** Metamod, SourceMod, System2 y Socket cargan, y los 9 plugins sin errores.
+- **HTTPS:** responde 200.
+- **HUD:** manda por UDP al relay falso.
+- **Partida MR2 con 8 bots:** cuchillo, LO3, en vivo, medio tiempo con cambio de lado (el equipo "a", CT en las rondas 1 y 2, T en la 3 y la 4) y fin 3-1. El resultado se envió en 5 partes:
+  - `"game":"csgo"` y la versión 2.15.0;
+  - motivos en la numeración de v34: 0 bomba explotada, 6 desactivada, 8 ganan los T;
+  - armas con el nombre de CS:GO: `hkp2000`, `glock`, `sg556`, `ak47`, `aug`, `p90` y `famas`.
+- **Al terminar,** el reporter pasa al mapa siguiente del `mapcycle.txt`. El de la prueba era el que trae CS:GO; en producción va el nuestro.
+
+**El servidor local apunta al Supabase falso:** nada de esto le escribió a la base real.
+
+**Linux no se probó** (no había una máquina con Linux): los `.so` son los de los releases oficiales para Linux, sin cambios.
+
+## La tienda con imágenes (2026-12-03)
+
+La pestaña CS:GO de la tienda, rehecha (`web/tienda_csgo_imagenes.patch`, capturas en `capturas/`):
+
+- **Imágenes:** una por skin y por cuchillo (las del inventario del juego) y una por arma, 1695 en WebP de 320×240 (10 MB). Se sacan del cliente de CS:GO Legacy:
+  - `node skins/imagenes.mjs "<carpeta csgo del cliente>" <ruta de playwright> skins/img`. Lee `pak01_dir.vpk` con `vpk.mjs` (sin dependencias) y las pasa a WebP con Edge por Playwright.
+  - En la web van en `web/frontend/public/csgo/`: copiar `skins/img/*` ahí. El parche no las lleva porque son binarias.
+- **El panel:** cabecera con el saldo; "Tu equipo en CS:GO" con la imagen de cada cosa puesta (se abre para elegir el desgaste con una barra y la semilla, o volver al de siempre); selector de armas con su imagen, por tipo (rifles, francotiradores, pistolas, subfusiles, pesadas y cuchillos ★); búsqueda en todas las armas; filtro por rareza; orden (más raras, más caras, más baratas o por nombre); "Solo lo que tengo"; tarjetas con el color de la rareza; y una ficha de cada artículo con el precio, lo que te queda y Comprar, Ponérmelo o Hazte VIP. Los cuchillos tienen "Ver sus skins".
+- **En el inventario** se ven todas tus skins, no solo las de un arma (antes filtraba por la AK-47).
+- **Catálogo corregido (`catalogo.mjs`):**
+  - La rareza de cada skin es la de su caja o colección, como en el juego. Antes se tomaba la del paint kit, que no siempre coincide: la AK-47 | Asiimov y la AWP | Dragon Lore figuraban Clasificadas y son Encubiertas. Cambian rarezas y precios de 290 skins. Las de cuchillo son ★.
+  - Las fases del Doppler y del Gamma Doppler y sus gemas tienen nombre propio ("Doppler (Fase 2)", "Doppler (Rubí)"…): antes había 25 nombres repetidos.
+  - `catalogo_csgo.sql` cambió: volver a correr `docs/bitacora/2026-12-03-csgo-cuchillos-y-skins/pruebas/prueba_skins.sql` sobre la copia antes de aplicarlo.
+- **Probado:** tsc, eslint y los 53 tests de la tienda.
+
+### Vista previa, inventario y sincronización (2026-12-03)
+
+- **Vista previa** (`web/tienda_csgo_vista_previa.patch`, después de `tienda_csgo_imagenes.patch`): en la pestaña CS:GO, el recuadro "Vista previa" de la tienda y del inventario muestra tu cuchillo (con la skin que le pusiste) en grande y tu equipo al lado. En la ficha de cada artículo, "Probar en la vista previa" lo pone en su lugar sin comprarlo, con "Probando: …" arriba para sacarlo. Una skin de cuchillo avisa si no tienes ese cuchillo puesto.
+- **Inventario:** probado con capturas (`capturas/12_*` y `13_*`): cuchillos y skins tuyos, sin precios, con lo puesto marcado.
+- **Sincronización con el juego:** `cml_skins` 1.1.0 vuelve a pedir lo de cada jugador al empezar cada ronda (`cml_skins_refresh`, 20 s como mínimo entre pedidos; `0` lo deja solo al entrar). Lo que compras o equipas en la web, y el fin del VIP, se ve desde la ronda siguiente sin reconectarse. Los comandos no cambian.
+- **Probado:** los 3 tests de la pestaña CS:GO (uno nuevo de "Probar"), tsc y eslint; el plugin compila sin avisos. Sin probar: la recarga por ronda con una persona de verdad (los bots no piden nada a la base).
+
+### Precios
+
+Se generan en `skins/catalogo.mjs` (bloque PRECIOS). Un mix da unos 25 puntos y, siendo VIP, otras tantas monedas VIP:
+
+| Qué | Precio | Mixes aprox. |
+|---|---|---|
+| Cuchillo S (Butterfly, Karambit, M9 Bayonet) | 6000 puntos (4800 VIP) | 240 (192 VIP) |
+| Cuchillo A (Bayonet, Talon, Skeleton, Stiletto) | 4500 (3600) | 180 |
+| Cuchillo B (el resto) | 3500 (2800) | 140 |
+| Cuchillo C (Gut, Navaja, Shadow Daggers) | 2500 (2000) | 100 |
+| Skin por rareza: Consumo / Industrial / Militar / Restringida / Clasificada / Encubierta / Contrabando | 250 / 500 / 1000 / 1750 / 3000 / 5000 / 8000 monedas VIP | 10 a 320 |
+| Armas top (AK-47, AWP, M4A4, M4A1-S, Deagle, USP-S, Glock-18) | +20 % | |
+| Skin de cuchillo: gemas / Fade, Doppler y similares / intermedias / el resto | 6000 / 3500 / 2000 / 1200, por la categoría (S ×1,25, A ×1,1, C ×0,85) | |
+
+Ejemplos: Butterfly Fade 4400, Karambit Doppler (Fase 2) 4400, Butterfly Doppler (Rubí) 7500, AK-47 Asiimov 6000, AWP Dragon Lore 6000, M4A4 Howl 9600, P90 Sand Spray 250.
+
+## Cuchillos y skins (replanteo 169)
+
+Bitácora: [`2026-12-03-csgo-cuchillos-y-skins`](../docs/bitacora/2026-12-03-csgo-cuchillos-y-skins/). Unido a la tienda de puntos que ya existe, no un plugin de terceros:
+
+- **Cuchillos:** para todos, con puntos, por categoría (de 2500 a 6000; 20 % menos siendo VIP). Ver "Precios".
+- **Skins:** solo VIP, una por una, con monedas VIP (de 250 a 8000 por rareza; las de cuchillo, por acabado, de 1000 a 7500). Si se termina el VIP, quedan en el inventario pero no se ven.
+- **Dónde se eligen:** en la tienda de la web (pestaña "CS:GO") y en el juego, con `!knife` y `!ws`. Se guarda en la base y vale en todos los servidores de CS:GO.
+
+**Reglas de Valve:** dar ítems que el jugador no tiene va contra las reglas de servidores de Valve y puede costar el token del servidor (GSLT). Kyan decidió seguir igual el 2026-12-03, como la mayoría de los servidores con plugins de skins. Si bloquean un token, se saca `cml_skins.smx` y se pone otro.
+
+### En el servidor
+
+1. `plugins/cml_skins.smx` a `addons/sourcemod/plugins/`. Usa los cvars del reporter (`csstv_api_url`, `csstv_api_key`, `csstv_server_token`) y no le pide nada a la base con `csstv_send "0"`.
+2. En `addons/sourcemod/configs/core.cfg`: `"FollowCSGOServerGuidelines" "no"`. Con "yes", SourceMod no deja dar cuchillos que no son el de siempre.
+3. `cml_skins "0"` lo apaga sin sacar el plugin.
+
+Al entrar, el plugin pide `csstv_loadout` (cuchillo, skins y lo que tiene la cuenta, una línea por cosa). Al aparecer cambia el cuchillo y le pone la skin a cada arma que agarra (`m_nFallbackPaintKit`, desgaste y semilla), y se la vuelve a dar en el momento para que se vea, con la misma munición. Un arma tirada conserva la skin de su dueño.
+
+### En la base y la web
+
+- `169_cuchillos_y_skins.sql` y después `skins/catalogo_csgo.sql` (19 cuchillos y 1623 skins, 496 de ellas de cuchillo). Para regenerar el catálogo: `node skins/catalogo.mjs "<carpeta de CS:GO>" skins`.
+- `git apply csgo_port/web/169_cuchillos_y_skins.patch`, después del 168. Rutas: `GET /api/v1/shop/csgo` (catálogo) y `GET`/`PUT /api/v1/shop/csgo/loadout` (lo puesto). La compra sigue por `POST /api/v1/shop/items/{id}/buy`.
+- La tienda de siempre, el inventario y Administración › Tienda no muestran los artículos de CS:GO (`game is null`): los precios se cambian con SQL, o con `admin_shop_item_update` para `price` y `vip_price`.
+
+### Probado
+
+- **Base (copia local):** compras con y sin VIP, precio VIP del cuchillo, skins sin VIP rechazadas, lugar equivocado, desgaste y semilla, lo que recibe un servidor de CS:GO, uno de v34 y un SteamID sin ficha, `!knife` y `!ws` por `csstv_loadout_set`, fin del VIP, permisos, que los cosméticos se sigan comprando igual y la ida y vuelta con la inversa (idéntica).
+- **Plugin (bots y Supabase falso):** Karambit con Fade, AK-47 con Asiimov (desgaste 0.07, semilla 42) sin perder munición, de nuevo al reaparecer, en un AK recién dado, USP-S y M4A1-S, y vuelta al de siempre.
+- **Web (copia de `web/`):** `tsc` de la API y la web, ESLint, las pruebas de la tienda (53, dos nuevas de la pestaña CS:GO) y las unitarias de la API.
+- **Sin probar:** cómo se ve con un cliente de verdad, los menús `!knife` y `!ws` con una persona, las rutas nuevas contra una API con PostgREST (las pruebas de integración necesitan la Supabase local) y Linux.
+
+## Nombre, StatTrak y stickers (replanteo 172)
+
+Bitácora: [`2026-12-03-csgo-nombre-stattrak-stickers`](../docs/bitacora/2026-12-03-csgo-nombre-stattrak-stickers/). Como en CS:GO, va por artículo: cada cuchillo o skin tuya tiene su nombre, su StatTrak y sus stickers.
+
+- **Nombre** (hasta 20 caracteres, sin `" \ < > % ;`) y **StatTrak**: gratis, en los cuchillos y las skins que tienes. El StatTrak cuenta las kills de verdad (con tu arma, contra el otro equipo, fuera del calentamiento); si lo apagas, el contador se guarda.
+- **Stickers:** VIP, con monedas VIP, uno por uno (`kind 'weapon_sticker'`, 6945 del juego: los de equipos y torneos y los autógrafos de jugadores, sin grafitis). Hasta 4 por skin de arma (no en cuchillos); cada sticker comprado va en un arma a la vez. Precios por rareza: Alta calidad 150, Notable 400, Exótico 1000, Extraordinario 2500; Crown (Foil) 5000; Howling Dawn y las holo de Katowice 2014 3000, y las de iBUYPOWER, Titan, Reason, Dignitas, LGB y Vox Eminor 8000.
+- **Sincronización con la web:** lo que cambias en la web llega al servidor en la ronda siguiente (cml_skins 1.1.0). Al revés, la página vuelve a pedir lo puesto cada 15 s y al volver a la pestaña: lo que eliges con `!knife` o `!ws` y las kills del StatTrak aparecen solos.
+
+### En el servidor
+
+1. `plugins/cml_skins.smx` 1.2.0.
+2. **PTaH 1.1.4** (para los stickers): `extensions/windows/PTaH.ext.2.csgo.dll` o `extensions/linux/PTaH.ext.2.csgo.so` a `addons/sourcemod/extensions/`, y `extensions/gamedata/PTaH.games.txt` a `addons/sourcemod/gamedata/`. Sin PTaH el plugin anda igual, pero no pone stickers.
+3. El plugin lee las líneas nuevas de `csstv_loadout` (`T`, `N`, `X`), pone `m_szCustomName`, `m_nFallbackStatTrak` y los atributos 113+4n/114+4n, y manda las kills con `csstv_stattrak` al terminar cada ronda y cuando el jugador sale.
+
+### En la base y la web
+
+- `supabase/172_nombre_stattrak_stickers.sql` (después del 169) y después `skins/catalogo_stickers.sql`. Inversa en `supabase/reversas/` (se niega si alguien ya compró un sticker).
+- `git apply csgo_port/web/172_nombre_stattrak_stickers.patch`, después de `tienda_csgo_vista_previa.patch`. Rutas nuevas: `PUT /api/v1/shop/csgo/items/{id}/mods` y `PUT /api/v1/shop/csgo/items/{id}/stickers`; `GET /api/v1/shop/csgo?kind=sticker`.
+- Las imágenes de los stickers (`skins/img/csgo-sticker-*.webp`, 200×150) van con las otras a `web/frontend/public/csgo/`.
+
+### Probado
+
+- **Base (copia local, `c172`):** lo de VIP, el nombre (largo y caracteres), las reglas de los stickers (4 como mucho, sin repetir, solo los tuyos, en skins de arma), pasar un sticker de un arma a otra, las líneas del servidor, el StatTrak (skin de cuchillo y cuchillo, apagado guarda), el fin del VIP, los permisos y la ida y vuelta con la inversa (idéntica).
+- **Plugin (servidor local con bots y PTaH):** nombre, StatTrak (calidad 9) y stickers en los lugares 0 y 2 de la AK; el Karambit con nombre y ★; 5 kills contra el otro equipo suben el contador en el momento (5 → 10), las 4 contra compañeros no cuentan, y al terminar la ronda manda `{"weapon_ak47":5}`.
+- **Web:** `tsc`, ESLint, 56 pruebas de la tienda (dos nuevas: la pestaña Stickers y "Ajustar") y 8 unitarias de la API (dos de leer de a 1000). Capturas 15 a 21 en `capturas/`.
+- **Tope de 1000 filas:** la Supabase del VPS devuelve como mucho 1000 filas por pedido (`PGRST_DB_MAX_ROWS`). El parche 172 lee los stickers y la lista de armas de a 1000; también arregla el selector de armas del 169, que pedía las 1623 skins de una vez y en producción se habría cortado.
+- **Sin probar:** cómo se ven el nombre, el StatTrak y los stickers con un cliente de verdad, las kills con cuchillo (el plugin las cuenta con la clase del cuchillo elegido), las rutas nuevas contra PostgREST y Linux.
+
+## Falta
+
+1. **Aprobación y despliegue:** el visto bueno de Daniel al replanteo 168, aplicarlo y aplicar el parche de la web, en las ramas que digan las reglas del matchmaking.
+2. **Un servidor de CS:GO real** (Windows o Linux) en Administración › Servidores, con su juego, y `csstv_send "1"`.
+3. **Activar los modos de CS:GO** (`game_modes.active`) cuando haya servidor.
+4. **Launcher y anticheat:**
+   - el launcher abre ClientMod, no CS:GO;
+   - el agente 0.7.0 ya reconoce `csgo.exe` (replanteo 171): falta publicarlo y aplicar el 171.
+5. **Íconos de las armas nuevas** en el relay del HUD (`hud/relay/public/`).
+6. **Documentación:**
+   - el manual;
+   - términos y privacidad: se guarda el juego de cada partida y un ELO aparte por juego;
+   - la carpeta de la bitácora y el changelog.
+7. **Lo de "Lo que no entra en el 168"**, si se quiere tener completo.
+8. **Cuchillos y skins (169):** el visto bueno de Daniel para aplicar el 169 en la base; el manual (`jugador/comandos-en-el-servidor.md` con `!knife` y `!ws`, y la página de la tienda); términos y privacidad (se guarda lo puesto, y las skins VIP se ven mientras dura el VIP); probarlo con un cliente.
+9. **Nombre, StatTrak y stickers (172):** el visto bueno de Daniel para aplicar el 172 y `catalogo_stickers.sql`; instalar PTaH en los servidores de CS:GO; probarlo con un cliente.

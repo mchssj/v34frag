@@ -1,0 +1,1671 @@
+diff --git a/web/backend/src/app.ts b/web/backend/src/app.ts
+index 80fb4b0..60c8fa3 100644
+--- a/web/backend/src/app.ts
++++ b/web/backend/src/app.ts
+@@ -34,6 +34,7 @@ import { bookings } from './routes/bookings';
+ import { vip } from './routes/vip';
+ import { vipExtras } from './routes/vip-extras';
+ import { shop } from './routes/shop';
++import { shopCsgo } from './routes/shop-csgo';
+ import { codes } from './routes/codes';
+ import { hud } from './routes/hud';
+ import { elo } from './routes/elo';
+@@ -131,6 +132,7 @@ export function createApp(options: AppOptions = {}) {
+   app.route('/', bans);
+   app.route('/', vip);
+   app.route('/', shop);
++  app.route('/', shopCsgo);
+   app.route('/', codes);
+   app.route('/', custom); // (replanteo 113) avatar y fondo propios y denuncias de imágenes del perfil
+   app.route('/', mm);
+diff --git a/web/backend/src/db/types.ts b/web/backend/src/db/types.ts
+index 5b460ef..a697b59 100644
+--- a/web/backend/src/db/types.ts
++++ b/web/backend/src/db/types.ts
+@@ -1195,6 +1195,19 @@ isOneToOne: false
+                   }
+                   Relationships: [
+                     
++                  ]
++                },"game_loadouts": {
++                  Row: {
++                    "game": string,"item_id": string,"seed": number,"slot": string,"updated_at": string,"user_id": string,"wear": number
++                  }
++                  Insert: {
++                    "game": string,"item_id": string,"seed"?: number,"slot": string,"updated_at"?: string,"user_id": string,"wear"?: number
++                  }
++                  Update: {
++                    "game"?: string,"item_id"?: string,"seed"?: number,"slot"?: string,"updated_at"?: string,"user_id"?: string,"wear"?: number
++                  }
++                  Relationships: [
++                    
+                   ]
+                 },"game_servers": {
+                   Row: {
+@@ -5073,13 +5086,13 @@ isOneToOne: false
+                   ]
+                 },"shop_items": {
+                   Row: {
+-                    "active": boolean,"animated": boolean,"collection": string,"created_at": string,"css_class": string | null,"description": string | null,"file": string | null,"id": string,"kind": string,"name": string,"price": number | null,"sort": number,"vip_only": boolean,"vip_price": number | null,"vip_reward": boolean
++                    "active": boolean,"animated": boolean,"collection": string,"created_at": string,"def_index": number | null,"game": string | null,"css_class": string | null,"description": string | null,"file": string | null,"id": string,"kind": string,"name": string,"paint_kit": number | null,"price": number | null,"rarity": string | null,"sort": number,"vip_only": boolean,"vip_points_price": number | null,"vip_price": number | null,"vip_reward": boolean,"weapon": string | null
+                   }
+                   Insert: {
+-                    "active"?: boolean,"animated"?: boolean,"collection"?: string,"created_at"?: string,"css_class"?: string | null,"description"?: string | null,"file"?: string | null,"id": string,"kind": string,"name": string,"price"?: number | null,"sort"?: number,"vip_only"?: boolean,"vip_price"?: number | null,"vip_reward"?: boolean
++                    "active"?: boolean,"animated"?: boolean,"collection"?: string,"created_at"?: string,"def_index"?: number | null,"game"?: string | null,"css_class"?: string | null,"description"?: string | null,"file"?: string | null,"id": string,"kind": string,"name": string,"paint_kit"?: number | null,"price"?: number | null,"rarity"?: string | null,"sort"?: number,"vip_only"?: boolean,"vip_points_price"?: number | null,"vip_price"?: number | null,"vip_reward"?: boolean,"weapon"?: string | null
+                   }
+                   Update: {
+-                    "active"?: boolean,"animated"?: boolean,"collection"?: string,"created_at"?: string,"css_class"?: string | null,"description"?: string | null,"file"?: string | null,"id"?: string,"kind"?: string,"name"?: string,"price"?: number | null,"sort"?: number,"vip_only"?: boolean,"vip_price"?: number | null,"vip_reward"?: boolean
++                    "active"?: boolean,"animated"?: boolean,"collection"?: string,"created_at"?: string,"def_index"?: number | null,"game"?: string | null,"css_class"?: string | null,"description"?: string | null,"file"?: string | null,"id"?: string,"kind"?: string,"name"?: string,"paint_kit"?: number | null,"price"?: number | null,"rarity"?: string | null,"sort"?: number,"vip_only"?: boolean,"vip_points_price"?: number | null,"vip_price"?: number | null,"vip_reward"?: boolean,"weapon"?: string | null
+                   }
+                   Relationships: [
+                     
+@@ -8003,7 +8016,7 @@ isOneToOne: false
+                   ]
+                 },"shop_catalog": {
+                   Row: {
+-                    "animated": boolean | null,"base_price": number | null,"collection": string | null,"css_class": string | null,"description": string | null,"file": string | null,"id": string | null,"is_new": boolean | null,"kind": string | null,"name": string | null,"price": number | null,"sort": number | null,"vip_only": boolean | null,"vip_price": number | null,"vip_reward": boolean | null,"weekly": boolean | null,"weekly_ends": string | null
++                    "def_index": number | null,"game": string | null,"paint_kit": number | null,"rarity": string | null,"vip_points_price": number | null,"weapon": string | null,"animated": boolean | null,"base_price": number | null,"collection": string | null,"css_class": string | null,"description": string | null,"file": string | null,"id": string | null,"is_new": boolean | null,"kind": string | null,"name": string | null,"price": number | null,"sort": number | null,"vip_only": boolean | null,"vip_price": number | null,"vip_reward": boolean | null,"weekly": boolean | null,"weekly_ends": string | null
+                   }
+                   Relationships: [
+                     
+@@ -8566,6 +8579,12 @@ isOneToOne: false
+               "id": string,"token": string
+             }[]
+                            },
++"my_loadout":
++{ Args: { "p_game": string }; Returns: Json
++                           },
++"set_my_loadout":
++{ Args: { "p_game": string,"p_item"?: string,"p_seed"?: number,"p_slot": string,"p_wear"?: number }; Returns: Json
++                           },
+ "admin_set_server_game":
+ { Args: { "p_game": string,"p_server": string }; Returns: undefined
+                            },
+diff --git a/web/backend/src/routes/shop-csgo.ts b/web/backend/src/routes/shop-csgo.ts
+new file mode 100644
+index 0000000..bf119ce
+--- /dev/null
++++ b/web/backend/src/routes/shop-csgo.ts
+@@ -0,0 +1,107 @@
++import { createRoute } from '@hono/zod-openapi';
++import type { z } from '@hono/zod-openapi';
++import { currentUser, optionalUser, requireUser } from '../lib/auth';
++import { mustHave } from '../lib/db';
++import { AppError } from '../lib/errors';
++import { createRouter } from '../lib/router';
++import { bearer, errorResponses, json } from '../schemas/common';
++import { GameItemList, GameItemQuery, Loadout, LoadoutEntry, LoadoutPut } from '../schemas/skins';
++import { mine } from './shop';
++
++// Cuchillos y skins de CS:GO (replanteo 169, bitácora docs/bitacora/2026-12-03-csgo-cuchillos-y-skins). Las reglas (quién
++// puede usar qué, en qué lugar va cada cosa, el VIP) las valida la base; la compra es la de siempre (shop_buy).
++
++const tags = ['Tienda'];
++const GAME = 'csgo';
++const FIELDS = 'id, kind, name, weapon, def_index, paint_kit, rarity, vip_only, vip_reward, price, vip_points_price, vip_price';
++type Row = {
++  id: string | null; kind: string | null; name: string | null; weapon: string | null; def_index: number | null; paint_kit: number | null;
++  rarity: string | null; vip_only: boolean | null; vip_reward: boolean | null; price: number | null; vip_points_price: number | null;
++  vip_price: number | null;
++};
++
++/** "AK-47 | Asiimov" → "AK-47". */
++const weaponName = (name: string) => name.split(' | ')[0]!.replace(/^★\s*/, '');
++
++const catalog = createRoute({
++  method: 'get', path: '/api/v1/shop/csgo', tags, middleware: [optionalUser] as const,
++  summary: 'Cuchillos y skins de CS:GO',
++  description:
++    'Los cuchillos (con puntos, más baratos siendo VIP) o las skins (VIP, con monedas VIP) a la venta. Las skins, de un arma ' +
++    '(`weapon`), lo que tienes (`owned`) o lo que coincide con `q`. Con sesión, cada uno dice si lo tienes y si lo puedes usar. ' +
++    'Se compran con `POST /api/v1/shop/items/{id}/buy`.',
++  request: { query: GameItemQuery },
++  responses: { 200: { description: 'Catálogo', ...json(GameItemList) }, ...errorResponses(400, 401) },
++});
++const loadout = createRoute({
++  method: 'get', path: '/api/v1/shop/csgo/loadout', tags, security: bearer, middleware: [requireUser] as const,
++  summary: 'Mi cuchillo y mis skins de CS:GO', description: 'Lo que tienes puesto en los servidores de CS:GO.',
++  responses: { 200: { description: 'Lo puesto', ...json(Loadout) }, ...errorResponses(401) },
++});
++const loadoutPut = createRoute({
++  method: 'put', path: '/api/v1/shop/csgo/loadout', tags, security: bearer, middleware: [requireUser] as const,
++  summary: 'Poner o sacar un cuchillo o una skin',
++  description:
++    '`slot` es `knife` o la clase del arma (la skin de un cuchillo va en la clase de ese cuchillo). `item` null vuelve al de ' +
++    'siempre. Sin el artículo, sin VIP para una skin o en el lugar equivocado: error con el motivo. Vale desde la próxima vez que ' +
++    'aparezcas en el servidor.',
++  request: { body: { content: { 'application/json': { schema: LoadoutPut } }, required: true } },
++  responses: { 200: { description: 'Lo puesto', ...json(Loadout) }, ...errorResponses(400, 401, 403) },
++});
++
++const toLoadout = (r: unknown) => ({ items: (r ?? []) as z.infer<typeof LoadoutEntry>[] });
++
++export const shopCsgo = createRouter()
++  .openapi(catalog, async (c) => {
++    const p = c.req.valid('query');
++    const u = currentUser(c);
++    if (p.owned !== undefined && !u) throw new AppError(401, 'UNAUTHORIZED', 'Inicia sesión para ver lo que tienes.');
++    if (p.kind === 'skin' && !p.weapon && !p.owned && !p.q?.trim())
++      throw new AppError(400, 'VALIDATION_ERROR', 'Elige un arma, busca un nombre o mira lo que tienes.');
++    const me = u ? await mine(c, u.id) : null;
++
++    let q = c.var.sb.from('shop_catalog').select(FIELDS).eq('game', GAME).eq('kind', p.kind);
++    if (p.weapon) q = q.eq('weapon', p.weapon);
++    const term = (p.q ?? '').replace(/[%_*,()\\"]/g, ' ').replace(/\s+/g, ' ').trim();
++    if (term) q = q.ilike('name', `%${term}%`);
++    if (me && p.owned !== undefined) {
++      const ids = [...me.owned];
++      q = p.owned ? q.in('id', ids.length ? ids : ['-']) : ids.length ? q.not('id', 'in', `(${ids.join(',')})`) : q;
++    }
++    const rows = mustHave(await q.order('weapon').order('name').limit(600)) as Row[];
++
++    // Las armas con skins (para el selector): una consulta liviana, solo con kind=skin.
++    let weapons: { weapon: string; name: string; skins: number }[] = [];
++    if (p.kind === 'skin') {
++      const all = mustHave(await c.var.sb.from('shop_catalog').select('weapon, name').eq('game', GAME).eq('kind', 'skin').limit(5000)) as Row[];
++      const by = new Map<string, { weapon: string; name: string; skins: number }>();
++      for (const r of all) {
++        const w = by.get(r.weapon!) ?? { weapon: r.weapon!, name: weaponName(r.name ?? r.weapon!), skins: 0 };
++        w.skins++;
++        by.set(r.weapon!, w);
++      }
++      weapons = [...by.values()].sort((a, b) => a.name.localeCompare(b.name));
++    }
++
++    const items = rows.map((r) => {
++      const owned = !!me?.owned.has(r.id!);
++      return {
++        id: r.id!, kind: r.kind as 'knife' | 'skin', name: r.name ?? '', weapon: r.weapon ?? '', def_index: r.def_index,
++        paint_kit: r.paint_kit, rarity: r.rarity, vip_only: !!r.vip_only, price: r.price, vip_points_price: r.vip_points_price,
++        vip_price: r.vip_price, owned,
++        usable: owned && (!r.vip_only || !!me?.vip || !!me?.vipFree.has(r.id!)),
++      };
++    });
++    return c.json({ items, weapons, vip: !!me?.vip }, 200);
++  })
++  .openapi(loadout, async (c) => c.json(toLoadout(mustHave(await c.var.sb.rpc('my_loadout', { p_game: GAME }))), 200))
++  .openapi(loadoutPut, async (c) => {
++    const b = c.req.valid('json');
++    const r = mustHave(
++      await c.var.sb.rpc('set_my_loadout', {
++        p_game: GAME, p_slot: b.slot, ...(b.item ? { p_item: b.item } : {}),
++        ...(b.wear !== undefined ? { p_wear: b.wear } : {}), ...(b.seed !== undefined ? { p_seed: b.seed } : {}),
++      }),
++    );
++    return c.json(toLoadout(r), 200);
++  });
+diff --git a/web/backend/src/routes/shop.ts b/web/backend/src/routes/shop.ts
+index d0678ff..0d6522a 100644
+--- a/web/backend/src/routes/shop.ts
++++ b/web/backend/src/routes/shop.ts
+@@ -260,7 +260,7 @@ async function readEquipped(c: C, uid: string) {
+ }
+ 
+ /** Lo que tiene la cuenta, si es VIP hoy y qué tiene puesto. */
+-async function mine(c: C, uid: string) {
++export async function mine(c: C, uid: string) {
+   const [owned, vip, eq, cfg] = await Promise.all([
+     c.var.sb.from('user_items').select('item_id, expires_at, source').eq('user_id', uid).then(mustHave),
+     vipStatusOf(c.var.sb, [uid]).then((m) => !!m.get(uid)?.active),
+@@ -321,8 +321,9 @@ const toUserItem = (r: UserItemRow) => ({
+   expires_at: r.expires_at,
+ });
+ const userItemsQuery = (c: C, uid: string, kind?: string) => {
+-  const embed = kind ? 'shop_items!inner(id, kind, name, file, css_class, animated, vip_only)' : 'shop_items(id, kind, name, file, css_class, animated, vip_only)';
+-  let q = c.var.sb.from('user_items').select(`item_id, source, currency, price_paid, note, acquired_at, expires_at, ${embed}`, { count: 'exact' }).eq('user_id', uid);
++  // Sin los cuchillos y las skins de CS:GO (replanteo 169): no son cosméticos de la web y se ven en su pestaña.
++  const embed = 'shop_items!inner(id, kind, name, file, css_class, animated, vip_only)';
++  let q = c.var.sb.from('user_items').select(`item_id, source, currency, price_paid, note, acquired_at, expires_at, ${embed}`, { count: 'exact' }).eq('user_id', uid).is('shop_items.game', null);
+   if (kind) q = q.eq('shop_items.kind', kind);
+   return q;
+ };
+@@ -353,7 +354,8 @@ export const shop = createRouter()
+     if (p.owned !== undefined && !u) throw new AppError(401, 'UNAUTHORIZED', 'Inicia sesión para ver lo que tienes.');
+     const me = u ? await mine(c, u.id) : null;
+ 
+-    let q = c.var.sb.from('shop_catalog').select(CATALOG, { count: 'exact' });
++    // Los cuchillos y las skins de CS:GO tienen su propia ruta (shop-csgo.ts, replanteo 169).
++    let q = c.var.sb.from('shop_catalog').select(CATALOG, { count: 'exact' }).is('game', null);
+     if (p.kind) q = q.eq('kind', p.kind);
+     if (p.collection) q = q.eq('collection', p.collection);
+     if (p.vip !== undefined) q = q.eq('vip_only', p.vip);
+@@ -433,7 +435,7 @@ export const shop = createRouter()
+   // ---------- admin ----------
+   .openapi(adminItems, async (c) => {
+     const p = c.req.valid('query');
+-    let q = c.var.sb.from('shop_items').select(ADMIN_ITEM, { count: 'exact' });
++    let q = c.var.sb.from('shop_items').select(ADMIN_ITEM, { count: 'exact' }).is('game', null);
+     if (p.kind) q = q.eq('kind', p.kind);
+     if (p.collection) q = q.eq('collection', p.collection);
+     if (p.vip !== undefined) q = q.eq('vip_only', p.vip);
+diff --git a/web/backend/src/schemas/skins.ts b/web/backend/src/schemas/skins.ts
+new file mode 100644
+index 0000000..563defa
+--- /dev/null
++++ b/web/backend/src/schemas/skins.ts
+@@ -0,0 +1,68 @@
++import { z } from '@hono/zod-openapi';
++import { boolParam } from '../lib/list';
++
++// Cuchillos y skins de CS:GO (replanteo 169, bitácora docs/bitacora/2026-12-03-csgo-cuchillos-y-skins). Se compran por la
++// ruta de siempre (POST /api/v1/shop/items/{id}/buy) y se equipan acá; el servidor los lee con csstv_loadout.
++
++const GameKind = z.enum(['knife', 'skin']).openapi({ description: '`knife` (cuchillo, con puntos) o `skin` (VIP, con monedas VIP)' });
++const WeaponClass = z.string().regex(/^weapon_[a-z0-9_]{2,40}$/, 'Arma inválida');
++
++export const GameItem = z
++  .object({
++    id: z.string(),
++    kind: GameKind,
++    name: z.string(),
++    weapon: z.string().openapi({ description: 'Clase del arma (`weapon_ak47`, `weapon_knife_karambit`…)' }),
++    def_index: z.number().int().nullable().openapi({ description: 'Índice del cuchillo; null en una skin' }),
++    paint_kit: z.number().int().nullable().openapi({ description: 'La skin (paint kit); null en un cuchillo' }),
++    rarity: z.string().nullable(),
++    vip_only: z.boolean(),
++    price: z.number().int().nullable().openapi({ description: 'Puntos (cuchillos), con la oferta de la semana' }),
++    vip_points_price: z.number().int().nullable().openapi({ description: 'Puntos siendo VIP (cuchillos)' }),
++    vip_price: z.number().int().nullable().openapi({ description: 'Monedas VIP (skins)' }),
++    owned: z.boolean(),
++    usable: z.boolean().openapi({ description: 'La tiene y la puede usar hoy (una skin, mientras dura el VIP)' }),
++  })
++  .openapi('GameItem');
++
++export const GameItemQuery = z.object({
++  kind: GameKind,
++  weapon: WeaponClass.optional().openapi({ description: 'Solo las skins de esa arma (o de ese cuchillo)' }),
++  owned: boolParam('Solo lo que tienes. Necesita sesión'),
++  q: z.string().max(40).optional().openapi({ description: 'Busca en el nombre' }),
++});
++export const GameItemList = z
++  .object({
++    items: z.array(GameItem),
++    weapons: z.array(z.object({ weapon: z.string(), name: z.string(), skins: z.number().int() })).openapi({
++      description: 'Las armas con skins, para elegir (solo con `kind=skin`)',
++    }),
++    vip: z.boolean().openapi({ description: 'Si la cuenta es VIP hoy' }),
++  })
++  .openapi('GameItemList');
++
++export const LoadoutEntry = z
++  .object({
++    slot: z.string().openapi({ description: '`knife` o la clase del arma' }),
++    item_id: z.string(),
++    kind: GameKind,
++    name: z.string(),
++    weapon: z.string().nullable(),
++    def_index: z.number().int().nullable(),
++    paint_kit: z.number().int().nullable(),
++    rarity: z.string().nullable(),
++    wear: z.number(),
++    seed: z.number().int(),
++    usable: z.boolean().openapi({ description: 'false: está puesto pero hoy no se ve (por ejemplo, terminó el VIP)' }),
++  })
++  .openapi('LoadoutEntry');
++export const Loadout = z.object({ items: z.array(LoadoutEntry) }).openapi('Loadout');
++
++export const LoadoutPut = z
++  .object({
++    slot: z.union([z.literal('knife'), WeaponClass]),
++    item: z.string().regex(/^[a-z0-9-]{2,60}$/).nullable().openapi({ description: 'null: el de siempre (saca lo puesto)' }),
++    wear: z.number().min(0).max(1).optional().openapi({ description: 'Desgaste, de 0 (nueva) a 1' }),
++    seed: z.number().int().min(0).max(1000).optional().openapi({ description: 'Semilla del dibujo' }),
++  })
++  .openapi('LoadoutPut');
+diff --git a/web/frontend/src/api/schema.d.ts b/web/frontend/src/api/schema.d.ts
+index 78429fd..6511029 100644
+--- a/web/frontend/src/api/schema.d.ts
++++ b/web/frontend/src/api/schema.d.ts
+@@ -17284,6 +17284,174 @@ export interface paths {
+         patch?: never;
+         trace?: never;
+     };
++    "/api/v1/shop/csgo": {
++        parameters: {
++            query?: never;
++            header?: never;
++            path?: never;
++            cookie?: never;
++        };
++        /**
++         * Cuchillos y skins de CS:GO
++         * @description Los cuchillos (con puntos, más baratos siendo VIP) o las skins (VIP, con monedas VIP) a la venta. Las skins, de un arma (`weapon`), lo que tienes (`owned`) o lo que coincide con `q`. Con sesión, cada uno dice si lo tienes y si lo puedes usar. Se compran con `POST /api/v1/shop/items/{id}/buy`.
++         */
++        get: {
++            parameters: {
++                query: {
++                    /** @description `knife` (cuchillo, con puntos) o `skin` (VIP, con monedas VIP) */
++                    kind: "knife" | "skin";
++                    /** @description Solo las skins de esa arma (o de ese cuchillo) */
++                    weapon?: string;
++                    /** @description Solo lo que tienes. Necesita sesión */
++                    owned?: "true" | "false";
++                    /** @description Busca en el nombre */
++                    q?: string;
++                };
++                header?: never;
++                path?: never;
++                cookie?: never;
++            };
++            requestBody?: never;
++            responses: {
++                /** @description Catálogo */
++                200: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["GameItemList"];
++                    };
++                };
++                /** @description Datos inválidos */
++                400: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++                /** @description Sin sesión o sesión vencida */
++                401: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++            };
++        };
++        put?: never;
++        post?: never;
++        delete?: never;
++        options?: never;
++        head?: never;
++        patch?: never;
++        trace?: never;
++    };
++    "/api/v1/shop/csgo/loadout": {
++        parameters: {
++            query?: never;
++            header?: never;
++            path?: never;
++            cookie?: never;
++        };
++        /**
++         * Mi cuchillo y mis skins de CS:GO
++         * @description Lo que tienes puesto en los servidores de CS:GO.
++         */
++        get: {
++            parameters: {
++                query?: never;
++                header?: never;
++                path?: never;
++                cookie?: never;
++            };
++            requestBody?: never;
++            responses: {
++                /** @description Lo puesto */
++                200: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Loadout"];
++                    };
++                };
++                /** @description Sin sesión o sesión vencida */
++                401: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++            };
++        };
++        /**
++         * Poner o sacar un cuchillo o una skin
++         * @description `slot` es `knife` o la clase del arma (la skin de un cuchillo va en la clase de ese cuchillo). `item` null vuelve al de siempre. Sin el artículo, sin VIP para una skin o en el lugar equivocado: error con el motivo. Vale desde la próxima vez que aparezcas en el servidor.
++         */
++        put: {
++            parameters: {
++                query?: never;
++                header?: never;
++                path?: never;
++                cookie?: never;
++            };
++            requestBody: {
++                content: {
++                    "application/json": components["schemas"]["LoadoutPut"];
++                };
++            };
++            responses: {
++                /** @description Lo puesto */
++                200: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Loadout"];
++                    };
++                };
++                /** @description Datos inválidos */
++                400: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++                /** @description Sin sesión o sesión vencida */
++                401: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++                /** @description Sin permiso */
++                403: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++            };
++        };
++        post?: never;
++        delete?: never;
++        options?: never;
++        head?: never;
++        patch?: never;
++        trace?: never;
++    };
+     "/api/v1/me/redeem": {
+         parameters: {
+             query?: never;
+@@ -18981,6 +19149,83 @@ export interface paths {
+         patch?: never;
+         trace?: never;
+     };
++    "/api/v1/mm/ranking/{game}": {
++        parameters: {
++            query?: never;
++            header?: never;
++            path?: never;
++            cookie?: never;
++        };
++        /** Ranking de ELO de otro juego (csso o csgo) */
++        get: {
++            parameters: {
++                query?: {
++                    limit?: number;
++                    offset?: number | null;
++                };
++                header?: never;
++                path: {
++                    game: "csso" | "csgo";
++                };
++                cookie?: never;
++            };
++            requestBody?: never;
++            responses: {
++                /** @description OK */
++                200: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["MmJson"];
++                    };
++                };
++                /** @description Datos inválidos */
++                400: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++                /** @description Sin sesión o sesión vencida */
++                401: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++                /** @description Sin permiso */
++                403: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++                /** @description No existe */
++                404: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++            };
++        };
++        put?: never;
++        post?: never;
++        delete?: never;
++        options?: never;
++        head?: never;
++        patch?: never;
++        trace?: never;
++    };
+     "/api/v1/mm/queue/ping": {
+         parameters: {
+             query?: never;
+@@ -37843,6 +38088,74 @@ export interface components {
+         Reason: {
+             reason: string;
+         };
++        GameItemList: {
++            items: components["schemas"]["GameItem"][];
++            /** @description Las armas con skins, para elegir (solo con `kind=skin`) */
++            weapons: {
++                weapon: string;
++                name: string;
++                skins: number;
++            }[];
++            /** @description Si la cuenta es VIP hoy */
++            vip: boolean;
++        };
++        GameItem: {
++            id: string;
++            /**
++             * @description `knife` (cuchillo, con puntos) o `skin` (VIP, con monedas VIP)
++             * @enum {string}
++             */
++            kind: "knife" | "skin";
++            name: string;
++            /** @description Clase del arma (`weapon_ak47`, `weapon_knife_karambit`…) */
++            weapon: string;
++            /** @description Índice del cuchillo; null en una skin */
++            def_index: number | null;
++            /** @description La skin (paint kit); null en un cuchillo */
++            paint_kit: number | null;
++            rarity: string | null;
++            vip_only: boolean;
++            /** @description Puntos (cuchillos), con la oferta de la semana */
++            price: number | null;
++            /** @description Puntos siendo VIP (cuchillos) */
++            vip_points_price: number | null;
++            /** @description Monedas VIP (skins) */
++            vip_price: number | null;
++            owned: boolean;
++            /** @description La tiene y la puede usar hoy (una skin, mientras dura el VIP) */
++            usable: boolean;
++        };
++        Loadout: {
++            items: components["schemas"]["LoadoutEntry"][];
++        };
++        LoadoutEntry: {
++            /** @description `knife` o la clase del arma */
++            slot: string;
++            item_id: string;
++            /**
++             * @description `knife` (cuchillo, con puntos) o `skin` (VIP, con monedas VIP)
++             * @enum {string}
++             */
++            kind: "knife" | "skin";
++            name: string;
++            weapon: string | null;
++            def_index: number | null;
++            paint_kit: number | null;
++            rarity: string | null;
++            wear: number;
++            seed: number;
++            /** @description false: está puesto pero hoy no se ve (por ejemplo, terminó el VIP) */
++            usable: boolean;
++        };
++        LoadoutPut: {
++            slot: "knife" | string;
++            /** @description null: el de siempre (saca lo puesto) */
++            item: string | null;
++            /** @description Desgaste, de 0 (nueva) a 1 */
++            wear?: number;
++            /** @description Semilla del dibujo */
++            seed?: number;
++        };
+         RedeemResult: components["schemas"]["CodePrize"] & {
+             /** @description Hasta cuándo le dura (artículo temporal o VIP); null si es para siempre */
+             until: string | null;
+diff --git a/web/frontend/src/features/shop/CsgoPanel.tsx b/web/frontend/src/features/shop/CsgoPanel.tsx
+new file mode 100644
+index 0000000..f8dd928
+--- /dev/null
++++ b/web/frontend/src/features/shop/CsgoPanel.tsx
+@@ -0,0 +1,421 @@
++import { useQuery } from "@tanstack/react-query"
++import { cn } from "cn"
++import { CheckIcon, LockIcon, SearchIcon, XIcon } from "lucide-react"
++import { useState } from "react"
++import { toast } from "sonner"
++
++import { errorMessage } from "@/api/errors"
++import { useMe } from "@/auth/queries"
++import { Button } from "@/components/ui/button"
++import {
++  Dialog,
++  DialogContent,
++  DialogDescription,
++  DialogFooter,
++  DialogHeader,
++  DialogTitle,
++} from "@/components/ui/dialog"
++import { Input } from "@/components/ui/input"
++import {
++  Select,
++  SelectContent,
++  SelectItem,
++  SelectTrigger,
++  SelectValue,
++} from "@/components/ui/select"
++
++import { useBuy } from "./api"
++import {
++  RARITY,
++  csgoCatalogOptions,
++  loadoutOptions,
++  useSetLoadout,
++  wearName,
++  type GameItem,
++  type LoadoutEntry,
++} from "./csgo"
++import type { Points } from "./types"
++
++// Pestaña "CS:GO" de la tienda y del inventario (replanteo 169): cuchillos con puntos (el VIP paga menos) y
++// skins VIP con monedas VIP, una por una. Lo puesto se ve en los servidores de CS:GO desde la próxima vez que
++// aparezcas; en el juego se cambia con !knife y !ws. Sin imágenes: los íconos están en los archivos del juego.
++
++const seg =
++  "inline-flex h-[30px] shrink-0 items-center gap-1.5 rounded-[calc(var(--radius)-4px)] px-3 text-[13px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
++const segOn = "bg-background text-foreground shadow-[0_1px_2px_rgb(0_0_0/.1)]"
++const gold = "text-[#e8b53a]"
++const num = (n: number) => n.toLocaleString("es")
++
++/** Lo que cuesta hoy, en la moneda que corresponde. */
++function cost(i: GameItem, vip: boolean) {
++  if (i.kind === "skin")
++    return { amount: i.vip_price ?? 0, vipCoins: true, before: null }
++  const base = i.price ?? 0
++  const cut =
++    vip && i.vip_points_price != null && i.vip_points_price < base
++      ? i.vip_points_price
++      : null
++  return {
++    amount: cut ?? base,
++    vipCoins: false,
++    before: cut != null ? base : null,
++  }
++}
++
++export function CsgoPanel({
++  inventory,
++  points,
++  onVip,
++}: {
++  inventory: boolean
++  points: Points | undefined
++  onVip: () => void
++}) {
++  const me = useMe().data
++  const [kind, setKind] = useState<"knife" | "skin">("knife")
++  const [weapon, setWeapon] = useState("weapon_ak47")
++  const [q, setQ] = useState("")
++  const [buying, setBuying] = useState<GameItem | null>(null)
++  const term = q.trim()
++  const catalog = useQuery(
++    csgoCatalogOptions(me?.id ?? null, kind, weapon, term, inventory)
++  )
++  const loadout = useQuery({ ...loadoutOptions, enabled: !!me })
++  const buy = useBuy()
++  const setLoadout = useSetLoadout()
++
++  const vip = catalog.data?.vip ?? points?.vip ?? false
++  const items = catalog.data?.items ?? []
++  const weapons = catalog.data?.weapons ?? []
++  const worn = loadout.data?.items ?? []
++  const wornIds = new Set(worn.map((w) => w.item_id))
++
++  const put = (
++    slot: string,
++    item: string | null,
++    extra?: { wear?: number; seed?: number }
++  ) =>
++    setLoadout.mutate(
++      { slot, item, ...extra },
++      {
++        onSuccess: () =>
++          toast.success(
++            item
++              ? "Listo: se ve desde que vuelvas a aparecer."
++              : "Volviste al de siempre."
++          ),
++        onError: (e) => toast.error(errorMessage(e)),
++      }
++    )
++
++  const confirmBuy = () => {
++    if (!buying) return
++    const it = buying
++    buy.mutate(it.id, {
++      onSuccess: () => {
++        setBuying(null)
++        toast.success(`Compraste ${it.name}.`)
++        put(it.kind === "knife" ? "knife" : it.weapon, it.id)
++      },
++      onError: (e) => toast.error(errorMessage(e)),
++    })
++  }
++
++  return (
++    <div className="flex flex-col gap-3 p-3 sm:p-4">
++      {me && worn.length > 0 && (
++        <section
++          aria-label="Lo que tienes puesto"
++          className="flex flex-col gap-2"
++        >
++          <h3 className="text-sm font-semibold">Puesto en CS:GO</h3>
++          <ul className="grid gap-2 sm:grid-cols-2">
++            {worn.map((w) => (
++              <Worn
++                key={w.slot}
++                entry={w}
++                busy={setLoadout.isPending}
++                onSave={(wear, seed) => put(w.slot, w.item_id, { wear, seed })}
++                onRemove={() => put(w.slot, null)}
++              />
++            ))}
++          </ul>
++        </section>
++      )}
++
++      <div className="flex flex-wrap items-center gap-2">
++        <nav
++          aria-label="Cuchillos o skins"
++          className="flex gap-0.5 rounded-lg bg-muted p-[3px]"
++        >
++          {(["knife", "skin"] as const).map((k) => (
++            <button
++              key={k}
++              type="button"
++              aria-pressed={kind === k}
++              className={cn(seg, kind === k && segOn)}
++              onClick={() => setKind(k)}
++            >
++              {k === "knife" ? "Cuchillos" : "Skins"}
++              {k === "skin" && (
++                <span className={cn("text-[11px]", gold)}>VIP</span>
++              )}
++            </button>
++          ))}
++        </nav>
++        {kind === "skin" && !inventory && (
++          <Select value={weapon} onValueChange={setWeapon} disabled={!!term}>
++            <SelectTrigger className="w-[220px]" aria-label="Arma">
++              <SelectValue placeholder="Arma" />
++            </SelectTrigger>
++            <SelectContent>
++              {weapons.map((w) => (
++                <SelectItem key={w.weapon} value={w.weapon}>
++                  {w.name}{" "}
++                  <span className="font-mono text-[11px] text-muted-foreground">
++                    {w.skins}
++                  </span>
++                </SelectItem>
++              ))}
++            </SelectContent>
++          </Select>
++        )}
++        <div className="relative min-w-[200px] flex-1">
++          <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
++          <Input
++            className="h-8 pl-8"
++            placeholder={
++              kind === "knife"
++                ? "Buscar cuchillo..."
++                : "Buscar skin (en todas las armas)..."
++            }
++            value={q}
++            onChange={(e) => setQ(e.target.value)}
++            aria-label="Buscar"
++          />
++        </div>
++        <span className="ml-auto text-xs text-muted-foreground">
++          {items.length} artículos
++        </span>
++      </div>
++
++      <p className="text-xs text-muted-foreground">
++        {kind === "knife"
++          ? "Los cuchillos se compran con puntos; siendo VIP salen más baratos. En el juego: !knife."
++          : "Las skins son VIP: se compran con monedas VIP y se ven mientras dure tu VIP. En el juego: !ws."}
++      </p>
++
++      {catalog.isError ? (
++        <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
++          {errorMessage(catalog.error)}
++        </p>
++      ) : items.length === 0 && !catalog.isPending ? (
++        <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
++          {inventory
++            ? "Todavía no tienes nada de esto."
++            : "Nada coincide con el filtro."}
++        </p>
++      ) : (
++        <ul className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-2">
++          {items.map((i) => {
++            const c = cost(i, vip)
++            const r = i.rarity ? RARITY[i.rarity] : undefined
++            const on = wornIds.has(i.id)
++            const short =
++              (points
++                ? (c.vipCoins ? points.vip_coins : points.points).balance
++                : 0) < c.amount
++            return (
++              <li
++                key={i.id}
++                className="flex flex-col gap-2 rounded-lg border bg-card p-3"
++                style={r ? { borderLeft: `3px solid ${r.color}` } : undefined}
++              >
++                <div className="min-w-0">
++                  <p className="truncate text-sm font-semibold" title={i.name}>
++                    {i.name}
++                  </p>
++                  <p className="text-[11px] text-muted-foreground">
++                    {r ? (
++                      <span style={{ color: r.color }}>{r.label}</span>
++                    ) : null}
++                    {i.vip_only && (
++                      <span className={cn("ml-1", gold)}>VIP</span>
++                    )}
++                  </p>
++                </div>
++                {!i.owned ? (
++                  <div className="mt-auto flex items-center justify-between gap-2">
++                    <span
++                      className={cn(
++                        "font-mono text-xs tabular-nums",
++                        c.vipCoins && gold
++                      )}
++                    >
++                      {c.before != null && (
++                        <s className="mr-1 text-muted-foreground">
++                          {num(c.before)}
++                        </s>
++                      )}
++                      {num(c.amount)} {c.vipCoins ? "monedas VIP" : "puntos"}
++                    </span>
++                    {inventory ? null : i.vip_only && !vip ? (
++                      <Button size="xs" variant="outline" onClick={onVip}>
++                        <LockIcon aria-hidden /> Hazte VIP
++                      </Button>
++                    ) : (
++                      <Button
++                        size="xs"
++                        disabled={!me || short}
++                        title={
++                          !me
++                            ? "Inicia sesión"
++                            : short
++                              ? "No te alcanza"
++                              : undefined
++                        }
++                        onClick={() => setBuying(i)}
++                      >
++                        Comprar
++                      </Button>
++                    )}
++                  </div>
++                ) : (
++                  <div className="mt-auto flex items-center justify-between gap-2">
++                    <span className="text-xs text-muted-foreground">
++                      {i.usable ? "Lo tienes" : "Lo tienes · se ve siendo VIP"}
++                    </span>
++                    {on ? (
++                      <Button size="xs" variant="secondary" disabled>
++                        <CheckIcon aria-hidden /> Puesto
++                      </Button>
++                    ) : (
++                      <Button
++                        size="xs"
++                        disabled={!i.usable || setLoadout.isPending}
++                        onClick={() =>
++                          put(i.kind === "knife" ? "knife" : i.weapon, i.id)
++                        }
++                      >
++                        Poner
++                      </Button>
++                    )}
++                  </div>
++                )}
++              </li>
++            )
++          })}
++        </ul>
++      )}
++
++      <Dialog open={!!buying} onOpenChange={(o) => !o && setBuying(null)}>
++        <DialogContent>
++          <DialogHeader>
++            <DialogTitle>Comprar {buying?.name}</DialogTitle>
++            <DialogDescription>
++              {buying &&
++                (() => {
++                  const c = cost(buying, vip)
++                  return `Cuesta ${num(c.amount)} ${c.vipCoins ? "monedas VIP" : "puntos"}. Queda puesto en los servidores de CS:GO.`
++                })()}
++            </DialogDescription>
++          </DialogHeader>
++          <DialogFooter>
++            <Button variant="ghost" onClick={() => setBuying(null)}>
++              Cancelar
++            </Button>
++            <Button onClick={confirmBuy} disabled={buy.isPending}>
++              Comprar
++            </Button>
++          </DialogFooter>
++        </DialogContent>
++      </Dialog>
++    </div>
++  )
++}
++
++function Worn({
++  entry,
++  busy,
++  onSave,
++  onRemove,
++}: {
++  entry: LoadoutEntry
++  busy: boolean
++  onSave: (wear: number, seed: number) => void
++  onRemove: () => void
++}) {
++  const [wear, setWear] = useState(String(entry.wear))
++  const [seed, setSeed] = useState(String(entry.seed))
++  const w = Number(wear)
++  const s = Number(seed)
++  const ok =
++    wear !== "" &&
++    w >= 0 &&
++    w <= 1 &&
++    Number.isInteger(s) &&
++    s >= 0 &&
++    s <= 1000
++  const changed = w !== entry.wear || s !== entry.seed
++  const r = entry.rarity ? RARITY[entry.rarity] : undefined
++  return (
++    <li
++      className="flex flex-col gap-2 rounded-lg border bg-card p-3"
++      style={r ? { borderLeft: `3px solid ${r.color}` } : undefined}
++    >
++      <div className="flex items-start justify-between gap-2">
++        <div className="min-w-0">
++          <p className="truncate text-sm font-semibold">{entry.name}</p>
++          <p className="text-[11px] text-muted-foreground">
++            {entry.kind === "knife" ? "Cuchillo" : "Skin"}
++            {!entry.usable && " · no se ve: hace falta ser VIP"}
++          </p>
++        </div>
++        <Button
++          size="icon-xs"
++          variant="ghost"
++          aria-label="Volver al de siempre"
++          disabled={busy}
++          onClick={onRemove}
++        >
++          <XIcon aria-hidden />
++        </Button>
++      </div>
++      {entry.kind === "skin" && (
++        <div className="flex flex-wrap items-end gap-2">
++          <label className="flex flex-col gap-1 text-[11px] text-muted-foreground">
++            Desgaste ({ok ? wearName(w) : "0 a 1"})
++            <Input
++              className="h-7 w-24"
++              type="number"
++              min={0}
++              max={1}
++              step={0.01}
++              value={wear}
++              onChange={(e) => setWear(e.target.value)}
++            />
++          </label>
++          <label className="flex flex-col gap-1 text-[11px] text-muted-foreground">
++            Semilla
++            <Input
++              className="h-7 w-20"
++              type="number"
++              min={0}
++              max={1000}
++              step={1}
++              value={seed}
++              onChange={(e) => setSeed(e.target.value)}
++            />
++          </label>
++          <Button
++            size="xs"
++            disabled={!ok || !changed || busy}
++            onClick={() => onSave(w, s)}
++          >
++            Guardar
++          </Button>
++        </div>
++      )}
++    </li>
++  )
++}
+diff --git a/web/frontend/src/features/shop/ShopPage.tsx b/web/frontend/src/features/shop/ShopPage.tsx
+index 90a5bbd..a18d33c 100644
+--- a/web/frontend/src/features/shop/ShopPage.tsx
++++ b/web/frontend/src/features/shop/ShopPage.tsx
+@@ -5,6 +5,7 @@ import {
+   BadgePercentIcon,
+   CheckIcon,
+   CoinsIcon,
++  CrosshairIcon,
+   FilmIcon,
+   FrameIcon,
+   HistoryIcon,
+@@ -58,6 +59,7 @@ import {
+   useEquip,
+ } from "./api"
+ import { untilText } from "./codeFormat"
++import { CsgoPanel } from "./CsgoPanel"
+ import { CustomPanel } from "./CustomPanel"
+ import { FramedAvatar, MiniCard, NameFx, Stickers, VipBadge } from "./cosmetics"
+ import { ItemPreviewDialog } from "./ItemPreview"
+@@ -165,6 +167,8 @@ export function ShopPage({
+   const equip = useEquip()
+ 
+   const [kind, setKind] = useState<ItemKind>("frame")
++  // Cuchillos y skins de CS:GO (replanteo 169): su propia pestaña, con su catálogo.
++  const [csgo, setCsgo] = useState(false)
+   const [col, setCol] = useState("")
+   const [q, setQ] = useState("")
+   const [show, setShow] = useState<Show>("all")
+@@ -589,11 +593,12 @@ export function ShopPage({
+                 <button
+                   key={k}
+                   type="button"
+-                  aria-pressed={kind === k}
+-                  className={cn(seg, kind === k && segOn)}
++                  aria-pressed={!csgo && kind === k}
++                  className={cn(seg, !csgo && kind === k && segOn)}
+                   onClick={() => {
+                     setKind(k)
+                     setCol("")
++                    setCsgo(false)
+                   }}
+                 >
+                   <Icon aria-hidden className="size-3.5" />
+@@ -604,110 +609,134 @@ export function ShopPage({
+                 </button>
+               )
+             })}
++            <button
++              type="button"
++              aria-pressed={csgo}
++              className={cn(seg, csgo && segOn)}
++              onClick={() => setCsgo(true)}
++            >
++              <CrosshairIcon aria-hidden className="size-3.5" />
++              CS:GO
++            </button>
+           </nav>
+-          <div className="flex flex-wrap items-center gap-2">
+-            <div className="relative min-w-[200px] flex-1">
+-              <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+-              <Input
+-                className="h-8 pl-8"
+-                placeholder="Buscar artículo..."
+-                value={q}
+-                onChange={(e) => setQ(e.target.value)}
+-                aria-label="Buscar artículo"
++          {!csgo && (
++            <>
++              <div className="flex flex-wrap items-center gap-2">
++                <div className="relative min-w-[200px] flex-1">
++                  <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
++                  <Input
++                    className="h-8 pl-8"
++                    placeholder="Buscar artículo..."
++                    value={q}
++                    onChange={(e) => setQ(e.target.value)}
++                    aria-label="Buscar artículo"
++                  />
++                </div>
++                {!inventory && (
++                  <Select
++                    value={show}
++                    onValueChange={(v) => setShow(v as Show)}
++                  >
++                    <SelectTrigger className="w-[160px]" aria-label="Mostrar">
++                      <SelectValue />
++                    </SelectTrigger>
++                    <SelectContent>
++                      <SelectItem value="all">Todo</SelectItem>
++                      <SelectItem value="buy">Puedo comprar</SelectItem>
++                      <SelectItem value="mine">Lo mío</SelectItem>
++                      <SelectItem value="new">Nuevo</SelectItem>
++                      <SelectItem value="vip">Solo VIP</SelectItem>
++                      <SelectItem value="free">Para todos</SelectItem>
++                    </SelectContent>
++                  </Select>
++                )}
++                <Select value={sort} onValueChange={(v) => setSort(v as Sort)}>
++                  <SelectTrigger className="w-[150px]" aria-label="Ordenar">
++                    <SelectValue />
++                  </SelectTrigger>
++                  <SelectContent>
++                    <SelectItem value="sort">Destacados</SelectItem>
++                    <SelectItem value="cheap">Más baratos</SelectItem>
++                    <SelectItem value="exp">Más caros</SelectItem>
++                    <SelectItem value="name">Nombre</SelectItem>
++                  </SelectContent>
++                </Select>
++                <span className="ml-auto text-xs text-muted-foreground">
++                  {list.length} artículos
++                </span>
++              </div>
++              <div className="flex flex-wrap gap-1">
++                {["", ...Object.keys(COLLECTIONS)].map((k) => {
++                  const n = items.filter(
++                    (c) => c.kind === kind && (!k || c.collection === k)
++                  ).length
++                  if (k && !n) return null
++                  return (
++                    <Button
++                      key={k || "all"}
++                      size="xs"
++                      variant={col === k ? "secondary" : "ghost"}
++                      aria-pressed={col === k}
++                      onClick={() => setCol(k)}
++                    >
++                      {k ? COLLECTIONS[k] : "Todas"}
++                      <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
++                        {n}
++                      </span>
++                    </Button>
++                  )
++                })}
++              </div>
++            </>
++          )}
++        </div>
++        {csgo ? (
++          <CsgoPanel
++            inventory={inventory}
++            points={points}
++            onVip={() => setVipOpen(true)}
++          />
++        ) : (
++          <div className="flex flex-col gap-3 p-3 sm:p-4">
++            {me && (kind === "avatar" || kind === "background") && (
++              <CustomPanel
++                kind={kind}
++                vip={vip}
++                points={points}
++                onVip={() => setVipOpen(true)}
+               />
+-            </div>
+-            {!inventory && (
+-              <Select value={show} onValueChange={(v) => setShow(v as Show)}>
+-                <SelectTrigger className="w-[160px]" aria-label="Mostrar">
+-                  <SelectValue />
+-                </SelectTrigger>
+-                <SelectContent>
+-                  <SelectItem value="all">Todo</SelectItem>
+-                  <SelectItem value="buy">Puedo comprar</SelectItem>
+-                  <SelectItem value="mine">Lo mío</SelectItem>
+-                  <SelectItem value="new">Nuevo</SelectItem>
+-                  <SelectItem value="vip">Solo VIP</SelectItem>
+-                  <SelectItem value="free">Para todos</SelectItem>
+-                </SelectContent>
+-              </Select>
+             )}
+-            <Select value={sort} onValueChange={(v) => setSort(v as Sort)}>
+-              <SelectTrigger className="w-[150px]" aria-label="Ordenar">
+-                <SelectValue />
+-              </SelectTrigger>
+-              <SelectContent>
+-                <SelectItem value="sort">Destacados</SelectItem>
+-                <SelectItem value="cheap">Más baratos</SelectItem>
+-                <SelectItem value="exp">Más caros</SelectItem>
+-                <SelectItem value="name">Nombre</SelectItem>
+-              </SelectContent>
+-            </Select>
+-            <span className="ml-auto text-xs text-muted-foreground">
+-              {list.length} artículos
+-            </span>
+-          </div>
+-          <div className="flex flex-wrap gap-1">
+-            {["", ...Object.keys(COLLECTIONS)].map((k) => {
+-              const n = items.filter(
+-                (c) => c.kind === kind && (!k || c.collection === k)
+-              ).length
+-              if (k && !n) return null
+-              return (
+-                <Button
+-                  key={k || "all"}
+-                  size="xs"
+-                  variant={col === k ? "secondary" : "ghost"}
+-                  aria-pressed={col === k}
+-                  onClick={() => setCol(k)}
+-                >
+-                  {k ? COLLECTIONS[k] : "Todas"}
+-                  <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+-                    {n}
+-                  </span>
+-                </Button>
+-              )
+-            })}
+-          </div>
+-        </div>
+-        <div className="flex flex-col gap-3 p-3 sm:p-4">
+-          {me && (kind === "avatar" || kind === "background") && (
+-            <CustomPanel
+-              kind={kind}
+-              vip={vip}
+-              points={points}
+-              onVip={() => setVipOpen(true)}
+-            />
+-          )}
+-          {list.length === 0 ? (
+-            <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
+-              {inventory ? (
+-                q || col ? (
+-                  "Nada coincide con el filtro."
++            {list.length === 0 ? (
++              <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
++                {inventory ? (
++                  q || col ? (
++                    "Nada coincide con el filtro."
++                  ) : (
++                    <>
++                      Todavía no tienes nada de este tipo. Mira la{" "}
++                      <Link to="/shop" className="underline">
++                        Tienda
++                      </Link>
++                      .
++                    </>
++                  )
++                ) : show === "buy" ? (
++                  "Con tu saldo todavía no te alcanza para nada de acá: ¡juega unos mixes!"
++                ) : show === "new" && !q && !col ? (
++                  "No hay nada nuevo de este tipo por ahora."
+                 ) : (
+-                  <>
+-                    Todavía no tienes nada de este tipo. Mira la{" "}
+-                    <Link to="/shop" className="underline">
+-                      Tienda
+-                    </Link>
+-                    .
+-                  </>
+-                )
+-              ) : show === "buy" ? (
+-                "Con tu saldo todavía no te alcanza para nada de acá: ¡juega unos mixes!"
+-              ) : show === "new" && !q && !col ? (
+-                "No hay nada nuevo de este tipo por ahora."
+-              ) : (
+-                "Nada coincide con el filtro."
+-              )}
+-            </p>
+-          ) : (
+-            <Grid>
+-              {list.map((c) => (
+-                <ItemCard key={c.id} {...cardProps(c)} />
+-              ))}
+-            </Grid>
+-          )}
+-        </div>
++                  "Nada coincide con el filtro."
++                )}
++              </p>
++            ) : (
++              <Grid>
++                {list.map((c) => (
++                  <ItemCard key={c.id} {...cardProps(c)} />
++                ))}
++              </Grid>
++            )}
++          </div>
++        )}
+       </section>
+ 
+       <ItemPreviewDialog
+diff --git a/web/frontend/src/features/shop/csgo.test.tsx b/web/frontend/src/features/shop/csgo.test.tsx
+new file mode 100644
+index 0000000..e9ce6ed
+--- /dev/null
++++ b/web/frontend/src/features/shop/csgo.test.tsx
+@@ -0,0 +1,209 @@
++import { screen, within } from "@testing-library/react"
++import userEvent from "@testing-library/user-event"
++import { http, HttpResponse } from "msw"
++import { setupServer } from "msw/node"
++import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest"
++
++import { tokenStore } from "@/auth/tokenStore"
++import { session } from "@/test/fakes"
++import { renderWithRouter } from "@/test/renderWithRouter"
++
++import type { GameItem, LoadoutEntry } from "./csgo"
++import { ShopPage } from "./ShopPage"
++
++// Pestaña CS:GO de la tienda (replanteo 169).
++const API = "http://api.test"
++const knife = (o: Partial<GameItem>): GameItem => ({
++  id: "csgo-cuchillo-karambit",
++  kind: "knife",
++  name: "Karambit",
++  weapon: "weapon_knife_karambit",
++  def_index: 507,
++  paint_kit: null,
++  rarity: null,
++  vip_only: false,
++  price: 1000,
++  vip_points_price: 750,
++  vip_price: null,
++  owned: false,
++  usable: false,
++  ...o,
++})
++const knives = [
++  knife({ owned: true, usable: true }),
++  knife({
++    id: "csgo-cuchillo-butterfly",
++    name: "Butterfly Knife",
++    weapon: "weapon_knife_butterfly",
++    def_index: 515,
++  }),
++]
++const skins: GameItem[] = [
++  knife({
++    id: "csgo-skin-ak47-801",
++    kind: "skin",
++    name: "AK-47 | Asiimov",
++    weapon: "weapon_ak47",
++    def_index: null,
++    paint_kit: 801,
++    rarity: "ancient",
++    vip_only: true,
++    price: null,
++    vip_points_price: null,
++    vip_price: 500,
++  }),
++]
++let loadout: LoadoutEntry[] = []
++const calls: { buy: string[]; put: unknown[] } = { buy: [], put: [] }
++const w = { balance: 1000, earned: 1000, mixes: 10, granted: 0, spent: 0 }
++
++const server = setupServer(
++  http.get(`${API}/auth/me`, () =>
++    HttpResponse.json({ id: "u1", tag: "kyan", role: "user" })
++  ),
++  http.get(`${API}/api/v1/me/profile`, () =>
++    HttpResponse.json({ player: null, details: { avatar_url: null } })
++  ),
++  http.get(`${API}/api/v1/shop/items`, () =>
++    HttpResponse.json({
++      items: [],
++      total: 0,
++      page: 1,
++      per: 400,
++      sort: "sort",
++      order: "asc",
++      weekly_ends: "2026-11-23T03:00:00.000Z",
++    })
++  ),
++  http.get(`${API}/api/v1/shop/config`, () =>
++    HttpResponse.json({ weekly_discount: 20, per_mix: 10 })
++  ),
++  http.get(`${API}/api/v1/me/points`, () =>
++    HttpResponse.json({
++      vip: false,
++      has_player: true,
++      points: w,
++      vip_coins: { ...w, balance: 0 },
++    })
++  ),
++  http.get(`${API}/api/v1/me/cosmetics`, () =>
++    HttpResponse.json({
++      frame: null,
++      avatar: null,
++      background: null,
++      theme: null,
++      name: null,
++      stickers: [],
++    })
++  ),
++  http.get(`${API}/api/v1/me/custom`, () =>
++    HttpResponse.json({ avatar: [], background: [] })
++  ),
++  http.get(`${API}/api/v1/shop/csgo`, ({ request }) => {
++    const kind = new URL(request.url).searchParams.get("kind")
++    return HttpResponse.json({
++      items: kind === "skin" ? skins : knives,
++      weapons:
++        kind === "skin"
++          ? [{ weapon: "weapon_ak47", name: "AK-47", skins: 1 }]
++          : [],
++      vip: false,
++    })
++  }),
++  http.get(`${API}/api/v1/shop/csgo/loadout`, () =>
++    HttpResponse.json({ items: loadout })
++  ),
++  http.put(`${API}/api/v1/shop/csgo/loadout`, async ({ request }) => {
++    const b = (await request.json()) as { slot: string; item: string | null }
++    calls.put.push(b)
++    const k = knives.find((i) => i.id === b.item)
++    loadout = k
++      ? [
++          {
++            slot: "knife",
++            item_id: k.id,
++            kind: "knife",
++            name: k.name,
++            weapon: k.weapon,
++            def_index: k.def_index,
++            paint_kit: null,
++            rarity: null,
++            wear: 0.0001,
++            seed: 0,
++            usable: true,
++          },
++        ]
++      : []
++    return HttpResponse.json({ items: loadout })
++  }),
++  http.post(`${API}/api/v1/shop/items/:id/buy`, ({ params }) => {
++    calls.buy.push(String(params.id))
++    return HttpResponse.json({
++      item: params.id,
++      currency: "points",
++      price: 1000,
++      balance: 0,
++    })
++  })
++)
++beforeAll(() => {
++  server.listen({ onUnhandledRequest: "bypass" })
++  tokenStore.setSession(session(1))
++})
++afterEach(() => {
++  server.resetHandlers()
++  loadout = []
++  calls.buy = []
++  calls.put = []
++})
++afterAll(() => {
++  tokenStore.logout()
++  server.close()
++})
++
++describe("Tienda › CS:GO", () => {
++  it("pone un cuchillo que tienes y compra otro (y lo deja puesto)", async () => {
++    const user = userEvent.setup()
++    await renderWithRouter(<ShopPage />)
++    await user.click(await screen.findByRole("button", { name: /CS:GO/ }))
++    const karambit = (await screen.findByText("Karambit")).closest("li")!
++    await user.click(within(karambit).getByRole("button", { name: "Poner" }))
++    expect(calls.put).toEqual([
++      { slot: "knife", item: "csgo-cuchillo-karambit" },
++    ])
++    expect(
++      await screen.findByRole("heading", { name: "Puesto en CS:GO" })
++    ).toBeInTheDocument()
++
++    const butterfly = screen.getByText("Butterfly Knife").closest("li")!
++    expect(within(butterfly).getByText(/1.?000 puntos/)).toBeInTheDocument()
++    await user.click(within(butterfly).getByRole("button", { name: "Comprar" }))
++    const dialog = await screen.findByRole("dialog")
++    await user.click(within(dialog).getByRole("button", { name: "Comprar" }))
++    await vi_wait(() => calls.put.length === 2)
++    expect(calls.buy).toEqual(["csgo-cuchillo-butterfly"])
++    expect(calls.put[1]).toEqual({
++      slot: "knife",
++      item: "csgo-cuchillo-butterfly",
++    })
++  })
++
++  it("las skins piden VIP", async () => {
++    const user = userEvent.setup()
++    await renderWithRouter(<ShopPage />)
++    await user.click(await screen.findByRole("button", { name: /CS:GO/ }))
++    await user.click(await screen.findByRole("button", { name: /Skins/ }))
++    const ak = (await screen.findByText("AK-47 | Asiimov")).closest("li")!
++    expect(within(ak).getByText("Encubierta")).toBeInTheDocument()
++    expect(within(ak).getByText(/500 monedas VIP/)).toBeInTheDocument()
++    expect(
++      within(ak).getByRole("button", { name: /Hazte VIP/ })
++    ).toBeInTheDocument()
++    expect(within(ak).queryByRole("button", { name: "Comprar" })).toBeNull()
++  })
++})
++
++async function vi_wait(ok: () => boolean) {
++  for (let i = 0; i < 50 && !ok(); i++)
++    await new Promise((r) => setTimeout(r, 20))
++}
+diff --git a/web/frontend/src/features/shop/csgo.ts b/web/frontend/src/features/shop/csgo.ts
+new file mode 100644
+index 0000000..4b99b8a
+--- /dev/null
++++ b/web/frontend/src/features/shop/csgo.ts
+@@ -0,0 +1,92 @@
++import {
++  keepPreviousData,
++  queryOptions,
++  useMutation,
++  useQueryClient,
++} from "@tanstack/react-query"
++
++import { api, unwrap, type Schemas } from "@/api/client"
++
++import { shopKeys } from "./api"
++
++// Cuchillos y skins de CS:GO (replanteo 169, bitácora 2026-12-03-csgo-cuchillos-y-skins). Se compran con la
++// compra de siempre (useBuy, que refresca todo lo de "shop"); acá el catálogo y lo puesto.
++
++export type GameItem = Schemas["GameItem"]
++export type LoadoutEntry = Schemas["LoadoutEntry"]
++
++export const csgoKeys = {
++  all: [...shopKeys.all, "csgo"] as const,
++  catalog: (
++    user: string | null,
++    kind: "knife" | "skin",
++    weapon: string,
++    q: string,
++    owned: boolean
++  ) =>
++    [...shopKeys.all, "csgo", "catalog", user, kind, weapon, q, owned] as const,
++  loadout: [...shopKeys.all, "csgo", "loadout"] as const,
++}
++
++export const csgoCatalogOptions = (
++  user: string | null,
++  kind: "knife" | "skin",
++  weapon: string,
++  q: string,
++  owned: boolean
++) =>
++  queryOptions({
++    queryKey: csgoKeys.catalog(user, kind, weapon, q, owned),
++    queryFn: ({ signal }) =>
++      unwrap(
++        api.GET("/api/v1/shop/csgo", {
++          params: {
++            query: {
++              kind,
++              ...(weapon && !q ? { weapon } : {}),
++              ...(q ? { q } : {}),
++              ...(owned ? { owned: "true" as const } : {}),
++            },
++          },
++          signal,
++        })
++      ),
++    placeholderData: keepPreviousData,
++    staleTime: 60_000,
++  })
++
++export const loadoutOptions = queryOptions({
++  queryKey: csgoKeys.loadout,
++  queryFn: ({ signal }) =>
++    unwrap(api.GET("/api/v1/shop/csgo/loadout", { signal })),
++})
++
++export function useSetLoadout() {
++  const qc = useQueryClient()
++  return useMutation({
++    mutationFn: (body: Schemas["LoadoutPut"]) =>
++      unwrap(api.PUT("/api/v1/shop/csgo/loadout", { body })),
++    onSuccess: (loadout) => qc.setQueryData(csgoKeys.loadout, loadout),
++  })
++}
++
++/** Rareza del juego → nombre y color de CS:GO. */
++export const RARITY: Record<string, { label: string; color: string }> = {
++  common: { label: "Consumo", color: "#b0c3d9" },
++  uncommon: { label: "Industrial", color: "#5e98d9" },
++  rare: { label: "Militar", color: "#4b69ff" },
++  mythical: { label: "Restringida", color: "#8847ff" },
++  legendary: { label: "Clasificada", color: "#d32ce6" },
++  ancient: { label: "Encubierta", color: "#eb4b4b" },
++  immortal: { label: "Contrabando", color: "#e4ae39" },
++  unusual: { label: "★ Especial", color: "#e4ae39" },
++}
++
++/** Nombre del desgaste como en CS:GO. */
++export function wearName(w: number) {
++  if (w < 0.07) return "Recién fabricado"
++  if (w < 0.15) return "Casi nuevo"
++  if (w < 0.38) return "Algo desgastado"
++  if (w < 0.45) return "Bastante desgastado"
++  return "Deplorable"
++}

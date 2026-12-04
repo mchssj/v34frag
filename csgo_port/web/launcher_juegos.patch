@@ -1,0 +1,216 @@
+diff --git a/web/frontend/src/features/matchmaking/ReconnectBanner.tsx b/web/frontend/src/features/matchmaking/ReconnectBanner.tsx
+index 9b3ed38..cd66af3 100644
+--- a/web/frontend/src/features/matchmaking/ReconnectBanner.tsx
++++ b/web/frontend/src/features/matchmaking/ReconnectBanner.tsx
+@@ -4,7 +4,7 @@ import { PlayIcon, WifiOffIcon } from "lucide-react"
+ 
+ import { buttonVariants } from "@/components/ui/button"
+ import { launchOnClick } from "@/lib/launcher"
+-import { fmtClock, steamConnectUrl } from "./labels"
++import { fmtClock, gameOfMode, steamConnectUrl } from "./labels"
+ import { mmStateOptions, useMmSocket } from "./queries"
+ import { useMmSource } from "./source"
+ import { useNow } from "./useNow"
+@@ -38,7 +38,11 @@ export function ReconnectBanner() {
+       </div>
+       <a
+         href={steamConnectUrl(lobby.server.address, lobby.server.password)}
+-        onClick={launchOnClick(lobby.server.address, lobby.server.password)}
++        onClick={launchOnClick(
++          lobby.server.address,
++          lobby.server.password,
++          gameOfMode(lobby.mode)
++        )}
+         className={cn(buttonVariants({ size: "md" }))}
+       >
+         <PlayIcon aria-hidden />
+diff --git a/web/frontend/src/features/matchmaking/labels.test.ts b/web/frontend/src/features/matchmaking/labels.test.ts
+index 831d9d3..c74a09c 100644
+--- a/web/frontend/src/features/matchmaking/labels.test.ts
++++ b/web/frontend/src/features/matchmaking/labels.test.ts
+@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
+ import { eloWindow } from "./demo"
+ import {
+   connectCommand,
++  gameOfMode,
+   fmtClock,
+   maskPassword,
+   secondsLeft,
+@@ -61,3 +62,12 @@ describe("ventana de ELO y reconexión", () => {
+     expect(reconnectDelay(10, () => 0)).toBe(30_000)
+   })
+ })
++
++describe("gameOfMode", () => {
++  it("el juego va delante del modo; v34 no lo lleva", () => {
++    expect(gameOfMode("csgo_5v5")).toBe("csgo")
++    expect(gameOfMode("csso_2v2")).toBe("csso")
++    expect(gameOfMode("5v5")).toBe("v34")
++    expect(gameOfMode("2v2")).toBe("v34")
++  })
++})
+diff --git a/web/frontend/src/features/matchmaking/labels.ts b/web/frontend/src/features/matchmaking/labels.ts
+index de9f838..c0e75a9 100644
+--- a/web/frontend/src/features/matchmaking/labels.ts
++++ b/web/frontend/src/features/matchmaking/labels.ts
+@@ -114,6 +114,12 @@ export const GAME_LABEL: Record<string, string> = {
+   csgo: "CS:GO",
+ }
+ 
++/** El juego de un modo: "csgo_5v5" → "csgo". Los de v34 no llevan el juego delante. */
++export const gameOfMode = (mode: string): "v34" | "csso" | "csgo" => {
++  const g = mode.split("_")[0]
++  return g === "csgo" || g === "csso" ? g : "v34"
++}
++
+ /** El modo sin el juego delante: "csgo_5v5" → "5v5". */
+ export const modeLabel = (mode: string) => mode.replace(/^[a-z0-9]+_/, "")
+ 
+diff --git a/web/frontend/src/features/matchmaking/room/RoomOverview.tsx b/web/frontend/src/features/matchmaking/room/RoomOverview.tsx
+index 50f088c..a8d6333 100644
+--- a/web/frontend/src/features/matchmaking/room/RoomOverview.tsx
++++ b/web/frontend/src/features/matchmaking/room/RoomOverview.tsx
+@@ -40,6 +40,7 @@ import {
+   LOBBY_TITLE,
+   connectCommand,
+   fmtClock,
++  gameOfMode,
+   isCountry,
+   mapLabel,
+   secondsLeft,
+@@ -681,7 +682,8 @@ function Center({
+                 )}
+                 onClick={launchOnClick(
+                   lobby.server.address,
+-                  lobby.server.password
++                  lobby.server.password,
++                  gameOfMode(lobby.mode)
+                 )}
+                 className={cn(buttonVariants({ size: "lg" }), "flex-1")}
+               >
+diff --git a/web/frontend/src/lib/launcher.test.ts b/web/frontend/src/lib/launcher.test.ts
+index 9bbde25..6181ebd 100644
+--- a/web/frontend/src/lib/launcher.test.ts
++++ b/web/frontend/src/lib/launcher.test.ts
+@@ -36,3 +36,50 @@ describe("launchOnClick fuera del launcher", () => {
+     )
+   })
+ })
++
++describe("openGame dentro del launcher (csgo_port)", () => {
++  afterEach(() => {
++    delete (window as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__
++    vi.restoreAllMocks()
++  })
++
++  const withLauncher = (impl: (cmd: string, args?: unknown) => unknown) => {
++    const invoke = vi.fn(impl)
++    ;(window as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {
++      invoke,
++    }
++    Object.defineProperty(navigator, "clipboard", {
++      value: { writeText: vi.fn().mockResolvedValue(undefined) },
++      configurable: true,
++    })
++    return invoke
++  }
++
++  it("v34 no manda el juego (un launcher anterior lo entiende igual)", async () => {
++    const invoke = withLauncher(() => Promise.resolve("ok"))
++    launchOnClick("1.2.3.4:27015", "abc")({ preventDefault: vi.fn() })
++    await vi.waitFor(() =>
++      expect(invoke).toHaveBeenCalledWith("game_launch", {
++        address: "1.2.3.4:27015",
++        password: "abc",
++      })
++    )
++  })
++
++  it("CS:GO manda el juego y, sin instalar, lo explica", async () => {
++    const { toast } = await import("sonner")
++    const invoke = withLauncher(() => Promise.reject("NO_GAME_CSGO"))
++    launchOnClick("1.2.3.4:27040", "abc", "csgo")({ preventDefault: vi.fn() })
++    await vi.waitFor(() =>
++      expect(toast.error).toHaveBeenCalledWith(
++        expect.stringContaining("CS:GO Legacy")
++      )
++    )
++    expect(invoke).toHaveBeenCalledWith("game_launch", {
++      address: "1.2.3.4:27040",
++      password: "abc",
++      game: "csgo",
++    })
++    expect(invoke).not.toHaveBeenCalledWith("game_pick_dir")
++  })
++})
+diff --git a/web/frontend/src/lib/launcher.ts b/web/frontend/src/lib/launcher.ts
+index 7d58890..0512bf4 100644
+--- a/web/frontend/src/lib/launcher.ts
++++ b/web/frontend/src/lib/launcher.ts
+@@ -130,22 +130,49 @@ const connectCommand = (address: string, password?: string | null) =>
+ const message = (e: unknown) =>
+   typeof e === "string" ? e : e instanceof Error ? e.message : String(e)
+ 
++/** El juego que se abre: ClientMod (v34), CS Source Offensive o CS:GO (csgo_port, 2026-12-03). */
++export type LauncherGame = "v34" | "csso" | "csgo"
++
++/** Si el juego no está instalado (el launcher responde NO_GAME_CSGO o NO_GAME_CSSO). */
++const NOT_INSTALLED: Record<string, string> = {
++  NO_GAME_CSGO:
++    "No encontramos CS:GO en Steam: instala CS:GO Legacy (en tu biblioteca, Counter-Strike: Global Offensive).",
++  NO_GAME_CSSO:
++    "No encontramos CS Source Offensive: va dentro de la carpeta de Counter-Strike: Source de Steam.",
++}
++
+ /**
+- * Abre ClientMod conectado al servidor (por CMLauncher.exe y clientmod.ini). El connect también queda copiado, por si
+- * hay que pegarlo en la consola. Si no encuentra ClientMod, abre una vez el selector de carpetas. Sin contraseña: SourceTV.
++ * Abre el juego conectado al servidor. ClientMod, por CMLauncher.exe y clientmod.ini (si no lo encuentra, abre una vez el
++ * selector de carpetas); CS:GO, por Steam; CSSO, por su ejecutable en la carpeta de CS:S. El connect también queda
++ * copiado, por si hay que pegarlo en la consola. Sin contraseña: SourceTV.
+  */
+-export async function openGame(address: string, password?: string | null) {
++export async function openGame(
++  address: string,
++  password?: string | null,
++  game: LauncherGame = "v34"
++) {
+   const t = tauri()
+   if (!t) return
+   const pw = password || null
+   await navigator.clipboard
+     .writeText(connectCommand(address, pw))
+     .catch(() => undefined)
++  // Un launcher anterior no conoce `game`: sin él, abre ClientMod como siempre.
+   const launch = () =>
+-    t.invoke<string>("game_launch", { address, password: pw })
++    t.invoke<string>("game_launch", {
++      address,
++      password: pw,
++      ...(game === "v34" ? {} : { game }),
++    })
+   try {
+     toast.success(await launch())
+   } catch (e) {
++    if (NOT_INSTALLED[message(e)]) {
++      toast.error(
++        `${NOT_INSTALLED[message(e)]} El connect quedó copiado: pégalo en la consola (º).`
++      )
++      return
++    }
+     if (message(e) !== "NO_GAME") {
+       toast.error(
+         `${message(e)} El connect quedó copiado: pégalo en la consola (º).`
+@@ -200,10 +227,10 @@ async function copyForConsole(address: string, password?: string | null) {
+  * connect (ClientMod no es de Steam y el link no lo abre). El href queda para "copiar dirección".
+  */
+ export const launchOnClick =
+-  (address: string, password?: string | null) =>
++  (address: string, password?: string | null, game: LauncherGame = "v34") =>
+   (e: { preventDefault(): void }) => {
+     e.preventDefault()
+-    if (inLauncher()) void openGame(address, password)
++    if (inLauncher()) void openGame(address, password, game)
+     else void copyForConsole(address, password)
+   }
+ 

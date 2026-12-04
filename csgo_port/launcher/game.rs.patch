@@ -1,0 +1,56 @@
+diff --git a/launcher/src-tauri/src/game.rs b/C:/csgo_ds/launchercopia/src-tauri/src/game.rs
+index 821a2e88..ff85093d 100644
+--- a/launcher/src-tauri/src/game.rs
++++ b/C:/csgo_ds/launchercopia/src-tauri/src/game.rs
+@@ -114,8 +114,13 @@ fn valid_password(p: &str) -> bool {
+ /// esta ventana. FALTA confirmar el título de la ventana del launcher con el juego cerrado (launcher/README.md).
+ const GAME_WINDOW: &str = "CS:S v34 ClientMod";
+ 
+-/// Si el juego está abierto: un CMLauncher.exe con la ventana del juego.
++/// Si hay un juego abierto (para la bandeja y Discord): ClientMod, CS:GO o CSSO.
+ pub fn game_running() -> bool {
++    clientmod_running() || crate::games::running("csgo") || crate::games::running("csso")
++}
++
++/// Si ClientMod está abierto: un CMLauncher.exe con la ventana del juego.
++pub fn clientmod_running() -> bool {
+     #[cfg(windows)]
+     {
+         use std::os::windows::process::CommandExt;
+@@ -190,7 +195,8 @@ fn run_elevated(_exe: &str, _dir: &str) -> Result<(), String> {
+ }
+ 
+ #[tauri::command]
+-pub fn game_launch(app: tauri::AppHandle, address: String, password: Option<String>) -> Result<String, String> {
++/// `game`: `v34` (ClientMod, si no viene), `csgo` o `csso` (csgo_port, games.rs). Una web vieja no lo manda: ClientMod.
++pub fn game_launch(app: tauri::AppHandle, address: String, password: Option<String>, game: Option<String>) -> Result<String, String> {
+     if !valid_address(&address) {
+         return Err("La dirección del servidor no es válida.".into());
+     }
+@@ -199,11 +205,16 @@ pub fn game_launch(app: tauri::AppHandle, address: String, password: Option<Stri
+     if password.as_deref().is_some_and(|p| !valid_password(p)) {
+         return Err("La contraseña de la sala tiene caracteres que no se pueden pasar al juego.".into());
+     }
++    match game.as_deref().unwrap_or("v34") {
++        "v34" => {}
++        g @ ("csgo" | "csso") => return crate::games::launch(g, &address, password.as_deref()),
++        _ => return Err("Juego desconocido.".into()),
++    }
+     let info = find_game(&app).ok_or("NO_GAME")?;
+ 
+     // Con el juego abierto no hay cómo pasarle el connect desde afuera (el juego corre con EasyAntiCheat):
+     // queda copiado y se pega en la consola.
+-    if game_running() {
++    if clientmod_running() {
+         return Ok("El juego ya está abierto: pega el connect en la consola (º).".into());
+     }
+ 
+@@ -222,7 +233,7 @@ pub fn game_launch(app: tauri::AppHandle, address: String, password: Option<Stri
+         // Hasta que aparezca el juego (el jugador aprieta PLAY) o 2 minutos, lo que pase primero.
+         for _ in 0..120 {
+             std::thread::sleep(std::time::Duration::from_secs(1));
+-            if game_running() {
++            if clientmod_running() {
+                 std::thread::sleep(std::time::Duration::from_secs(5));
+                 break;
+             }

@@ -1,0 +1,638 @@
+diff --git a/web/backend/src/db/types.ts b/web/backend/src/db/types.ts
+index 19c8b15..2d87fa1 100644
+--- a/web/backend/src/db/types.ts
++++ b/web/backend/src/db/types.ts
+@@ -1198,13 +1198,13 @@ isOneToOne: false
+                   ]
+                 },"game_servers": {
+                   Row: {
+-                    "active": boolean,"allowed_ip": string | null,"connect_address": string | null,"created_at": string,"hud_enabled": boolean,"hud_key": string | null,"hud_port": number | null,"hud_seen_at": string | null,"id": string,"internal_name": string | null,"last_ip": string | null,"last_seen_at": string | null,"license_expires_at": string | null,"listed": boolean,"mm_enabled": boolean,"mode": string | null,"name": string,"official_enabled": boolean,"panel_server_id": string | null,"panel_url": string | null,"pcw_enabled": boolean,"plugin_version": string | null,"region": string | null,"token_hash": string,"tv_port": number | null
++                    "active": boolean,"allowed_ip": string | null,"connect_address": string | null,"created_at": string,"game": string,"hud_enabled": boolean,"hud_key": string | null,"hud_port": number | null,"hud_seen_at": string | null,"id": string,"internal_name": string | null,"last_ip": string | null,"last_seen_at": string | null,"license_expires_at": string | null,"listed": boolean,"mm_enabled": boolean,"mode": string | null,"name": string,"official_enabled": boolean,"panel_server_id": string | null,"panel_url": string | null,"pcw_enabled": boolean,"plugin_version": string | null,"region": string | null,"token_hash": string,"tv_port": number | null
+                   }
+                   Insert: {
+-                    "active"?: boolean,"allowed_ip"?: string | null,"connect_address"?: string | null,"created_at"?: string,"hud_enabled"?: boolean,"hud_key"?: string | null,"hud_port"?: number | null,"hud_seen_at"?: string | null,"id"?: string,"internal_name"?: string | null,"last_ip"?: string | null,"last_seen_at"?: string | null,"license_expires_at"?: string | null,"listed"?: boolean,"mm_enabled"?: boolean,"mode"?: string | null,"name": string,"official_enabled"?: boolean,"panel_server_id"?: string | null,"panel_url"?: string | null,"pcw_enabled"?: boolean,"plugin_version"?: string | null,"region"?: string | null,"token_hash": string,"tv_port"?: number | null
++                    "active"?: boolean,"allowed_ip"?: string | null,"connect_address"?: string | null,"created_at"?: string,"game"?: string,"hud_enabled"?: boolean,"hud_key"?: string | null,"hud_port"?: number | null,"hud_seen_at"?: string | null,"id"?: string,"internal_name"?: string | null,"last_ip"?: string | null,"last_seen_at"?: string | null,"license_expires_at"?: string | null,"listed"?: boolean,"mm_enabled"?: boolean,"mode"?: string | null,"name": string,"official_enabled"?: boolean,"panel_server_id"?: string | null,"panel_url"?: string | null,"pcw_enabled"?: boolean,"plugin_version"?: string | null,"region"?: string | null,"token_hash": string,"tv_port"?: number | null
+                   }
+                   Update: {
+-                    "active"?: boolean,"allowed_ip"?: string | null,"connect_address"?: string | null,"created_at"?: string,"hud_enabled"?: boolean,"hud_key"?: string | null,"hud_port"?: number | null,"hud_seen_at"?: string | null,"id"?: string,"internal_name"?: string | null,"last_ip"?: string | null,"last_seen_at"?: string | null,"license_expires_at"?: string | null,"listed"?: boolean,"mm_enabled"?: boolean,"mode"?: string | null,"name"?: string,"official_enabled"?: boolean,"panel_server_id"?: string | null,"panel_url"?: string | null,"pcw_enabled"?: boolean,"plugin_version"?: string | null,"region"?: string | null,"token_hash"?: string,"tv_port"?: number | null
++                    "active"?: boolean,"allowed_ip"?: string | null,"connect_address"?: string | null,"created_at"?: string,"game"?: string,"hud_enabled"?: boolean,"hud_key"?: string | null,"hud_port"?: number | null,"hud_seen_at"?: string | null,"id"?: string,"internal_name"?: string | null,"last_ip"?: string | null,"last_seen_at"?: string | null,"license_expires_at"?: string | null,"listed"?: boolean,"mm_enabled"?: boolean,"mode"?: string | null,"name"?: string,"official_enabled"?: boolean,"panel_server_id"?: string | null,"panel_url"?: string | null,"pcw_enabled"?: boolean,"plugin_version"?: string | null,"region"?: string | null,"token_hash"?: string,"tv_port"?: number | null
+                   }
+                   Relationships: [
+                     
+@@ -6179,7 +6179,7 @@ isOneToOne: false
+                   ]
+                 },"admin_server_list": {
+                   Row: {
+-                    "active": boolean | null,"allowed_ip": string | null,"connect_address": string | null,"created_at": string | null,"has_panel": boolean | null,"hud_enabled": boolean | null,"hud_key": string | null,"hud_port": number | null,"hud_seen_at": string | null,"hud_streaming": Json | null,"id": string | null,"internal_name": string | null,"last_ip": string | null,"last_match_at": string | null,"last_seen_at": string | null,"license_expires_at": string | null,"license_state": string | null,"listed": boolean | null,"matches": number | null,"mode": string | null,"name": string | null,"online": boolean | null,"panel_server_id": string | null,"plugin_version": string | null,"region": string | null,"search": string | null,"tv_port": number | null
++                    "active": boolean | null,"allowed_ip": string | null,"connect_address": string | null,"created_at": string | null,"game": string | null,"has_panel": boolean | null,"hud_enabled": boolean | null,"hud_key": string | null,"hud_port": number | null,"hud_seen_at": string | null,"hud_streaming": Json | null,"id": string | null,"internal_name": string | null,"last_ip": string | null,"last_match_at": string | null,"last_seen_at": string | null,"license_expires_at": string | null,"license_state": string | null,"listed": boolean | null,"matches": number | null,"mode": string | null,"name": string | null,"online": boolean | null,"panel_server_id": string | null,"plugin_version": string | null,"region": string | null,"search": string | null,"tv_port": number | null
+                   }
+                   Insert: {
+                            "active"?: boolean | null,"allowed_ip"?: string | null,"connect_address"?: string | null,"created_at"?: string | null,"has_panel"?: never,"hud_enabled"?: boolean | null,"hud_key"?: string | null,"hud_port"?: number | null,"hud_seen_at"?: string | null,"hud_streaming"?: never,"id"?: string | null,"internal_name"?: string | null,"last_ip"?: string | null,"last_match_at"?: never,"last_seen_at"?: string | null,"license_expires_at"?: string | null,"license_state"?: never,"listed"?: boolean | null,"matches"?: never,"mode"?: string | null,"name"?: string | null,"online"?: never,"panel_server_id"?: string | null,"plugin_version"?: string | null,"region"?: string | null,"search"?: never,"tv_port"?: number | null
+@@ -8566,6 +8566,14 @@ isOneToOne: false
+               "id": string,"token": string
+             }[]
+                            },
++"admin_set_server_game":
++{ Args: { "p_game": string,"p_server": string }; Returns: undefined
++                           },
++"game_ranking":
++{ Args: { "p_game": string,"p_limit"?: number,"p_offset"?: number }; Returns: {
++              "elo": number,"matches": number,"nick": string,"peak_elo": number,"photo_url": string,"player_id": string,"pos": number
++            }[]
++                           },
+ "admin_create_server":
+ { Args: { "p_allowed_ip"?: string,"p_connect_address"?: string,"p_license_expires_at"?: string,"p_mode"?: string,"p_name": string,"p_panel_server_id"?: string,"p_region"?: string,"p_tv_port"?: number }; Returns: {
+               "id": string,"token": string
+diff --git a/web/backend/src/routes/admin-servers.ts b/web/backend/src/routes/admin-servers.ts
+index 157b397..f9006a5 100644
+--- a/web/backend/src/routes/admin-servers.ts
++++ b/web/backend/src/routes/admin-servers.ts
+@@ -8,7 +8,7 @@ import { createRouter } from '../lib/router';
+ import type { AppEnv } from '../lib/types';
+ import { IdParam } from '../schemas/admin';
+ import { bearer, errorResponses, json } from '../schemas/common';
+-import { AdminServer, AdminServerList, AdminServerQuery, type SERVER_MODES, ServerCreate, ServerPatch, ServerToken } from '../schemas/servers';
++import { AdminServer, AdminServerList, AdminServerQuery, type GAMES, type SERVER_MODES, ServerCreate, ServerPatch, ServerToken } from '../schemas/servers';
+ import { hudHost, toServerHud } from '../services/hud';
+ 
+ // Admin de servidores de juego: alta, token, licencia, IP permitida, revocar, borrar, dirección, id del panel, modo y
+@@ -18,7 +18,7 @@ import { hudHost, toServerHud } from '../services/hud';
+ 
+ type C = Context<AppEnv>;
+ const COLUMNS =
+-  'id, name, active, license_state, license_expires_at, allowed_ip, online, last_seen_at, last_ip, plugin_version, connect_address, panel_server_id, mode, region, tv_port, matches, last_match_at, created_at, hud_port, hud_enabled, hud_key, hud_seen_at, hud_streaming, internal_name, listed';
++  'id, name, active, license_state, license_expires_at, allowed_ip, online, last_seen_at, last_ip, plugin_version, connect_address, panel_server_id, mode, region, tv_port, matches, last_match_at, created_at, hud_port, hud_enabled, hud_key, hud_seen_at, hud_streaming, internal_name, listed, game';
+ 
+ /** Nombre corto para `server/build_licenciado.sh`: minúsculas, sin tildes, letras, números y guiones. */
+ export function shortName(name: string): string {
+@@ -112,6 +112,7 @@ export const adminServers = createRouter()
+     if (p.online !== undefined) q = q.eq('online', p.online);
+     if (p.has_panel !== undefined) q = q.eq('has_panel', p.has_panel);
+     if (p.mode) q = q.eq('mode', p.mode);
++    if (p.game) q = q.eq('game', p.game);
+     type Row = Awaited<ReturnType<typeof getServer>>;
+     const { rows, total } = await runList<Row, typeof q>(q, p, {});
+     return c.json(envelope(rows.map((r) => toServer(c, r)), total, p), 200);
+@@ -143,11 +144,21 @@ export const adminServers = createRouter()
+   })
+   .openapi(patch, async (c) => {
+     const { id } = c.req.valid('param');
+-    const b = c.req.valid('json');
++    const { game, ...b } = c.req.valid('json');
++    // (replanteo 168) El juego va por admin_set_server_game: revisa que no tenga partidas de otro juego ni una sala abierta.
++    if (game !== undefined) {
++      await getServer(c, id);
++      const g = await c.var.sb.rpc('admin_set_server_game', { p_server: id, p_game: game });
++      if (g.error?.code === '23514') throw new AppError(400, 'BUSINESS_RULE', 'El servidor ya tiene partidas de otro juego: crea uno nuevo.');
++      if (g.error?.code === '55006') throw new AppError(409, 'SERVER_BUSY', 'El servidor tiene una sala abierta: espera a que termine.');
++      must(g);
++    }
+     const set = Object.fromEntries(Object.entries(b).filter(([, v]) => v !== undefined)) as typeof b;
+-    const res = await c.var.sb.from('game_servers').update(set as never).eq('id', id).select('id');
+-    const rows = sameName(() => must(res));
+-    if (!rows?.length) throw notFound('ese servidor');
++    if (Object.keys(set).length) {
++      const res = await c.var.sb.from('game_servers').update(set as never).eq('id', id).select('id');
++      const rows = sameName(() => must(res));
++      if (!rows?.length) throw notFound('ese servidor');
++    }
+     return c.json(toServer(c, await getServer(c, id)), 200);
+   })
+   .openapi(rotate, async (c) => {
+@@ -180,6 +191,7 @@ export function toServer(c: C, s: ServerRow) {
+     connect_address: s.connect_address ?? null,
+     panel_server_id: s.panel_server_id ?? null,
+     mode: (s.mode ?? null) as (typeof SERVER_MODES)[number] | null,
++    game: (s.game ?? 'v34') as (typeof GAMES)[number],
+     region: s.region ?? null,
+     tv_port: s.tv_port ?? null,
+     matches: s.matches ?? 0,
+diff --git a/web/backend/src/routes/mm.ts b/web/backend/src/routes/mm.ts
+index 2c70b2e..613c1f8 100644
+--- a/web/backend/src/routes/mm.ts
++++ b/web/backend/src/routes/mm.ts
+@@ -184,6 +184,18 @@ add(route('delete', '/api/v1/mm/queue', { summary: 'Salir de la cola' }), action
+ 
+ // Aviso de la cola en Discord (replanteo 57). La base decide si se puede (en la cola, uno cada 15 min; el staff siempre) y
+ // la API publica. allowed_mentions limita la mención al rol: un alias no puede mencionar a nadie.
++// (replanteo 168, csgo_port) El ranking de CSSO o CS:GO: el ELO de cada juego va aparte (claves "csgo:…" en player_elo).
++add(route('get', '/api/v1/mm/ranking/{game}', {
++  summary: 'Ranking de ELO de otro juego (csso o csgo)',
++  request: {
++    params: z.object({ game: z.enum(['csso', 'csgo']) }),
++    query: z.object({ limit: z.coerce.number().int().min(1).max(500).optional(), offset: z.coerce.number().int().min(0).optional() }),
++  },
++}), async (c) => {
++  const { game } = c.req.param() as { game: string };
++  const q = c.req.query();
++  return c.json((await rpc(c, 'game_ranking', { p_game: game, p_limit: q.limit ? Number(q.limit) : 100, p_offset: q.offset ? Number(q.offset) : 0 })) as never, 200);
++});
+ add(route('get', '/api/v1/mm/queue/ping', { summary: 'Si puedo avisar en Discord que hay gente en la cola' }), async (c) =>
+   c.json((await rpc(c, 'mm_queue_ping_status')) as never, 200));
+ add(route('post', '/api/v1/mm/queue/ping', { summary: 'Avisar en Discord (#avisos) que hay gente en la cola' }), async (c) => {
+diff --git a/web/backend/src/schemas/servers.ts b/web/backend/src/schemas/servers.ts
+index 14a9bc1..1bf23ac 100644
+--- a/web/backend/src/schemas/servers.ts
++++ b/web/backend/src/schemas/servers.ts
+@@ -29,6 +29,9 @@ export const SERVER_MODES = ['mix', 'competitive', 'public', 'deathmatch', 'reta
+ export const ServerMode = z.enum(SERVER_MODES).openapi({
+   description: '`mix`, `competitive` (torneos y PCW), `public`, `deathmatch`, `retakes` o `practice`',
+ });
++/** Juegos (replanteo 168, csgo_port): el servidor solo toma salas y resultados de su juego. */
++export const GAMES = ['v34', 'csso', 'csgo'] as const;
++export const Game = z.enum(GAMES).openapi({ description: '`v34` (CS:S v34), `csso` (CS:S Offensive) o `csgo` (CS:GO)' });
+ const Region = z.string().trim().min(2, 'Entre 2 y 30 caracteres').max(30, 'Entre 2 y 30 caracteres');
+ const TvPort = z.number().int().min(1, 'Un puerto entre 1 y 65535').max(65535, 'Un puerto entre 1 y 65535');
+ const InternalName = z.string().trim().min(2, 'Entre 2 y 60 caracteres').max(60, 'Entre 2 y 60 caracteres');
+@@ -56,6 +59,9 @@ export const ServerPatch = z
+     ...fields,
+     active: z.boolean().optional().openapi({ description: '`false` revoca (el token deja de funcionar), `true` reactiva' }),
+     mm_enabled: z.boolean().optional().openapi({ description: 'Si el matchmaking puede usar este servidor' }),
++    game: Game.optional().openapi({
++      description: 'Juego del servidor. No se puede cambiar si ya tiene partidas de otro juego (`400`) o una sala abierta (`409`)',
++    }),
+   })
+   .refine((o) => Object.values(o).some((v) => v !== undefined), { message: 'No hay nada para actualizar.' })
+   .openapi('AdminServerPatch');
+@@ -81,6 +87,7 @@ export const AdminServer = z
+     connect_address: z.string().nullable(),
+     panel_server_id: z.string().nullable(),
+     mode: ServerMode.nullable(),
++    game: Game,
+     region: z.string().nullable(),
+     tv_port: z.number().int().nullable().openapi({ description: 'Puerto de SourceTV' }),
+     matches: z.number().int().openapi({ description: 'Partidas jugadas o asignadas en el servidor' }),
+@@ -109,5 +116,6 @@ export const AdminServerQuery = listQuery(['name', 'created_at', 'last_seen_at',
+   online: boolParam('En línea (validó la licencia en los últimos 35 minutos)'),
+   has_panel: boolParam('Con id del panel cargado'),
+   mode: ServerMode.optional(),
++  game: Game.optional(),
+ });
+ export const AdminServerList = Envelope(AdminServer).openapi('AdminServerList');
+diff --git a/web/frontend/src/api/schema.d.ts b/web/frontend/src/api/schema.d.ts
+index 2c5aa44..78429fd 100644
+--- a/web/frontend/src/api/schema.d.ts
++++ b/web/frontend/src/api/schema.d.ts
+@@ -13499,6 +13499,8 @@ export interface paths {
+                     has_panel?: "true" | "false";
+                     /** @description `mix`, `competitive` (torneos y PCW), `public`, `deathmatch`, `retakes` o `practice` */
+                     mode?: "mix" | "competitive" | "public" | "deathmatch" | "retakes" | "practice";
++                    /** @description `v34` (CS:S v34), `csso` (CS:S Offensive) o `csgo` (CS:GO) */
++                    game?: "v34" | "csso" | "csgo";
+                 };
+                 header?: never;
+                 path?: never;
+@@ -36855,6 +36857,11 @@ export interface components {
+              * @enum {string|null}
+              */
+             mode: "mix" | "competitive" | "public" | "deathmatch" | "retakes" | "practice" | null;
++            /**
++             * @description `v34` (CS:S v34), `csso` (CS:S Offensive) o `csgo` (CS:GO)
++             * @enum {string}
++             */
++            game: "v34" | "csso" | "csgo";
+             region: string | null;
+             /** @description Puerto de SourceTV */
+             tv_port: number | null;
+@@ -36943,6 +36950,11 @@ export interface components {
+             active?: boolean;
+             /** @description Si el matchmaking puede usar este servidor */
+             mm_enabled?: boolean;
++            /**
++             * @description Juego del servidor. No se puede cambiar si ya tiene partidas de otro juego (`400`) o una sala abierta (`409`)
++             * @enum {string}
++             */
++            game?: "v34" | "csso" | "csgo";
+         };
+         DemoSummary: {
+             pending: number;
+diff --git a/web/frontend/src/features/admin/servers/components/HudSection.test.tsx b/web/frontend/src/features/admin/servers/components/HudSection.test.tsx
+index 3efa9b9..c8e6a3b 100644
+--- a/web/frontend/src/features/admin/servers/components/HudSection.test.tsx
++++ b/web/frontend/src/features/admin/servers/components/HudSection.test.tsx
+@@ -30,6 +30,7 @@ const CFG =
+ const srv = (hud: Partial<AdminServer["hud"]> = {}): AdminServer => ({
+   id: "11111111-1111-4111-8111-111111111111",
+   name: "flow",
++  game: "v34",
+   internal_name: null,
+   listed: true,
+   active: true,
+diff --git a/web/frontend/src/features/admin/servers/components/ServersTab.tsx b/web/frontend/src/features/admin/servers/components/ServersTab.tsx
+index 4717ebd..d2ae80a 100644
+--- a/web/frontend/src/features/admin/servers/components/ServersTab.tsx
++++ b/web/frontend/src/features/admin/servers/components/ServersTab.tsx
+@@ -51,6 +51,7 @@ import {
+ } from "../api/queries"
+ import type { AdminServer, ServerCreate, ServerToken } from "../types"
+ import { MODES, serverWarnings } from "../lib/servers"
++import { GAME_LABEL } from "@/features/matchmaking/labels"
+ 
+ type Mode = keyof typeof MODES
+ 
+@@ -267,7 +268,11 @@ function ServerRow({
+             </span>
+           )}
+           <span className="text-xs text-muted-foreground">
+-            {[s.mode ? MODES[s.mode] : null, s.region]
++            {[
++              s.game && s.game !== "v34" ? GAME_LABEL[s.game] : null,
++              s.mode ? MODES[s.mode] : null,
++              s.region,
++            ]
+               .filter(Boolean)
+               .join(" · ") || "Sin modo ni región"}
+           </span>
+@@ -341,6 +346,8 @@ type Draft = {
+   listed: boolean
+   connect_address: string
+   mode: Mode | ""
++  /** (replanteo 168) Juego del servidor: solo toma salas y resultados de ese juego. */
++  game: AdminServer["game"]
+   region: string
+   tv_port: string
+   license_date: string
+@@ -354,6 +361,7 @@ const toDraft = (s: AdminServer | null): Draft => ({
+   listed: s?.listed ?? true,
+   connect_address: s?.connect_address ?? "",
+   mode: s?.mode ?? "mix",
++  game: s?.game ?? "v34",
+   region: s?.region ?? "",
+   tv_port: s?.tv_port != null ? String(s.tv_port) : "",
+   license_date: s?.license_expires_at?.slice(0, 10) ?? "",
+@@ -432,12 +440,23 @@ function ServerForm({
+   function save() {
+     if (!server) {
+       create.mutate(toBody(d), {
+-        onSuccess: (token) => onCreated(token, d.name.trim()),
++        onSuccess: (token) => {
++          // El alta no recibe el juego (admin_create_server): va en un segundo paso.
++          if (d.game !== "v34")
++            update.mutate({ id: token.id, body: { game: d.game } })
++          onCreated(token, d.name.trim())
++        },
+       })
+       return
+     }
+     update.mutate(
+-      { id: server.id, body: toBody(d) },
++      {
++        id: server.id,
++        body: {
++          ...toBody(d),
++          ...(d.game !== server.game ? { game: d.game } : {}),
++        },
++      },
+       { onSuccess: () => toast.success("Cambios guardados.") }
+     )
+   }
+@@ -550,6 +569,26 @@ function ServerForm({
+             </SelectContent>
+           </Select>
+         </div>
++        <div className="flex flex-col gap-1.5">
++          <Label htmlFor={`${id}-game`}>Juego</Label>
++          <Select
++            value={d.game}
++            onValueChange={(v) =>
++              setD((p) => ({ ...p, game: v as Draft["game"] }))
++            }
++          >
++            <SelectTrigger id={`${id}-game`} className="w-full">
++              <SelectValue />
++            </SelectTrigger>
++            <SelectContent>
++              {(["v34", "csso", "csgo"] as const).map((g) => (
++                <SelectItem key={g} value={g}>
++                  {GAME_LABEL[g]}
++                </SelectItem>
++              ))}
++            </SelectContent>
++          </Select>
++        </div>
+         {field("region", "Región", {
+           maxLength: 30,
+           placeholder: "Sudamérica",
+diff --git a/web/frontend/src/features/admin/servers/lib/test-server.ts b/web/frontend/src/features/admin/servers/lib/test-server.ts
+index dbf2a7a..4b71b69 100644
+--- a/web/frontend/src/features/admin/servers/lib/test-server.ts
++++ b/web/frontend/src/features/admin/servers/lib/test-server.ts
+@@ -4,6 +4,7 @@ import type { AdminServer } from "../types"
+ export const server = (o: Partial<AdminServer> = {}): AdminServer => ({
+   id: "s1",
+   name: "CMLeague #1",
++  game: "v34",
+   internal_name: null,
+   listed: true,
+   active: true,
+diff --git a/web/frontend/src/features/matchmaking/PlayBar.tsx b/web/frontend/src/features/matchmaking/PlayBar.tsx
+index 60ea4e4..cfabc89 100644
+--- a/web/frontend/src/features/matchmaking/PlayBar.tsx
++++ b/web/frontend/src/features/matchmaking/PlayBar.tsx
+@@ -35,7 +35,13 @@ import {
+ } from "@/components/ui/tooltip"
+ import { askNotificationPermission, notificationsBlocked } from "./alert"
+ import { EloMeter } from "./EloMeter"
+-import { fmtClock, isCountry } from "./labels"
++import {
++  fmtClock,
++  GAME_LABEL,
++  isCountry,
++  modeFullLabel,
++  modeLabel,
++} from "./labels"
+ import { PrevetoPicker } from "./PrevetoPicker"
+ import { mmKeys, useMmAction, useMmMutation } from "./queries"
+ import { useMmSource } from "./source"
+@@ -72,18 +78,42 @@ export function PlayBar({
+   const follower = groupSize > 1 && !leader?.is_me
+   const pending = state.invites.length
+   const modeInfo = state.modes.find((m) => m.mode === mode)
++  // Varios juegos (replanteo 168): primero el juego, después sus modos.
++  const game = modeInfo?.game ?? "v34"
++  const games = [...new Set(state.modes.map((m) => m.game ?? "v34"))]
++  const gameModes = state.modes.filter((m) => (m.game ?? "v34") === game)
+   const noServer = state.servers.free === 0
+ 
+   return (
+     <div className="flex flex-col gap-4">
+       <EloMeter elo={state.me.elo} level={state.me.level} />
++      {games.length > 1 && (
++        <Column title="Juego">
++          <Segmented
++            label="Juego"
++            value={game}
++            options={games.map((g) => ({
++              value: g,
++              label: GAME_LABEL[g] ?? g,
++              disabled: queued,
++            }))}
++            onChange={(g) => {
++              const first = state.modes.find(
++                (m) =>
++                  (m.game ?? "v34") === g && groupSize <= m.players_per_team
++              )
++              if (first) onMode(first.mode)
++            }}
++          />
++        </Column>
++      )}
+       <Column title="Modo">
+         <Segmented
+           label="Modo de juego"
+           value={mode}
+-          options={state.modes.map((m) => ({
++          options={gameModes.map((m) => ({
+             value: m.mode,
+-            label: m.mode,
++            label: modeLabel(m.mode),
+             // El grupo tiene que entrar en un equipo del modo.
+             disabled: queued || groupSize > m.players_per_team,
+           }))}
+@@ -91,7 +121,7 @@ export function PlayBar({
+         />
+         {modeInfo && !modeInfo.affects_elo && (
+           <span className="w-full text-right text-xs text-muted-foreground">
+-            {mode} no da ELO: sirve para practicar
++            {modeLabel(mode)} no da ELO: sirve para practicar
+           </span>
+         )}
+       </Column>
+@@ -332,7 +362,9 @@ function QueueInfo({
+               {activity.modes.map((m) => (
+                 <li key={m.mode} className="flex justify-between gap-2">
+                   <span>
+-                    <span className="font-mono font-semibold">{m.mode}</span>{" "}
++                    <span className="font-mono font-semibold">
++                      {modeFullLabel(m.mode)}
++                    </span>{" "}
+                     {m.searching} buscando
+                   </span>
+                   <span className="opacity-70">
+diff --git a/web/frontend/src/features/matchmaking/PrevetoPicker.tsx b/web/frontend/src/features/matchmaking/PrevetoPicker.tsx
+index f2ff46c..558bdc1 100644
+--- a/web/frontend/src/features/matchmaking/PrevetoPicker.tsx
++++ b/web/frontend/src/features/matchmaking/PrevetoPicker.tsx
+@@ -14,6 +14,7 @@ import {
+   DialogTitle,
+ } from "@/components/ui/dialog"
+ import { VipDialog } from "@/features/vip/VipDialog"
++import { modeFullLabel } from "./labels"
+ import { useMmMutation } from "./queries"
+ import { useMmSource } from "./source"
+ import type { MmState } from "./types"
+@@ -76,7 +77,9 @@ export function PrevetoPicker({
+         <Dialog open={open} onOpenChange={setOpen}>
+           <DialogContent className="sm:max-w-[560px]">
+             <DialogHeader>
+-              <DialogTitle>Preveto de mapas · {mode}</DialogTitle>
++              <DialogTitle>
++                Preveto de mapas · {modeFullLabel(mode)}
++              </DialogTitle>
+               <DialogDescription>
+                 Elige un mapa que no quieras jugar. Antes del veto de capitanes{" "}
+                 {info.max === 1
+diff --git a/web/frontend/src/features/matchmaking/labels.ts b/web/frontend/src/features/matchmaking/labels.ts
+index abd4626..de9f838 100644
+--- a/web/frontend/src/features/matchmaking/labels.ts
++++ b/web/frontend/src/features/matchmaking/labels.ts
+@@ -106,3 +106,19 @@ export function mapLabel(name: string) {
+ /** Si una región es un país con bandera (las regiones son texto libre). */
+ export const isCountry = (r: string | null): r is Country =>
+   !!r && (COUNTRIES as readonly string[]).includes(r)
++
++// Varios juegos (replanteo 168, csgo_port): los modos de CSSO y CS:GO llevan el juego delante ("csgo_5v5").
++export const GAME_LABEL: Record<string, string> = {
++  v34: "CS:S v34",
++  csso: "CS:S Offensive",
++  csgo: "CS:GO",
++}
++
++/** El modo sin el juego delante: "csgo_5v5" → "5v5". */
++export const modeLabel = (mode: string) => mode.replace(/^[a-z0-9]+_/, "")
++
++/** El modo con su juego, para listas con modos de varios juegos: "csgo_5v5" → "CS:GO 5v5". */
++export const modeFullLabel = (mode: string) => {
++  const g = mode.includes("_") ? GAME_LABEL[mode.split("_")[0]] : undefined
++  return g ? `${g} ${modeLabel(mode)}` : mode
++}
+diff --git a/web/frontend/src/features/matchmaking/types.ts b/web/frontend/src/features/matchmaking/types.ts
+index cefaab1..cd55fd8 100644
+--- a/web/frontend/src/features/matchmaking/types.ts
++++ b/web/frontend/src/features/matchmaking/types.ts
+@@ -280,6 +280,8 @@ export type MmMode = {
+   enabled: boolean
+   /** 2v2 y 1v1 no dan ELO (plan, decisión "ELO en 2v2 y 1v1"). */
+   affects_elo: boolean
++  /** Juego del modo (replanteo 168): v34, csso o csgo. Sin él, v34. */
++  game?: string
+ }
+ 
+ export type InvitePref = "private" | "public"
+diff --git wb/web/frontend/src/features/ranking/components/GameRanking.tsx wb/web/frontend/src/features/ranking/components/GameRanking.tsx
+new file mode 100644
+index 0000000..af73dde
+--- /dev/null
++++ b/web/frontend/src/features/ranking/components/GameRanking.tsx
+@@ -0,0 +1,115 @@
++import { useQuery } from "@tanstack/react-query"
++
++import { authFetch } from "@/auth/authFetch"
++import { errorFromResponse, errorMessage, networkError } from "@/api/errors"
++import { Card } from "@/components/ui/card"
++import { Skeleton } from "@/components/ui/skeleton"
++import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
++import { GAME_LABEL } from "@/features/matchmaking/labels"
++import { env } from "@/lib/env"
++
++// Ranking de CSSO y CS:GO (replanteo 168, csgo_port): el ELO de cada juego va aparte (claves "csgo:…" en player_elo).
++// Sin temporadas ni niveles: solo la tabla por ELO. Lo de v34 sigue en el ranking de siempre.
++
++export type RankingGame = "v34" | "csso" | "csgo"
++
++type Row = {
++  pos: number
++  player_id: string
++  nick: string
++  photo_url: string | null
++  elo: number
++  peak_elo: number
++  matches: number
++}
++
++async function fetchGameRanking(game: string, signal: AbortSignal) {
++  let res: Response
++  try {
++    res = await authFetch(`${env.apiUrl}/api/v1/mm/ranking/${game}?limit=100`, {
++      signal,
++    })
++  } catch (e) {
++    if (e instanceof DOMException && e.name === "AbortError") throw e
++    throw networkError()
++  }
++  const body: unknown = await res.json().catch(() => undefined)
++  if (!res.ok) throw errorFromResponse(res, body)
++  return body as Row[]
++}
++
++export function GameTabs({
++  value,
++  onChange,
++}: {
++  value: RankingGame
++  onChange: (g: RankingGame) => void
++}) {
++  return (
++    <Tabs value={value} onValueChange={(v) => onChange(v as RankingGame)}>
++      <TabsList aria-label="Juego">
++        {(["v34", "csso", "csgo"] as const).map((g) => (
++          <TabsTrigger key={g} value={g}>
++            {GAME_LABEL[g]}
++          </TabsTrigger>
++        ))}
++      </TabsList>
++    </Tabs>
++  )
++}
++
++export function GameRanking({ game }: { game: Exclude<RankingGame, "v34"> }) {
++  const q = useQuery({
++    queryKey: ["ranking", "game", game],
++    queryFn: ({ signal }) => fetchGameRanking(game, signal),
++    staleTime: 60_000,
++  })
++
++  if (q.isPending) return <Skeleton className="h-[240px] rounded-xl" />
++  if (q.isError)
++    return (
++      <Card className="p-5 text-sm text-muted-foreground">
++        {errorMessage(q.error)}
++      </Card>
++    )
++  if (!q.data.length)
++    return (
++      <Card className="p-5 text-sm text-muted-foreground">
++        Todavía nadie jugó partidas de {GAME_LABEL[game]} con ELO.
++      </Card>
++    )
++  return (
++    <Card className="overflow-x-auto p-0">
++      <table className="w-full text-sm">
++        <thead className="text-left text-xs text-muted-foreground">
++          <tr>
++            <th className="w-14 py-2 pl-4">#</th>
++            <th className="py-2">Jugador</th>
++            <th className="py-2 text-right">ELO</th>
++            <th className="py-2 text-right">Pico</th>
++            <th className="py-2 pr-4 text-right">Partidas</th>
++          </tr>
++        </thead>
++        <tbody>
++          {q.data.map((r) => (
++            <tr key={r.player_id} className="border-t border-border">
++              <td className="py-2 pl-4 font-mono text-[13px] font-semibold text-muted-foreground">
++                {r.pos}
++              </td>
++              <td className="py-2 font-medium">{r.nick}</td>
++              <td className="py-2 text-right font-mono tabular-nums">
++                {r.elo}
++              </td>
++              <td className="py-2 text-right font-mono text-muted-foreground tabular-nums">
++                {r.peak_elo}
++              </td>
++              <td className="py-2 pr-4 text-right font-mono tabular-nums">
++                {r.matches}
++              </td>
++            </tr>
++          ))}
++        </tbody>
++      </table>
++    </Card>
++  )
++}
+diff --git a/web/frontend/src/features/ranking/pages/PlayersRanking.tsx b/web/frontend/src/features/ranking/pages/PlayersRanking.tsx
+index 9dc9067..cc3bd96 100644
+--- a/web/frontend/src/features/ranking/pages/PlayersRanking.tsx
++++ b/web/frontend/src/features/ranking/pages/PlayersRanking.tsx
+@@ -1,7 +1,7 @@
+ import { useQuery } from "@tanstack/react-query"
+ import { Link, useNavigate } from "@tanstack/react-router"
+ import { cn } from "cn"
+-import { useMemo, type ComponentProps } from "react"
++import { useMemo, useState, type ComponentProps } from "react"
+ import type { RowData } from "@tanstack/react-table"
+ 
+ import { FilterChips } from "@/components/brand/FilterChips"
+@@ -59,6 +59,11 @@ import {
+   type PlayerRankingSearch,
+ } from "../lib/search"
+ import { SeasonMedal } from "@/features/medals/Medal"
++import {
++  GameRanking,
++  GameTabs,
++  type RankingGame,
++} from "../components/GameRanking"
+ 
+ // Ranking → Jugadores (/ranking): una temporada (la activa por defecto) o el Histórico por ELO.
+ 
+@@ -69,6 +74,8 @@ const SUBTITLE =
+   "Jugadores ordenados por ELO. Solo cuentan partidas jugadas en el servidor."
+ 
+ export function PlayersRanking({ search, onChange }: Props) {
++  // (replanteo 168) CSSO y CS:GO tienen su propio ELO y su tabla aparte.
++  const [game, setGame] = useState<RankingGame>("v34")
+   const seasons = useQuery(seasonsOptions)
+   const current = useQuery({
+     ...currentSeasonOptions,
+@@ -98,7 +105,10 @@ export function PlayersRanking({ search, onChange }: Props) {
+   return (
+     <section className="flex flex-col gap-5">
+       <RankingHeader mode="players" subtitle={SUBTITLE} />
+-      {season === undefined ? (
++      <GameTabs value={game} onChange={setGame} />
++      {game !== "v34" ? (
++        <GameRanking game={game} />
++      ) : season === undefined ? (
+         <>
+           <Skeleton className="h-[58px] rounded-xl" />
+           <Skeleton className="h-[84px] rounded-xl" />

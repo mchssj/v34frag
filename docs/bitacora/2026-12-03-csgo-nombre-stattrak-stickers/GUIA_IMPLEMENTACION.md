@@ -1,0 +1,84 @@
+# Nombre, StatTrak y stickers en las armas de CS:GO: guía de implementación
+
+## Estado
+
+Probado el 2026-12-03 y el 2026-12-04 en una copia local de la base, con bots en un servidor de CS:GO local (con PTaH) y en una copia de `web/`. **Sin aplicar ni desplegar:** va después del 169, que espera el visto bueno de Daniel.
+
+## Archivos
+
+| Archivo | Cambio |
+|---|---|
+| `csgo_port/supabase/172_nombre_stattrak_stickers.sql` | Nuevo: replanteo 172 |
+| `csgo_port/supabase/reversas/172_nombre_stattrak_stickers.sql` | Nuevo: su inversa |
+| `csgo_port/skins/catalogo.mjs` | Suma los stickers y sus precios; genera `catalogo_stickers.sql` |
+| `csgo_port/skins/imagenes.mjs` | Cuarto argumento `stickers` (solo stickers) y tamaño por imagen |
+| `csgo_port/skins/catalogo_stickers.sql`, `catalogo_csgo.json`, `img/csgo-sticker-*.webp` | Generados: 6945 stickers (con los autógrafos) |
+| `csgo_port/scripting/cml_skins.sp`, `csgo_port/plugins/cml_skins.smx` | 1.2.0: nombre, StatTrak, stickers y `csstv_stattrak` |
+| `csgo_port/scripting/include/PTaH.inc`, `csgo_port/extensions/…/PTaH*` | PTaH 1.1.4, de su release oficial |
+| `csgo_port/pruebas/fase3_skins.sp` | `sm_prueba_matar` y `sm_prueba_fin_ronda` |
+| `csgo_port/web/172_nombre_stattrak_stickers.patch` | API (`routes/shop-csgo.ts`, `schemas/skins.ts`, `db/types.ts`, `test/unit/shop-csgo-routes.test.ts`) y web (`CsgoPanel.tsx`, `csgo.ts`, `csgo.test.tsx`, `api/schema.d.ts`) |
+| `csgo_port/README.md` | Sección "Nombre, StatTrak y stickers (replanteo 172)" |
+| `pruebas/c172.sh`, `pruebas/prueba_172.sql`, `pruebas/salida_prueba_172.txt` | La copia de la base y su prueba |
+
+## Despliegue (no hecho)
+
+Después de lo del 169 y en este orden, cuando Daniel apruebe:
+
+1. **Base:** `csgo_port/supabase/172_nombre_stattrak_stickers.sql` y después `csgo_port/skins/catalogo_stickers.sql`.
+2. **API y web:** `git apply csgo_port/web/172_nombre_stattrak_stickers.patch` (después de `tienda_csgo_vista_previa.patch`), y copiar `csgo_port/skins/img/*` a `web/frontend/public/csgo/`.
+3. **Cada servidor de CS:GO** (hoy no hay ninguno):
+   1. `PTaH.ext.2.csgo.dll` (Windows) o `.so` (Linux) a `addons/sourcemod/extensions/`, y `PTaH.games.txt` a `addons/sourcemod/gamedata/`;
+   2. `cml_skins.smx` 1.2.0 a `addons/sourcemod/plugins/`;
+   3. cambiar de mapa (no recargar con una partida en curso).
+4. **El mismo commit:** la página de la tienda del manual, términos y privacidad (ver la documentación) y el changelog con su número de versión.
+
+## Pruebas
+
+### Base (copia local `c172`, PostgreSQL 17, `pruebas/prueba_172.sql`)
+
+Todo dio lo esperado (`pruebas/salida_prueba_172.txt`):
+
+- sin VIP no se compran stickers; siendo VIP sí, con monedas VIP;
+- el nombre: de 21 caracteres, con comillas o con `%` (error);
+- las skins se personalizan siendo VIP (como se usan); los cuchillos, sin VIP;
+- los stickers: 4 como mucho, sin repetir, solo propios, solo en skins de arma; pasar uno de un arma a otra;
+- las líneas `T`, `N` y `X` de `csstv_loadout`;
+- `csstv_stattrak`: suma en la skin del cuchillo y, si no tiene StatTrak, en el cuchillo; apagado no suma y guarda el contador; valores fuera de 1 a 100 se ignoran;
+- al terminar el VIP los stickers no llegan al servidor;
+- permisos: `anon` no puede llamar a `set_my_*` ni leer las tablas;
+- los stickers no aparecen en la tienda de siempre;
+- ida y vuelta con la inversa: idéntica.
+
+### Plugin (servidor local de CS:GO, bots, PTaH 1.1.4)
+
+- Con `cml_skins_fake`: la AK-47 Asiimov con el nombre "La Bestia", StatTrak 5 (calidad 9) y stickers en los lugares 0 y 2 (leídos de vuelta con PTaH); el Karambit Fade con el nombre "Filo", StatTrak y calidad 3 (★).
+- Con `sm_prueba_matar`: 5 kills contra el otro equipo subieron el contador de 5 a 10 en el momento; las 4 contra compañeros no contaron. Con `sm_prueba_fin_ronda` mandó `"p_kills":{"weapon_ak47":5}`.
+
+### Web (copia de `web/`)
+
+`tsc` de la API y de la web, ESLint, 56 pruebas de la tienda (dos nuevas: la pestaña Stickers y "Ajustar: nombre, StatTrak y un sticker en la AK") y 8 unitarias de la API (dos de leer de a 1000: 2500 stickers en 3 pedidos y el selector de armas con 1623 skins). Capturas con datos de ejemplo: `csgo_port/capturas/15_*.png` a `21_*.png` (la 21, los autógrafos de s1mple).
+
+### Sin probar
+
+- Cómo se ven el nombre, el StatTrak y los stickers con un cliente de verdad.
+- Las kills con cuchillo (el plugin las anota con la clase del cuchillo elegido, como la base).
+- Las rutas nuevas contra una API con PostgREST y el plugin en Linux.
+
+## En qué se apartó del plan
+
+- **Con los autógrafos (Kyan, 2026-12-04):** el plan los dejaba afuera; ahora van, por la rareza del juego. Son 6945 stickers en vez de 2430. La prueba de la base dio lo mismo con el catálogo nuevo.
+- **De a 1000 filas:** PostgREST en el VPS devuelve como mucho 1000 filas (`PGRST_DB_MAX_ROWS`). La API lee los stickers y la lista de armas de a 1000; eso también arregla el selector de armas del 169.
+
+- **`Game_WeaponClass` deja todos los cuchillos en `weapon_knife`:** el plugin usa la clase del cuchillo elegido (`weapon_knife_karambit`) para el StatTrak, que es la que guarda la base.
+- **Bots en las pruebas:** un bot cargado con `cml_skins_fake` cuenta para el StatTrak, para poder probarlo sin personas.
+
+## Incidentes durante las pruebas
+
+- `set_my_item_stickers` fallaba con "column reference k is ambiguous": se usa `generate_subscripts(…) g(n)`.
+- En el servidor local, el reporter deja el servidor en calentamiento sin personas y los bots no peleaban: se descargó el reporter un rato (solo en el servidor local) y se forzaron las kills con `sm_prueba_matar`. Después se volvió a cargar.
+
+## Cómo revertir
+
+1. Volver a `cml_skins.smx` 1.1.0 en los servidores de CS:GO (PTaH puede quedar).
+2. Revertir el commit del parche 172 de la web.
+3. En la base, `csgo_port/supabase/reversas/172_nombre_stattrak_stickers.sql`. Aborta si alguien ya compró un sticker: antes hay que devolver las monedas (`admin_points_grant`) y quitar los stickers (`admin_item_revoke`, y borrarlos de `user_items`).

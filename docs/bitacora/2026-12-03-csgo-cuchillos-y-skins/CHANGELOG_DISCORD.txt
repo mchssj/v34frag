@@ -1,0 +1,11 @@
+CMLeague X.Y.Z --  Changelog
+
+TIENDA (CS:GO)
+- Llegan los cuchillos y las skins para los servidores de CS:GO.
+- Cuchillos: los compras con puntos en la tienda, en la pestaña "CS:GO". Si eres VIP, te salen más baratos.
+- Skins: son VIP. Las compras una por una con monedas VIP y se ven mientras tengas el VIP. Si se te termina, no las pierdes: vuelven a verse cuando lo renuevas.
+- Eliges lo que llevas puesto en la web o dentro del juego: !knife para el cuchillo y !ws para las skins.
+- En cada skin puedes elegir el desgaste y el dibujo.
+- Lo que cambias en la web se ve en el servidor desde la ronda siguiente, sin reconectarte.
+- Pruébate cualquier cuchillo o skin en la vista previa antes de comprarlo.
+- Cada skin trae su imagen del juego y su rareza de siempre. Los precios van según la rareza y la categoría del cuchillo: lo mejor cuesta, y se siente cuando lo consigues.

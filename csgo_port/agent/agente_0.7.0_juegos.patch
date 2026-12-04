@@ -1,0 +1,114 @@
+diff --git a/agent/src/core.h b/agent/src/core.h
+index c1e4d71..d1c7b29 100644
+--- a/agent/src/core.h
++++ b/agent/src/core.h
+@@ -9,7 +9,7 @@
+ #include <thread>
+ #include <vector>
+ 
+-#define AC_VERSION L"0.6.2"
++#define AC_VERSION L"0.7.0"
+ #define AC_NAME L"CMLeague Anticheat"
+ 
+ enum class Screen { Consent, Unlinked, Linking, Ready, Session, Offline };
+@@ -33,8 +33,12 @@ struct UiState {
+ // (docs/bitacora/2026-11-27-anticheat-ver-el-juego).
+ // El EAC de ClientMod está prohibido (docs/bitacora/2026-11-27-anticheat-sin-eac): eac dice si está prendido y eacWhy por qué
+ // (parent, ini, service o denied). Con eac, el agente no lee nada de dentro del juego.
++// 0.7.0 (csgo_port, replanteo 171): también CS:GO (csgo.exe con su carpeta csgo) y CS Source Offensive (csso_win64.exe o
++// csso_win32.exe con su carpeta csso). pid y dir son los del juego abierto, sea cual sea; el EAC y los archivos son solo de ClientMod.
+ struct GameState {
+     bool clientmod = false; bool hl2 = false; DWORD pid = 0;
++    bool csgo = false; bool csso = false;
++    std::wstring exe;            // El ejecutable del juego abierto (CMLauncher.exe, csgo.exe, csso_win64.exe o csso_win32.exe)
+     std::wstring dir;            // Carpeta de CMLauncher.exe, con su clientmod.ini. Vacía si Windows no dejó leer la ruta
+     bool eac = false; const char* eacWhy = nullptr;
+     bool eacService = false;     // El servicio EasyAntiCheat_EOS está corriendo (solo para --detect y para confirmar)
+diff --git a/agent/src/evidence.cpp b/agent/src/evidence.cpp
+index 6688312..0ae132c 100644
+--- a/agent/src/evidence.cpp
++++ b/agent/src/evidence.cpp
+@@ -482,7 +482,7 @@ bool GrabScreen(RECT rc, Shot& out) {
+ 
+ enum class CapResult { Ok, NotForeground, Failed };
+ 
+-// La ventana visible más grande del proceso CMLauncher.exe. Por proceso y no por título: otra ventana con el mismo nombre no cuenta.
++// La ventana visible más grande del proceso del juego (CMLauncher.exe, csgo.exe o csso_win*.exe). Por proceso y no por título: otra ventana con el mismo nombre no cuenta.
+ HWND GameWindow() {
+     if (!g_opt.gameTitle.empty()) return FindWindowW(nullptr, g_opt.gameTitle.c_str());  // Solo en la versión de pruebas
+     struct Find { DWORD pid; HWND best; LONG area; } f{GameScan().pid, nullptr, 0};
+@@ -656,7 +656,7 @@ void Loop() {
+             if (!modsDenied) {
+                 Proc p;
+                 p.pid = pid;
+-                p.name = OBF(L"CMLauncher.exe");
++                p.name = gs.exe.empty() ? OBF(L"CMLauncher.exe") : gs.exe;
+                 p.note = L"access_denied";  // Windows no deja listar los módulos: no es indicio de nada
+                 evs.push_back({L"module", p});
+                 Log(L"módulos del juego: acceso denegado");
+@@ -830,7 +830,30 @@ GameState GameScan() {
+         break;
+     }
+     g.clientmod = g.pid != 0;
+-    if (!g.clientmod) return g;
++    if (g.clientmod) g.exe = game;
++    if (!g.clientmod) {
++        // 0.7.0: CS:GO y CSSO. El ejecutable tiene que estar junto a la carpeta de su juego (csgo\ o csso\), como en una instalación
++        // de Steam: un programa cualquiera renombrado no cuenta. Si Windows no deja leer la ruta, se acepta sin comprobarlo.
++        static const std::wstring csgo = OBF(L"csgo.exe"), csso64 = OBF(L"csso_win64.exe"), csso32 = OBF(L"csso_win32.exe");
++        for (const auto& p : all) {
++            bool isGo = _wcsicmp(p.name.c_str(), csgo.c_str()) == 0;
++            bool isSo = _wcsicmp(p.name.c_str(), csso64.c_str()) == 0 || _wcsicmp(p.name.c_str(), csso32.c_str()) == 0;
++            if (!isGo && !isSo) continue;
++            std::wstring path = ProcessPath(p.pid), dir;
++            if (!path.empty()) {
++                dir = path.substr(0, path.find_last_of(L'\\'));
++                DWORD a = GetFileAttributesW((dir + (isGo ? OBF(L"\\csgo") : OBF(L"\\csso"))).c_str());
++                if (a == INVALID_FILE_ATTRIBUTES || !(a & FILE_ATTRIBUTE_DIRECTORY)) continue;
++            }
++            g.pid = p.pid;
++            g.dir = dir;
++            g.exe = p.name;
++            g.csgo = isGo;
++            g.csso = isSo;
++            break;
++        }
++        return g;
++    }
+ 
+     // 1. Lo lanzó el arranque del EAC.
+     for (const auto& p : all)
+diff --git a/agent/src/main.cpp b/agent/src/main.cpp
+index 1672f73..2458a80 100644
+--- a/agent/src/main.cpp
++++ b/agent/src/main.cpp
+@@ -306,7 +306,7 @@ static void Worker() {
+         }
+         GameState game = GameScan();
+         // Al jugador no se le muestra qué ve el agente (Kyan, 2026-11-27): solo se informa a la API.
+-        Update([&](UiState& s) { s.gameOpen = game.clientmod; s.hl2Open = game.hl2; s.eacOn = game.eac; });
++        Update([&](UiState& s) { s.gameOpen = game.pid != 0; s.hl2Open = game.hl2; s.eacOn = game.eac; });
+ 
+         if (g_wantUnlink) {
+             g_wantUnlink = false;
+@@ -332,7 +332,9 @@ static void Worker() {
+         for (int p : GamePorts(game.pid)) ports += (ports.empty() ? "" : ",") + std::to_string(p);
+         std::string beat = "{\"agent_version\":\"" + VersionField() + "\",\"game\":{\"clientmod\":" + (game.clientmod ? "true" : "false") +
+                            ",\"hl2\":" + (game.hl2 ? "true" : "false") + ",\"eac\":" + (game.eac ? "true" : "false") +
+-                           (game.eacWhy ? std::string(",\"eac_why\":\"") + game.eacWhy + "\"" : std::string()) + ",\"ports\":[" + ports + "]}" +
++                           (game.eacWhy ? std::string(",\"eac_why\":\"") + game.eacWhy + "\"" : std::string()) +
++                           ",\"csgo\":" + (game.csgo ? "true" : "false") + ",\"csso\":" + (game.csso ? "true" : "false") +  // 0.7.0
++                           ",\"ports\":[" + ports + "]}" +
+                            (g_selfSha.empty() ? "" : ",\"agent_sha\":\"" + JsonEscape(g_selfSha) + "\"") + ",\"hw\":" + MachineIds() + "}";
+         auto r = HttpSend(g_api, OBF(L"/api/v1/anticheat/heartbeat").c_str(), beat, L"application/json", token, SignedHeaders(token));
+         if (r.status == 401) {
+@@ -529,7 +531,8 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
+             GameState gs = GameScan();
+             outText += L"game\tclientmod=" + std::to_wstring(gs.clientmod) + L"\tpid=" + std::to_wstring(gs.pid) + L"\tdir=" + gs.dir +
+                        L"\thl2=" + std::to_wstring(gs.hl2) + L"\teac=" + std::to_wstring(gs.eac) + L"\twhy=" + (gs.eacWhy ? Widen(gs.eacWhy) : L"") +
+-                       L"\tservicio=" + std::to_wstring(gs.eacService) + L"\r\n";
++                       L"\tservicio=" + std::to_wstring(gs.eacService) + L"\tcsgo=" + std::to_wstring(gs.csgo) + L"\tcsso=" + std::to_wstring(gs.csso) +
++                       L"\texe=" + gs.exe + L"\r\n";
+             if (!pid) pid = gs.pid;
+             ULONGLONG t0 = GetTickCount64();
+             if (!gs.eac) dump(L"handle", DetectHandles(pid));
