@@ -8,6 +8,7 @@ Todo lo de CSSO vive acá; lo de v34 (`server/`) no se toca. Plan: [`docs/bitaco
 |---|---|
 | `scripting/` | Los 9 plugins portados, con `csstv/game.inc` (v34 o CSSO según `GetGameFolderName`) |
 | `plugins/` | Los `.smx` compilados con el `spcomp` 1.13 del fork |
+| `servidor/` | La carpeta `csso/` armada (el fork de Metamod y SourceMod, extensiones, plugins y cfg) para copiar encima, y qué completar en cada servidor |
 | `extensions/` | `build_system2.bat` y `build_socket.bat`, y en `bin/` las dos extensiones compiladas |
 | `cfg/` | `cfg/csstv/*.cfg` y `cfg/sourcemod/*.cfg` de plantilla (el reporter con `csstv_send "0"`) |
 | `pruebas/` | Plugins de prueba (`fase0_*`, `fase1_partida`, `fase2_socket`) y `mock_supabase.mjs` |

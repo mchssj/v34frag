@@ -1,0 +1,18 @@
+"Games"
+{
+	/* CGlobalEntityList */
+	"#default"
+	{
+		"Offsets"
+		{
+			"EntInfo"
+			{
+				"windows"	"4"
+			}
+			"GetDataDescMap"
+			{
+				"windows"	"13"
+			}
+		}
+	}
+}

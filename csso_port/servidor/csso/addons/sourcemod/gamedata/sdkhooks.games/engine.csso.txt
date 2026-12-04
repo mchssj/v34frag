@@ -1,0 +1,141 @@
+"Games"
+{
+	"#default"
+	{
+		"Offsets"
+		{
+			// STRING: "%s Blocked by %s"
+			"Blocked"
+			{
+				"windows"	"109"
+			}
+			// Blocked - 2
+			"EndTouch"
+			{
+				"windows"	"107"
+			}
+			// STRING: "ERROR: Undefined ammo type!"
+			"FireBullets"
+			{
+				"windows"	"120"
+			}
+			// CBaseEntity::ModifyOrAppendCriteria - 1
+			// CBaseEntity::ModifyOrAppendCriteria: STRINGS: "randomnum", "classname", "name", "health", "%.3f", "healthfrac", "episodic", "world"
+			"GetMaxHealth"
+			{
+				"windows"	"125"
+			}
+			// TODO: how to find
+			"GroundEntChanged"
+			{
+				"windows"	"186"
+			}
+			// STRING: "sequence: %d, frame %.0f"
+			"OnTakeDamage"
+			{
+				"windows"	"68"
+			}
+			// STRINGS: "userid", "health", "priority", "player_hurt", "attacker"
+			"OnTakeDamage_Alive"
+			{
+				"windows"	"287"
+			}
+			// STRING: "Eff: %s, Move: %s\n"
+			"PreThink"
+			{
+				"windows"	"348"
+			}
+			// STRINGS: "weapon_c4", "SpottedLooseBomb", "#CStrike_TitlesTXT_Game_afk_bomb_drop", "Player.AmbientUnderWater"
+			// xref "Player.AmbientUnderWater", smaller function is Precache, bigger is CCSPlayer::PostThink
+			"PostThink"
+			{
+				"windows"	"349"
+			}
+			// STRINGS: "userid", "weapon_reload"
+			"Reload"
+			{
+				"windows"	"285"
+			}
+			// CBaseEntity::SetModel - 4, SetEntityModel in sdktools
+			"SetTransmit"
+			{
+				"windows"	"24"
+			}
+			// CBaseEntity::SetOwnerEntity - 1, SetOwnerEntity in sdktools
+			"ShouldCollide"
+			{
+				"windows"	"20"
+			}
+			// xref "Player.Respawn", smaller function is Precache, bigger is CCSPlayer::Respawn
+			"Spawn"
+			{
+				"windows"	"26"
+			}
+			// STRNGS: "_EnableUpdateTarget", "_DisableUpdateTarget", "SetPosition"
+			"Use"
+			{
+				"windows"	"104"
+			}
+			// Use + 1
+			"StartTouch"
+			{
+				"windows"	"105"
+			}
+			// StartTouch + 1
+			"Touch"
+			{
+				"windows"	"106"
+			}
+			// CFlexCycler::Think: STRINGS: "%s%d", "%d : %s", ""%s"", "%31s", "phoneme", "upper_raiser", "%s:%s"
+			// CBlendingCycler::Think: STRING: "Current Blend: %d"
+			"Think"
+			{
+				"windows"	"53"
+			}
+			// STRING: "Hit Location: Gear"
+			"TraceAttack"
+			{
+				"windows"	"66"
+			}
+			// STRING: "Ignoring bogus angles (%f,%f,%f) from vphysics! (entity %s)"
+			"VPhysicsUpdate"
+			{
+				"windows"	"166"
+			}
+			// Weapon_* functions can be found in vscript's "ScriptWeapon_*"
+			"Weapon_CanUse"
+			{
+				"windows"	"275"
+			}
+			"Weapon_Equip"
+			{
+				"windows"	"276"
+			}
+			"Weapon_Drop"
+			{
+				"windows"	"278"
+			}
+			"Weapon_Switch"
+			{
+				"windows"	"279"
+			}
+			"Weapon_CanSwitchTo"
+			{
+				"windows"	"281"
+			}
+		}
+	}
+	
+	"#default"
+	{
+		"Offsets"
+		{
+			// loop in CGlobalEntityList::OnAddEntity iterates over m_entityListeners
+			// *(a1 + 262200) + 8 * i
+			"EntityListeners"
+			{
+				"windows"	"131108"
+			}
+		}
+	}
+}
