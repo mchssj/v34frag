@@ -50,7 +50,7 @@ Después del 168 y en este orden, cuando Daniel apruebe:
 
 ### Sin probar
 
-- CSSO real: no está instalado en esta PC. Se probó con un `csso_win64.exe` falso junto a una carpeta `csso\`, pero con CS:GO abierto el agente toma el primero que encuentra: hay que repetirlo con CS:GO cerrado.
+- CSSO real: está instalado en esta PC (en la carpeta de Counter-Strike Source), pero no se probó: con CS:GO abierto el agente toma el primer juego que encuentra, y CS:GO estaba abierto. Hay que repetirlo con CS:GO cerrado y CSSO abierto.
 - El Bridge 1.7.0 contra una API con el 171, en un servidor de CS:GO o CSSO.
 
 ## Cómo revertir
