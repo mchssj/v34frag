@@ -58,11 +58,24 @@ Todo dio lo esperado (`pruebas/salida_prueba_172.txt`):
 
 `tsc` de la API y de la web, ESLint, 56 pruebas de la tienda (dos nuevas: la pestaña Stickers y "Ajustar: nombre, StatTrak y un sticker en la AK") y 8 unitarias de la API (dos de leer de a 1000: 2500 stickers en 3 pedidos y el selector de armas con 1623 skins). Capturas con datos de ejemplo: `csgo_port/capturas/15_*.png` a `21_*.png` (la 21, los autógrafos de s1mple).
 
+### Web contra la Supabase local (Docker, 2026-12-04)
+
+`backend/scripts/db-local.sh` carga el esquema con los replanteos de v34 (el 148 con `supabase_admin`, cambio que va en el parche) y `pruebas/supabase_local_csgo.sh` agrega los 168 a 172 y los catálogos (19 cuchillos, 1623 skins y 6945 stickers). `test/integration/shop-csgo.test.ts` (nueva, en el parche) pasa las 7 con PostgREST de verdad, que corta en 1000 filas como el VPS:
+
+- la lista de stickers trae los 6945 sin repetir y el selector de armas suma las 1623 skins;
+- sin VIP no se compra un sticker;
+- siendo VIP: compra, pone la skin, le pone nombre, prende el StatTrak y pega stickers en los lugares 0 y 2; la ficha de cada sticker dice en qué arma está;
+- un sticker pasa de la AK a la AWP;
+- un nombre con comillas y stickers repetidos dan 400;
+- `csstv_stattrak` con el token de un servidor de CS:GO y un SteamID `STEAM_1`: las 3 kills aparecen en el loadout de la web.
+
+En `test/integration/anticheat.test.ts` fallan 6 de 21 con el 171 y también sin él (se probó con la inversa): la prueba es del replanteo 160 y quedó vieja con los 161 a 167 de v34. No es de este requerimiento.
+
 ### Sin probar
 
 - Cómo se ven el nombre, el StatTrak y los stickers con un cliente de verdad.
 - Las kills con cuchillo (el plugin las anota con la clase del cuchillo elegido, como la base).
-- Las rutas nuevas contra una API con PostgREST y el plugin en Linux.
+- El plugin en Linux.
 
 ## En qué se apartó del plan
 
