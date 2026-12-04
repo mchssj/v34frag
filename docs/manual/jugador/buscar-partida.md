@@ -61,6 +61,7 @@ Cada equipo tiene un capitán: el jugador con más ELO del equipo. Los capitanes
 
 - Cada turno dura **{{mm.veto}}**. Si el capitán no elige, se banea un mapa al azar.
 - Si eres capitán, la sala te dice **Tu turno: banea un mapa.**
+- El mismo capitán es el que elige el lado si su equipo gana la ronda de cuchillo en el servidor (ver [Comandos del capitán en el servidor](/help/capitan/comandos-en-el-servidor)).
 
 ## 4. Conectarte al servidor
 
