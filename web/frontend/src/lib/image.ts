@@ -99,6 +99,8 @@ export async function cropImage(
   canvas.height = height
   const ctx = canvas.getContext("2d")
   if (!ctx) throw new ImageError("Tu navegador no permite procesar imágenes.")
+  // Por defecto es "low": al achicar una foto grande (p. ej. de 6000 px a 2400) los bordes quedan serruchados.
+  ctx.imageSmoothingQuality = "high"
   // La parte del área que cae dentro de la foto; sin `fill`, el área está siempre adentro.
   const x0 = Math.max(area.x, 0)
   const y0 = Math.max(area.y, 0)

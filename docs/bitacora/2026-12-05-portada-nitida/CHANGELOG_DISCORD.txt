@@ -1,0 +1,6 @@
+CMLeague 2.9.94 --  Changelog
+
+Portada más nítida
+
+- Las fotos que subes (portada, avatar y logo) ya no quedan pixeladas en los bordes. Si tu portada se ve fea, vuelve a subirla desde Mi perfil.
+- Al lado de "Portada y cosméticos" ahora hay una "i" que te dice el tamaño recomendado: 2400×800 o más grande.

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 
 import { errorMessage } from "@/api/errors"
+import { InfoTip } from "@/components/brand/InfoTip"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { myProfileOptions } from "@/features/profile/api/queries"
@@ -82,10 +83,16 @@ export function CoverCard() {
 
   return (
     <SectionCard className="flex flex-col gap-3 p-5">
-      <CardTitle
-        title="Portada y cosméticos"
-        description="La portada va arriba de tu perfil. Los marcos, los temas, los efectos de nombre y los stickers se consiguen en la Tienda con los puntos de tus mixes."
-      />
+      <div className="flex items-start gap-1.5">
+        <CardTitle
+          title="Portada y cosméticos"
+          description="La portada va arriba de tu perfil. Los marcos, los temas, los efectos de nombre y los stickers se consiguen en la Tienda con los puntos de tus mixes."
+        />
+        <InfoTip label="Tamaño recomendado de la portada" className="mt-0.5">
+          Usa una imagen de 2400×800 px (3 veces más ancha que alta) o más
+          grande, en JPG, PNG o WebP. Si es más chica, se va a ver borrosa.
+        </InfoTip>
+      </div>
       <div
         className="aspect-[3/1] max-w-[640px] rounded-lg border bg-muted bg-cover bg-center"
         style={

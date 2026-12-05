@@ -121,6 +121,8 @@ Para sacarla, toca **Quitar**. Si tu perfil es privado, la portada no se muestra
 
 La portada tiene forma 3:1 (tres veces más ancha que alta), se guarda grande (2400×800) y se ve siempre como la encuadraste, también en pantallas anchas. Las portadas subidas antes del 2026-11-15 eran más angostas (4:1) y se siguen viendo así. Si la tuya se ve borrosa o quieres que entre más de la foto, vuelve a subirla.
 
+Para que se vea nítida, usa una imagen de **2400×800 px o más grande**. Una más chica se agranda y se ve borrosa, y lo mismo pasa si le haces mucho zoom al encuadrarla. El tamaño recomendado también aparece en la **i** al lado de **Portada y cosméticos**.
+
 > **Ojo:** la portada tiene que respetar las reglas de la comunidad. Si no las respeta, alguien del staff (soporte, moderadores o administradores) la saca y te avisa el motivo.
 
 ## Denunciar una imagen
