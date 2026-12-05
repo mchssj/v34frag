@@ -14,6 +14,8 @@ export const BAN_STATUS: Record<BanStatus, { label: string; tone: Tone }> = {
 export const banLabel = (b: Ban) =>
   b.player?.alias ?? b.nick ?? b.steam_id ?? "—"
 
+const AC_NAME = "CMLeague Anticheat"
+
 /** Origen para la lista: chip y, debajo, quién lo puso. */
 export function banOrigin(b: Ban): { label: string; tone: Tone; by: string } {
   const who = b.created_by?.alias ?? "—"
@@ -25,6 +27,10 @@ export function banOrigin(b: Ban): { label: string; tone: Tone; by: string } {
     }
   if (b.source === "import")
     return { label: "Importado", tone: "warn", by: "Servidores viejos" }
+  if (b.source === "anticheat")
+    return { label: "Anticheat", tone: "warn", by: AC_NAME }
+  if (b.source === "evasion")
+    return { label: "Evasión", tone: "warn", by: AC_NAME }
   return { label: "Web", tone: "neutral", by: who }
 }
 
@@ -33,6 +39,10 @@ export function banAuthor(b: Ban): string {
   const who = b.created_by?.alias ?? "—"
   if (b.source === "import")
     return "Importado de los banned_user.cfg de los servidores."
+  if (b.source === "anticheat")
+    return `Automático, por ${AC_NAME}: detectó un cheat conocido.`
+  if (b.source === "evasion")
+    return `Automático, por ${AC_NAME}: otra cuenta en una máquina baneada.`
   return b.source === "server"
     ? `Con !ban en ${b.server?.name ?? "el servidor"}, por ${who} (admin del juego).`
     : `Desde la web, por ${who}.`

@@ -207,9 +207,14 @@ const SECTIONS: LegalSection[] = [
             salvo que forme parte de una sanción en curso.
           </li>
           <li>
-            El sistema no decide ni sanciona solo: el staff revisa los hechos y
-            decide. Si una PC queda baneada, una cuenta que use la aplicación en
-            esa PC queda baneada por evasión.
+            Por regla general, el sistema no sanciona solo: el staff revisa los
+            hechos y decide. La excepción es un programa de trampa ya conocido
+            por la liga: si la aplicación lo detecta abierto, la cuenta, sus
+            SteamID, la PC y la IP de esa conexión quedan baneadas de forma
+            permanente y automática, con el motivo y el programa detectado. Si
+            crees que es un error, pide que lo revisen en el Discord. Si una PC
+            queda baneada, una cuenta que use la aplicación en esa PC queda
+            baneada por evasión.
           </li>
           <li>
             Modificar la aplicación, imitarla o usar una versión vieja es motivo

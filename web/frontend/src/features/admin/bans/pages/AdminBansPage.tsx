@@ -385,6 +385,8 @@ export function AdminBansPage({
                 { value: "web", label: "Web" },
                 { value: "server", label: "Juego (!ban)" },
                 { value: "import", label: "Importados" },
+                { value: "anticheat", label: "Anticheat" },
+                { value: "evasion", label: "Evasión" },
               ]}
             />
             <FilterSelect

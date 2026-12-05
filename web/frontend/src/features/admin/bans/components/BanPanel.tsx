@@ -15,6 +15,7 @@ import { BanIpsSection } from "./BanIpsSection"
 import {
   BAN_STATUS,
   banLabel,
+  banOrigin,
   banRemaining,
   banSteps,
   canEditBan,
@@ -135,16 +136,16 @@ export function BanPanel({
         </Fact>
         <Fact label="Puesto el">{fmtDate(ban.created_at)}</Fact>
         <Fact label="Origen">
-          {ban.source === "web"
-            ? "Web"
-            : ban.source === "server"
-              ? `!ban en ${ban.server?.name ?? "un servidor"}`
-              : "Importado (banned_user.cfg)"}
+          {ban.source === "server"
+            ? `!ban en ${ban.server?.name ?? "un servidor"}`
+            : ban.source === "import"
+              ? "Importado (banned_user.cfg)"
+              : banOrigin(ban).label}
         </Fact>
         <Fact label="Puesto por">
           {ban.source === "import"
             ? "—"
-            : `${ban.created_by?.alias ?? "—"}${ban.source === "server" ? " (admin del juego)" : ""}`}
+            : `${banOrigin(ban).by}${ban.source === "server" ? " (admin del juego)" : ""}`}
         </Fact>
       </dl>
 

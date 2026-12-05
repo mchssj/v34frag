@@ -22,7 +22,10 @@ export const STATUS_TABS = [
 /** Filtros de la URL de `/admin/bans` (todos opcionales; sin estado = Activos). */
 export const banSearchSchema = z.object({
   status: z.enum(STATUS_TABS).optional().catch(undefined),
-  source: z.enum(["web", "server", "import"]).optional().catch(undefined),
+  source: z
+    .enum(["web", "server", "import", "evasion", "anticheat"])
+    .optional()
+    .catch(undefined),
   server: z.uuid().optional().catch(undefined),
   q: z.string().max(60).optional().catch(undefined),
   sort: z.enum(["recent", "soon"]).optional().catch(undefined),

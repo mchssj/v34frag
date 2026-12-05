@@ -1,6 +1,6 @@
 ---
 titulo: Anticheat
-resumen: Elegir a quién se le exige, revisar las sesiones, las marcas y la evidencia, buscar un programa entre todos los jugadores, cargar firmas, elegir qué servidores lo exigen, configurar el agente y banear una máquina.
+resumen: Elegir a quién se le exige, revisar las sesiones, las marcas y la evidencia, buscar un programa entre todos los jugadores, cargar firmas, el baneo automático por un cheat conocido, elegir qué servidores lo exigen, configurar el agente y banear una máquina.
 orden: 11
 ---
 
@@ -86,6 +86,21 @@ En **Firmas y hashes** › **Cargar una firma**:
    - **Cargar como conocido**: deja de marcar. Úsalo con los programas normales (overlays de Discord, de la placa de video) y con los archivos originales de ClientMod.
 
 En **Firmas cargadas** está la lista, con **Borrar** en cada una.
+
+## Baneo automático por un cheat conocido
+
+Algunas firmas de trampa banean solas. Hoy son las de **L Project**, un wallhack para ClientMod v34 que se reparte por Telegram: su hash y la ventana que dibuja encima del juego, aunque le cambien el nombre al archivo. Si el anticheat ve una de ellas en la sesión de un jugador:
+
+1. Queda la marca grave de siempre, con toda la evidencia.
+2. Su ficha (todas sus SteamID) queda baneada **para siempre**, por **Cheats confirmados**, con la descripción "Proceso malicioso detectado por CMLeague Anticheat" y el programa. Si ya tenía un baneo permanente, se usa ese.
+3. Su PC queda baneada: las otras cuentas que abran el anticheat ahí quedan baneadas por evasión.
+4. La IP con la que estaba conectado el anticheat queda baneada para siempre (solo esa IP, no el rango).
+
+En **Baneos**, esos baneos aparecen con el origen **Anticheat**, puestos por "CMLeague Anticheat". El servidor lo expulsa cuando sincroniza la lista de baneos.
+
+Si fue un error, levanta el baneo de la cuenta (y con él su IP) en Baneos, y el de la PC en la evidencia de la sesión, en **Máquina**.
+
+Para sumar otro cheat que banee solo (por hash o por la clase de su ventana), pídeselo a quien maneja el anticheat: desde el panel solo se cargan firmas que marcan.
 
 Para que se marquen los archivos del juego modificados, tienen que estar cargados como **conocidos** los hashes de los archivos originales de ClientMod. Si no, esa regla no marca nada, y cada sesión se llena de marcas de módulos sin firma, porque los archivos del juego no tienen firma digital. Se cargan todos juntos con cada versión nueva de ClientMod: pídeselo a quien maneja el anticheat.
 

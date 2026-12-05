@@ -1,0 +1,6 @@
+CMLeague 2.9.92 --  Changelog
+
+- CMLeague Anticheat ahora banea solo a quien tenga abierto un cheat que ya conocemos. El ban es permanente y va a la cuenta, a sus SteamID, a la PC y a la IP. El motivo dice qué programa se detectó.
+- El primero de la lista es "L Project", un wallhack que circula por Telegram. Aunque le cambies el nombre, lo detecta igual.
+- Si crees que te banearon por error, pide que lo revisen en el Discord.
+- Actualizamos los términos y la política de privacidad con este cambio.

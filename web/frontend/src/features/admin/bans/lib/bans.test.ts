@@ -63,6 +63,13 @@ describe("Baneos", () => {
       banOrigin(b({ source: "server", server: { id: "s", name: "RBK" } }))
     ).toMatchObject({ label: "!ban · RBK", by: "Halcón" })
     expect(banOrigin(b({ source: "import" })).label).toBe("Importado")
+    expect(
+      banOrigin(b({ source: "anticheat", created_by: null }))
+    ).toMatchObject({
+      label: "Anticheat",
+      by: "CMLeague Anticheat",
+    })
+    expect(banOrigin(b({ source: "evasion" })).label).toBe("Evasión")
   })
 
   it("qué pasó: cómo terminó o cuándo termina", () => {

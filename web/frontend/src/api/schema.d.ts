@@ -15027,7 +15027,7 @@ export interface paths {
                     order?: "asc" | "desc";
                     /** @description Activos, vencidos o levantados */
                     status?: "active" | "expired" | "lifted";
-                    source?: "web" | "server" | "import";
+                    source?: "web" | "server" | "import" | "evasion" | "anticheat";
                     /** @description Busca en el nick y el motivo, y en el SteamID de los baneos sin ficha (moderadores y admins: en todos) */
                     q?: string;
                     /** @description Solo los puestos en este servidor */
@@ -15100,7 +15100,7 @@ export interface paths {
                     order?: "asc" | "desc";
                     /** @description Activos, vencidos o levantados */
                     status?: "active" | "expired" | "lifted";
-                    source?: "web" | "server" | "import";
+                    source?: "web" | "server" | "import" | "evasion" | "anticheat";
                 };
                 header?: never;
                 path: {
@@ -37390,10 +37390,10 @@ export interface components {
             /** @enum {string} */
             status: "active" | "expired" | "lifted";
             /**
-             * @description `web`, `server` (`!ban` del juego) o `import` (los `banned_user.cfg` viejos)
+             * @description `web`, `server` (`!ban` del juego), `import` (los `banned_user.cfg` viejos), `evasion` (otra cuenta en una máquina baneada) o `anticheat` (cheat conocido detectado por el anticheat)
              * @enum {string}
              */
-            source: "web" | "server" | "import";
+            source: "web" | "server" | "import" | "evasion" | "anticheat";
             /** @description Servidor donde se puso con `!ban` */
             server: {
                 /** Format: uuid */

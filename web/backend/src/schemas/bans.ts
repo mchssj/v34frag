@@ -35,7 +35,7 @@ export const Ban = z
     expires_at: z.string().nullable().openapi({ description: '`null`: permanente' }),
     permanent: z.boolean(),
     status: z.enum(['active', 'expired', 'lifted']),
-    source: z.enum(['web', 'server', 'import']).openapi({ description: '`web`, `server` (`!ban` del juego) o `import` (los `banned_user.cfg` viejos)' }),
+    source: z.enum(['web', 'server', 'import', 'evasion', 'anticheat']).openapi({ description: '`web`, `server` (`!ban` del juego), `import` (los `banned_user.cfg` viejos), `evasion` (otra cuenta en una máquina baneada) o `anticheat` (cheat conocido detectado por el anticheat)' }),
     server: z.object({ id: z.uuid(), name: z.string() }).nullable().openapi({ description: 'Servidor donde se puso con `!ban`' }),
     created_by: z
       .object({ id: z.uuid().nullable(), alias: z.string().nullable() })
@@ -55,7 +55,7 @@ export const Ban = z
 
 const filters = {
   status: z.enum(['active', 'expired', 'lifted']).optional().openapi({ description: 'Activos, vencidos o levantados' }),
-  source: z.enum(['web', 'server', 'import']).optional(),
+  source: z.enum(['web', 'server', 'import', 'evasion', 'anticheat']).optional(),
 };
 
 export const BanQuery = listQuery(['created_at', 'expires_at'], { sort: 'created_at', order: 'desc' }).extend({

@@ -543,7 +543,9 @@ const SECTIONS: LegalSection[] = [
             del juego y unos identificadores del hardware de tu PC. Esos
             identificadores se guardan solo como una huella cifrada que no
             permite recuperarlos, y sirven para que una PC baneada no pueda
-            volver con otra cuenta.
+            volver con otra cuenta. Si detecta abierto un programa de trampa ya
+            conocido por la liga, esa huella y la IP de la conexión se usan para
+            banear automáticamente la PC y la IP.
           </li>
           <li>
             <strong>La evidencia la junta solo con una sesión abierta</strong>,
