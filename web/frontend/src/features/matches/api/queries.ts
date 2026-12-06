@@ -7,6 +7,7 @@ import {
 
 import { api, unwrap, type Schemas } from "@/api/client"
 import { MIXES_REFRESH_MS } from "@/features/mixes/api/queries"
+import { shellKeys } from "@/features/shell/api/keys"
 import { toMatchesQuery, type MatchesSearch } from "../lib/search"
 import type { MatchItem } from "../types"
 type MatchPage = Omit<Schemas["MatchList"], "items"> & { items: MatchItem[] }
@@ -65,5 +66,21 @@ export function useFavorite() {
       ctx?.before.forEach(([key, page]) => queryClient.setQueryData(key, page)),
     // Con el filtro Favoritas, la que se saca tiene que irse de la lista.
     onSettled: () => queryClient.invalidateQueries({ queryKey: LISTS }),
+  })
+}
+
+/** (replanteo 176) Reportar a un jugador desde la página de una partida; al guardarse, el detalle se vuelve a pedir. */
+export function useMatchReport(matchId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (body: Schemas["MatchReportBody"]) =>
+      unwrap(
+        api.POST("/api/v1/matches/{id}/reports", {
+          params: { path: { id: matchId } },
+          body,
+        })
+      ),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: shellKeys.match(matchId) }),
   })
 }

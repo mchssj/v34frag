@@ -6,7 +6,6 @@ import { GeneralForm } from "./GeneralForm"
 import { LobbiesPanel } from "./LobbiesPanel"
 import { MapsPanel } from "./MapsPanel"
 import { SoundsPanel } from "./SoundsPanel"
-import { ReportsPanel } from "./ReportsPanel"
 import { ServerPasswords } from "./ServerPasswords"
 import { StatsPanel } from "./StatsPanel"
 
@@ -18,7 +17,6 @@ const TABS = [
   { key: "sounds", label: "Sonidos" },
   { key: "servers", label: "Servidores" },
   { key: "lobbies", label: "Salas" },
-  { key: "reports", label: "Reportes" },
   { key: "stats", label: "Métricas" },
   { key: "accepts", label: "Aceptaciones" },
 ] as const
@@ -45,7 +43,6 @@ export function AdminMatchmaking() {
         {tab === "sounds" && <SoundsPanel />}
         {tab === "servers" && <ServerPasswords />}
         {tab === "lobbies" && <LobbiesPanel />}
-        {tab === "reports" && <ReportsPanel />}
         {tab === "stats" && <StatsPanel />}
         {tab === "accepts" && <AcceptTimesPanel />}
       </div>

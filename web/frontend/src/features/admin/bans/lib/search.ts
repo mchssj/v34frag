@@ -2,6 +2,7 @@ import { z } from "zod"
 
 // "mm": las sanciones del matchmaking (cola y exclusiones), que no son baneos de los servidores.
 // "comments": las denuncias de comentarios de los perfiles (replanteo 94).
+// "players": los reportes de jugadores (replanteo 176), para moderadores y admins.
 // "images": las denuncias del avatar, el fondo y la portada (replanteo 119, bitácora 2026-11-13-avatar-y-fondo-propios).
 // "conn": los bloqueos de KACR por reconexión (replanteo 162), para soporte, moderadores y admins.
 // "support": lo que hizo el soporte (replanteo 117), para moderadores y admins.
@@ -11,6 +12,7 @@ export const STATUS_TABS = [
   "lifted",
   "all",
   "mm",
+  "players",
   "comments",
   "tierlists",
   "images",

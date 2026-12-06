@@ -25688,6 +25688,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/matches/{id}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reportar a un jugador de la partida
+         * @description Mix, matchmaking, PCW o torneo: quien la jugó, a otro que la jugó y tiene cuenta, hasta 72 h después de que terminó. Uno por jugador y partida, 20 por día. Lo revisan moderadores y admins (replanteo 176).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MatchReportBody"];
+                };
+            };
+            responses: {
+                /** @description Hecho */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/chat/{id}": {
         parameters: {
             query?: never;
@@ -41113,6 +41174,15 @@ export interface components {
                 can_chat: boolean;
                 can_manage: boolean;
                 is_participant: boolean;
+                /** @description Reportar a un jugador (replanteo 176). null si quien consulta no la jugó, si no terminó o si pasaron 72 h */
+                report: {
+                    /** @description Hasta cuándo se puede reportar (72 h después de que terminó) */
+                    until: string;
+                    /** @description Fichas (`player_id`) que se pueden reportar: jugaron la partida y tienen cuenta */
+                    targets: string[];
+                    /** @description Fichas que quien consulta ya reportó en esta partida */
+                    done: string[];
+                } | null;
             } | null;
         };
         RosterPlayer: {
@@ -41250,6 +41320,16 @@ export interface components {
             message: string;
             /** @description En una sala de matchmaking: solo a tu equipo */
             team_only?: boolean;
+        };
+        MatchReportBody: {
+            /**
+             * Format: uuid
+             * @description La ficha del jugador reportado
+             */
+            player_id: string;
+            /** @enum {string} */
+            reason: "afk" | "toxic" | "cheat" | "abandon" | "other";
+            note?: string;
         };
         VetoBody: {
             map: string;

@@ -10,6 +10,9 @@ import { es } from "date-fns/locale"
 import type { Schemas } from "@/api/client"
 import type { AppPath } from "../../lib/nav"
 import { templateOf, type MedalLook } from "@/features/medals/templates"
+import { REASON_TEXT } from "@/features/matchmaking/labels"
+import { COMMENT_REPORT_REASON } from "@/features/player/components/CommentReportDialog"
+import { MEDIA_REASON } from "@/features/player/components/MediaReportDialog"
 import {
   awardOf,
   tierOf,
@@ -1107,6 +1110,45 @@ export function describe(n: Notification, me?: string | null): Described {
         body: "Falta decidir el ELO.",
         link: matchLink(str(d.match_id)),
       }
+    // (replanteo 176) Un aviso por cosa reportada, hasta que se resuelve su último reporte abierto.
+    case "admin_player_report":
+      return {
+        kind: "admin",
+        title: `Reportaron a ${str(obj(d.player).alias, "un jugador")}`,
+        body: `Motivo: ${REASON_TEXT[str(d.reason) as keyof typeof REASON_TEXT] ?? "otro"}.`,
+        link: { to: "/admin/bans", search: { status: "players" } },
+      }
+    case "admin_comment_report":
+    case "admin_tierlist_report": {
+      const what =
+        n.type === "admin_comment_report"
+          ? "un comentario"
+          : d.target === "tierlist"
+            ? "una tierlist"
+            : "un comentario de una tierlist"
+      const author = str(obj(d.author).alias)
+      return {
+        kind: "admin",
+        title: `Denunciaron ${what}${author ? ` de ${author}` : ""}`,
+        body: `Motivo: ${COMMENT_REPORT_REASON[str(d.reason) as keyof typeof COMMENT_REPORT_REASON] ?? "otro"}.`,
+        link: {
+          to: "/admin/bans",
+          search: {
+            status:
+              n.type === "admin_comment_report" ? "comments" : "tierlists",
+          },
+        },
+      }
+    }
+    case "admin_media_report": {
+      const owner = str(obj(d.player).alias)
+      return {
+        kind: "admin",
+        title: `Denunciaron ${d.kind === "avatar" ? "el avatar" : d.kind === "background" ? "el fondo" : "la portada"}${owner ? ` de ${owner}` : " de un jugador"}`,
+        body: `Motivo: ${MEDIA_REASON[str(d.reason) as keyof typeof MEDIA_REASON] ?? "otro"}.`,
+        link: { to: "/admin/bans", search: { status: "images" } },
+      }
+    }
     case "admin_demo_failed":
       return {
         kind: "admin",

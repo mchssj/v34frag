@@ -1,2 +1,2 @@
 /** Fecha de la última versión de los términos y la privacidad (igual que en terms/terminos.html y terms/privacidad.html). */
-export const LEGAL_UPDATED = "29 de noviembre de 2026"
+export const LEGAL_UPDATED = "5 de diciembre de 2026"

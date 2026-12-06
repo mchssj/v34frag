@@ -53,7 +53,7 @@ No ves el chat de la sala ni puedes reportar o elogiar desde ahí. Para volver a
 
 ## Reportes y sanciones
 
-- **Reportes:** ver [Revisar reportes del matchmaking](/help/admin/reportes-matchmaking).
+- **Reportes:** están en Administración › Baneos, pestaña **Jugadores**. Ver [Revisar reportes de jugadores](/help/admin/reportes-matchmaking).
 - Las sanciones de la cola y las exclusiones están en Administración › Baneos, pestaña **Matchmaking** (ver [Revisar y levantar sanciones del matchmaking](/help/moderador/sanciones-matchmaking)).
 
 ## Métricas

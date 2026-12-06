@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { mapsOptions } from "@/features/maps/api/queries"
 import { mapImage } from "@/features/maps/lib/catalog"
+import { MatchReportButton } from "@/features/matches/components/MatchReportButton"
 import { apiMmSource } from "@/features/matchmaking/apiSource"
 import { gameRoomOptions } from "@/features/matchmaking/queries"
 import { MatchRoom } from "@/features/matchmaking/room/MatchRoom"
@@ -92,6 +93,7 @@ export function MixMatchRoom({
         onTab={onTab}
         map={map}
         onMap={onMap}
+        action={<MatchReportButton match={m} />}
       />
     )
 
@@ -108,6 +110,7 @@ export function MixMatchRoom({
           }}
           mode="detail"
           initialTab={view === "stats" ? "stats" : "overview"}
+          extra={<MatchReportButton match={m} />}
         />
       </MmSourceContext>
     )
@@ -127,12 +130,15 @@ export function MixMatchRoom({
       tab={tab}
       onTab={onTab}
       adminAction={
-        canDelete ? (
-          <DeleteMixDialog
-            matchId={m.id}
-            movedElo={mixRoom.status === "finished"}
-          />
-        ) : undefined
+        <>
+          <MatchReportButton match={m} />
+          {canDelete && (
+            <DeleteMixDialog
+              matchId={m.id}
+              movedElo={mixRoom.status === "finished"}
+            />
+          )}
+        </>
       }
     />
   )

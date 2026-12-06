@@ -23,6 +23,7 @@ import {
   MatchList,
   MatchListQuery,
   MatchParam,
+  MatchReportBody,
   ResultBody,
   ScheduleBody,
   SeriesMapsBody,
@@ -91,6 +92,16 @@ const sendChat = createRoute({
   description: 'En torneos y PCW: los integrantes de los dos equipos, el organizador y los admins. En los mixes, cualquiera con sesión. Un mensaje cada 2 segundos.',
   request: { params: MatchParam, body: { required: true, ...json(ChatBody) } },
   responses: { 201: { description: 'Enviado', ...json(ChatMessage) }, ...errorResponses(400, 401, 403) },
+});
+
+const report = createRoute({
+  method: 'post', path: '/api/v1/matches/{id}/reports', tags: ['Partidas'], security: bearer, middleware: [requireUser] as const,
+  summary: 'Reportar a un jugador de la partida',
+  description:
+    'Mix, matchmaking, PCW o torneo: quien la jugó, a otro que la jugó y tiene cuenta, hasta 72 h después de que terminó. ' +
+    'Uno por jugador y partida, 20 por día. Lo revisan moderadores y admins (replanteo 176).',
+  request: { params: MatchParam, body: { required: true, ...json(MatchReportBody) } },
+  responses: { ...done, ...errorResponses(400, 401) },
 });
 
 const deleteChat = createRoute({
@@ -441,10 +452,11 @@ export const matches = createRouter()
       ? vetoState(pool, vetos, m.best_of, m.team1_id, m.team2_id, ((ev?.config as Record<string, unknown> | undefined)?.decider_versions as Record<string, string>) ?? {})
       : null;
     if (user) {
-      const [code, canChat, participant] = await Promise.all([
+      const [code, canChat, participant, report] = await Promise.all([
         series ? sb.rpc('match_link_code', { p_match: id }).then(must) : Promise.resolve(null),
         sb.rpc('match_chat_can_write', { p_match: id }).then(must),
         sb.rpc('is_match_participant', { p_match: id }).then(must),
+        sb.rpc('match_report_state' as never, { p_match: id } as never).then(must),
       ]);
       link_code = (code as string | null) ?? null;
       const turnTeam = veto?.next?.team_id ?? null;
@@ -453,6 +465,7 @@ export const matches = createRouter()
         can_chat: !!canChat,
         can_manage: !!canManage,
         is_participant: !!participant,
+        report: (report as { until: string; targets: string[]; done: string[] } | null) ?? null,
       };
     }
 
@@ -535,6 +548,11 @@ export const matches = createRouter()
     const row = mustHave(r);
     const msg = mustHave(await sb.from('match_chat_public').select('id, user_id, alias, message, created_at').eq('id', row.id).single());
     return c.json({ id: msg.id!, user_id: msg.user_id, alias: msg.alias ?? 'Usuario', message: msg.message ?? '', created_at: msg.created_at! }, 201);
+  })
+  .openapi(report, async (c) => {
+    const b = c.req.valid('json');
+    must(await c.var.sb.rpc('mm_report_match' as never, { p_match: c.req.valid('param').id, p_player: b.player_id, p_reason: b.reason, p_note: b.note ?? null } as never));
+    return c.body(null, 204);
   })
   .openapi(deleteChat, async (c) => {
     const gone = mustHave(await c.var.sb.from('match_chat').delete().eq('id', c.req.valid('param').id).select('id'));

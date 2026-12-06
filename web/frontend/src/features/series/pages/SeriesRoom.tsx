@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { cn } from "cn"
@@ -54,6 +55,7 @@ export function SeriesRoom({
   onTab,
   map: mapSel,
   onMap,
+  action,
 }: {
   match: SeriesDetail
   me: string | null
@@ -62,6 +64,8 @@ export function SeriesRoom({
   /** Id del juego elegido en las estadísticas; vacío = todos los mapas. */
   map?: string
   onMap?: (gameId: string | undefined) => void
+  /** Arriba a la derecha (reportar a un jugador, replanteo 176). */
+  action?: ReactNode
 }) {
   const catalog = useQuery(mapsOptions).data
   const maps = seriesMaps(d)
@@ -88,6 +92,7 @@ export function SeriesRoom({
         {d.label && (
           <span className="text-[13px] text-muted-foreground">{d.label}</span>
         )}
+        {action && <span className="ml-auto">{action}</span>}
       </div>
 
       <Header d={d} />

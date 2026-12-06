@@ -27,10 +27,12 @@ import {
 } from "@/components/data-table/useServerTable"
 import { serverStatusOptions } from "@/features/public/api/queries"
 import { apiMmSource } from "@/features/matchmaking/apiSource"
+import { ReportsPanel } from "@/features/matchmaking/admin/ReportsPanel"
 import { SanctionsPanel } from "@/features/matchmaking/admin/SanctionsPanel"
 import {
   adminBansOptions,
   adminPenaltiesOptions,
+  adminReportsOptions,
 } from "@/features/matchmaking/queries"
 import { MmSourceContext } from "@/features/matchmaking/source"
 import { SearchBox } from "@/components/brand/SearchBox"
@@ -195,12 +197,15 @@ export function AdminBansPage({
   const seesActivity = canSeeSupportActivity(role)
   const asked: StatusTab = search.status ?? "active"
   const tab: StatusTab =
-    (asked === "support" && !seesActivity) || (asked === "ips" && !canPermanent)
+    (asked === "support" && !seesActivity) ||
+    (asked === "ips" && !canPermanent) ||
+    (asked === "players" && support)
       ? "active"
       : asked
   const status: BanStatus | undefined =
     tab === "all" ||
     tab === "mm" ||
+    tab === "players" ||
     tab === "comments" ||
     tab === "tierlists" ||
     tab === "images" ||
@@ -245,6 +250,11 @@ export function AdminBansPage({
     : mmPenalties && mmBans
       ? mmPenalties.length + mmBans.length
       : undefined
+  // (replanteo 176) Reportes de jugadores pendientes: moderadores y admins, no el soporte.
+  const openPlayers = useQuery({
+    ...adminReportsOptions(apiMmSource),
+    enabled: !support,
+  }).data?.filter((r) => r.status === "pending").length
   const servers = useQuery(serverStatusOptions).data?.servers ?? []
   const openComments = useOpenCommentReports()
   const openTierlists = useOpenTierlistReports()
@@ -330,6 +340,15 @@ export function AdminBansPage({
                 : undefined,
           },
           { key: "mm", label: "Matchmaking", badge: mmCount },
+          ...(support
+            ? []
+            : [
+                {
+                  key: "players" as const,
+                  label: "Jugadores",
+                  badge: openPlayers,
+                },
+              ]),
           { key: "comments", label: "Comentarios", badge: openComments },
           { key: "tierlists", label: "Tierlists", badge: openTierlists },
           { key: "images", label: "Imágenes", badge: openImages },
@@ -346,6 +365,10 @@ export function AdminBansPage({
 
       {tab === "support" ? (
         <SupportActivityPanel canEditLimits={canPermanent} />
+      ) : tab === "players" ? (
+        <MmSourceContext value={apiMmSource}>
+          <ReportsPanel />
+        </MmSourceContext>
       ) : tab === "comments" ? (
         <CommentReportsPanel />
       ) : tab === "tierlists" ? (

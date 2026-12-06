@@ -13,6 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { KIND_LABEL } from "@/components/brand/KindBadge"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
@@ -28,8 +29,10 @@ import { adminReportsOptions, useMmAdminMutation } from "../queries"
 import { useMmSource } from "../source"
 import type { MmAdminReport, ReportStatus } from "../types"
 
-// Administración › Matchmaking › Reportes (plan, decisión "Reportes"): resolver los reportes. Las exclusiones y
-// las sanciones de la cola están en Baneos › Matchmaking (SanctionsPanel).
+// Administración › Baneos › Jugadores (replanteo 176; antes en Matchmaking › Reportes): moderadores y admins
+// resuelven los reportes de jugadores. Las exclusiones y las sanciones de la cola están en Baneos › Matchmaking.
+const kindText = (k: NonNullable<MmAdminReport["match_kind"]>) =>
+  k === "mm" ? "Matchmaking" : KIND_LABEL[k]
 
 const STATUS_TEXT: Record<ReportStatus, string> = {
   pending: "Pendiente",
@@ -48,10 +51,13 @@ export function ReportsPanel() {
     <div className="flex flex-col gap-4">
       <Card variant="outline" className="flex flex-col gap-3 p-4">
         <CardHeader>
-          <CardTitle className="text-[15px] font-semibold">Reportes</CardTitle>
+          <CardTitle className="text-[15px] font-semibold">
+            Reportes de jugadores
+          </CardTitle>
           <CardDescription className="text-[13px] leading-relaxed">
-            Los mandan los jugadores desde la sala, hasta 24 h después de la
-            partida. Excluir saca al jugador solo del matchmaking.
+            Los mandan los jugadores desde la página de una partida (hasta 72 h
+            después), desde la sala del matchmaking o desde el chat del grupo.
+            Excluir saca al jugador solo del matchmaking.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
@@ -97,7 +103,7 @@ export function ReportsPanel() {
       </Card>
       <p className="text-[13px] text-muted-foreground">
         Las sanciones de la cola y las exclusiones del matchmaking se ven y se
-        levantan en{" "}
+        levantan en la pestaña{" "}
         <Link
           to="/admin/bans"
           search={{ status: "mm" }}
@@ -118,14 +124,14 @@ function ReportRow({ report: r }: { report: MmAdminReport }) {
     ({ action, d }: { action: "dismiss" | "warn" | "ban"; d?: number }) =>
       source.resolveReport(r.id, action, d)
   )
+  // mutateAsync: al resolverse, la fila sale de "Pendientes" y se desmonta; los callbacks de mutate ya no correrían.
   const run = (action: "dismiss" | "warn" | "ban") =>
-    resolve.mutate(
-      { action, d: action === "ban" ? Number(days) : undefined },
-      {
-        onSuccess: () => toast.success(`Reporte de ${r.reported} resuelto`),
-        onError: (e) => toast.error(errorMessage(e)),
-      }
-    )
+    resolve
+      .mutateAsync({ action, d: action === "ban" ? Number(days) : undefined })
+      .then(
+        () => toast.success(`Reporte de ${r.reported} resuelto`),
+        (e: unknown) => toast.error(errorMessage(e))
+      )
   const validDays = Number(days) >= 1 && Number(days) <= 90
 
   return (
@@ -152,7 +158,16 @@ function ReportRow({ report: r }: { report: MmAdminReport }) {
       </TableCell>
       <TableCell className="text-sm">
         {r.reporter} ·{" "}
-        {r.lobby_id ? (
+        {r.match_id ? (
+          <Link
+            to="/match/$id"
+            params={{ id: r.match_id }}
+            className="underline underline-offset-4"
+          >
+            {r.match_kind ? kindText(r.match_kind) : "Partida"}
+            {r.mode ? ` ${r.mode}` : ""}
+          </Link>
+        ) : r.lobby_id ? (
           <span className="font-mono">{r.mode}</span>
         ) : (
           <span className="text-muted-foreground">chat del grupo</span>

@@ -31,4 +31,4 @@ El jugador puede volver a buscar enseguida, sin recargar la página. Además, su
 
 ## Exclusiones del matchmaking
 
-Las **exclusiones** son otra cosa: las pone un admin al resolver un reporte con **Excluir**, duran días y aparecen en **Excluidos del matchmaking**, debajo de las sanciones, en la misma pestaña **Matchmaking** de Baneos. Levantar una exclusión es solo para admins.
+Las **exclusiones** son otra cosa: las pone un moderador o un admin al resolver un reporte con **Excluir** ([Revisar reportes de jugadores](/help/moderador/reportes-de-jugadores)), duran días y aparecen en **Excluidos del matchmaking**, debajo de las sanciones, en la misma pestaña **Matchmaking** de Baneos. Levantar una exclusión es solo para admins.

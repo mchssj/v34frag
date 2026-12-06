@@ -168,19 +168,6 @@ describe("Administración › Matchmaking", () => {
     expect(cfg.replace_link_minutes).toBe(10)
   })
 
-  it("Reportes: excluir crea la exclusión; las sanciones se levantan en Baneos", async () => {
-    const { user, source } = setup()
-    await user.click(screen.getByRole("tab", { name: "Reportes" }))
-    await user.click(await screen.findByRole("button", { name: "Excluir 3 d" }))
-    await vi.waitFor(async () =>
-      expect((await source.adminBans())[0]?.nick).toBe("gordo")
-    )
-    expect(
-      screen.getByRole("link", { name: "Baneos › Matchmaking" })
-    ).toHaveAttribute("href", "/admin/bans")
-    expect(screen.queryByText("Sanciones de la cola")).toBeNull()
-  })
-
   it("Métricas: suma los días por modo", async () => {
     const { user } = setup()
     await user.click(screen.getByRole("tab", { name: "Métricas" }))
