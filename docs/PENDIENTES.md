@@ -28,15 +28,15 @@ Todo lo que se planteó o se empezó y todavía no está terminado o desplegado.
   4. Commit en `main`. No va a las ramas del matchmaking, que no tienen el anticheat.
   5. Publicar el changelog 2.9.92.
 
-## Torneo con draft de capitanes y arreglos de QA (2026-12-03 y 2026-12-05): sin commit ni desplegar
+## Torneo con draft de capitanes y arreglos de QA (2026-12-03 y 2026-12-05): desplegado el 2026-12-06
 
 - **Qué es:** el draft de capitanes (replanteo `173`, [`2026-12-03-torneo-con-draft`](bitacora/2026-12-03-torneo-con-draft/)) y los arreglos de la primera tanda de QA por rol (replanteo `175`, [`2026-12-05-arreglos-qa`](bitacora/2026-12-05-arreglos-qa/)), que van sobre el draft.
 - **Hecho en local:** `173` y `175` con sus inversas y pruebas (69 de 69 y 72 de 72), API (10 de 10 en `test/integration/draft.test.ts`), web, timer (`cmleague-draft.timer`, cada minuto), `DOCUMENTACION.md` y `GUIA_IMPLEMENTACION.md` de las dos, manual (las páginas del draft para jugador, capitán, moderador y admin), términos, privacidad y changelog 2.9.93. La `175` incluye lo alto y lo medio de la segunda tanda de QA, solo del draft ([resumen](qa/reportes/2026-12-05-draft-resumen.md)).
 - **Falta:**
   1. ~~Timer, pruebas de la API y documentación del draft~~ Hecho el 2026-12-05.
-  2. Probar en producción `173` y `175` en una transacción con rollback (`lock_timeout` de 3 s), y aplicarlas en ese orden.
-  3. Desplegar API y web en la misma tanda; commit en `main` y `feat/frontend-fase-1`. Después, el timer: instalar `cmleague-draft.service` y `.timer` y `enable --now` (paso 4 de la [guía](bitacora/2026-12-03-torneo-con-draft/GUIA_IMPLEMENTACION.md)).
-  4. Publicar el changelog 2.9.93.
+  2. ~~Probar en producción y aplicar `173` y `175`~~ Hecho el 2026-12-06 (respaldo `20261206T224615Z`).
+  3. ~~Desplegar API, web y timer~~ Hecho el 2026-12-06: `417cb0cfb5b3`, commits `e50017df` y `417cb0cf` en `main` (sin push). No va a `feat/frontend-fase-1` (le faltan del `117` al `174`; 58 conflictos). Detalle en la [guía](bitacora/2026-12-03-torneo-con-draft/GUIA_IMPLEMENTACION.md#despliegue-hecho-el-2026-12-06).
+  4. Publicar el changelog 2.9.93 (lo hace Daniel) y probar el draft en el navegador en producción.
   5. ~~Otra tanda de QA para confirmar~~ Hecha el 2026-12-06 ([resumen](qa/reportes/2026-12-06-draft-confirmacion-resumen.md)); lo medio se arregló (ver la `DOCUMENTACION.md` de `2026-12-05-arreglos-qa`). Lo bajo queda en la deuda de abajo.
   6. ~~`/myteam` y la marca de baneado en el tablero~~ Hechos el 2026-12-06 (`GET /me/draft-teams`, y `banned` en el pool de `draft_state` y en `draft_add_sub`).
   7. **Copia local:** 214 usuarios `@test.local` y 78 equipos "T xxxxxx" que dejaron las pruebas de integración corridas por error el 2026-12-05, más los restos de las pruebas del draft sin `begin`: borrar solo si Daniel lo aprueba.

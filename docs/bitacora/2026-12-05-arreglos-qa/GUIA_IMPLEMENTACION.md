@@ -2,7 +2,7 @@
 
 ## Estado
 
-Hecho en local, **sin commit ni desplegar**. La base va **después de la `173`** (draft de capitanes), que tampoco está en producción: se despliegan juntas, `173` y después `175`.
+**Desplegado el 2026-12-06 (22:44-23:00 UTC)**, junto con la `173`: base, API y web `417cb0cfb5b3`. El detalle está en la [guía de la `173`](../2026-12-03-torneo-con-draft/GUIA_IMPLEMENTACION.md#despliegue-hecho-el-2026-12-06). Falta publicar el changelog 2.9.93.
 
 ## Archivos
 
@@ -16,7 +16,7 @@ Hecho en local, **sin commit ni desplegar**. La base va **después de la `173`**
 | Legales | `terms/terminos.html`, `terms/privacidad.html` y sus páginas de la web |
 | QA | `.claude/agents/qa-*.md`, `docs/qa/PROTOCOLO.md`, `web/frontend/e2e/qa/{sesion.sh,comoRol.ts}` |
 
-## Despliegue (pendiente)
+## Despliegue (hecho el 2026-12-06; ver la guía de la `173`)
 
 1. **Base:** aplicar la `173` y después la `175` en producción, cada una en su transacción, como `supabase_admin`. Antes, la prueba con rollback y `set local lock_timeout = '3s'`. La `175` borra una vez los avisos huérfanos de torneos y partidas borrados (en la copia local fueron 407 y 73) y los equipos de draft sin torneo (en producción no hay: la `173` no está desplegada).
 2. **API y web**, desde un worktree limpio de `main`, en la misma tanda (la web usa `team_source`, `draft`, `kind`, `name_reports_open` y `draft_event`).

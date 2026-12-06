@@ -2,7 +2,7 @@
 
 ## Estado
 
-Hecho y probado en local el 2026-12-05 (base, API, web, timer y manual), junto con los arreglos de QA de la `175` ([`2026-12-05-arreglos-qa`](../2026-12-05-arreglos-qa/)). **Sin commit ni desplegar.** Falta la tanda de QA de confirmación.
+**Desplegado el 2026-12-06 (22:44-23:00 UTC)**, junto con los arreglos de QA de la `175` ([`2026-12-05-arreglos-qa`](../2026-12-05-arreglos-qa/)): base `173` y `175`, API y web `417cb0cfb5b3` y el timer. Falta publicar el changelog 2.9.93 y probarlo en el navegador. Detalle abajo.
 
 ## Archivos
 
@@ -37,7 +37,22 @@ Hecho y probado en local el 2026-12-05 (base, API, web, timer y manual), junto c
 | `docs/manual/organizador/crear-torneo.md`, `moderador/moderar-equipos.md`, `moderador/banear-jugador.md`, `soporte/banear-jugador.md`, `soporte/quitar-fotos-y-logos.md` | Lo del draft |
 | `web/frontend/src/features/legal/pages/`, `terms/terminos.html`, `terms/privacidad.html` | Baneos en el draft, qué se publica y qué ve solo el staff |
 
-## Despliegue (pendiente)
+## Despliegue (hecho el 2026-12-06)
+
+| Paso | Resultado |
+|---|---|
+| Commits | `main` `e50017df` (todo) y `417cb0cf` (tipos de dos pruebas que rompían el typecheck del despliegue: `draft.test.ts` y `demos-sftp.test.ts`, este del commit del #4), sin push. **No van a `feat/frontend-fase-1`**: el cherry-pick dio 58 conflictos, porque esa rama no tiene del `117` al `174` (baneos, soporte, pines…); mismo caso que `2026-12-01-reglas-de-moderacion`. Tampoco a `feat/mm-claim-en-sala` (no es matchmaking) |
+| Momento | 2026-12-06, 22:44-23:00 UTC. Ninguna sala de matchmaking abierta y 1 partida `mm` en vivo en el #1 (team_sweedz contra team_kyan), que siguió `live` durante y después: no se tocó ningún servidor de juego |
+| Prueba con rollback | Como `supabase_admin`, `173` + `175` + la prueba, cada una en su transacción con `rollback` y `lock_timeout` de 3 s. `prueba_173`: **69 de 69**. `prueba_175`: **66 de 72** (con `set_config('role', 'supabase_admin')` en vez de `postgres`, solo en la copia enviada). Las 6 que fallan son por datos que producción no tiene: ninguna cuenta de soporte (8, 45 y 70) y ningún equipo de draft previo (48, 49 y 53, que en la copia local usan los de los drafts de prueba) |
+| Respaldo | `20261206T224615Z` (`sudo cmleague-respaldar`, VPS y R2) |
+| Base | `173` y `175` con `lock_timeout = 5s`, las dos con `COMMIT`. Quedaron 8 tablas `event_draft*`, `draft_auto_pick`, `team_player_users` y `event_list.sort_date` |
+| API | `desplegar.sh api` (con pruebas) → `417cb0cfb5b3`, `/api/health` bien (22:56). Las páginas del draft en `manual/` |
+| Web | `desplegar.sh web` (lint y 933 de 933) → `417cb0cfb5b3` |
+| Timer | `cmleague-draft.service` y `.timer` en `/etc/systemd/system/`, `enable --now`; corre cada minuto y sale con 0 (sin drafts, no escribe nada) |
+| Después | `cmleague-api` y `cmleague-mm` activos; `GET /api/v1/events` bien; `cmleague.lat` 200 |
+| Falta | Publicar el changelog 2.9.93 en Discord y probarlo en el navegador con un torneo de verdad |
+
+### Los pasos, como estaban planeados
 
 1. **Commit**, cuando lo pida Daniel: `main` y `feat/frontend-fase-1` (es web; no es matchmaking, así que no va a `feat/mm-claim-en-sala`).
 2. **Base:** respaldo y prueba contra producción en una transacción con `rollback` y `lock_timeout` de 3 s, como `supabase_admin`, con `173` y `175` seguidas y sus pruebas:
