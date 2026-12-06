@@ -133,18 +133,18 @@ describe('torneo con draft por la API', () => {
       expect(r.status, `anotar ${pid}`).toBe(200);
       expect(r.body.status).toBe('accepted');
     }
-    const s = await state(await tokenOf([...userOf.keys()][0]));
+    const s = await state(await tokenOf([...userOf.keys()][0]!));
     expect(s.signed_up).toBeGreaterThanOrEqual(10);
     expect(s.me.entry).toBe('accepted');
     expect(s.me.banned).toBe(false);
-    expect((await req('GET', `/api/v1/events/${ev}/draft/preview`, { token: await tokenOf([...userOf.keys()][0]) })).status).toBe(403);
+    expect((await req('GET', `/api/v1/events/${ev}/draft/preview`, { token: await tokenOf([...userOf.keys()][0]!) })).status).toBe(403);
     const pv = await req('GET', `/api/v1/events/${ev}/draft/preview`, { token: adm.token });
     expect(pv.status).toBe(200);
     expect(pv.body.players.every((p: { banned: boolean }) => typeof p.banned === 'boolean')).toBe(true);
   }, 120_000);
 
   it('el cierre arma los equipos; un jugador no lo puede cerrar', async () => {
-    const pid = [...userOf.keys()][0];
+    const pid = [...userOf.keys()][0]!;
     expect((await req('POST', `/api/v1/events/${ev}/draft/close-signup`, { token: await tokenOf(pid) })).status).toBe(403);
     const r = await req('POST', `/api/v1/events/${ev}/draft/close-signup`, { token: adm.token });
     expect(r.status).toBe(200);

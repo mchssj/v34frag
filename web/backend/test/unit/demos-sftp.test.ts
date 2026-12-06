@@ -191,7 +191,7 @@ describe('piezas', () => {
   });
 
   it('parseServers acepta dir y rechaza una carpeta inválida', () => {
-    expect(parseServers('{"bbbb2222":{"host":"h","username":"u","password":"p","dir":"/45.235.98.247_27090/csstv_demos"}}').bbbb2222.dir).toBe('/45.235.98.247_27090/csstv_demos');
+    expect(parseServers('{"bbbb2222":{"host":"h","username":"u","password":"p","dir":"/45.235.98.247_27090/csstv_demos"}}').bbbb2222?.dir).toBe('/45.235.98.247_27090/csstv_demos');
     expect(() => parseServers('{"bbbb2222":{"host":"h","username":"u","password":"p","dir":"csstv_demos"}}')).toThrow(/carpeta/);
     expect(() => parseServers('{"bbbb2222":{"host":"h","username":"u","password":"p","dir":"/a b/"}}')).toThrow(/carpeta/);
   });
