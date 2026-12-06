@@ -298,6 +298,14 @@ const SECTIONS: LegalSection[] = [
           las IP.
         </li>
         <li>
+          Puedes reportar a un jugador con quien jugaste una partida (de
+          matchmaking, un mix, una PCW o de un torneo) hasta 72 horas después de
+          que terminó, y desde la sala del matchmaking o el chat de tu grupo. Lo
+          revisa un moderador o un administrador, que puede descartarlo,
+          advertir al jugador o excluirlo del matchmaking hasta 90 días. Un
+          reporte falso es motivo de sanción.
+        </li>
+        <li>
           Si crees que una sanción es injusta, puedes apelarla por el Discord de
           la liga. El staff la revisa, pero la decisión final es de los
           administradores.

@@ -10,6 +10,8 @@ Los jugadores denuncian los comentarios que insultan, acosan o son spam. Los ves
 
 Cada denuncia muestra el motivo, quién la mandó, el comentario, su autor, en qué perfil está, la nota y cuántas denuncias tiene ese comentario. Arriba eliges **Por revisar** (primero las más viejas), **Resueltas** o **Todas**.
 
+Con la primera denuncia de un comentario o de una tierlist te llega un aviso en la campana, con el link a la pestaña. Si la denuncian más veces mientras tanto, no llega otro; al resolverla, el aviso queda resuelto para todos.
+
 - **Descartar:** el comentario se queda. Se cierran todas sus denuncias.
 - **Borrar el comentario:** se borra y se cierran todas sus denuncias.
 

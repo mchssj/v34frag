@@ -9,7 +9,7 @@ Hay tres tipos de castigo. Los ves todos en [Jugar](/play), en el panel **Mis sa
 | Tipo | Quién lo pone | Qué te impide | Cuánto dura |
 |---|---|---|---|
 | **Sanción de la cola** | El matchmaking, solo | Buscar partida | De {{mm.sancion_min}} a {{mm.sancion_max}} |
-| **Exclusión del matchmaking** | Un admin, al revisar un reporte | Buscar partida | De 1 a 90 días |
+| **Exclusión del matchmaking** | Un moderador o un admin, al revisar un reporte | Buscar partida | De 1 a 90 días |
 | **Baneo del servidor** | El soporte, un moderador o un admin | Jugar en nuestros servidores y buscar partida | El soporte, por un rato corto (hoy, hasta 120 minutos); los demás, días, hasta una fecha o permanente |
 
 ## Sanción de la cola
@@ -20,7 +20,7 @@ El detalle está en [Buscar partida en el matchmaking](/help/jugador/buscar-part
 
 ## Exclusión del matchmaking
 
-Cuando alguien te reporta, un admin revisa el caso. Puede descartarlo, darte una advertencia o excluirte del matchmaking por unos días. Mientras estás excluido no puedes buscar partida, pero tu cuenta, tu perfil y tus estadísticas siguen igual.
+Cuando alguien te reporta, un moderador o un admin revisa el caso. Puede descartarlo, darte una advertencia o excluirte del matchmaking por unos días. Mientras estás excluido no puedes buscar partida, pero tu cuenta, tu perfil y tus estadísticas siguen igual.
 
 ## Baneo del servidor
 
@@ -46,12 +46,16 @@ Habla con el soporte o con un moderador por el Discord de CMLeague y cuéntale q
 
 ## Reportar a un jugador
 
-En la **Sala de la partida** del matchmaking, al lado de cada jugador, está el botón **Reportar** (una bandera):
+Puedes reportar a alguien con quien jugaste una partida: de matchmaking, un mix, una PCW o de un torneo.
 
-1. Tócalo y elige el motivo: **AFK**, **Tóxico**, **Sospecha de trampa**, **Abandono** u **Otro**.
-2. Si quieres, cuenta qué pasó en la nota.
-3. Envíalo.
+1. Abre la partida (desde **Partidas** o desde tu perfil) y toca **Reportar a un jugador**, arriba.
+2. Elige al jugador, el motivo (**AFK**, **Tóxico**, **Sospecha de trampa**, **Abandono** u **Otro**) y, si quieres, cuenta en la nota qué pasó y en qué ronda.
+3. Toca **Enviar reporte**.
 
-Puedes reportar a cada jugador una vez por partida. Un admin revisa cada reporte.
+El botón aparece solo si jugaste esa partida y hasta 72 horas después de que terminó. Puedes reportar a cada jugador una vez por partida y hasta 20 veces por día. Solo puedes reportar a jugadores que tienen cuenta en la web.
+
+En la **Sala de la partida** del matchmaking también está la bandera **Reportar** al lado de cada jugador, hasta 24 horas después de jugarla.
+
+Un moderador o un admin revisa cada reporte. Quien reportas no sabe que fuiste tú. Un reporte falso también se sanciona.
 
 Si el problema es durante la partida y necesitas a alguien ya, escribe `!calladmin` en el chat del juego.

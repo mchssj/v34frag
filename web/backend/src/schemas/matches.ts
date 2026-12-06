@@ -193,7 +193,17 @@ export const MatchDetail = MatchSummary.extend({
   review_detail: MixReview.nullable().openapi({ description: 'Mix interrumpido por una caída: lo que necesita el admin para decidir' }),
   live: LiveGameRef.nullable().openapi({ description: 'Torneo o PCW: el juego vinculado con !match que se está jugando ahora' }),
   viewer: z
-    .object({ can_veto: z.boolean(), can_chat: z.boolean(), can_manage: z.boolean(), is_participant: z.boolean() })
+    .object({
+      can_veto: z.boolean(), can_chat: z.boolean(), can_manage: z.boolean(), is_participant: z.boolean(),
+      report: z
+        .object({
+          until: z.string().openapi({ description: 'Hasta cuándo se puede reportar (72 h después de que terminó)' }),
+          targets: z.array(z.uuid()).openapi({ description: 'Fichas (`player_id`) que se pueden reportar: jugaron la partida y tienen cuenta' }),
+          done: z.array(z.uuid()).openapi({ description: 'Fichas que quien consulta ya reportó en esta partida' }),
+        })
+        .nullable()
+        .openapi({ description: 'Reportar a un jugador (replanteo 176). null si quien consulta no la jugó, si no terminó o si pasaron 72 h' }),
+    })
     .nullable()
     .openapi({ description: 'Qué puede hacer quien consulta (null sin sesión)' }),
 }).openapi('MatchDetail');
@@ -217,6 +227,14 @@ export const ChatPage = z
   .openapi('ChatPage');
 
 export const ChatBody = z.object({ message: z.string().trim().min(1).max(300), team_only: z.boolean().optional().openapi({ description: 'En una sala de matchmaking: solo a tu equipo' }) }).openapi('ChatBody');
+// (replanteo 176) Los mismos motivos que el reporte desde la sala del matchmaking.
+export const MatchReportBody = z
+  .object({
+    player_id: z.uuid().openapi({ description: 'La ficha del jugador reportado' }),
+    reason: z.enum(['afk', 'toxic', 'cheat', 'abandon', 'other']),
+    note: z.string().trim().max(500).optional(),
+  })
+  .openapi('MatchReportBody');
 export const VetoBody = z
   .object({ map: z.string().min(1).max(40), version: z.string().min(1).max(40).optional() })
   .openapi('VetoBody');

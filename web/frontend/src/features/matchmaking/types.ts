@@ -597,6 +597,9 @@ export type MmAdminReport = {
   reporter: string
   reported: string
   reported_user_id: string
+  /** (replanteo 176) La partida: la del reporte, o la de su sala. null desde el chat del grupo. */
+  match_id?: string | null
+  match_kind?: "mix" | "pcw" | "official" | "mm" | null
   reason: ReportReason
   note: string | null
   created_at: string

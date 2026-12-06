@@ -1,0 +1,8 @@
+CMLeague 2.9.95 --  Changelog
+
+Reportar a un jugador desde cualquier partida
+
+- Ahora puedes reportar a alguien con quien jugaste un mix, una PCW, una partida de torneo o de matchmaking: abre la partida y toca "Reportar a un jugador", arriba. Tienes hasta 72 horas después de que terminó.
+- Elige al jugador, el motivo y, si quieres, cuenta en la nota en qué ronda pasó: así se revisa más rápido en la demo.
+- Los reportes los revisan los moderadores y los admins, y les llega un aviso apenas reportas. Quien reportas no sabe que fuiste tú. Un reporte falso también se sanciona.
+- Las denuncias de comentarios, tierlists e imágenes también le avisan al staff al momento.

@@ -338,6 +338,12 @@ const SECTIONS: LegalSection[] = [
             administradores; a quien denuncias no le decimos quién fuiste.
           </li>
           <li>
+            Los reportes de jugadores que haces o te hacen: quién reporta, a
+            quién, la partida o la sala, el motivo, la nota y cómo se resolvió.
+            Los ven solo los moderadores y los administradores; a quien reportas
+            no le decimos quién fuiste.
+          </li>
+          <li>
             Los códigos de sorteos que canjeas: qué código, cuándo y qué premio
             recibiste, mientras tengas la cuenta. Si escribes un código que no
             existe, guardamos la fecha, tu IP y los primeros 4 caracteres de lo

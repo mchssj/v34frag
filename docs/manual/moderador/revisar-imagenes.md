@@ -10,6 +10,8 @@ Los jugadores suben su propio fondo de miniperfil para su tarjeta en el grupo de
 
 Las ves en Administración › Baneos, pestaña **Imágenes**. El número de la pestaña dice cuántas hay por revisar. Arriba eliges **Por revisar** (primero las más viejas), **Resueltas** o **Todas**.
 
+Con la primera denuncia de una imagen te llega un aviso en la campana (también al soporte), con el link a la pestaña. Si la denuncian más veces mientras tanto, no llega otro; al resolverla, el aviso queda resuelto para todos.
+
 Cada denuncia muestra:
 
 - la imagen (los avatares y fondos animados se mueven);
