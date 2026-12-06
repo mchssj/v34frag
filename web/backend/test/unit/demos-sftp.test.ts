@@ -182,6 +182,20 @@ describe('piezas', () => {
     expect(r2Key({ external_id: 'uid-000001', panel_server_id: 'x', played_at: null }, new Date('2026-03-05T00:00:00Z'))).toBe('demos/2026/03/uid-000001.dem');
   });
 
+  it('usa la carpeta propia del servidor si la tiene (dir)', async () => {
+    const p = '/45.235.98.247_27090/csstv_demos/uid-000001.dem';
+    const f = fake({ pending: [demo('uid-000001')], files: { [p]: 10 } });
+    const r = await runOnce(f.deps, cfg({ servers: { bbbb2222: { ...SRV, dir: '/45.235.98.247_27090/csstv_demos' } } }));
+    expect(r[0]).toMatchObject({ uid: 'uid-000001', size: 10 });
+    expect(f.removed).toEqual([p]);
+  });
+
+  it('parseServers acepta dir y rechaza una carpeta inválida', () => {
+    expect(parseServers('{"bbbb2222":{"host":"h","username":"u","password":"p","dir":"/45.235.98.247_27090/csstv_demos"}}').bbbb2222.dir).toBe('/45.235.98.247_27090/csstv_demos');
+    expect(() => parseServers('{"bbbb2222":{"host":"h","username":"u","password":"p","dir":"csstv_demos"}}')).toThrow(/carpeta/);
+    expect(() => parseServers('{"bbbb2222":{"host":"h","username":"u","password":"p","dir":"/a b/"}}')).toThrow(/carpeta/);
+  });
+
   it('parseServers valida y pone el puerto 22 por defecto', () => {
     expect(parseServers('{"bbbb2222":{"host":"h","username":"u","password":"p"}}')).toEqual({ bbbb2222: { host: 'h', port: 22, username: 'u', password: 'p' } });
     expect(parseServers('{"bbbb2222":{"host":"h","port":"2022","username":"u","password":"p","fingerprint":"SHA256:x"}}').bbbb2222).toMatchObject({ port: 2022, fingerprint: 'SHA256:x' });

@@ -24,6 +24,8 @@ export interface SftpServer {
   username: string;
   password: string;
   fingerprint?: string;
+  /** Carpeta de las demos en ese SFTP, si no es la de Config.demoDir (el #4 de Garrys Host: /45.235.98.247_27090/csstv_demos). */
+  dir?: string;
 }
 
 export interface SftpSession {
@@ -100,7 +102,7 @@ export async function runOnce(deps: Deps, cfg: Config): Promise<Result[]> {
         const sftp = sessions.get(m.panel_server_id)!;
         if (sftp instanceof Error) throw sftp;
 
-        const path = `${cfg.demoDir}/${m.external_id}.dem`;
+        const path = `${server.dir ?? cfg.demoDir}/${m.external_id}.dem`;
         const size = await sftp.size(path);
         if (size === null) {
           r.note = 'la demo no está en el servidor';
@@ -267,7 +269,7 @@ export function r2Client(cfg: R2Config): Pick<Deps, 'r2Put' | 'r2Size'> & { r2De
   };
 }
 
-/** SFTP_SERVERS: JSON { "<panel_server_id>": { host, port, username, password, fingerprint? } }. */
+/** SFTP_SERVERS: JSON { "<panel_server_id>": { host, port, username, password, fingerprint?, dir? } }. */
 export function parseServers(json: string): Record<string, SftpServer> {
   const raw = JSON.parse(json) as Record<string, Partial<SftpServer>>;
   const out: Record<string, SftpServer> = {};
@@ -276,7 +278,8 @@ export function parseServers(json: string): Record<string, SftpServer> {
     if (!s.host || !s.username || !s.password) throw new Error(`SFTP_SERVERS: a ${id} le falta host, username o password`);
     const port = Number(s.port ?? 22);
     if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error(`SFTP_SERVERS: puerto inválido en ${id}`);
-    out[id] = { host: s.host, port, username: s.username, password: s.password, ...(s.fingerprint ? { fingerprint: s.fingerprint } : {}) };
+    if (s.dir !== undefined && !/^\/[A-Za-z0-9._/-]+[^/]$/.test(s.dir)) throw new Error(`SFTP_SERVERS: carpeta inválida en ${id}`);
+    out[id] = { host: s.host, port, username: s.username, password: s.password, ...(s.fingerprint ? { fingerprint: s.fingerprint } : {}), ...(s.dir ? { dir: s.dir } : {}) };
   }
   return out;
 }

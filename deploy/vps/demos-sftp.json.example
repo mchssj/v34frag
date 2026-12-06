@@ -1,5 +1,6 @@
 {
   "55f80fed": { "host": "", "port": 2022, "username": "", "password": "", "fingerprint": "SHA256:wCs9fwFD2eKPndyKDYEEgkBJcvXnL0gj2sVY8V0t8UA" },
   "edbee7d6": { "host": "", "port": 2022, "username": "", "password": "", "fingerprint": "SHA256:wCs9fwFD2eKPndyKDYEEgkBJcvXnL0gj2sVY8V0t8UA" },
-  "f337a7d9": { "host": "", "port": 2022, "username": "", "password": "", "fingerprint": "SHA256:G7N6Iwdwc29aBXxCB72YXw3sT4UaI1egu0Xb5elc9tU" }
+  "f337a7d9": { "host": "", "port": 2022, "username": "", "password": "", "fingerprint": "SHA256:G7N6Iwdwc29aBXxCB72YXw3sT4UaI1egu0Xb5elc9tU" },
+  "garrys-4127": { "host": "45.235.98.247", "port": 8822, "username": "", "password": "", "fingerprint": "SHA256:CfxZjsvEO+oh7LLtbY+Uh7OmBVK9qQgDq03BUppuVMc", "dir": "/45.235.98.247_27090/csstv_demos" }
 }

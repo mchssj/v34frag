@@ -7,7 +7,7 @@
 #   sudo bash solo-cloudflare.sh on    con el DNS en Cloudflare y la nube naranja en cmleague.lat, www, api y db
 #   sudo bash solo-cloudflare.sh off   vuelta atrás: 80, 443 y el UDP del HUD abiertos a todos, como antes
 #
-# PERMITIDOS: las IPs de las máquinas de los servidores de juego (hoy solo MVZG, donde están el #1, el #2 y el #3).
+# PERMITIDOS: las IPs de las máquinas de los servidores de juego: MVZG (#1, #2 y #3) y Garrys Host (#4, desde el 2026-12-06: entra por la .247 y sale por la .246).
 #   - Pueden entrar directo a 80 y 443, porque el reporter le habla a db.cmleague.lat y su DNS puede tardar en ver
 #     a Cloudflare.
 #   - Son las únicas que pueden mandar el UDP del HUD (puertos 27500-27519); sin esto, cualquiera podía inundar el relay.
@@ -18,7 +18,7 @@
 
 set -euo pipefail
 [[ $EUID -eq 0 ]] || { echo "correr con sudo" >&2; exit 1; }
-PERMITIDOS=${PERMITIDOS:-"190.104.34.3"}
+PERMITIDOS=${PERMITIDOS:-"190.104.34.3 45.235.98.246 45.235.98.247"}
 MARCA="cloudflare"
 
 # Borra las reglas que puso este script (por el comentario), de abajo hacia arriba para que no se corran los números.

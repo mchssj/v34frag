@@ -2,6 +2,20 @@
 
 Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-12-03** (agente 0.7.2: sin marcas de csrss ni lsass).
 
+## Servidor #4 en Garrys Host (2026-12-06): en línea
+
+- **Qué es:** MVZG (#1, #2 y #3) llevaba más de 24 horas caído y Daniel compró un servidor en Garrys Host: "CM League #4", `45.235.98.247:27090`, fila `094f1dce-…`, tag `srv4`, matchmaking prendido. Bitácora [`2026-12-06-servidor-4-garrys`](bitacora/2026-12-06-servidor-4-garrys/GUIA_IMPLEMENTACION.md).
+- **Hecho:** fila en producción con token y HUD (`27503`, en el `.env`), `45.235.98.247` en el firewall del VPS, y por SFTP los plugins de `main` (reporter 2.13.3), las cfg, Stripper, System2, Socket, lo de ClientMod y KACR de `flow/cstrike/`, y 16 mapas.
+- **Falta:**
+  1. ~~Reiniciarlo y revisar~~ Hecho el 2026-12-06 (18:34 UTC): licencia válida, 2.13.3, poll del matchmaking, tickrate 100 y SourceTV en el `27091`. Sale por la IP `45.235.98.246`, que se sumó al firewall del VPS. Falta ver el HUD en el primer mix y confirmar Stripper.
+  2. ~~SourceTV~~ Responde.
+  3. Un mix o una sala de prueba.
+  4. Demos: la tarea de SFTP del VPS ya acepta una carpeta por servidor (`dir`), instalada en caliente el 2026-12-06 junto con las credenciales del #4 (`garrys-4127`). **Commitear `web/backend/src/jobs/demos-sftp.ts` y su prueba en `main` antes del próximo despliegue de la API**, o `desplegar.sh` lo pisa. Ver que la primera demo del #4 llegue a R2.
+  5. `clientmod.smx` es una versión vieja: no conoce `se_falldamage_punch`. Subir la del #1 o la última de la ClientMod API. (No hace falta un servidor de ClientMod: los cvars los da ese plugin.)
+  6. Admins: se sumaron KilluaZ y Cypee-THOR (2026-12-06). Falta decidir Juanma (soporte en la web, `@Moderador` en el juego) y `STEAM_0:0:797529184` (`99:z`, sin ficha), y comparar con el #1 cuando MVZG vuelva.
+  7. **ProtectCMDS** (extensión del host) cambiaba el SteamID de cada jugador: movida a `extensions/disabled/` el 2026-12-06. Comprobado tras el reinicio del 2026-12-06 (18:55 UTC): SteamID correcto, admin funcionando, HUD llegando al relay y humo de ClientMod en el juego. Decidir si se borran las 2 filas con el ID falso `76561199739954869` (`player_connections` y `player_ips`).
+  8. ~~Commit en `main`~~ Hecho el 2026-12-06: bitácora, `CLAUDE.md`, scripts del VPS y la carpeta por servidor de la tarea de demos.
+
 ## El capitán del veto elige el lado tras el cuchillo (2026-12-03): desplegado el 2026-12-04
 
 - **Qué es:** en el matchmaking, el capitán del servidor (elige el lado tras el cuchillo y pide `!rr`) era uno al azar, no el que vetó en la web. `csstv_mm_poll` manda `cap1`/`cap2` (replanteo `172`) y el reporter **2.13.3** los usa, también si el capitán se reconecta. Reportado por Daniel. Detalle: [`2026-12-03-capitan-del-veto-elige-lado`](bitacora/2026-12-03-capitan-del-veto-elige-lado/GUIA_IMPLEMENTACION.md).
