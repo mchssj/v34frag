@@ -76,6 +76,9 @@ const COLUMNS: DataColumn<MatchItem>[] = [
   {
     id: "kind",
     header: "Tipo",
+    // En el celular entran primero el resultado y los bandos (QA 2026-12-04).
+    headClassName: "max-md:hidden",
+    cellClassName: "max-md:hidden",
     cell: ({ row }) => <KindBadge kind={row.original.kind} />,
   },
   {
@@ -127,7 +130,9 @@ const COLUMNS: DataColumn<MatchItem>[] = [
   {
     id: "detail",
     header: "Detalle",
-    cellClassName: "max-w-[240px] truncate text-[13px] text-muted-foreground",
+    headClassName: "max-md:hidden",
+    cellClassName:
+      "max-w-[240px] truncate text-[13px] text-muted-foreground max-md:hidden",
     cell: ({ row }) => {
       const m = row.original
       return cancelledOf(m)
@@ -141,6 +146,8 @@ const COLUMNS: DataColumn<MatchItem>[] = [
   {
     id: "demo",
     header: "Demo / TV",
+    headClassName: "max-md:hidden",
+    cellClassName: "max-md:hidden",
     cell: ({ row }) => <DemoStatus status={row.original.demo_status} />,
   },
   {
@@ -181,7 +188,7 @@ export function MatchesTable({
         <DataTable
           table={table}
           query={list}
-          className="min-w-[940px] text-sm"
+          className="min-w-[600px] text-sm md:min-w-[940px]"
           stateAs="block"
           skeletonCellClassName="px-4 py-2.5"
           error={

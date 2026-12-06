@@ -323,7 +323,7 @@ export function AlertsPanel({
           Crear aviso
         </Button>
         <p className="text-xs text-muted-foreground">
-          Llega como notificación de la web y, si lo tenés vinculado, por
+          Llega como notificación de la web y, si lo tienes vinculado, por
           Discord.
         </p>
       </div>

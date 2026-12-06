@@ -8,7 +8,7 @@ Los baneos se manejan en Administración › [Baneos](/admin/bans). Un jugador b
 
 Como soporte, tus baneos son cortos: sirven para cortar un problema en el momento. Si el caso necesita más, pásaselo a un moderador.
 
-Tus límites los fija un admin. Hoy son **120 minutos** por baneo y **3 baneos de soporte por jugador en 7 días**, pero pueden cambiar: los que valen en cada momento te los muestra la web, arriba de la lista de Baneos y en el formulario.
+Tus límites los fija un admin y pueden cambiar: un máximo de minutos por baneo (por ejemplo, 120) y un máximo de baneos de soporte por jugador en 7 días (por ejemplo, 3). Los que valen en cada momento te los muestra la web, arriba de la lista de Baneos y en el formulario.
 
 ## Poner un baneo
 
@@ -16,23 +16,25 @@ Tus límites los fija un admin. Hoy son **120 minutos** por baneo y **3 baneos d
 2. En **Jugador o SteamID**, busca por el nick de su ficha o pega su SteamID (`STEAM_0:…` o SteamID64). También aparecen las fichas sin SteamID: el baneo no las deja buscar partida. Al elegirlo, la web te dice cuántos baneos de soporte le quedan, por ejemplo "Le quedan 2 baneos de soporte de 3 en los últimos 7 días".
 3. Elige el **motivo** de la lista. Abajo ves el tiempo recomendado según las [reglas de moderación](/help/soporte/reglas-de-moderacion); si dice **Pásale el caso a un moderador**, no lo banees tú. Si eliges **Otros**, la descripción es obligatoria.
 4. Escribe una **descripción** (opcional, pero recomendada): qué pasó, claro y sin insultos. El jugador ve el motivo y la descripción en la lista y al intentar entrar al servidor.
-5. En **Minutos**, escribe cuánto dura, de 1 al máximo (hoy, 120). Abajo ves el día y la hora en que vence.
+5. En **Minutos**, escribe cuánto dura, de 1 al máximo que te muestra la web. Abajo ves el día y la hora en que vence.
 6. Toca **Banear**.
 
 ## Tus límites
 
-- **Hasta el máximo de minutos** (hoy, 120). No hay baneos de días ni permanentes para el soporte.
+- **Hasta el máximo de minutos** que fija un admin. No hay baneos de días ni permanentes para el soporte.
 - **No a quien ya está baneado.** Si el jugador tiene un baneo activo (de quien sea), el botón queda apagado y la web te dice hasta cuándo dura.
-- **Un límite de baneos de soporte por jugador** (hoy, 3 en 7 días), sumando los de todo el soporte. Cuentan también los que se levantaron. Si ya llegó al límite, el botón queda apagado: el caso es de un moderador.
+- **Un límite de baneos de soporte por jugador** (el que muestra la web, en 7 días), sumando los de todo el soporte. Cuentan también los que se levantaron. Si ya llegó al límite, el botón queda apagado: el caso es de un moderador.
+
+> **Ojo:** si el jugador está anotado en un torneo con draft y el baneo sigue al cierre de la inscripción, queda fuera del draft. Un baneo de minutos casi nunca llega, pero tenlo en cuenta cerca de un cierre.
 
 ## Cambiar o levantar
 
 Toca un baneo de la lista para ver el detalle. **Cambiar** y **Levantar** solo aparecen en los baneos que pusiste tú. En los demás, la web te dice que lo puso otra persona.
 
-- **Cambiar:** otro motivo u otra duración. El baneo no puede pasar del máximo de minutos (hoy, 120) desde que lo pusiste, aunque lo cambies más tarde. Si un admin bajó el máximo después de que lo pusiste, el baneo sigue como estaba, pero al cambiarle la duración vale el máximo nuevo.
+- **Cambiar:** otro motivo u otra duración. El baneo no puede pasar del máximo de minutos desde que lo pusiste, aunque lo cambies más tarde. Si un admin bajó el máximo después de que lo pusiste, el baneo sigue como estaba, pero al cambiarle la duración vale el máximo nuevo.
 - **Levantar:** escribe el motivo (es obligatorio) y confirma. El baneo no se borra: queda en la lista como levantado.
 
-> **Ojo:** todo lo que haces como soporte queda registrado, y los moderadores y admins lo revisan.
+> **Ojo:** todo lo que haces como soporte queda registrado en **Actividad del soporte**, una pestaña de Baneos que revisan los moderadores y los admins.
 
 ## Alguien no puede jugar por la VPN
 

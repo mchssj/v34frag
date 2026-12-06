@@ -72,6 +72,14 @@ export const gameModesOptions = queryOptions({
   staleTime: 10 * 60_000,
 })
 
+/** (replanteo 173) Aptos para un draft hoy y el máximo de equipos recomendado (solo admin). */
+export const draftEligibleOptions = queryOptions({
+  queryKey: ["draft-eligible"] as const,
+  queryFn: ({ signal }) =>
+    unwrap(api.GET("/api/v1/admin/draft-eligible", { signal })),
+  staleTime: 5 * 60_000,
+})
+
 /** Mapas disponibles para el pool de un torneo. */
 export const poolMapsOptions = queryOptions({
   queryKey: ["maps", "active"] as const,
@@ -230,6 +238,7 @@ export function useRemoveBanner(id: string) {
 /** Acciones del torneo sin cuerpo: generar, reiniciar (volver a la siembra), cancelar, borrar. */
 export function useEventAction(id: string) {
   const invalidate = useInvalidateEvent()
+  const qc = useQueryClient()
   const params = { params: { path: { id } } }
   return useMutation({
     mutationFn: (action: "generate" | "reset" | "cancel" | "delete") => {
@@ -244,7 +253,15 @@ export function useEventAction(id: string) {
           return unwrap(api.DELETE("/api/v1/events/{id}", params))
       }
     },
-    onSuccess: () => invalidate(id),
+    onSuccess: (_, action) => {
+      if (action === "delete") {
+        // Borrado: no se vuelve a pedir el torneo (ni su draft o su veto, que cuelgan de la misma clave): daba 404.
+        // Solo las listas, que no están en pantalla hasta volver a ellas.
+        void qc.cancelQueries({ queryKey: eventKeys.detail(id) })
+        void qc.invalidateQueries({ queryKey: eventKeys.list })
+        void qc.invalidateQueries({ queryKey: adminEventKeys.all })
+      } else invalidate(id)
+    },
   })
 }
 

@@ -194,48 +194,55 @@ export function Podium({
       </div>
     )
   if (!items.length) return null
+  // El puesto real: con empate, el mismo número (1, 1, 1). Sin puntos, nadie lleva la corona.
+  const rankOf = (v: number) => 1 + items.filter((x) => x.value > v).length
   return (
     <ol aria-label="Podio" className="grid gap-4 md:grid-cols-3">
-      {items.map((it, i) => (
-        <Card
-          variant="outline"
-          asChild
-          className={cn(
-            "relative flex min-w-0 items-center gap-3.5 p-[18px] shadow-[0_1px_2px_rgb(0_0_0/.04)] transition-colors focus-within:bg-muted hover:bg-muted",
-            i === 0 &&
-              "border-[color-mix(in_oklch,var(--primary)_50%,var(--border))]"
-          )}
-        >
-          <li key={it.key}>
-            <span
-              className={cn(
-                "font-mono text-[32px] font-bold tracking-[-1px]",
-                i === 0 ? "text-primary" : "text-muted-foreground"
-              )}
-            >
-              {i + 1}
-            </span>
-            <span className="relative shrink-0">
-              {it.badge}
-              {i === 0 && (
-                <CrownIcon
-                  aria-hidden
-                  className="absolute -top-3 left-1/2 size-[18px] -translate-x-1/2 fill-primary text-primary"
-                />
-              )}
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="truncate text-[15px] font-semibold">
-                {it.link}
+      {items.map((it) => {
+        const rank = rankOf(it.value)
+        const first = rank === 1 && it.value > 0
+        return (
+          <Card
+            key={it.key}
+            variant="outline"
+            asChild
+            className={cn(
+              "relative flex min-w-0 items-center gap-3.5 p-[18px] shadow-[0_1px_2px_rgb(0_0_0/.04)] transition-colors focus-within:bg-muted hover:bg-muted",
+              first &&
+                "border-[color-mix(in_oklch,var(--primary)_50%,var(--border))]"
+            )}
+          >
+            <li>
+              <span
+                className={cn(
+                  "font-mono text-[32px] font-bold tracking-[-1px]",
+                  first ? "text-primary" : "text-muted-foreground"
+                )}
+              >
+                {rank}
               </span>
-              <span className="text-xs text-muted-foreground">{it.sub}</span>
-            </span>
-            <span className="font-mono text-xl font-semibold tabular-nums">
-              {it.value}
-            </span>
-          </li>
-        </Card>
-      ))}
+              <span className="relative shrink-0">
+                {it.badge}
+                {first && (
+                  <CrownIcon
+                    aria-hidden
+                    className="absolute -top-3 left-1/2 size-[18px] -translate-x-1/2 fill-primary text-primary"
+                  />
+                )}
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="truncate text-[15px] font-semibold">
+                  {it.link}
+                </span>
+                <span className="text-xs text-muted-foreground">{it.sub}</span>
+              </span>
+              <span className="font-mono text-xl font-semibold tabular-nums">
+                {it.value}
+              </span>
+            </li>
+          </Card>
+        )
+      })}
     </ol>
   )
 }

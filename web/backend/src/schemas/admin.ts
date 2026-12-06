@@ -156,8 +156,11 @@ export const PhotoRemoveBody = z
 
 export const AdminTeamQuery = listQuery(['name', 'last_change', 'members'], { sort: 'name', order: 'asc' }).extend({
   q: z.string().max(60).optional().openapi({ description: 'Busca en el nombre, la sigla y los jugadores del plantel' }),
-  filter: z.enum(['blocked', 'incomplete', 'no_leader', 'in_event']).optional().openapi({
-    description: '`blocked`: nombre o sigla con una palabra bloqueada; `incomplete`: menos de 5 jugadores o suplentes; `no_leader`: sin líder; `in_event`: inscrito en un torneo abierto o en curso',
+  filter: z.enum(['blocked', 'incomplete', 'no_leader', 'in_event', 'reported', 'draft']).optional().openapi({
+    description:
+      '`blocked`: nombre o sigla con una palabra bloqueada; `incomplete`: menos de 5 jugadores o suplentes; `no_leader`: sin líder; ' +
+      '`in_event`: inscrito en un torneo abierto o en curso; `reported`: con reportes de nombre abiertos; `draft`: equipos de un draft de capitanes. Sin `draft` ni `reported`, la lista ' +
+      'trae solo los equipos oficiales (replanteo 175: los de draft llenaban la lista)',
   }),
 });
 
@@ -174,6 +177,8 @@ export const AdminTeamRow = z
     events_active: z.number().int().openapi({ description: 'Torneos abiertos o en curso en los que está inscrito' }),
     blocked: z.boolean().openapi({ description: 'El nombre o la sigla tiene una palabra bloqueada' }),
     last_change_at: z.string().nullable(),
+    kind: z.enum(['official', 'draft']).openapi({ description: '`draft`: lo armó un draft de capitanes (replanteo 173)' }),
+    name_reports_open: z.number().int().openapi({ description: 'Reportes de nombre sin resolver' }),
   })
   .openapi('AdminTeamRow');
 export const AdminTeamList = Envelope(AdminTeamRow).openapi('AdminTeamList');

@@ -1,5 +1,5 @@
 import { cn } from "cn"
-import type { ReactNode } from "react"
+import { useEffect, useRef, type ReactNode } from "react"
 
 import { errorMessage } from "@/api/errors"
 import type { RowData } from "@tanstack/react-table"
@@ -171,17 +171,33 @@ export function SplitLayout({
   main,
   aside,
   asideLabel,
+  focusKey,
 }: {
   main: ReactNode
   aside: ReactNode
   asideLabel: string
+  /** Lo elegido (un id): al cambiar, si el detalle quedó debajo de la lista (celular), se lo lleva a la vista. */
+  focusKey?: string
 }) {
+  const mainRef = useRef<HTMLDivElement>(null)
+  const asideRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const m = mainRef.current
+    const a = asideRef.current
+    if (!focusKey || !m || !a) return
+    if (a.offsetTop > m.offsetTop + 8)
+      a.scrollIntoView({ behavior: "smooth", block: "start" })
+  }, [focusKey])
   return (
     <div className="flex flex-wrap items-start gap-5">
-      <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-3">
+      <div
+        ref={mainRef}
+        className="flex min-w-0 flex-[999_1_560px] flex-col gap-3"
+      >
         {main}
       </div>
       <aside
+        ref={asideRef}
         aria-label={asideLabel}
         className="flex min-w-0 flex-[1_1_360px] flex-col gap-4 rounded-xl border bg-card p-4"
       >

@@ -50,7 +50,10 @@ export function SummaryTab({
   const regs = useQuery(eventRegistrationsOptions(event.id)).data ?? []
   const action = useEventAction(event.id)
   const [confirm, setConfirm] = useState<"generate" | "reset" | null>(null)
-  const short = regs.filter((r) => active(r) < event.players_per_team)
+  // Un histórico no inscribe jugadores: no se mira el plantel.
+  const short = event.historic
+    ? []
+    : regs.filter((r) => active(r) < event.players_per_team)
   const issues: { tone: "bad" | "warn"; text: string }[] = []
   if (event.status === "registration") {
     const format = teamsIssue(event.template, event.config, regs.length)
@@ -177,13 +180,15 @@ export function SummaryTab({
             <Button
               variant="outline"
               size="md"
-              disabled={action.isPending}
+              disabled={action.isPending || (event.progress?.played ?? 0) > 0}
               onClick={() => setConfirm("reset")}
             >
               Volver a la siembra
             </Button>
             <span className="text-xs text-muted-foreground">
-              Solo mientras no haya empezado ninguna partida.
+              {(event.progress?.played ?? 0) > 0
+                ? "Ya hay partidas jugadas: no se puede volver a la siembra."
+                : "Solo mientras no haya empezado ninguna partida."}
             </span>
           </>
         )}
@@ -363,13 +368,17 @@ function PlatformRegistrations({ event }: { event: EventDetail }) {
                     </span>
                   </td>
                   <td className="px-3 py-2">
-                    <Badge
-                      variant={
-                        active(r) < event.players_per_team ? "danger" : "win"
-                      }
-                    >
-                      {active(r)} de {event.players_per_team}
-                    </Badge>
+                    {event.historic ? (
+                      <span className="text-xs text-muted-foreground">—</span>
+                    ) : (
+                      <Badge
+                        variant={
+                          active(r) < event.players_per_team ? "danger" : "win"
+                        }
+                      >
+                        {active(r)} de {event.players_per_team}
+                      </Badge>
+                    )}
                   </td>
                   <td className="px-3 py-2 text-xs text-muted-foreground">
                     {r.players
@@ -456,6 +465,8 @@ export function ConfigTab({ event }: { event: EventDetail }) {
             map_pool: event.map_pool,
             historic: event.historic,
             testing: event.testing,
+            // Con draft, el formulario ofrece solo eliminación directa o doble.
+            team_source: event.team_source,
           }}
           canTesting={!!event.viewer?.can_review}
           locked={event.status !== "registration"}
@@ -523,10 +534,15 @@ export function ConfigTab({ event }: { event: EventDetail }) {
         }
         description={
           confirm === "delete"
-            ? "Se borra con sus inscripciones y partidas. No se puede deshacer."
-            : "Queda como cancelado, con lo que se jugó hasta ahora."
+            ? event.team_source === "draft"
+              ? "Se borra con su draft (anotados, capitanes y elecciones), sus equipos de draft, inscripciones y partidas. No se puede deshacer."
+              : "Se borra con sus inscripciones y partidas. No se puede deshacer."
+            : event.team_source === "draft"
+              ? "Queda como cancelado, con lo que se jugó hasta ahora. Si el draft está en curso, se cierra y les avisamos a los anotados."
+              : "Queda como cancelado, con lo que se jugó hasta ahora."
         }
         confirmLabel={confirm === "delete" ? "Borrar" : "Cancelar torneo"}
+        cancelLabel="Volver"
         danger
         typed={confirm === "delete" ? event.name : undefined}
         pending={action.isPending}

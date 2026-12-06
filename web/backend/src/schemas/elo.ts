@@ -76,7 +76,7 @@ export const AdjustBody = z
   .object({
     player_ids: z
       .array(z.uuid())
-      .min(1, 'Elegí al menos un jugador')
+      .min(1, 'Elige al menos un jugador')
       .max(10, 'Hasta 10 jugadores')
       .refine((ids) => new Set(ids).size === ids.length, { message: 'Sin repetir jugadores' })
       .openapi({ description: 'Fichas a ajustar (de 1 a 10), todas con SteamID' }),
@@ -88,7 +88,7 @@ export const AdjustBody = z
   })
   .superRefine((v, ctx) => {
     if ((v.delta === undefined) === (v.set_elo === undefined))
-      ctx.addIssue({ code: 'custom', path: ['delta'], message: 'Elegí sumar o restar (`delta`) o fijar (`set_elo`), uno de los dos' });
+      ctx.addIssue({ code: 'custom', path: ['delta'], message: 'Elige sumar o restar (`delta`) o fijar (`set_elo`), uno de los dos' });
   })
   .openapi('EloAdjustBody');
 

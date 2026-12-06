@@ -16,7 +16,13 @@ import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 
-type Reason = { label: string; help?: string; required: boolean }
+type Reason = {
+  label: string
+  help?: string
+  required: boolean
+  /** Largo mínimo del motivo (sin espacios a los lados) para habilitar el botón. */
+  min?: number
+}
 
 // Sin mayúsculas ni espacios de más: los bordes y los repetidos en el medio.
 const normalize = (s: string) => s.trim().replace(/\s+/g, " ").toLowerCase()
@@ -39,6 +45,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel,
+  cancelLabel = "Cancelar",
   danger = false,
   typed,
   reason,
@@ -54,6 +61,8 @@ export function ConfirmDialog({
   title: string
   description?: ReactNode
   confirmLabel: string
+  /** Texto del botón que cierra sin hacer nada ("Volver" si la acción ya se llama "Cancelar…"). */
+  cancelLabel?: string
   danger?: boolean
   /** Frase que hay que escribir para confirmar. */
   typed?: string
@@ -72,7 +81,7 @@ export function ConfirmDialog({
   const ready =
     !incomplete &&
     (!typed || matchesPhrase(text, typed)) &&
-    (!reason?.required || why.trim().length > 0)
+    (!reason?.required || why.trim().length >= (reason.min ?? 1))
 
   function change(next: boolean) {
     if (pending) return
@@ -138,7 +147,9 @@ export function ConfirmDialog({
           </p>
         )}
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>Cancelar</AlertDialogCancel>
+          <AlertDialogCancel disabled={pending}>
+            {cancelLabel}
+          </AlertDialogCancel>
           {/* Botón común: la acción de Radix cerraría el diálogo antes de que termine la mutación. */}
           <Button
             onClick={() => onConfirm(why.trim())}

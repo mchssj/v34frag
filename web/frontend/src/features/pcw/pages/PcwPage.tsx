@@ -166,7 +166,7 @@ export function PcwPage({
             PCW
           </h1>
           <p className="max-w-[560px] text-sm text-muted-foreground">
-            Prácticas entre equipos o amigos. Publicá la tuya (VIP) o mandá una
+            Prácticas entre equipos o amigos. Publica la tuya (VIP) o manda una
             oferta a una del tablón.
           </p>
         </div>
@@ -373,7 +373,7 @@ export function PcwPage({
                         </Button>
                       }
                     >
-                      Publicá la tuya o creá un aviso para enterarte cuando
+                      Publica la tuya o crea un aviso para enterarte cuando
                       aparezca una de tu nivel.
                     </EmptyState>
                   </div>
@@ -540,7 +540,7 @@ export function PcwPage({
               description:
                 demo.features.discord && i.discord
                   ? "También avisamos en Discord."
-                  : "Los demás te van a mandar ofertas: elegís una en Tu anuncio.",
+                  : "Los demás te van a mandar ofertas: eliges una en Tu anuncio.",
             })
           )
         }

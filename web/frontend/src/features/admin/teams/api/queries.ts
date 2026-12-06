@@ -10,7 +10,8 @@ import { api, unwrap, type Schemas } from "@/api/client"
 export type TeamConfig = Schemas["TeamConfig"]
 export type AdminTeam = Schemas["AdminTeamRow"]
 export type TeamAuditEntry = Schemas["TeamAuditEntry"]
-export type TeamFilter = "blocked" | "incomplete" | "no_leader" | "in_event"
+export type TeamFilter =
+  "blocked" | "incomplete" | "no_leader" | "in_event" | "reported" | "draft"
 
 export const ADMIN_TEAMS_PER = 20
 
@@ -168,5 +169,37 @@ export function useAdminCreateTeam() {
     mutationFn: (body: Schemas["AdminTeamCreate"]) =>
       unwrap(api.POST("/api/v1/admin/teams", { body })),
     onSuccess: () => qc.invalidateQueries({ queryKey: adminTeamKeys.all }),
+  })
+}
+
+// ---- Reportes de nombres (replanteo 173) ----
+
+export type TeamNameReport = Schemas["TeamNameReportList"]["items"][number]
+
+export const nameReportsOptions = (page: number) =>
+  queryOptions({
+    queryKey: ["admin", "teams", "name-reports", page] as const,
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET("/api/v1/admin/team-name-reports", {
+          params: { query: { status: "open", page, per: 10 } },
+          signal,
+        })
+      ),
+    placeholderData: keepPreviousData,
+  })
+
+/** Descartar o dar por cambiado: vale para todos los reportes abiertos del mismo nombre. */
+export function useResolveNameReport() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (v: { id: string; action: "dismissed" | "renamed" }) =>
+      unwrap(
+        api.POST("/api/v1/admin/team-name-reports/{id}/resolve", {
+          params: { path: { id: v.id } },
+          body: { action: v.action },
+        })
+      ),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: adminTeamKeys.all }),
   })
 }

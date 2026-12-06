@@ -200,7 +200,7 @@ export const RESULT_LABEL: Record<
   groups: { label: "Fase de grupos", tone: "mid" },
   eliminated: { label: "Eliminado", tone: "mid" },
   in_progress: { label: "En curso", tone: "live" },
-  registered: { label: "Inscripto", tone: "mid" },
+  registered: { label: "Inscrito", tone: "mid" },
 }
 
 /** "3.er puesto" cuando el backend lo sabe y no es campeón ni subcampeón. */

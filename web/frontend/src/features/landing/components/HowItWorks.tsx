@@ -67,12 +67,13 @@ export function HowItWorks() {
         {STEPS.map(
           ({ n, icon: Icon, title, text, footIcon: FootIcon, foot }) => (
             <Card
+              key={n}
               variant="outline"
               radius="hero"
               asChild
               className="flex flex-col overflow-hidden"
             >
-              <li key={n}>
+              <li>
                 <div className="flex flex-1 flex-col gap-3.5 px-6 pt-6 pb-5">
                   <div className="flex items-center justify-between">
                     <span className="grid size-11 place-items-center rounded-tile bg-primary/14">

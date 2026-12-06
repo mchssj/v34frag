@@ -40,6 +40,7 @@ import {
   StandingList,
   StandingQuery,
   TieBody,
+  EventDraftStatus,
   type EventSummary,
 } from '../schemas/events';
 import { Created } from '../schemas/teams';
@@ -52,8 +53,8 @@ const LIST =
   'id, name, template, status, starts_on, ends_on, prize, max_teams, organizer_id, organizer_alias, champion_id, champion_name, champion_tag, ' +
   'champion_logo_url, teams, game_mode, players_per_team, subs_max, bo, bo_final, progress_played, progress_total, current_match_id, banner_url, ' +
   'registration_closes_at, finished_at, historic, testing, approval, approval_note, pending_games, admin_review, prize_amount, prize_currency, ' +
-  'prize_currency_other';
-const EXTRA = 'id, rules, min_teams, config, tie_pending, drawn_at, drawn_by, map_pool';
+  'prize_currency_other, team_source, draft_status, draft_signed_up, draft_teams, draft_max_teams';
+const EXTRA = 'id, rules, min_teams, config, tie_pending, drawn_at, drawn_by, map_pool, team_source';
 const done = { 204: { description: 'Hecho' } } as const;
 
 type EventRow = {
@@ -64,6 +65,8 @@ type EventRow = {
   progress_total: number | null; current_match_id: string | null; banner_url: string | null; registration_closes_at: string | null;
   finished_at: string | null; historic: boolean; testing: boolean; approval: string; approval_note: string | null; pending_games: number;
   admin_review: boolean; prize_amount: number | string | null; prize_currency: string | null; prize_currency_other: string | null;
+  team_source: string | null; draft_status: string | null; draft_signed_up: number | null; draft_teams: number | null;
+  draft_max_teams: number | null;
 };
 
 type BoValue = 1 | 3 | 5;
@@ -102,6 +105,16 @@ const summary = (e: EventRow, stage: string | null = null, hist?: Set<string>): 
   approval_note: e.approval_note,
   pending_games: e.pending_games ?? 0,
   admin_review: !!e.admin_review,
+  team_source: (e.team_source ?? 'signup') as 'signup' | 'draft',
+  draft:
+    e.team_source === 'draft' && e.draft_status
+      ? {
+          status: e.draft_status as z.infer<typeof EventDraftStatus>,
+          signed_up: e.draft_signed_up ?? 0,
+          teams: e.draft_teams ?? 0,
+          max_teams: e.draft_max_teams,
+        }
+      : null,
 });
 
 /** Fase de la partida actual de cada torneo en curso (una consulta para toda la página). */
@@ -220,8 +233,9 @@ const create = createRoute({
   method: 'post', path: '/api/v1/events', tags: ['Torneos'], security: bearer, middleware: [requireUser] as const,
   summary: 'Crear un torneo',
   description:
-    'Un organizador o un admin; un moderador, solo históricos (`historic`). Queda como organizador quien lo crea. Lo de un organizador ' +
-    'queda pendiente de aprobación (lo ven él y el staff hasta que un admin o moderador lo apruebe). `testing`, solo admin o moderador.',
+    'Un organizador, un moderador o un admin. Queda como organizador quien lo crea. Lo de un organizador queda pendiente de ' +
+    'aprobación de un admin o un moderador, y lo de un moderador, de un admin (lo ven quien lo creó y el staff hasta entonces). ' +
+    '`testing`, solo admin o moderador; con draft de capitanes (`team_source: draft`), por ahora solo un admin.',
   request: { body: { required: true, ...json(EventCreate) } },
   responses: { 201: { description: 'Creado', ...json(Created) }, ...errorResponses(400, 401, 403) },
 });
@@ -418,7 +432,8 @@ export const events = createRouter()
     if (p.admin_review !== undefined) q = q.eq('admin_review', p.admin_review);
     const term = searchTerm(p.q);
     if (term) q = q.ilike('search', `%${term}%`);
-    const { rows, total } = await runList<EventRow, typeof q>(q, p, {});
+    // Sin inicio, ordena por el cierre del draft o de la inscripción (sort_date de event_list), no al final.
+    const { rows, total } = await runList<EventRow, typeof q>(q, p, { starts_on: ['sort_date', 'starts_on'] });
     const [stages, hist] = await Promise.all([currentStages(c, rows), historicTeams(c.var.sb, rows.map((e) => e.champion_id))]);
     return c.json(envelope(rows.map((e) => summary(e, stages.get(e.id) ?? null, hist)), total, p), 200);
   })
@@ -455,6 +470,7 @@ export const events = createRouter()
       config: (extra.config ?? {}) as Record<string, unknown>,
       tie_pending: (extra.tie_pending as { grp: number } | null) ?? null,
       map_pool: extra.map_pool,
+      team_source: extra.team_source as 'signup' | 'draft',
       draw: extra.drawn_at
         ? {
             at: extra.drawn_at,
@@ -582,12 +598,31 @@ export const events = createRouter()
     return c.body(null, 204);
   })
   .openapi(create, async (c) => {
-    const body = c.req.valid('json');
+    const { draft, ...body } = c.req.valid('json');
+    // (replanteo 173) un torneo con draft necesita su configuración, y una configuración de draft, el torneo con draft
+    if ((body.team_source === 'draft') !== !!draft) {
+      throw new AppError(400, 'VALIDATION_ERROR', 'Un torneo con draft de capitanes necesita la configuración del draft (y solo él).');
+    }
     const r = await c.var.sb.from('events').insert({ ...body, config: (body.config ?? {}) as never }).select('id').single();
     if (r.error?.code === '42501') {
-      throw new AppError(403, 'FORBIDDEN', r.error.message.includes('testing') ? r.error.message : 'Solo un organizador o un admin crea torneos (un moderador, solo históricos).');
+      // El motivo de la base (testing, draft, rol) tal cual; el rechazo de RLS no dice nada útil.
+      throw new AppError(403, 'FORBIDDEN', /row-level security/i.test(r.error.message)
+        ? 'Solo un organizador, un moderador o un admin crea torneos.' : r.error.message);
     }
-    return c.json({ id: mustHave(r).id }, 201);
+    const id = mustHave(r).id;
+    if (draft) {
+      const d = await c.var.sb.rpc('draft_configure', {
+        p_event: id, p_mode: draft.mode, p_max_teams: draft.max_teams, p_signup_closes_at: draft.signup_closes_at,
+        p_turn_seconds: draft.turn_seconds, p_captain_hours: draft.captain_hours, p_pot_size: draft.pot_size,
+        p_subs_seconds: draft.subs_seconds, p_scheduled_at: draft.scheduled_at ?? undefined,
+      });
+      // Sin la configuración, el torneo no sirve: se borra y vuelve el error.
+      if (d.error) {
+        await c.var.sb.from('events').delete().eq('id', id);
+        must(d);
+      }
+    }
+    return c.json({ id }, 201);
   })
   .openapi(patch, async (c) => {
     const { id } = c.req.valid('param');

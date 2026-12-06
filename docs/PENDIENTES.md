@@ -1,6 +1,6 @@
 # Pendientes
 
-Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-12-03** (agente 0.7.2: sin marcas de csrss ni lsass).
+Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-12-06** (servidor #4 en Garrys Host).
 
 ## Servidor #4 en Garrys Host (2026-12-06): en línea
 
@@ -14,7 +14,44 @@ Todo lo que se planteó o se empezó y todavía no está terminado o desplegado.
   5. `clientmod.smx` es una versión vieja: no conoce `se_falldamage_punch`. Subir la del #1 o la última de la ClientMod API. (No hace falta un servidor de ClientMod: los cvars los da ese plugin.)
   6. Admins: se sumaron KilluaZ y Cypee-THOR (2026-12-06). Falta decidir Juanma (soporte en la web, `@Moderador` en el juego) y `STEAM_0:0:797529184` (`99:z`, sin ficha), y comparar con el #1 cuando MVZG vuelva.
   7. **ProtectCMDS** (extensión del host) cambiaba el SteamID de cada jugador: movida a `extensions/disabled/` el 2026-12-06. Comprobado tras el reinicio del 2026-12-06 (18:55 UTC): SteamID correcto, admin funcionando, HUD llegando al relay y humo de ClientMod en el juego. Decidir si se borran las 2 filas con el ID falso `76561199739954869` (`player_connections` y `player_ips`).
+  7b. ProtectCMDS volvió el 2026-12-06 con `steamidhashing_enable=0`, porque el soporte del host dice que los cuelgues son un exploit de paquetes y no un DDoS. Comprobado tras el reinicio: SteamID correcto y ProtectCMDS cargado. Falta un mix con 10 jugadores para ver si ya no se cuelga.
   8. ~~Commit en `main`~~ Hecho el 2026-12-06: bitácora, `CLAUDE.md`, scripts del VPS y la carpeta por servidor de la tarea de demos.
+
+## Baneo automático por un cheat conocido (2026-12-04): desplegado el 2026-12-05
+
+- **Qué es:** una firma de trampa con `auto_ban` (por hash o por la clase de la ventana, nunca por nombre) banea para siempre la ficha, la máquina y la IP exacta del agente, por "Cheats confirmados: Proceso malicioso detectado por CMLeague Anticheat: <archivo>". La primera es L Project (Dr. Lemon). Bitácora [`2026-12-04-baneo-automatico-anticheat`](bitacora/2026-12-04-baneo-automatico-anticheat/).
+- **Hecho:** replanteo `174` e inversa, API, web (origen **Anticheat** en Baneos), manual del admin, términos, privacidad y changelog 2.9.92.
+- **Falta:**
+  1. ~~Aplicar la `174`~~ Hecho el 2026-12-05 (01:38 UTC), como `supabase_admin`.
+  2. ~~Dr. Lemon~~ Hecho: ya tenía baneo y máquina a mano; se le sumó la IP.
+  3. ~~Desplegar API y web~~ Hecho (`831b372b6fdc-local12050142` y `…44`, desde un worktree limpio). Falta verlo en el navegador.
+  4. Commit en `main`. No va a las ramas del matchmaking, que no tienen el anticheat.
+  5. Publicar el changelog 2.9.92.
+
+## Torneo con draft de capitanes y arreglos de QA (2026-12-03 y 2026-12-05): sin commit ni desplegar
+
+- **Qué es:** el draft de capitanes (replanteo `173`, [`2026-12-03-torneo-con-draft`](bitacora/2026-12-03-torneo-con-draft/)) y los arreglos de la primera tanda de QA por rol (replanteo `175`, [`2026-12-05-arreglos-qa`](bitacora/2026-12-05-arreglos-qa/)), que van sobre el draft.
+- **Hecho en local:** `173` y `175` con sus inversas y pruebas (69 de 69 y 72 de 72), API (10 de 10 en `test/integration/draft.test.ts`), web, timer (`cmleague-draft.timer`, cada minuto), `DOCUMENTACION.md` y `GUIA_IMPLEMENTACION.md` de las dos, manual (las páginas del draft para jugador, capitán, moderador y admin), términos, privacidad y changelog 2.9.93. La `175` incluye lo alto y lo medio de la segunda tanda de QA, solo del draft ([resumen](qa/reportes/2026-12-05-draft-resumen.md)).
+- **Falta:**
+  1. ~~Timer, pruebas de la API y documentación del draft~~ Hecho el 2026-12-05.
+  2. Probar en producción `173` y `175` en una transacción con rollback (`lock_timeout` de 3 s), y aplicarlas en ese orden.
+  3. Desplegar API y web en la misma tanda; commit en `main` y `feat/frontend-fase-1`. Después, el timer: instalar `cmleague-draft.service` y `.timer` y `enable --now` (paso 4 de la [guía](bitacora/2026-12-03-torneo-con-draft/GUIA_IMPLEMENTACION.md)).
+  4. Publicar el changelog 2.9.93.
+  5. ~~Otra tanda de QA para confirmar~~ Hecha el 2026-12-06 ([resumen](qa/reportes/2026-12-06-draft-confirmacion-resumen.md)); lo medio se arregló (ver la `DOCUMENTACION.md` de `2026-12-05-arreglos-qa`). Lo bajo queda en la deuda de abajo.
+  6. ~~`/myteam` y la marca de baneado en el tablero~~ Hechos el 2026-12-06 (`GET /me/draft-teams`, y `banned` en el pool de `draft_state` y en `draft_add_sub`).
+  7. **Copia local:** 214 usuarios `@test.local` y 78 equipos "T xxxxxx" que dejaron las pruebas de integración corridas por error el 2026-12-05, más los restos de las pruebas del draft sin `begin`: borrar solo si Daniel lo aprueba.
+- **Deuda que dejó:**
+  - Lo bajo de la tanda de confirmación del draft (2026-12-06, decisión de Daniel: solo lo medio antes de producción), del 11 al 19 del [resumen](qa/reportes/2026-12-06-draft-confirmacion-resumen.md): el plantel del equipo de draft ("Roster 6/10", `members: 0`, "Líder", miga "Ranking"), "A mano" en el tablero público, textos de Administración durante el draft, 404 con un id que no existe, `PATCH` con `team_source` sin aviso, la marca de baneado en la tarjeta del equipo, "Tu/Tus equipo(s) de draft", `place`/`pot` públicos y lo visto una sola vez.
+  - Paginar en el servidor `/admin/mm/penalties` y `/admin/mm/bans` (matchmaking: va en las tres ramas).
+  - La tienda pide el catálogo entero (lo usan las vistas previas): paginarlo en el servidor.
+  - Unas 90 funciones de la base con mensajes en voseo, muchas del matchmaking.
+  - Idea para Daniel: los motivos de los ajustes de ELO son públicos a propósito; ver si alguno no debería.
+  - El límite de baneos del soporte: en la copia local es 2 en 7 días y los términos dicen 3. Revisar el de producción.
+
+## Deuda: la "i" que explica cada campo en los formularios existentes (2026-12-04): sin empezar
+
+- **Qué es:** desde el 2026-12-04 (Daniel), todo formulario nuevo lleva al lado de cada etiqueta la "i" en un círculo (`InfoTip`, `web/frontend/src/components/brand/InfoTip.tsx`) que explica para qué sirve el campo. El primero es Crear y editar torneo (`EventForm`, con el draft de capitanes).
+- **Falta:** sumarla a los formularios que ya existían: perfil y cuenta, equipos (crear, editar, invitar), PCW, medallas, servidores y reglas de ELO, temporadas, tienda, códigos, mapas, matchmaking y reglas de moderación, entre otros. Ya la tienen el diálogo de baneo, los pines de torneo (`PinsFields`), el preset del suizo y la hoja de la partida (2026-12-05). Se puede hacer de a uno, cuando se toque cada formulario.
 
 ## El capitán del veto elige el lado tras el cuchillo (2026-12-03): desplegado el 2026-12-04
 

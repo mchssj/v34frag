@@ -2,11 +2,20 @@ import { useQuery } from "@tanstack/react-query"
 import { cn } from "cn"
 import { pinsConfig } from "@/features/pins/config"
 import { PinsFields } from "@/features/pins/PinsFields"
-import { useId, useState, type FormEvent, type ReactNode } from "react"
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react"
 
 import type { Schemas } from "@/api/client"
 import { errorMessage } from "@/api/errors"
 import { ErrorAlert } from "@/components/brand/ErrorAlert"
+import { InfoTip } from "@/components/brand/InfoTip"
+import { NumInput } from "@/components/brand/NumInput"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -19,7 +28,11 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import { gameModesOptions, poolMapsOptions } from "../api/queries"
+import {
+  draftEligibleOptions,
+  gameModesOptions,
+  poolMapsOptions,
+} from "../api/queries"
 import { CURRENCY_LABEL, prizeOrNull } from "@/features/events/lib/model"
 import {
   presetOf,
@@ -36,6 +49,9 @@ import {
 
 export type EventFormValues = Schemas["EventCreate"]
 type Currency = "USD" | "ARS" | "other"
+
+/** Con draft de capitanes solo se juega eliminación directa o doble (Daniel, 2026-12-04). */
+const DRAFT_TEMPLATES: Template[] = ["single", "double"]
 
 const TEMPLATES: Template[] = [
   "single",
@@ -100,6 +116,7 @@ export function EventForm({
   locked = false,
   kinds,
   canTesting = false,
+  canDraft = false,
   approver = "none",
   submitLabel,
   pending,
@@ -113,6 +130,8 @@ export function EventForm({
   locked?: boolean
   kinds?: KindChoice
   canTesting?: boolean
+  /** Puede armar los equipos con draft de capitanes (por ahora, solo un admin). */
+  canDraft?: boolean
   approver?: "none" | "staff" | "admin"
   submitLabel: string | ((historic: boolean) => string)
   pending: boolean
@@ -165,6 +184,10 @@ export function EventForm({
     initial?.historic ?? kinds === "historic-only"
   )
   const [testing, setTesting] = useState(initial?.testing ?? false)
+  // (replanteo 173) Draft de capitanes: solo al crear un torneo normal; después se ajusta desde su página.
+  const [draft, setDraft] = useState<DraftValues | null>(null)
+  // Editando un torneo con draft: el cupo y el cierre de la inscripción son los del draft (pestaña Draft), no los del torneo.
+  const draftEvent = !draft && initial?.team_source === "draft"
   // (replanteo 123) Pines y premios: viajan solo si se tocaron, para no recalcular sin querer.
   const [pins, setPins] = useState(() => pinsConfig(initial?.pins))
   const [pinsDirty, setPinsDirty] = useState(false)
@@ -197,28 +220,63 @@ export function EventForm({
   const maxBo = Math.max(...bos(config), ...bos(config.playoffs ?? {}), 1)
   const poolNames =
     pool ?? maps.filter((m) => m.veto_default).map((m) => m.name)
+  // (replanteo 175) La base rechaza un cupo con el que el formato no se arma: se avisa antes, con la misma regla.
+  const cupoMin = (): number => {
+    if (template === "swiss") return swissCupo(template, config) ?? 2
+    if (template === "groups" || template === "groups_double") {
+      const adv = config.advance ?? (template === "groups_double" ? 3 : 2)
+      return (config.groups ?? 2) * Math.max(2, adv + 1)
+    }
+    return 2
+  }
+  const cupoProblem =
+    !historic && !draft && !draftEvent && typeof maxTeams === "number"
+      ? template === "swiss" && maxTeams !== cupoMin()
+        ? `El suizo elegido se juega con ${cupoMin()} equipos: el cupo tiene que ser ${cupoMin()}.`
+        : maxTeams < cupoMin()
+          ? `Con este formato hacen falta al menos ${cupoMin()} equipos: sube el cupo o déjalo vacío.`
+          : null
+      : null
   const problem =
     name.trim().length < 2
       ? name.trim()
         ? "El nombre tiene al menos 2 letras."
         : "Falta el nombre."
-      : historic && (!startsOn || !endsOn)
-        ? "Un torneo histórico necesita la fecha en que empezó y la fecha en que terminó."
-        : endsOn && startsOn && endsOn < startsOn
-          ? "El torneo no puede terminar antes de empezar."
-          : pool && pool.length < maxBo
-            ? `El pool necesita al menos ${maxBo} mapas (el BO más alto).`
-            : amountNum !== null && !(amountNum > 0)
-              ? "El monto del premio tiene que ser mayor que 0."
-              : amountNum !== null &&
-                  currency === "other" &&
-                  !currencyOther.trim()
-                ? "Escribe el nombre de la divisa (por ejemplo BRL)."
-                : null
+      : draft && !historic && !closes
+        ? "Con draft, el cierre de la inscripción es obligatorio."
+        : historic && (!startsOn || !endsOn)
+          ? "Un torneo histórico necesita la fecha en que empezó y la fecha en que terminó."
+          : endsOn && startsOn && endsOn < startsOn
+            ? "El torneo no puede terminar antes de empezar."
+            : !historic && closes && startsOn && closes.slice(0, 10) > startsOn
+              ? "Las inscripciones tienen que cerrar antes de que empiece el torneo."
+              : !historic &&
+                  closes &&
+                  closes !== toLocalInput(initial?.registration_closes_at) &&
+                  new Date(closes) <= new Date()
+                ? "El cierre de inscripciones tiene que ser futuro."
+                : cupoProblem
+                  ? cupoProblem
+                  : pool && pool.length < maxBo
+                    ? `El pool necesita al menos ${maxBo} mapas (el BO más alto).`
+                    : amountNum !== null && !(amountNum > 0)
+                      ? "El monto del premio tiene que ser mayor que 0."
+                      : amountNum !== null &&
+                          currency === "other" &&
+                          !currencyOther.trim()
+                        ? "Escribe el nombre de la divisa (por ejemplo BRL)."
+                        : null
+
+  // Un doble clic llega antes de que `pending` apague el botón: sin esto, se creaban dos torneos.
+  const sending = useRef(false)
+  useEffect(() => {
+    if (!pending) sending.current = false
+  }, [pending])
 
   function submit(e: FormEvent) {
     e.preventDefault()
-    if (problem) return
+    if (problem || sending.current) return
+    sending.current = true
     onSubmit({
       name: name.trim(),
       template,
@@ -229,7 +287,9 @@ export function EventForm({
       ends_on: endsOn || null,
       // Un histórico no tiene inscripciones de los capitanes: ni cierre ni cupo.
       registration_closes_at:
-        !historic && closes ? new Date(closes).toISOString() : null,
+        !historic && !draft && !draftEvent && closes
+          ? new Date(closes).toISOString()
+          : null,
       prize: prize.trim() || null,
       prize_amount: amountNum,
       prize_currency: amountNum === null ? null : currency,
@@ -237,7 +297,27 @@ export function EventForm({
         amountNum !== null && currency === "other"
           ? currencyOther.trim()
           : null,
-      max_teams: historic || maxTeams === "" ? null : maxTeams,
+      max_teams:
+        historic || draft || draftEvent || maxTeams === "" ? null : maxTeams,
+      ...(kinds && !historic && draft
+        ? {
+            team_source: "draft" as const,
+            draft: {
+              mode: draft.mode,
+              max_teams: draft.maxTeams,
+              signup_closes_at: new Date(closes).toISOString(),
+              turn_seconds:
+                draft.mode === "live" ? draft.turn : draft.turn * 3600,
+              captain_hours: draft.captainHours,
+              pot_size: draft.potSize,
+              subs_seconds:
+                draft.mode === "live" ? draft.subs * 60 : draft.subs * 3600,
+              ...(draft.mode === "live" && draft.scheduled
+                ? { scheduled_at: new Date(draft.scheduled).toISOString() }
+                : {}),
+            },
+          }
+        : {}),
       rules: rules.trim() || null,
       ...(pool ? { map_pool: pool } : {}),
       ...(kinds ? { historic } : {}),
@@ -264,6 +344,7 @@ export function EventForm({
         <Labeled
           id={`${id}-name`}
           label="Nombre"
+          info="Cómo se ve el torneo en la web y en los avisos. Al menos 2 letras."
           className="sm:col-span-2 lg:col-span-1"
         >
           <Input
@@ -274,7 +355,11 @@ export function EventForm({
             placeholder="Copa CMLeague Invierno"
           />
         </Labeled>
-        <Labeled id={`${id}-mode`} label="Modo de juego">
+        <Labeled
+          id={`${id}-mode`}
+          label="Modo de juego"
+          info="Cuántos juegan por lado (5 vs 5, 2 vs 2…). Define cuántos titulares inscribe cada equipo."
+        >
           <Select value={mode} onValueChange={setMode} disabled={locked}>
             <SelectTrigger id={`${id}-mode`} className="w-full">
               <SelectValue />
@@ -290,10 +375,19 @@ export function EventForm({
             </SelectContent>
           </Select>
         </Labeled>
-        {!historic && (
+        {!historic && !draft && (
           <Labeled
             id={`${id}-subs`}
-            label="Suplentes por equipo"
+            label={
+              draftEvent
+                ? "Suplentes que elige cada capitán"
+                : "Suplentes por equipo"
+            }
+            info={
+              draftEvent
+                ? "Al final del draft, cada capitán elige esta cantidad de suplentes entre los libres. 0: no hay fase de suplentes."
+                : "Cuántos suplentes puede inscribir cada equipo además de los titulares. Pueden entrar en cualquier mapa."
+            }
             hint="De 0 a 4."
           >
             <Input
@@ -310,7 +404,15 @@ export function EventForm({
             />
           </Labeled>
         )}
-        <Labeled id={`${id}-start`} label={historic ? "Empezó el" : "Empieza"}>
+        <Labeled
+          id={`${id}-start`}
+          label={historic ? "Empezó el" : "Empieza"}
+          info={
+            historic
+              ? "El día en que se jugó la primera partida."
+              : "El día en que se juega la primera partida. Se muestra en la lista de torneos."
+          }
+        >
           <Input
             id={`${id}-start`}
             type="date"
@@ -321,6 +423,11 @@ export function EventForm({
         <Labeled
           id={`${id}-end`}
           label={historic ? "Terminó el" : "Termina (aproximado)"}
+          info={
+            historic
+              ? "El día de la final."
+              : "Una fecha tentativa de la final; se puede cambiar después."
+          }
           hint={
             historic
               ? "Los mapas cargados a mano sin fecha toman la del comienzo."
@@ -334,11 +441,20 @@ export function EventForm({
             onChange={(e) => setEndsOn(e.target.value)}
           />
         </Labeled>
-        {!historic && (
+        {!historic && !draftEvent && (
           <Labeled
             id={`${id}-close`}
             label="Cierran las inscripciones"
-            hint="Vacío: hasta generar el fixture."
+            info={
+              draft
+                ? "Hasta cuándo se anotan los jugadores. Al cierre se calculan los equipos, los capitanes y los bombos."
+                : "Hasta cuándo pueden inscribirse los equipos. Vacío: hasta que se genere el fixture."
+            }
+            hint={
+              draft
+                ? "Obligatorio con draft: ahí se arman los equipos."
+                : "Vacío: hasta generar el fixture."
+            }
           >
             <Input
               id={`${id}-close`}
@@ -354,6 +470,7 @@ export function EventForm({
             <Labeled
               id={`${id}-prize-amount`}
               label="Monto"
+              info="El premio en plata. Vacío si no hay monto: entonces se muestra solo el detalle."
               hint="Vacío: sin monto."
             >
               <Input
@@ -367,7 +484,11 @@ export function EventForm({
                 className="font-mono"
               />
             </Labeled>
-            <Labeled id={`${id}-prize-currency`} label="Divisa">
+            <Labeled
+              id={`${id}-prize-currency`}
+              label="Divisa"
+              info="La moneda del monto. Con «Otra», escribe su nombre (por ejemplo BRL)."
+            >
               <div className="flex flex-col gap-2">
                 <Select
                   value={currency}
@@ -399,6 +520,7 @@ export function EventForm({
             <Labeled
               id={`${id}-prize`}
               label="Detalle"
+              info="Lo que se gana además de la plata: medallas, roles de Discord, etc."
               hint={
                 prizeOrNull({
                   prize,
@@ -420,10 +542,18 @@ export function EventForm({
             </Labeled>
           </div>
         </div>
-        {!historic && (
+        {draftEvent && (
+          <p className="text-[13px] text-muted-foreground">
+            En un torneo con draft, el máximo de equipos y el cierre de la
+            inscripción se cambian en la pestaña <b>Draft</b>, en Configuración
+            del draft.
+          </p>
+        )}
+        {!historic && !draft && !draftEvent && (
           <Labeled
             id={`${id}-max`}
             label="Cupo de equipos"
+            info="Cuántos equipos pueden inscribirse como máximo. Vacío: sin límite. El suizo pide un número exacto."
             hint={
               template === "swiss"
                 ? `El suizo elegido necesita ${swissCupo(template, config) ?? "—"}.`
@@ -444,10 +574,27 @@ export function EventForm({
           </Labeled>
         )}
       </Card>
+      {kinds && !historic && canDraft && (
+        <DraftFields
+          value={draft}
+          onChange={(v) => {
+            setDraft(v)
+            // Con draft, solo eliminación directa o doble.
+            if (v && !DRAFT_TEMPLATES.includes(template)) pickTemplate("single")
+          }}
+          subs={subs}
+          onSubs={setSubs}
+        />
+      )}
 
       <div className="flex flex-col gap-2.5">
-        <h2 className="text-[13px] font-semibold tracking-wide text-muted-foreground uppercase">
+        <h2 className="flex items-center gap-1 text-[13px] font-semibold tracking-wide text-muted-foreground uppercase">
           Formato
+          <InfoTip label="Para qué sirve: Formato">
+            Cómo se cruzan los equipos: eliminación directa, doble eliminación,
+            grupos o suizo. Debajo se elige al mejor de cuántos mapas se juega
+            cada fase.
+          </InfoTip>
         </h2>
         {locked && (
           <p className="text-[13px] text-muted-foreground">
@@ -460,7 +607,10 @@ export function EventForm({
           aria-label="Formato del torneo"
           className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-2.5"
         >
-          {TEMPLATES.map((t) => (
+          {(draft || initial?.team_source === "draft"
+            ? DRAFT_TEMPLATES
+            : TEMPLATES
+          ).map((t) => (
             <button
               key={t}
               type="button"
@@ -511,8 +661,12 @@ export function EventForm({
       />
 
       <div className="flex flex-col gap-2.5">
-        <h2 className="text-[13px] font-semibold tracking-wide text-muted-foreground uppercase">
+        <h2 className="flex items-center gap-1 text-[13px] font-semibold tracking-wide text-muted-foreground uppercase">
           Pool de mapas
+          <InfoTip label="Para qué sirve: Pool de mapas">
+            Los mapas que se pueden jugar. El veto de cada partida sale de esta
+            lista, así que necesita al menos tantos mapas como el BO más alto.
+          </InfoTip>
         </h2>
         <div
           className="flex flex-wrap gap-1.5"
@@ -564,6 +718,7 @@ export function EventForm({
       <Labeled
         id={`${id}-rules`}
         label="Reglamento"
+        info="Las reglas propias del torneo. Se muestran en su página, en el Resumen."
         hint="Texto libre, hasta 5000 caracteres."
       >
         <Textarea
@@ -591,7 +746,14 @@ export function EventForm({
               className="mt-0.5"
             />
             <span className="flex flex-col gap-0.5">
-              <span className="font-semibold">En fase de testing</span>
+              <span className="flex items-center gap-1 font-semibold">
+                En fase de testing
+                <InfoTip label="Para qué sirve: En fase de testing">
+                  Para armarlo y probarlo sin que lo vea nadie más. Con draft,
+                  ves a quiénes se invitaría; la invitación les llega al sacarlo
+                  de testing.
+                </InfoTip>
+              </span>
               <span className="text-xs text-muted-foreground">
                 Solo lo ven y lo gestionan admins y moderadores. No suma al
                 ranking ni manda avisos. Se saca desde Configuración cuando esté
@@ -657,8 +819,12 @@ function KindPicker({
   ].filter((o) => !o.off)
   return (
     <div className="flex flex-col gap-2.5">
-      <h2 className="text-[13px] font-semibold tracking-wide text-muted-foreground uppercase">
+      <h2 className="flex items-center gap-1 text-[13px] font-semibold tracking-wide text-muted-foreground uppercase">
         Tipo de torneo
+        <InfoTip label="Para qué sirve: Tipo de torneo">
+          Normal: se juega en la plataforma. Histórico: el registro de uno que
+          ya se jugó, sin inscripciones ni avisos. No se cambia después.
+        </InfoTip>
       </h2>
       <div
         role="radiogroup"
@@ -698,20 +864,26 @@ function Labeled({
   id,
   label,
   hint,
+  info,
   className,
   children,
 }: {
   id: string
   label: string
-  hint?: string
+  hint?: ReactNode
+  /** Para qué sirve el campo: la "i" al lado de la etiqueta. */
+  info?: ReactNode
   className?: string
   children: ReactNode
 }) {
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={id} className="text-[13px] font-medium">
-        {label}
-      </label>
+      <span className="flex items-center gap-1">
+        <label htmlFor={id} className="text-[13px] font-medium">
+          {label}
+        </label>
+        {info && <InfoTip label={`Para qué sirve: ${label}`}>{info}</InfoTip>}
+      </span>
       {children}
       {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
     </div>
@@ -724,15 +896,24 @@ function BoSelect({
   value,
   onChange,
   disabled,
+  info,
 }: {
   id: string
   label: string
   value: number | undefined
   onChange: (v: Bo) => void
   disabled?: boolean
+  info?: ReactNode
 }) {
   return (
-    <Labeled id={id} label={label}>
+    <Labeled
+      id={id}
+      label={label}
+      info={
+        info ??
+        "Al mejor de cuántos mapas: BO1 es un mapa, BO3 gana quien gana 2 y BO5 quien gana 3."
+      }
+    >
       <Select
         value={String(value ?? 1)}
         onValueChange={(v) => onChange(Number(v) as Bo)}
@@ -760,6 +941,7 @@ function NumberSelect({
   options,
   onChange,
   disabled,
+  info,
 }: {
   id: string
   label: string
@@ -767,9 +949,10 @@ function NumberSelect({
   options: number[]
   onChange: (v: number) => void
   disabled?: boolean
+  info?: ReactNode
 }) {
   return (
-    <Labeled id={id} label={label}>
+    <Labeled id={id} label={label} info={info}>
       <Select
         value={String(value ?? options[0])}
         onValueChange={(v) => onChange(Number(v))}
@@ -796,12 +979,14 @@ function Check({
   checked,
   onChange,
   disabled,
+  info,
 }: {
   id: string
   label: string
   checked: boolean
   onChange: (v: boolean) => void
   disabled?: boolean
+  info?: ReactNode
 }) {
   return (
     <label htmlFor={id} className="flex items-center gap-2 text-sm">
@@ -812,6 +997,7 @@ function Check({
         onCheckedChange={(v) => onChange(v === true)}
       />
       {label}
+      {info && <InfoTip label={`Para qué sirve: ${label}`}>{info}</InfoTip>}
     </label>
   )
 }
@@ -840,6 +1026,7 @@ function ConfigFields({
         <BoSelect
           id={`${id}-pbo`}
           label="Rondas"
+          info="Al mejor de cuántos mapas se juegan las rondas antes de la final."
           value={c.playoffs?.bo}
           onChange={(bo) => setPo({ bo })}
           disabled={locked}
@@ -847,6 +1034,7 @@ function ConfigFields({
         <BoSelect
           id={`${id}-pfi`}
           label="Final"
+          info="Al mejor de cuántos mapas se juega la final."
           value={c.playoffs?.bo_final}
           onChange={(bo_final) => setPo({ bo_final })}
           disabled={locked}
@@ -854,6 +1042,7 @@ function ConfigFields({
         <Check
           id={`${id}-pth`}
           label="3.er puesto"
+          info="Si se juega una partida entre los perdedores de las semifinales para definir el 3.er puesto."
           checked={!!c.playoffs?.third_place}
           onChange={(third_place) => setPo({ third_place })}
           disabled={locked}
@@ -870,8 +1059,13 @@ function ConfigFields({
     return (
       <>
         <div className="flex flex-col gap-2">
-          <h3 className="text-[13px] font-semibold text-muted-foreground">
+          <h3 className="flex items-center gap-1 text-[13px] font-semibold text-muted-foreground">
             Preset
+            <InfoTip label="Para qué sirve: Preset">
+              Formatos de suizo ya armados (cuántos equipos y a cuántas
+              victorias). Al elegir uno se completan los campos de abajo; si los
+              cambias a mano, queda «Personalizado».
+            </InfoTip>
           </h3>
           <div className="flex flex-wrap gap-1.5">
             {SWISS_PRESETS.map((p) => (
@@ -904,6 +1098,7 @@ function ConfigFields({
           <NumberSelect
             id={`${id}-st`}
             label="Etapas suizas"
+            info="Cuántas etapas de suizo se juegan antes de los playoffs. En cada una se cruzan equipos con el mismo récord."
             value={c.stages}
             options={[1, 2, 3]}
             onChange={(v) => set({ stages: v })}
@@ -912,6 +1107,7 @@ function ConfigFields({
           <NumberSelect
             id={`${id}-sz`}
             label="Equipos por etapa"
+            info="Cuántos equipos juegan cada etapa suiza. Define el cupo del torneo."
             value={c.size}
             options={[8, 16]}
             onChange={(v) => set({ size: v as 8 | 16 })}
@@ -920,6 +1116,7 @@ function ConfigFields({
           <NumberSelect
             id={`${id}-w`}
             label="Victorias para clasificar"
+            info="Con cuántas victorias un equipo pasa de etapa (y con cuántas derrotas queda afuera)."
             value={c.wins}
             options={[2, 3]}
             onChange={(v) => set({ wins: v as 2 | 3 })}
@@ -928,6 +1125,7 @@ function ConfigFields({
           <BoSelect
             id={`${id}-bo`}
             label="Partidas comunes"
+            info="Al mejor de cuántos mapas se juegan las partidas del suizo que no definen nada."
             value={c.bo}
             onChange={(bo) => set({ bo })}
             disabled={locked}
@@ -935,6 +1133,7 @@ function ConfigFields({
           <BoSelect
             id={`${id}-bd`}
             label="Partidas decisivas"
+            info="Al mejor de cuántos mapas se juegan las que clasifican o eliminan a un equipo."
             value={c.bo_decisive}
             onChange={(bo_decisive) => set({ bo_decisive })}
             disabled={locked}
@@ -951,6 +1150,7 @@ function ConfigFields({
           <BoSelect
             id={`${id}-bo`}
             label="Rondas"
+            info="Al mejor de cuántos mapas se juegan las rondas antes de la final."
             value={c.bo}
             onChange={(bo) => set({ bo })}
             disabled={locked}
@@ -958,6 +1158,7 @@ function ConfigFields({
           <BoSelect
             id={`${id}-se`}
             label="Semifinales"
+            info="Al mejor de cuántos mapas se juegan las semifinales."
             value={c.bo_semi}
             onChange={(bo_semi) => set({ bo_semi })}
             disabled={locked}
@@ -965,6 +1166,7 @@ function ConfigFields({
           <BoSelect
             id={`${id}-fi`}
             label="Final"
+            info="Al mejor de cuántos mapas se juega la final."
             value={c.bo_final}
             onChange={(bo_final) => set({ bo_final })}
             disabled={locked}
@@ -974,6 +1176,7 @@ function ConfigFields({
           <Check
             id={`${id}-th`}
             label="Partida por el 3.er puesto"
+            info="Al mejor de cuántos mapas se juega la partida por el 3.er puesto."
             checked={!!c.third_place}
             onChange={(third_place) => set({ third_place })}
             disabled={locked}
@@ -982,6 +1185,7 @@ function ConfigFields({
             <BoSelect
               id={`${id}-bt`}
               label="3.er puesto"
+              info="Si se juega una partida entre los perdedores de las semifinales para definir el 3.er puesto."
               value={c.bo_third}
               onChange={(bo_third) => set({ bo_third })}
               disabled={locked}
@@ -997,6 +1201,7 @@ function ConfigFields({
           <BoSelect
             id={`${id}-bo`}
             label="Rondas"
+            info="Al mejor de cuántos mapas se juegan las rondas antes de la final."
             value={c.bo}
             onChange={(bo) => set({ bo })}
             disabled={locked}
@@ -1004,6 +1209,7 @@ function ConfigFields({
           <BoSelect
             id={`${id}-uf`}
             label="Final del upper"
+            info="Al mejor de cuántos mapas se juega la final de la llave de ganadores."
             value={c.bo_upper_final}
             onChange={(bo_upper_final) => set({ bo_upper_final })}
             disabled={locked}
@@ -1011,6 +1217,7 @@ function ConfigFields({
           <BoSelect
             id={`${id}-lf`}
             label="Final del lower"
+            info="Al mejor de cuántos mapas se juega la final de la llave de perdedores."
             value={c.bo_lower_final}
             onChange={(bo_lower_final) => set({ bo_lower_final })}
             disabled={locked}
@@ -1018,6 +1225,7 @@ function ConfigFields({
           <BoSelect
             id={`${id}-gf`}
             label="Gran final"
+            info="Al mejor de cuántos mapas se juega la gran final, entre el ganador del upper y el del lower."
             value={c.bo_grand_final}
             onChange={(bo_grand_final) => set({ bo_grand_final })}
             disabled={locked}
@@ -1026,6 +1234,7 @@ function ConfigFields({
         <Check
           id={`${id}-adv`}
           label="El que viene del upper empieza la gran final 1:0 (mapa de ventaja)"
+          info="El ganador de la llave de ganadores no perdió ninguna serie: arranca la gran final con un mapa a favor."
           checked={!!c.advantage}
           onChange={(advantage) => set({ advantage })}
           disabled={locked}
@@ -1038,6 +1247,7 @@ function ConfigFields({
         <NumberSelect
           id={`${id}-g`}
           label="Grupos"
+          info="En cuántos grupos se reparten los equipos. Dentro de cada grupo juegan todos contra todos."
           value={c.groups}
           options={[1, 2, 3, 4, 6, 8]}
           onChange={(groups) => set({ groups })}
@@ -1046,6 +1256,7 @@ function ConfigFields({
         <NumberSelect
           id={`${id}-a`}
           label="Clasifican por grupo"
+          info="Cuántos equipos de cada grupo pasan a los playoffs."
           value={c.advance}
           options={template === "groups_double" ? [2, 3] : [1, 2, 3, 4]}
           onChange={(advance) => set({ advance })}
@@ -1054,6 +1265,7 @@ function ConfigFields({
         <BoSelect
           id={`${id}-bg`}
           label="Partidas del grupo"
+          info="Al mejor de cuántos mapas se juegan las partidas de los grupos."
           value={c.bo_group}
           onChange={(bo_group) => set({ bo_group })}
           disabled={locked}
@@ -1063,6 +1275,7 @@ function ConfigFields({
         <Check
           id={`${id}-rr`}
           label="Ida y vuelta"
+          info="Cada par de equipos se enfrenta dos veces en el grupo, en lugar de una."
           checked={!!c.double_rr}
           onChange={(double_rr) => set({ double_rr })}
           disabled={locked}
@@ -1182,5 +1395,254 @@ function Summary({
         ))}
       </ol>
     </div>
+  )
+}
+
+type DraftValues = {
+  mode: "live" | "turns"
+  maxTeams: number
+  /** Segundos en vivo, horas por turnos. */
+  turn: number
+  captainHours: number
+  potSize: number
+  /** Minutos en vivo, horas por turnos. */
+  subs: number
+  scheduled: string
+}
+
+const DRAFT_DEFAULTS: DraftValues = {
+  mode: "live",
+  maxTeams: 8,
+  turn: 80,
+  captainHours: 2,
+  potSize: 3,
+  subs: 5,
+  scheduled: "",
+}
+
+/** Cómo se arman los equipos: inscripción de equipos (lo de siempre) o draft de capitanes. */
+function DraftFields({
+  value,
+  onChange,
+  subs,
+  onSubs,
+}: {
+  value: DraftValues | null
+  onChange: (v: DraftValues | null) => void
+  /** `subs_max` del torneo: con draft, cuántos suplentes elige cada capitán. */
+  subs: number
+  onSubs: (n: number) => void
+}) {
+  const id = useId()
+  // Aptos de hoy y el máximo recomendado (aptos ÷ 8: no todos se anotan).
+  const reco = useQuery(draftEligibleOptions).data
+  const set = (patch: Partial<DraftValues>) =>
+    value && onChange({ ...value, ...patch })
+  return (
+    <Card variant="outline" className="flex flex-col gap-4 p-4">
+      <div className="flex flex-col gap-2">
+        <span className="flex items-center gap-1 text-sm font-medium">
+          Cómo se arman los equipos
+          <InfoTip label="Para qué sirve: Cómo se arman los equipos">
+            Inscripción de equipos: cada líder inscribe a su equipo. Draft de
+            capitanes: se anotan los jugadores del ranking, los mejores son
+            capitanes y arman los equipos eligiendo en serpiente.
+          </InfoTip>
+        </span>
+        <div role="radiogroup" className="grid gap-2 sm:grid-cols-2">
+          {(
+            [
+              [
+                false,
+                "Inscripción de equipos",
+                "Cada líder inscribe su equipo.",
+              ],
+              [
+                true,
+                "Draft de capitanes",
+                "Se anotan los jugadores del ranking; los mejores son capitanes y eligen en serpiente.",
+              ],
+            ] as const
+          ).map(([on, title, desc]) => (
+            <button
+              key={title}
+              type="button"
+              role="radio"
+              aria-checked={!!value === on}
+              onClick={() =>
+                onChange(
+                  on
+                    ? (value ?? {
+                        ...DRAFT_DEFAULTS,
+                        maxTeams: reco?.recommended ?? DRAFT_DEFAULTS.maxTeams,
+                      })
+                    : null
+                )
+              }
+              className={cn(
+                "rounded-xl border p-3 text-left transition-colors",
+                !!value === on
+                  ? "border-primary bg-primary/10"
+                  : "hover:bg-muted/50"
+              )}
+            >
+              <div className="text-sm font-semibold">{title}</div>
+              <div className="text-xs text-muted-foreground">{desc}</div>
+            </button>
+          ))}
+        </div>
+      </div>
+      {value && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Labeled
+            id={`${id}-dmode`}
+            label="Modo del draft"
+            info="En vivo: todos eligen a la vez, con pocos segundos por turno. Por turnos: a cada capitán le llega un aviso y tiene horas para elegir."
+          >
+            <Select
+              value={value.mode}
+              onValueChange={(m) =>
+                set(
+                  m === "live"
+                    ? { mode: "live", turn: 80, subs: 5 }
+                    : { mode: "turns", turn: 4, subs: 12 }
+                )
+              }
+            >
+              <SelectTrigger id={`${id}-dmode`} className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="live">En vivo</SelectItem>
+                <SelectItem value="turns">Por turnos</SelectItem>
+              </SelectContent>
+            </Select>
+          </Labeled>
+          <Labeled
+            id={`${id}-dmax`}
+            label="Máximo de equipos"
+            info="Los equipos salen de anotados ÷ 5, hasta este número. Si no es potencia de 2 (2, 4, 8, 16), la llave completa con byes: los mejores sembrados pasan la primera ronda sin jugar. El recomendado es aptos ÷ 8, porque no todos los invitados se anotan."
+            hint={
+              reco ? (
+                <>
+                  Recomendado: <b>{reco.recommended}</b> ({reco.eligible} aptos
+                  ÷ 8).{" "}
+                  {value.maxTeams !== reco.recommended && (
+                    <button
+                      type="button"
+                      className="text-primary underline-offset-2 hover:underline"
+                      onClick={() => set({ maxTeams: reco.recommended })}
+                    >
+                      Usar
+                    </button>
+                  )}
+                </>
+              ) : (
+                "Salen anotados ÷ 5, hasta este número."
+              )
+            }
+          >
+            <NumInput
+              id={`${id}-dmax`}
+              min={2}
+              max={32}
+              value={value.maxTeams}
+              onChange={(v) => set({ maxTeams: v })}
+            />
+          </Labeled>
+          <Labeled
+            id={`${id}-dturn`}
+            info="Cuánto tiempo tiene el capitán para elegir. Si se acaba, se elige uno al azar del bombo y sigue el siguiente."
+            label={
+              value.mode === "live" ? "Segundos por turno" : "Horas por turno"
+            }
+          >
+            <NumInput
+              id={`${id}-dturn`}
+              min={value.mode === "live" ? 20 : 1}
+              max={value.mode === "live" ? 600 : 48}
+              value={value.turn}
+              onChange={(v) => set({ turn: v })}
+            />
+          </Labeled>
+          <Labeled
+            id={`${id}-dcap`}
+            label="Horas para aceptar ser capitán"
+            info="Cuánto tiempo tiene cada capitán para aceptar. Si rechaza o no responde, sube el siguiente del puntaje."
+          >
+            <NumInput
+              id={`${id}-dcap`}
+              min={1}
+              max={72}
+              value={value.captainHours}
+              onChange={(v) => set({ captainHours: v })}
+            />
+          </Labeled>
+          <Labeled
+            id={`${id}-dpot`}
+            label="Por equipo en cada bombo"
+            info="El tamaño de cada bombo: equipos × este número. Cada capitán elige siempre 2 de cada bombo; con más, tiene más de dónde elegir."
+            hint="Hasta cuántos; nunca menos de 2."
+          >
+            <NumInput
+              id={`${id}-dpot`}
+              min={2}
+              max={5}
+              value={value.potSize}
+              onChange={(v) => set({ potSize: v })}
+            />
+          </Labeled>
+          <Labeled
+            id={`${id}-dsubsn`}
+            label="Suplentes que elige cada capitán"
+            info="Al final del draft, cada capitán elige esta cantidad de suplentes entre los que nadie eligió. 0: no hay fase de suplentes."
+            hint="Al final, entre los que nadie eligió. 0: sin fase de suplentes."
+          >
+            <NumInput
+              id={`${id}-dsubsn`}
+              min={0}
+              max={4}
+              value={subs}
+              onChange={onSubs}
+            />
+          </Labeled>
+          {subs > 0 && (
+            <Labeled
+              id={`${id}-dsubs`}
+              info="Cuánto dura la fase de suplentes. No hay turnos: el primero que elige a un jugador se lo queda."
+              label={
+                value.mode === "live"
+                  ? "Minutos de la fase de suplentes"
+                  : "Horas de la fase de suplentes"
+              }
+            >
+              <NumInput
+                id={`${id}-dsubs`}
+                min={1}
+                max={value.mode === "live" ? 60 : 72}
+                value={value.subs}
+                onChange={(v) => set({ subs: v })}
+              />
+            </Labeled>
+          )}
+          {value.mode === "live" && (
+            <Labeled
+              id={`${id}-dsched`}
+              label="Hora del draft"
+              info="La hora anunciada del draft en vivo. Es informativa: lo empieza el organizador desde la pestaña Draft."
+              hint="Informativa: lo inicia el organizador."
+            >
+              <Input
+                id={`${id}-dsched`}
+                type="datetime-local"
+                min={toLocalInput(new Date().toISOString())}
+                value={value.scheduled}
+                onChange={(e) => set({ scheduled: e.target.value })}
+              />
+            </Labeled>
+          )}
+        </div>
+      )}
+    </Card>
   )
 }

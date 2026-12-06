@@ -27,4 +27,4 @@ Para usarlo, tu cuenta de la web tiene que tener el rol de soporte, moderador o 
 
 Si la web no responde, `!desbloquear` solo les funciona a los moderadores y admins con permiso en el servidor, y muestra solo los bloqueos de ese servidor.
 
-Lo que levanta el soporte queda en **Actividad del soporte**, como el resto.
+Lo que levanta el soporte queda registrado en **Actividad del soporte**, como el resto: es una pestaña de Baneos que revisan los moderadores y los admins.

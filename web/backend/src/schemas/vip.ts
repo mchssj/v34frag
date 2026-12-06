@@ -69,7 +69,7 @@ export const VipGrant = z
   })
   .superRefine((v, ctx) => {
     if ([v.months, v.until, v.lifetime].filter((x) => x !== undefined).length !== 1)
-      ctx.addIssue({ code: 'custom', path: ['months'], message: 'Elegí una duración: `months`, `until` o `lifetime`, una de las tres' });
+      ctx.addIssue({ code: 'custom', path: ['months'], message: 'Elige una duración: `months`, `until` o `lifetime`, una de las tres' });
   })
   .openapi('VipGrant');
 

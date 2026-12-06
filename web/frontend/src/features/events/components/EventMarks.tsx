@@ -3,9 +3,11 @@ import { cn } from "cn"
 import { Badge } from "@/components/ui/badge"
 import type { EventSummary } from "../types"
 
-type Marked = Pick<EventSummary, "historic" | "testing" | "approval">
+type Marked = Pick<EventSummary, "historic" | "testing" | "approval"> & {
+  team_source?: EventSummary["team_source"]
+}
 
-/** Etiquetas de un torneo: histórico, en testing, pendiente de aprobación o rechazado (replanteo 80). */
+/** Etiquetas de un torneo: con draft, histórico, en testing, pendiente de aprobación o rechazado (replanteo 80). */
 export function EventMarks({
   event,
   className,
@@ -14,6 +16,11 @@ export function EventMarks({
   className?: string
 }) {
   const marks = [
+    event.team_source === "draft" && {
+      key: "draft",
+      label: "Draft",
+      className: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+    },
     event.historic && {
       key: "historic",
       label: "Histórico",

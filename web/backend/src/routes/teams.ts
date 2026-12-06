@@ -14,6 +14,8 @@ import {
   LogoResult,
   MemberList,
   MemberQuery,
+  MyDraftTeamList,
+  MyDraftTeamQuery,
   MyTeam,
   PrimaryTeamBody,
   Ranking,
@@ -50,7 +52,7 @@ const toSummary = (t: OverviewRow): z.infer<typeof TeamSummary> => ({
   id: t.id!,
   name: t.name ?? '',
   tag: t.tag,
-  kind: t.kind === 'pcw' ? 'pcw' : 'official',
+  kind: t.kind === 'pcw' || t.kind === 'draft' ? t.kind : 'official',
   captain: t.captain_player_id ? { player_id: t.captain_player_id, alias: t.captain_nick ?? '' } : null,
   members: t.members ?? 0,
   max_members: t.kind === 'pcw' ? null : t.max_members,
@@ -206,6 +208,20 @@ const myTeams = createRoute({
   responses: { 200: { description: 'Equipos', ...json(MyTeam.array()) }, ...errorResponses(401) },
 });
 
+const myDraftTeams = createRoute({
+  method: 'get',
+  path: '/api/v1/me/draft-teams',
+  tags: ['Equipos'],
+  summary: 'Mis equipos de draft',
+  description:
+    'Los equipos de draft (replanteo 173) donde juega: como capitán, elegido o suplente. No están en Mis equipos porque ' +
+    'no se inscriben en otros torneos ni buscan jugadores. Por defecto, solo los de torneos en inscripción o en curso.',
+  security: bearer,
+  middleware: [requireUser] as const,
+  request: { query: MyDraftTeamQuery },
+  responses: { 200: { description: 'Equipos', ...json(MyDraftTeamList) }, ...errorResponses(400, 401) },
+});
+
 const setPrimary = createRoute({
   method: 'put',
   path: '/api/v1/me/teams/primary',
@@ -290,10 +306,13 @@ export const teams = createRouter()
     const team = must(await sb.from('team_overview').select(OVERVIEW).eq('id', id).maybeSingle());
     // (replanteo 80) Un equipo histórico no está en la plataforma: no tiene página.
     if (!team || team.kind === 'historic') throw notFound('ese equipo');
-    const [s, modes, cfg] = await Promise.all([
+    const [s, modes, cfg, draftEvent] = await Promise.all([
       sb.from('team_standings').select('*').eq('team_id', id).maybeSingle().then(must),
       team.kind === 'official' ? sb.rpc('team_eligible_modes', { p_team: id }).then(mustHave) : Promise.resolve([]),
       sb.from('team_config').select('rename_days').eq('id', 1).maybeSingle().then(must),
+      team.kind === 'draft'
+        ? sb.from('teams').select('event:events!teams_draft_event_id_fkey(id, name)').eq('id', id).maybeSingle().then(must)
+        : Promise.resolve(null),
     ]);
     let viewer: z.infer<typeof TeamDetail>['viewer'] = null;
     const user = currentUser(c);
@@ -310,7 +329,8 @@ export const teams = createRouter()
         founded_at: team.founded_at,
         dissolved_at: team.dissolved_at,
         name_changed_at: team.name_changed_at,
-        next_name_change_at: nextNameChange(team.name_changed_at, cfg?.rename_days ?? TEAM_NAME_WAIT_DAYS),
+        // Un equipo de draft cambia el nombre sin esperar hasta que empieza el torneo.
+        next_name_change_at: team.kind === 'draft' ? null : nextNameChange(team.name_changed_at, cfg?.rename_days ?? TEAM_NAME_WAIT_DAYS),
         eligible_modes: modes,
         record: s
           ? {
@@ -320,6 +340,7 @@ export const teams = createRouter()
             }
           : null,
         viewer,
+        draft_event: (draftEvent as { event: { id: string; name: string } | null } | null)?.event ?? null,
       },
       200,
     );
@@ -402,6 +423,33 @@ export const teams = createRouter()
     return c.json(envelope(items, all.length, p), 200);
   })
   .openapi(myTeams, async (c) => c.json(await loadMyTeams(c), 200))
+  .openapi(myDraftTeams, async (c) => {
+    const p = c.req.valid('query');
+    const { sb, user } = c.var;
+    const me = must(await sb.from('players').select('id').eq('user_id', user.id).maybeSingle());
+    if (!me) return c.json(envelope([], 0, p), 200);
+    const roster = mustHave(
+      await sb.from('team_members_view').select('team_id, role, is_captain').eq('player_id', me.id).eq('active', true).eq('team_kind', 'draft'),
+    );
+    if (roster.length === 0) return c.json(envelope([], 0, p), 200);
+    const roleOf = new Map(roster.map((r) => [r.team_id!, r.is_captain ? ('leader' as const) : r.role === 'sub' ? ('sub' as const) : ('player' as const)]));
+    let q = sb
+      .from('teams')
+      .select('id, name, tag, logo_url, founded_at, event:events!teams_draft_event_id_fkey!inner(id, name, status)', { count: 'exact' })
+      .in('id', [...roleOf.keys()]);
+    if (p.current !== false) q = q.in('event.status', ['registration', 'in_progress']);
+    type Row = { id: string; name: string; tag: string | null; logo_url: string | null; event: { id: string; name: string; status: string } };
+    const { rows, total } = await runList<Row, typeof q>(q, p, { created_at: 'founded_at' });
+    const items = rows.map((t) => ({
+      id: t.id,
+      name: t.name,
+      tag: t.tag,
+      logo_url: t.logo_url,
+      my_role: roleOf.get(t.id) ?? ('player' as const),
+      event: t.event as { id: string; name: string; status: 'registration' | 'in_progress' | 'finished' | 'cancelled' },
+    }));
+    return c.json(envelope(items, total, p), 200);
+  })
   .openapi(setPrimary, async (c) => {
     const { team_id } = c.req.valid('json');
     // (E12) null vuelve al más antiguo (los tipos generados no admiten null en los argumentos).

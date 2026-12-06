@@ -5,13 +5,21 @@ import { TeamCrest } from "@/components/brand/TeamCrest"
 import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
 import { Empty } from "@/components/ui/empty"
-import { STATUS_CHIP, STATUS_LABEL, type EventStatus } from "../lib/model"
+import {
+  STATUS_CHIP,
+  statusLabel,
+  type DraftInfo,
+  type EventStatus,
+} from "../lib/model"
 
 export function StatusChip({
   status,
+  draft,
   className,
 }: {
   status: EventStatus
+  /** Torneo con draft: mientras no empieza, el chip dice en qué anda el draft. */
+  draft?: DraftInfo | null
   className?: string
 }) {
   return (
@@ -21,7 +29,7 @@ export function StatusChip({
       size="md"
       className={cn(status === "cancelled" && "bg-background", className)}
     >
-      {STATUS_LABEL[status]}
+      {statusLabel({ status, draft })}
     </Badge>
   )
 }

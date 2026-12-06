@@ -35,7 +35,7 @@ describe("Página de la ayuda", () => {
     server.use(handlers.indice(), handlers.noExiste("admin/servidores"))
     renderWithQuery(<HelpPage seccion="admin" tarea="servidores" />)
     expect(
-      await screen.findByText("No encontramos esa página")
+      await screen.findByText("Esa página es de otro rol")
     ).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Ir a la ayuda" })).toHaveAttribute(
       "href",

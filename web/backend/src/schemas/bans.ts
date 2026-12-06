@@ -85,12 +85,12 @@ export const BanCreate = z
   })
   .superRefine((v, ctx) => {
     if ((v.player_id === undefined) === (v.steam_id === undefined))
-      ctx.addIssue({ code: 'custom', path: ['player_id'], message: 'Elegí una ficha (`player_id`) o un SteamID (`steam_id`), uno de los dos' });
+      ctx.addIssue({ code: 'custom', path: ['player_id'], message: 'Elige una ficha (`player_id`) o un SteamID (`steam_id`), uno de los dos' });
     if ([v.expires_at, v.permanent, v.minutes].filter((x) => x !== undefined).length !== 1)
-      ctx.addIssue({ code: 'custom', path: ['expires_at'], message: 'Elegí un vencimiento (`expires_at`), `minutes` o `permanent`, uno solo' });
+      ctx.addIssue({ code: 'custom', path: ['expires_at'], message: 'Elige un vencimiento (`expires_at`), `minutes` o `permanent`, uno solo' });
     // Al menos un motivo. La base vuelve a validar y, con `other`, pide la descripción (replanteo 170).
     if (v.reason_code === undefined && (v.description === undefined || v.description === ''))
-      ctx.addIssue({ code: 'custom', path: ['reason_code'], message: 'Elegí un motivo o escribí una descripción' });
+      ctx.addIssue({ code: 'custom', path: ['reason_code'], message: 'Elige un motivo o escribe una descripción' });
     if (v.reason_code === 'other' && (v.description === undefined || v.description === ''))
       ctx.addIssue({ code: 'custom', path: ['description'], message: 'Con "Otros" la descripción es obligatoria' });
   })
@@ -111,7 +111,7 @@ export const BanPatch = z
       && v.permanent === undefined && v.minutes === undefined)
       ctx.addIssue({ code: 'custom', path: ['reason_code'], message: 'No hay nada que cambiar' });
     if ([v.expires_at, v.permanent, v.minutes].filter((x) => x !== undefined).length > 1)
-      ctx.addIssue({ code: 'custom', path: ['expires_at'], message: 'Elegí un vencimiento, `minutes` o `permanent`, uno solo' });
+      ctx.addIssue({ code: 'custom', path: ['expires_at'], message: 'Elige un vencimiento, `minutes` o `permanent`, uno solo' });
     if (v.reason_code === 'other' && v.description === '')
       ctx.addIssue({ code: 'custom', path: ['description'], message: 'Con "Otros" la descripción es obligatoria' });
   })
@@ -128,7 +128,7 @@ export const SupportQuotaQuery = z
   })
   .superRefine((v, ctx) => {
     if ((v.player_id === undefined) === (v.steam_id === undefined))
-      ctx.addIssue({ code: 'custom', path: ['player_id'], message: 'Elegí una ficha (`player_id`) o un SteamID (`steam_id`), uno de los dos' });
+      ctx.addIssue({ code: 'custom', path: ['player_id'], message: 'Elige una ficha (`player_id`) o un SteamID (`steam_id`), uno de los dos' });
   });
 export const SupportQuota = z
   .object({

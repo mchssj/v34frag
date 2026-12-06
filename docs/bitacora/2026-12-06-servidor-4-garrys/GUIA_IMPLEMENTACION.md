@@ -51,6 +51,13 @@
 - La tarea corrió después del cambio sin errores (cola vacía).
 - **Importante:** el próximo `desplegar.sh api` pisa `demos-sftp.mjs`. Este cambio tiene que estar en el árbol desde el que se despliega (commit en `main`), o se pierde.
 
+## ProtectCMDS de vuelta, sin el hash de SteamID (2026-12-06)
+
+- En el primer mix con 10 jugadores (`srv4-20261206T162311-3019`, cancelado por Daniel 0-2) hubo tirones (ticks de hasta 460 ms) y pérdida de entrada en todos a la vez. El soporte de Garrys Host dijo que no era un DDoS sino un exploit: unos pocos paquetes que el servidor procesa mal y lo cuelgan. Contra eso está ProtectCMDS.
+- ProtectCMDS se configura por módulos en `addons/sourcemod/data/protectcmds/protectcmds.ini`. El que cambiaba los SteamID es `SteamIDHashing`: los pasa por un hash con una sal propia del servidor (`protectcmds_steamid_salt.dat`). Con eso, un `!claim` le habría sumado a cada ficha un SteamID que solo existe en el #4, y el ELO, los baneos y el anticheat de los otros servidores no lo reconocerían.
+- Se puso `steamidhashing_enable=0` (copia previa `protectcmds.ini.antes_sin_hash`) y la extensión volvió a `extensions/`. Siguen prendidos `BlockCmds`, `FilterPacket`, `GamePacketFix`, `GameStats`, `VACPatch` y el actualizador del host.
+- Comprobado tras el reinicio (17:06, hora del servidor): ProtectCMDS cargado, `eSTEAMATiON assigned STEAM_0:0:875046575` sin `changed to`, y `clientmod.smx` y el reporter reconocen a Daniel con su SteamID real.
+
 ## Lo que falta
 
 1. ~~HUD~~ Llega desde el 2026-12-06 (18:56 UTC).

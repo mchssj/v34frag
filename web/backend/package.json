@@ -27,6 +27,7 @@
     "medals:tick": "tsx scripts/medals-tick.mts",
     "demos:sftp": "tsx scripts/demos-sftp.mts",
     "notify:tick": "tsx scripts/notify-tick.mts",
+    "draft:tick": "tsx scripts/draft-tick.mts",
     "mm:worker": "tsx scripts/mm-worker.mts",
     "anticheat:tick": "tsx scripts/anticheat-tick.mts",
     "vpn:tick": "tsx scripts/vpn-tick.mts",

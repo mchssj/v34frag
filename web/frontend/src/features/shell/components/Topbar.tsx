@@ -46,7 +46,7 @@ export function Topbar({ onSearch }: { onSearch: () => void }) {
         variant="outline"
         onClick={onSearch}
         aria-label={`Buscar (${SEARCH_SHORTCUT})`}
-        className="h-8 w-60 max-w-[24vw] min-w-9 justify-start gap-2 border-input px-2.5 font-normal text-muted-foreground shadow-xs"
+        className="h-8 w-9 shrink-0 justify-start gap-2 border-input px-2.5 font-normal text-muted-foreground shadow-xs sm:w-60 sm:max-w-[24vw]"
       >
         <SearchIcon className="size-3.5 shrink-0" aria-hidden />
         <span className="hidden flex-1 truncate text-left sm:inline">
@@ -73,8 +73,11 @@ function Breadcrumbs() {
           const last = i === crumbs.length - 1
           return (
             <Fragment key={`${c.label}-${i}`}>
-              {i > 0 && <BreadcrumbSeparator />}
-              <BreadcrumbItem className={last ? "min-w-0" : "shrink-0"}>
+              {/* En el celular, solo la página actual: la miga entera no entra junto al buscador (QA 2026-12-04). */}
+              {i > 0 && <BreadcrumbSeparator className="max-sm:hidden" />}
+              <BreadcrumbItem
+                className={last ? "min-w-0" : "shrink-0 max-sm:hidden"}
+              >
                 {last ? (
                   <BreadcrumbPage className="truncate font-medium">
                     {c.label}

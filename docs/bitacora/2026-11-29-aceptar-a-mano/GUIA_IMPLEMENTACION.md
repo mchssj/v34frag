@@ -2,7 +2,7 @@
 
 ## Estado
 
-Implementado y probado el 2026-11-29 en la rama `feat/aceptar-a-mano` (worktree `E:\Css V34 Web\v34frag-aceptar`, desde `main` `44e7ad54`), **sin commit ni despliegue**. El replanteo `169` se probó sobre la copia local con `rollback`.
+**Desplegado el 2026-11-30 (03:55-04:00 UTC):** base `169`, API y web `a6b48b442315`. Commits: `main` `a6b48b44` (sin push), `feat/frontend-fase-1` `1228ad8f` y `feat/mm-claim-en-sala` `bb08286f`. Falta probarlo en el navegador y publicar el changelog.
 
 ## Archivos
 
@@ -27,7 +27,22 @@ Implementado y probado el 2026-11-29 en la rama `feat/aceptar-a-mano` (worktree 
 | `terms/terminos.html` y `terms/privacidad.html` | Lo mismo que la web |
 | `docs/manual/jugador/buscar-partida.md` y `docs/manual/admin/matchmaking.md` | "Acepta tú" y la sección "Aceptaciones" |
 
-## Despliegue (pendiente)
+## Despliegue (hecho el 2026-11-30)
+
+| Paso | Resultado |
+|---|---|
+| Commits | `main` `a6b48b44` (fast-forward desde `feat/aceptar-a-mano`, sin push). `feat/mm-claim-en-sala` `bb08286f`: el `169`, su inversa y la carpeta de la bitácora, como el `155`. `feat/frontend-fase-1` `1228ad8f`: portado a mano (no tiene el freno de VPN, los bloqueos de KACR ni los correos bloqueados, y sus legales son los del 2026-11-09), con sus pruebas (API 586, web 697). Antes, lo que `v34frag-frontend` tenía sin commit desde el 2026-11-13 se guardó en la rama `archivo/frontend-fase-1-sin-commit` (`f2f1fc9b`) y el worktree quedó limpio |
+| Momento | Daniel pidió esperar a que arrancara la próxima partida: había 9 en cola. Una sala se canceló porque alguien rechazó; se siguió cuando la siguiente (`8b422edf`) pasó al veto, con 4 en cola y ninguna sala aceptando |
+| Respaldo | `20261130T035503Z` (`cmleague-respaldar`, VPS y R2) |
+| Base `169` | `mm_accept()` de producción idéntica a la probada (md5). `prueba_169.sql` contra producción con `rollback`: bien (158 jugadores en 90 días). Aplicada con `lock_timeout = 5s` y ninguna sala en `accepting`. 5.127 de 6.175 filas con `accept_ms` rellenado |
+| API | `desplegar.sh api` → `a6b48b442315`, `/api/health` bien |
+| Web | `desplegar.sh web` → `a6b48b442315` |
+| Primera sala con el código nuevo | `81121bc3` (04:00:53): 7 aceptaron a mano entre 2,5 y 5,4 s, 3 VIP se aceptaron solos (sin `accept_ms`), ningún `accept_too_fast`, y pasó al veto |
+
+La sala `8b422edf` se canceló a las 04:00:37 con "Estaban todos, pero la partida no arrancó (faltó el !ready)", después del despliegue de la API (03:58). El motivo es del servidor de juego (el `!ready`) y no parece tener relación con el cambio, pero no se revisó más.
+
+### Los pasos, como estaban planeados
+
 
 1. **Commits**, cuando Daniel lo pida:
    - `main`: todo (merge de `feat/aceptar-a-mano`).

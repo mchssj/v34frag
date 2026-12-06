@@ -1,4 +1,5 @@
 import { z } from '@hono/zod-openapi';
+import { Envelope } from '../lib/list';
 
 // Medallas configurables (replanteo 79, plan docs/bitacora/2026-11-04-medallas-configurables). Las plantillas (el SVG de
 // Kyan, la métrica y qué se edita) están en web/frontend/src/features/medals/templates.json.
@@ -56,6 +57,9 @@ export const MedalDefinition = z
   })
   .openapi('MedalDefinition');
 export const MedalDefinitionList = z.object({ items: z.array(MedalDefinition) }).openapi('MedalDefinitionList');
+
+/** Página de medallas (Administración › Medallas). */
+export const MedalDefinitionPage = Envelope(MedalDefinition).openapi('MedalDefinitionPage');
 
 export const MedalDefinitionCreate = z
   .object({

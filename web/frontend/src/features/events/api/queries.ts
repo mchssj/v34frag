@@ -1,4 +1,5 @@
 import {
+  infiniteQueryOptions,
   queryOptions,
   useMutation,
   useQueryClient,
@@ -6,7 +7,7 @@ import {
 
 import { api, unwrap } from "@/api/client"
 import { ApiError } from "@/api/errors"
-import type { EventSummary, EventDetail, EventMatch } from "../types"
+import type { EventDetail, EventMatch } from "../types"
 
 const MINUTE = 60_000
 
@@ -19,17 +20,38 @@ export const eventKeys = {
   standings: (id: string) => ["event", id, "standings"] as const,
 }
 
-/** Todos los torneos (hasta 100); el filtro por estado se aplica en el cliente. */
-export const eventListOptions = queryOptions({
-  queryKey: eventKeys.list,
-  queryFn: async ({ signal }): Promise<EventSummary[]> =>
-    (
-      await unwrap(
-        api.GET("/api/v1/events", { params: { query: { per: 100 } }, signal })
-      )
-    ).items,
-  staleTime: MINUTE,
-})
+const EVENTS_PER_PAGE = 24
+
+/**
+ * Torneos de a 24, con el filtro por estado y el orden por fecha en la API (regla de las listas). "Ver más" pide la
+ * página siguiente.
+ */
+export const eventListOptions = (
+  status?: "registration" | "in_progress" | "finished",
+  order: "asc" | "desc" = "desc"
+) =>
+  infiniteQueryOptions({
+    queryKey: [...eventKeys.list, { status, order }] as const,
+    queryFn: ({ signal, pageParam }) =>
+      unwrap(
+        api.GET("/api/v1/events", {
+          params: {
+            query: {
+              page: pageParam,
+              per: EVENTS_PER_PAGE,
+              sort: "starts_on",
+              order,
+              ...(status ? { status } : {}),
+            },
+          },
+          signal,
+        })
+      ),
+    initialPageParam: 1,
+    getNextPageParam: (last) =>
+      last.page * last.per < last.total ? last.page + 1 : undefined,
+    staleTime: MINUTE,
+  })
 
 export function eventDetailOptions(id: string) {
   return queryOptions({

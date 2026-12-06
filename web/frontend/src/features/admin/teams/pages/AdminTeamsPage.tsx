@@ -24,6 +24,7 @@ import {
   adminTeamsOptions,
   type AdminTeam,
 } from "../api/queries"
+import { NameReportsCard } from "../components/NameReportsCard"
 import { PcwBansTab } from "../components/PcwBansTab"
 import { TeamConfigTab } from "../components/TeamConfigTab"
 import { TeamPanel } from "../components/TeamPanel"
@@ -31,7 +32,14 @@ import { TeamPanel } from "../components/TeamPanel"
 export const adminTeamsSearch = z.object({
   tab: z.enum(["moderate", "pcw_bans", "config"]).optional().catch(undefined),
   filter: z
-    .enum(["blocked", "incomplete", "no_leader", "in_event"])
+    .enum([
+      "blocked",
+      "incomplete",
+      "no_leader",
+      "in_event",
+      "reported",
+      "draft",
+    ])
     .optional()
     .catch(undefined),
   q: z.string().max(60).optional().catch(undefined),
@@ -55,6 +63,14 @@ const COLUMNS: DataColumn<AdminTeam>[] = [
             {t.tag}
           </span>
           {t.blocked && <Badge variant="danger">palabra bloqueada</Badge>}
+          {t.kind === "draft" && <Badge variant="muted">draft</Badge>}
+          {t.name_reports_open > 0 && (
+            <Badge variant="warn">
+              {t.name_reports_open === 1
+                ? "nombre reportado"
+                : `${t.name_reports_open} reportes`}
+            </Badge>
+          )}
         </span>
       </SelectButton>
     ),
@@ -171,17 +187,24 @@ function Moderate({
 
   return (
     <div className="flex flex-col gap-4">
+      {search.filter === "reported" && (
+        <NameReportsCard
+          onPick={(t) => onSearch({ team: t.id, q: t.name, page: undefined })}
+        />
+      )}
       <div className="flex flex-wrap items-center gap-3">
         <FilterChips
           label="Filtrar equipos"
           value={search.filter}
           onChange={(v) => filter({ filter: v })}
           options={[
-            { value: undefined, label: "Todos" },
+            { value: undefined, label: "Oficiales" },
             { value: "blocked", label: "Palabra bloqueada" },
             { value: "incomplete", label: "Incompletos" },
             { value: "no_leader", label: "Sin líder" },
             { value: "in_event", label: "En un torneo" },
+            { value: "reported", label: "Nombre reportado" },
+            { value: "draft", label: "De draft" },
           ]}
         />
         <div className="w-full sm:ml-auto sm:w-72">
@@ -195,6 +218,7 @@ function Moderate({
       </div>
       <SplitLayout
         asideLabel="Equipo elegido"
+        focusKey={search.team}
         main={
           <AdminTable
             table={table}

@@ -1,4 +1,5 @@
 import {
+  infiniteQueryOptions,
   queryOptions,
   useMutation,
   useQueryClient,
@@ -18,11 +19,40 @@ export const medalKeys = {
   public: () => [...medalKeys.all, "public"] as const,
 }
 
-export const adminMedalsOptions = queryOptions({
-  queryKey: medalKeys.admin(),
-  queryFn: async () =>
-    (await unwrap(api.GET("/api/v1/admin/medals/definitions"))).items,
-})
+export type MedalStatusFilter = "active" | "draft" | "archived" | undefined
+
+/** Administración › Medallas: la API filtra por estado, ordena por serie y pagina de a 60 ("Ver más"). */
+export const adminMedalsOptions = (status: MedalStatusFilter) =>
+  infiniteQueryOptions({
+    queryKey: [...medalKeys.admin(), { status }] as const,
+    queryFn: ({ pageParam, signal }) =>
+      unwrap(
+        api.GET("/api/v1/admin/medals/definitions", {
+          params: {
+            query: { page: pageParam, per: 60, ...(status ? { status } : {}) },
+          },
+          signal,
+        })
+      ),
+    initialPageParam: 1,
+    getNextPageParam: (last) =>
+      last.page * last.per < last.total ? last.page + 1 : undefined,
+  })
+
+/** Una medalla para editarla: se busca en la primera página grande (hay unas 150). */
+export const adminMedalOptions = (id: string) =>
+  queryOptions({
+    queryKey: [...medalKeys.admin(), "one", id] as const,
+    queryFn: async ({ signal }) =>
+      (
+        await unwrap(
+          api.GET("/api/v1/admin/medals/definitions", {
+            params: { query: { per: 200 } },
+            signal,
+          })
+        )
+      ).items.find((d) => d.id === id) ?? null,
+  })
 
 export const activeMedalsOptions = queryOptions({
   queryKey: medalKeys.public(),

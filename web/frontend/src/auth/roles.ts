@@ -1,7 +1,7 @@
 import type { Role } from "./queries"
 
 export const ROLE_LABEL: Record<Role, string> = {
-  user: "Usuario",
+  user: "Jugador",
   organizer: "Organizador",
   support: "Soporte",
   moderator: "Moderador",

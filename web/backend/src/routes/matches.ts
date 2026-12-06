@@ -507,7 +507,7 @@ export const matches = createRouter()
   .openapi(chat, async (c) => {
     const { id } = c.req.valid('param');
     const { after, before, limit } = c.req.valid('query');
-    if (after !== undefined && before !== undefined) throw new AppError(400, 'VALIDATION_ERROR', 'Mandá `after` o `before`, no los dos.');
+    if (after !== undefined && before !== undefined) throw new AppError(400, 'VALIDATION_ERROR', 'Manda `after` o `before`, no los dos.');
     let q = c.var.sb.from('match_chat_public').select('id, user_id, alias, message, created_at, side' as 'id, user_id, alias, message, created_at').eq('match_id', id);
     if (after !== undefined) q = q.gt('id', after);
     if (before !== undefined) q = q.lt('id', before);

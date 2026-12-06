@@ -41,9 +41,10 @@ import {
 import { StandingsTab } from "../components/StandingsTab"
 import { SummaryTab } from "../components/SummaryTab"
 import { EventMarks } from "../components/EventMarks"
+import { DraftTab } from "../components/DraftTab"
 import { EmptyBox, EventBanner, StatusChip } from "../components/ui"
 
-export type EventTab = "bracket" | "standings" | "matches"
+export type EventTab = "draft" | "bracket" | "standings" | "matches"
 
 const TABS: { id: EventTab | undefined; label: string }[] = [
   { id: undefined, label: "Resumen" },
@@ -85,7 +86,7 @@ export function EventView({
           <div className="flex flex-wrap items-end gap-4 px-5 py-4">
             <div className="flex min-w-[min(100%,240px)] flex-1 flex-col gap-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <StatusChip status={event.status} />
+                <StatusChip status={event.status} draft={event.draft} />
                 <EventMarks event={event} />
                 <span className="text-[13px] text-muted-foreground">
                   {dateRange(event.starts_on, event.ends_on)}
@@ -105,14 +106,24 @@ export function EventView({
                   .join(" · ")}
               </span>
             </div>
-            <EventCta event={event} />
+            {/* En la pestaña Draft, "Ver el draft" sobra. */}
+            {!(event.team_source === "draft" && tab === "draft") && (
+              <EventCta event={event} />
+            )}
           </div>
           <EventStrip event={event} />
           <nav
             aria-label="Secciones del torneo"
             className="flex gap-1 overflow-x-auto overflow-y-hidden border-t px-4"
           >
-            {TABS.map((t) => (
+            {(event.team_source === "draft"
+              ? [
+                  TABS[0],
+                  { id: "draft" as const, label: "Draft" },
+                  ...TABS.slice(1),
+                ]
+              : TABS
+            ).map((t) => (
               <Link
                 key={t.label}
                 to="/events/$id"
@@ -143,7 +154,9 @@ export function EventView({
         </section>
       </Card>
 
-      {tab === "bracket" ? (
+      {tab === "draft" && event.team_source === "draft" ? (
+        <DraftTab event={event} />
+      ) : tab === "bracket" ? (
         <BracketTab event={event} phase={phase} onPhase={onPhase} />
       ) : tab === "standings" ? (
         <StandingsTab event={event} />
@@ -176,7 +189,21 @@ function EventCta({ event }: { event: EventDetail }) {
 
   // Un histórico ya se jugó: nadie se inscribe (lo carga quien lo gestiona).
   if (event.historic && event.status === "registration") return null
-  // Hasta saber quién está inscripto, el botón de inscribir no se puede decidir.
+  // (replanteo 173) con draft no se inscriben equipos: todo pasa en la pestaña Draft.
+  if (event.team_source === "draft" && event.status === "registration")
+    return (
+      <Button asChild size="lg" className="px-4">
+        <Link
+          to="/events/$id"
+          params={{ id: event.id }}
+          search={{ tab: "draft" }}
+        >
+          <UsersIcon aria-hidden />
+          Ver el draft
+        </Link>
+      </Button>
+    )
+  // Hasta saber quién está inscrito, el botón de inscribir no se puede decidir.
   if (event.status === "registration" && !registrations) return null
   const cta = ctaFor({
     event,
@@ -185,7 +212,7 @@ function EventCta({ event }: { event: EventDetail }) {
   })
   if (cta.kind === "none") return null
 
-  // "Cambiar inscritos" reabre el diálogo con el equipo inscripto y sus jugadores.
+  // "Cambiar inscritos" reabre el diálogo con el equipo inscrito y sus jugadores.
   const registered = cta.kind === "registered" ? cta.team : undefined
   const dialogTeams =
     cta.kind === "register" ? cta.teams : registered ? [registered] : []
@@ -288,7 +315,7 @@ function CtaButtons({
             <LockIcon aria-hidden />
           )}
           {cta.registered
-            ? `${cta.team.name} inscripto`
+            ? `${cta.team.name} inscrito`
             : "Pídele al líder que inscriba"}
         </Button>
       )
@@ -361,10 +388,10 @@ function CtaNote({
         return "No quedan cupos libres"
       case "registered":
         if (cta.closed)
-          return `${cta.team.name} inscripto · las inscripciones ya cerraron`
+          return `${cta.team.name} inscrito · las inscripciones ya cerraron`
         return event.registration_closes_at
-          ? `${cta.team.name} inscripto · puedes cambiarlo o cancelar hasta el ${closesAt(event.registration_closes_at)}`
-          : `${cta.team.name} inscripto · puedes cancelar hasta que se arme el fixture`
+          ? `${cta.team.name} inscrito · puedes cambiarlo o cancelar hasta el ${closesAt(event.registration_closes_at)}`
+          : `${cta.team.name} inscrito · puedes cancelar hasta que se arme el fixture`
       case "closed":
         return `Cerraron el ${closesAt(cta.at)}`
       case "ask-leader":

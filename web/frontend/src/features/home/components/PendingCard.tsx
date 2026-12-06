@@ -10,7 +10,7 @@ import {
   UsersIcon,
   type LucideIcon,
 } from "lucide-react"
-import type { ReactNode } from "react"
+import { useState, type ReactNode } from "react"
 
 import { EmptyState } from "@/components/brand/EmptyState"
 import { Badge } from "@/components/ui/badge"
@@ -34,6 +34,10 @@ import {
   type Notification,
   type NotificationKind,
 } from "@/features/shell/notifications/lib/model"
+import {
+  confirmsReject,
+  RejectCaptainDialog,
+} from "@/features/shell/notifications/components/RejectCaptainDialog"
 import { pendingNotifications } from "../lib/home"
 import { useMmState } from "../lib/useMmState"
 import { Box } from "./Box"
@@ -120,7 +124,8 @@ export function PendingCard({ className }: { className?: string }) {
       aside={
         rows.length > 0 && (
           <Badge variant="muted">
-            {rows.length} {rows.length === 1 ? "pendiente" : "pendientes"}
+            {rows.length >= 100 ? "100+" : rows.length}{" "}
+            {rows.length === 1 ? "pendiente" : "pendientes"}
           </Badge>
         )
       }
@@ -177,11 +182,24 @@ function Row({
       >
         <Icon aria-hidden className="size-4" />
       </span>
+      {/* En el celular, título y detalle en dos líneas y la hora debajo: lo que importa no se corta (QA 2026-12-04). */}
       <span className="flex min-w-0 flex-col">
-        <span className="truncate text-[13.5px] font-semibold">{title}</span>
+        <span className="line-clamp-2 text-[13.5px] font-semibold sm:truncate">
+          {title}
+        </span>
         {sub && (
-          <span className="truncate text-[12.5px] text-muted-foreground">
+          <span className="line-clamp-2 text-[12.5px] text-muted-foreground sm:truncate">
             {sub}
+          </span>
+        )}
+        {when && (
+          <span
+            className={cn(
+              "font-mono text-[11px] sm:hidden",
+              urgent ? "text-primary" : "text-muted-foreground"
+            )}
+          >
+            {when}
           </span>
         )}
       </span>
@@ -272,6 +290,7 @@ function NotificationRow({ n, me }: { n: Notification; me?: string }) {
   const resolve = useResolveRequest()
   const markRead = useMarkRead()
   const urgent = n.type === "veto_turn"
+  const [rejecting, setRejecting] = useState(false)
   const read = () => {
     if (!n.read) markRead.mutate([n.id])
   }
@@ -291,11 +310,20 @@ function NotificationRow({ n, me }: { n: Notification; me?: string }) {
               variant="outline"
               disabled={resolve.isPending}
               onClick={() =>
-                resolve.mutate({ item: n, resolution: "rejected" })
+                confirmsReject(n)
+                  ? setRejecting(true)
+                  : resolve.mutate({ item: n, resolution: "rejected" })
               }
             >
               Rechazar
             </Button>
+            <RejectCaptainDialog
+              item={rejecting ? n : null}
+              onClose={() => setRejecting(false)}
+              onConfirm={(item) =>
+                resolve.mutate({ item, resolution: "rejected" })
+              }
+            />
             <Button
               size="sm"
               variant="outline"

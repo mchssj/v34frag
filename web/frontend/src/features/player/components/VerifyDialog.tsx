@@ -53,6 +53,8 @@ export function VerifyDialog({ player }: { player: PlayerDetail }) {
       )
       setOpen(false)
       void qc.invalidateQueries({ queryKey: ["players"] })
+      // El perfil público (sello y botón) sale de otra consulta.
+      void qc.invalidateQueries({ queryKey: ["public-player"] })
     },
     onError: (e) => toast.error(errorMessage(e)),
   })

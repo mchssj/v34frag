@@ -414,6 +414,7 @@ export function AdminBansPage({
 
           <SplitLayout
             asideLabel="Detalle del baneo"
+            focusKey={search.ban}
             main={
               <AdminTable
                 table={table}
@@ -447,10 +448,9 @@ export function AdminBansPage({
                   />
                 )}
                 <p className="rounded-lg bg-muted px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
-                  El baneo lo saca de la cola del matchmaking y no lo deja
-                  volver a buscar partida. Por ahora no lo echa de los
-                  servidores: ahí usa <span className="font-mono">!ban</span> en
-                  cada uno.
+                  El baneo lo saca de la cola del matchmaking, no lo deja volver
+                  a buscar partida y vale en los tres servidores: si está
+                  jugando, el servidor lo echa en 5 minutos como mucho.
                 </p>
               </>
             }

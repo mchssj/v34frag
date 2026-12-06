@@ -69,6 +69,7 @@ Commits: `c71cef9c` (scripts), `ae92d3d0` (plan), `ab8b219c` (`HUD_UDP_HOST`), `
 - **La API no arranca con `DISCORD_QUEUE_WEBHOOK_URL` vacía** (`CONFIG_INVALID`): para quitarla se borra la línea.
 - **El `limit` de ufw cortó el SSH** al abrir más de 6 conexiones en 30 s; cada reintento renovaba el bloqueo. Se esperó un minuto.
 - **El `.env` quedó vacío unos segundos** por un script que abrió el archivo antes de armar el contenido. Se restauró de la copia hecha justo antes (idéntico) y se rehízo con un archivo temporal.
+- **Recuperar la contraseña dejó de funcionar (arreglado el 2026-12-01):** el `127.0.0.1 db.cmleague.lat` del `/etc/hosts` también lo servía `systemd-resolved`, y Docker se lo pasaba a los contenedores. Auth pedía la plantilla `https://db.cmleague.lat/plantillas/recuperacion.html` a sí mismo (`dial tcp 127.0.0.1:443: connection refused`) y mandaba el correo con la plantilla de fábrica, cuyo enlace `/reset-password` rechaza. Arreglo: `/etc/systemd/resolved.conf.d/cmleague-sin-etc-hosts.conf` con `ReadEtcHosts=no` y `systemctl restart systemd-resolved`. Los procesos del VPS (API, timers, curl) siguen leyendo `/etc/hosts` por su cuenta y van a `127.0.0.1`; los contenedores resuelven por Cloudflare. Comprobado: `wget` de la plantilla desde `supabase-auth` da 200 y `dns.lookup` de Node en el VPS da `127.0.0.1`. **Un VPS nuevo con el mismo `/etc/hosts` necesita este archivo.**
 
 ## Cómo revertir
 
@@ -88,6 +89,7 @@ Mientras el viejo siga entero:
 3. Web y API `9f41fd836a16` con `desplegar.sh` desde un worktree limpio en `9f41fd83` (sin lo que sigue sin commit en `main`). La web incluye `/privacidad` y `/terminos` al día; la API, las dos páginas del manual que faltaban (`admin/usuarios-y-fichas.md` y `jugador/buscar-partida.md`).
 
 4. Memoria (17:07 UTC, sin nadie en #1, #2 y #3): `cmleague.yml` con Postgres a 2 GB (`shared_buffers` 512 MB, `effective_cache_size` 2 GB, `work_mem` 8 MB, `maintenance_work_mem` 128 MB; los de fábrica eran 128 MB), Storage 512 MB, Kong 768 MB, PostgREST 384 MB y Auth 256 MB; `cmleague-api` con `MemoryMax=1536M` (el ffmpeg de los clips cuenta adentro). `sb arrancar` recreó los contenedores: 20 s sin base, y la API se reinició después. Todo sano, sin errores; uso real ~1,6 GB de 5,8 GB.
+5. **ffmpeg (2026-11-29, olvidado en el corte):** `apt-get install -y ffmpeg` (6.1.1, con `libvpx-vp9` y `libwebp`) y `systemctl restart cmleague-api`. Sin él, la API daba `animated_available: false` y la tienda mostraba "La subida de animaciones no está disponible por ahora" en los avatares y fondos animados. El usuario `cmleague` lo corre bien. **En la próxima migración, instalar ffmpeg antes de arrancar la API.**
 
 ### Prueba de la restauración (en el VPS viejo, 2026-11-26)
 

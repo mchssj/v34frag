@@ -26,7 +26,7 @@ En el mismo recuadro, **Lo VIP de un código se usa sin ser VIP** (encendido al 
    - **Quitar portada**, si no respeta las reglas. También se quita desde el perfil del jugador, con **Quitar portada** (lo pueden hacer el soporte y los moderadores: ver [Quitar una foto de perfil, una portada o un logo](/help/soporte/quitar-fotos-y-logos)).
    - **Lo que subió:** todos sus avatares y fondos de miniperfil guardados; el que tiene puesto dice **puesto**. **Sacar** saca esa imagen (puesta o no), borra el archivo, cierra sus denuncias y le avisa. Las demás siguen guardadas. No le devuelve lo que pagó.
 
-Las imágenes que denuncian los jugadores se revisan en Administración › Baneos, pestaña **Imágenes** (ver [Revisar imágenes denunciadas](/help/moderador/revisar-imagenes)).
+Las imágenes que denuncian los jugadores se revisan en Administración › Baneos, pestaña **Imágenes** (ver [Revisar imágenes denunciadas](/help/soporte/revisar-imagenes)).
 
 Para dar o quitar el VIP, usa Administración › [Usuarios](/admin/users).
 

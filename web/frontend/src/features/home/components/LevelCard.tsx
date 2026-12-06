@@ -141,7 +141,7 @@ function WeekDelta({
 
 function LastFive({ results }: { results?: (boolean | null)[] }) {
   if (!results?.length) return null
-  const text = results.map((r) => (r ? "V" : r === false ? "D" : "E"))
+  const text = results.map((r) => (r ? "G" : r === false ? "P" : "E"))
   return (
     <span
       aria-label={`Últimos ${text.length}: ${text.join(" ")}`}
@@ -153,9 +153,9 @@ function LastFive({ results }: { results?: (boolean | null)[] }) {
           aria-hidden
           className={cn(
             "grid size-5 place-items-center rounded-[5px] font-mono text-[10px] font-bold",
-            t === "V"
+            t === "G"
               ? "bg-win/18 text-win"
-              : t === "D"
+              : t === "P"
                 ? "bg-destructive/15 text-destructive"
                 : "bg-muted text-muted-foreground"
           )}

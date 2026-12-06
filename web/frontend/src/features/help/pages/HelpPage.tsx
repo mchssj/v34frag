@@ -30,14 +30,20 @@ export function HelpPage({
       <Card variant="outline">
         <EmptyState
           icon={BookOpenIcon}
-          title="No encontramos esa página"
+          title={
+            index.data && !section
+              ? "Esa página es de otro rol"
+              : "No encontramos esa página"
+          }
           action={
             <Button asChild variant="outline" size="sm">
               <Link to="/help">Ir a la ayuda</Link>
             </Button>
           }
         >
-          Puede que se haya movido. Búscala en la ayuda.
+          {index.data && !section
+            ? "La ayuda muestra solo lo que puede hacer tu cuenta. Si necesitas ese permiso, pídeselo a un admin."
+            : "Puede que se haya movido. Búscala en la ayuda."}
         </EmptyState>
       </Card>
     )

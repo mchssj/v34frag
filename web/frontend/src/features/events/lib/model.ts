@@ -25,9 +25,41 @@ export const TEMPLATE_LABEL: Record<Template, string> = {
 export const STATUS_LABEL: Record<EventStatus, string> = {
   registration: "Inscripciones",
   in_progress: "En curso",
-  finished: "Finalizado",
+  // "Terminado", como en Administración (QA 2026-12-04: decía "Finalizado" acá y "Terminado" allá).
+  finished: "Terminado",
   cancelled: "Cancelado",
 }
+
+export type DraftInfo = NonNullable<EventSummary["draft"]>
+
+/** En qué anda el draft de un torneo con draft de capitanes, para la lista, la portada y el encabezado. */
+export const DRAFT_STAGE: Record<DraftInfo["status"], string> = {
+  preparing: "Preparando el draft",
+  signup: "Anotándose",
+  short: "Faltan anotados",
+  built: "Armando equipos",
+  captains: "Esperando a los capitanes",
+  ready: "Draft por empezar",
+  picking: "Eligiendo equipos",
+  paused: "Draft en pausa",
+  subs: "Eligiendo suplentes",
+  closed: "Equipos armados",
+}
+
+/** El estado que se muestra: mientras el torneo con draft no empieza, la etapa de su draft. */
+export const statusLabel = (e: {
+  status: EventStatus
+  draft?: DraftInfo | null
+}) =>
+  e.status === "registration" && e.draft
+    ? DRAFT_STAGE[e.draft.status]
+    : STATUS_LABEL[e.status]
+
+/** Anotados de un draft, con el cupo de equipos si ya se cerró. */
+export const draftCountText = (d: DraftInfo) =>
+  d.teams > 0
+    ? `${d.teams} equipos · ${d.signed_up} anotados`
+    : `${d.signed_up} ${d.signed_up === 1 ? "anotado" : "anotados"}`
 
 /** Colores del chip de estado del handoff. */
 // Variante del Badge de cada estado.
@@ -395,23 +427,35 @@ export function noStandingsText(template: Template) {
 // ---- Reglas ----
 
 /** Reglas de la liga del prototipo, para los torneos que no cargan las suyas. */
+// Las reglas que se muestran si el organizador no cargó un reglamento. Al día con el manual (QA 2026-12-04): nadie
+// escribe `!match`, la espera la fija el organizador (de 5 a 20 min) y el W.O. lo da él; se puede jugar con 4.
 export const DEFAULT_RULES = [
-  "Cada equipo inscribe los activos que pide el modo del torneo y, si lo permite, sus suplentes. Solo juegan miembros del roster.",
+  "Cada equipo inscribe los activos que pide el modo del torneo y, si lo permite, sus suplentes. Solo juegan los inscritos.",
   "El veto se hace en la sala de la partida. El equipo 1 empieza baneando.",
-  "15 minutos de tolerancia. Pasado ese tiempo, el admin puede dar la partida por perdida.",
-  "Se juega en el servidor con `!match` y el código de la partida. Solo juegan los inscritos, sin stand-ins.",
-  "Cada mapa queda registrado con su demo y stats. Si hay diferencias en el reporte, decide un admin.",
+  "Cuando el organizador inicia la partida, el servidor espera a los dos equipos. Si al terminar la espera falta alguien, el organizador decide: más tiempo, jugar con 4 o dar W.O.",
+  "Para entrar al servidor se usa el botón de la sala de la partida: no hace falta escribir ningún comando.",
+  "Cada mapa queda registrado con su demo y stats. Si hay diferencias en el reporte, decide el organizador o un admin.",
   "Un jugador no puede estar inscrito con dos equipos en el mismo torneo.",
   "Prohibido el uso de scripts, binds de salto y modificaciones del cliente.",
 ]
 
+/** Las del torneo con draft de capitanes: los equipos salen del draft, no se inscriben. */
+export const DRAFT_RULES = [
+  "Los jugadores del ranking de la temporada se anotan desde la pestaña Draft. Al cerrar la inscripción, la organización arma las categorías (capitanes y bombos) por puntaje.",
+  "Los capitanes eligen por turnos, en serpiente, y después cada uno suma sus suplentes. Si un capitán no elige a tiempo, se elige al azar.",
+  "Cada equipo del draft juega con los que eligió su capitán. Si alguien no puede jugar, se le avisa a la organización: el equipo no se da de baja solo.",
+  "Cuando el organizador inicia la partida, el servidor espera a los dos equipos. Si al terminar la espera falta alguien, el organizador decide: más tiempo, jugar con 4 o dar W.O.",
+  "Cada mapa queda registrado con su demo y stats. Si hay diferencias en el reporte, decide el organizador o un admin.",
+  "Prohibido el uso de scripts, binds de salto y modificaciones del cliente.",
+]
+
 /** Un ítem por línea, sin la numeración o viñeta que traiga el texto. */
-export function rulesOf(rules: string | null) {
+export function rulesOf(rules: string | null, draft = false) {
   const lines = (rules ?? "")
     .split(/\r?\n/)
     .map((l) => l.replace(/^\s*(?:\d+[.)]|[-*•])\s*/, "").trim())
     .filter(Boolean)
-  return lines.length ? lines : DEFAULT_RULES
+  return lines.length ? lines : draft ? DRAFT_RULES : DEFAULT_RULES
 }
 
 // ---- CTA ----

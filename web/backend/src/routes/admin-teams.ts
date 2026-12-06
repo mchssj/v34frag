@@ -166,16 +166,21 @@ export const adminTeams = createRouter()
     const p = c.req.valid('query');
     let q = c.var.sb
       .from('admin_team_list')
-      .select('id, name, tag, logo_url, founded_at, captain_player_id, captain_alias, members, players, events_active, blocked, last_change_at', { count: 'exact' });
+      .select('id, name, tag, logo_url, founded_at, captain_player_id, captain_alias, members, players, events_active, blocked, last_change_at, kind, name_reports_open', { count: 'exact' });
     const term = searchTerm(p.q);
     if (term) q = q.ilike('search', `%${term}%`);
     if (p.filter === 'blocked') q = q.eq('blocked', true);
     if (p.filter === 'incomplete') q = q.lt('players', 5);
     if (p.filter === 'no_leader') q = q.is('captain_player_id', null);
     if (p.filter === 'in_event') q = q.gt('events_active', 0);
+    if (p.filter === 'reported') q = q.gt('name_reports_open', 0);
+    if (p.filter === 'draft') q = q.eq('kind', 'draft');
+    // Los equipos de draft, solo con su filtro o con un nombre reportado: si no, llenan la lista de los oficiales.
+    else if (p.filter !== 'reported') q = q.eq('kind', 'official');
     type Row = {
       id: string; name: string; tag: string | null; logo_url: string | null; founded_at: string | null; captain_player_id: string | null;
       captain_alias: string | null; members: number; players: number; events_active: number; blocked: boolean; last_change_at: string | null;
+      kind: 'official' | 'draft'; name_reports_open: number;
     };
     const { rows, total } = await runList<Row, typeof q>(q, p, { name: ['name'], last_change: ['last_change_at'], members: ['members'] }, 'id');
     return c.json(
@@ -184,6 +189,7 @@ export const adminTeams = createRouter()
           id: r.id, name: r.name, tag: r.tag, logo_url: r.logo_url, founded_at: r.founded_at,
           captain: r.captain_player_id ? { player_id: r.captain_player_id, alias: r.captain_alias ?? '' } : null,
           members: r.members, players: r.players, events_active: r.events_active, blocked: r.blocked, last_change_at: r.last_change_at,
+          kind: r.kind, name_reports_open: r.name_reports_open,
         })),
         total,
         p,

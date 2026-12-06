@@ -25,7 +25,7 @@ export const TeamSummary = z
     id: z.uuid(),
     name: z.string(),
     tag: z.string().nullable(),
-    kind: z.enum(['official', 'pcw']),
+    kind: z.enum(['official', 'pcw', 'draft']).openapi({ description: '`draft`: un equipo armado en un draft de capitanes (replanteo 175)' }),
     captain: PlayerRef.nullable().openapi({ description: 'null si el capitán no tiene jugador vinculado' }),
     members: z.number().int().openapi({ description: 'Miembros actuales (activos, suplentes y coach)' }),
     max_members: z.number().int().nullable().openapi({ description: 'Máximo de miembros de un equipo oficial (lo fija el admin; 10 por defecto); null en los bandos de PCW' }),
@@ -97,6 +97,10 @@ export const TeamDetail = TeamSummary.extend({
     .object({ is_captain: z.boolean(), is_member: z.boolean(), is_admin: z.boolean() })
     .nullable()
     .openapi({ description: 'Qué puede hacer quien consulta (null sin sesión)' }),
+  draft_event: z
+    .object({ id: z.uuid(), name: z.string() })
+    .nullable()
+    .openapi({ description: 'Equipo armado en el draft de capitanes de este torneo: no se pide entrar ni tiene ranking (replanteo 173). null en los demás' }),
 }).openapi('TeamDetail', {
   description: 'El plantel y los ex integrantes van en /teams/{id}/members; las partidas, en /matches?team={id}',
 });
@@ -138,7 +142,7 @@ export const InviteBody = z
     role: RosterRole.default('player').openapi({ description: 'Estado con el que entra al aceptar (por defecto `player`)' }),
     message: z.string().trim().max(200).optional().openapi({ description: 'Mensaje opcional, hasta 200 caracteres' }),
   })
-  .refine((b) => !!b.player_id !== !!b.alias, { message: 'Mandá `player_id` o `alias` (uno solo).' })
+  .refine((b) => !!b.player_id !== !!b.alias, { message: 'Manda `player_id` o `alias` (uno solo).' })
   .openapi('InviteBody');
 
 export const JoinRequestBody = z
@@ -210,6 +214,22 @@ export const MyTeam = z
     is_primary: z.boolean().openapi({ description: 'Su equipo principal: el que marcó o, si no marcó ninguno, el más antiguo. Siempre es el primero de la lista' }),
   })
   .openapi('MyTeam');
+
+// (replanteo 173) Los equipos de draft donde juega: no están en Mis equipos (no se inscriben ni buscan jugadores).
+export const MyDraftTeam = z
+  .object({
+    id: z.uuid(),
+    name: z.string(),
+    tag: z.string().nullable(),
+    logo_url: z.string().nullable(),
+    my_role: z.enum(['leader', 'player', 'sub']).openapi({ description: '`leader` si es el capitán; `sub` si entró de suplente' }),
+    event: z.object({ id: z.uuid(), name: z.string(), status: z.enum(['registration', 'in_progress', 'finished', 'cancelled']) }),
+  })
+  .openapi('MyDraftTeam');
+export const MyDraftTeamQuery = listQuery(['created_at'], { sort: 'created_at', order: 'desc' }, 50).extend({
+  current: boolParam('`true` (por defecto): solo los de torneos en inscripción o en curso; `false`: todos'),
+});
+export const MyDraftTeamList = Envelope(MyDraftTeam).openapi('MyDraftTeamList');
 
 export const PrimaryTeamBody = z
   .object({

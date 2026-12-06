@@ -119,7 +119,7 @@ describe("partidas", () => {
     expect(matchTitle(match({ kind: "pcw" })).sub).toBe("PCW · de_dust2")
   })
   it("resultado", () => {
-    expect([true, false, null].map(resultOf)).toEqual(["V", "D", "E"])
+    expect([true, false, null].map(resultOf)).toEqual(["G", "P", "E"])
   })
 })
 

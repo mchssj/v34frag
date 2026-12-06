@@ -237,17 +237,19 @@ const SECTIONS: LegalSection[] = [
           Los moderadores y administradores pueden advertirte, silenciarte,
           expulsarte de una partida, quitarte ELO, anular resultados,
           descalificar a tu equipo de un torneo o banearte de todos los
-          servidores de la liga y de la web, por un tiempo o para siempre.
+          servidores de la liga y de la web, por un tiempo (un moderador, hasta
+          un año) o para siempre (solo un administrador).
         </li>
         <li>
           El equipo de soporte puede banearte por un rato, con un tope de
           minutos y de veces por semana que fija la administración (hoy, hasta
           120 minutos, y entre todo el soporte no más de 3 veces en 7 días),
-          quitar tu foto de perfil o el logo de tu equipo si no cumplen las
-          reglas (te avisamos con el motivo), borrar comentarios, levantar
-          sanciones de la cola y revisar los clips antes de que salgan en
-          Discord. Todo lo que hace queda registrado, y los moderadores y admins
-          lo revisan.
+          quitar tu foto de perfil (y el avatar propio que tengas puesto) o el
+          logo de tu equipo si no cumplen las reglas (te avisamos con el
+          motivo), revisar las imágenes denunciadas, borrar comentarios,
+          levantar sanciones de la cola y revisar los clips antes de que salgan
+          en Discord. Todo lo que hace queda registrado, y los moderadores y
+          admins lo revisan.
         </li>
         <li>
           Un baneo alcanza a tu ficha, aunque todavía no tenga SteamID, y a
@@ -266,6 +268,12 @@ const SECTIONS: LegalSection[] = [
           a los servidores, buscar partida, aceptar una ni crear una cuenta,
           aunque use otra cuenta. Si compartes conexión con alguien baneado y
           crees que te alcanzó por error, escríbenos por Discord.
+        </li>
+        <li>
+          Un baneo no te saca de la inscripción de un torneo con draft de
+          capitanes, pero con un baneo vigente no te puedes anotar y, si sigue
+          al cierre de la inscripción, quedas fuera del draft. Después del
+          cierre, con un baneo no puedes aceptar ser capitán ni ser elegido.
         </li>
         <li>
           No puedes crear una cuenta ni usar el matchmaking (buscar partida,
@@ -672,10 +680,10 @@ const SECTIONS: LegalSection[] = [
           </li>
           <li>
             Cualquier jugador puede <strong>denunciar</strong> tu avatar, tu
-            fondo de miniperfil o tu portada. Un moderador o un administrador la
-            revisa y, si usa una imagen ajena sin permiso o no respeta las
-            reglas de conducta, la saca (solo esa: lo demás que guardaste sigue)
-            y te avisa el motivo.{" "}
+            fondo de miniperfil o tu portada. Alguien del soporte, un moderador
+            o un administrador la revisa y, si usa una imagen ajena sin permiso
+            o no respeta las reglas de conducta, la saca (solo esa: lo demás que
+            guardaste sigue) y te avisa el motivo.{" "}
             <strong>Lo que pagaste no se devuelve.</strong>
           </li>
         </ul>

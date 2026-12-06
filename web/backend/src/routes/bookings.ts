@@ -52,7 +52,7 @@ const ActionBody = z
 const VetoTurnBody = z.object({ seconds: z.number().int().min(15).max(120) }).openapi('EventVetoTurn');
 const FlagsBody = z
   .object({ mm_enabled: z.boolean().optional(), official_enabled: z.boolean().optional(), pcw_enabled: z.boolean().optional() })
-  .refine((b) => Object.keys(b).length > 0, 'Mandá al menos una marca')
+  .refine((b) => Object.keys(b).length > 0, 'Manda al menos una marca')
   .openapi('ServerFlags');
 
 const FreeServer = z.object({ id: Id, name: z.string(), region: z.string().nullable() }).openapi('FreeServer');
@@ -212,7 +212,7 @@ export const bookings = createRouter()
     const { seconds } = c.req.valid('json');
     // La RLS de events deja actualizar solo a quien gestiona el torneo.
     const rows = must(await c.var.sb.from('events').update({ veto_turn_seconds: seconds } as never).eq('id', id).select('id')) as unknown[];
-    if (!rows?.length) throw new AppError(404, 'NOT_FOUND', 'No existe ese torneo o no lo gestionás.');
+    if (!rows?.length) throw new AppError(404, 'NOT_FOUND', 'No existe ese torneo o no lo gestionas.');
     return c.body(null, 204);
   })
   .openapi(flags, async (c) => {

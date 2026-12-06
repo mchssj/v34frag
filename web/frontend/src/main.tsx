@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { RouterProvider, createRouter } from "@tanstack/react-router"
 
 import "./index.css"
+import { isApiError } from "@/api/errors"
 import { consumeAuthCallback } from "@/auth/callback"
 import { ThemeProvider } from "@/components/theme-provider.tsx"
 import { routeTree } from "./routeTree.gen"
@@ -13,7 +14,15 @@ consumeAuthCallback()
 
 const queryClient = new QueryClient({
   defaultOptions: {
-    queries: { staleTime: 30_000 },
+    queries: {
+      staleTime: 30_000,
+      // Lo que no existe o no se puede ver no cambia al reintentar: la página muestra el error enseguida (QA 2026-12-04).
+      retry: (failures, e) =>
+        failures < 3 &&
+        !isApiError(e, "NOT_FOUND") &&
+        !isApiError(e, "FORBIDDEN") &&
+        !isApiError(e, "UNAUTHORIZED"),
+    },
   },
 })
 

@@ -1,4 +1,5 @@
 import { PinsConfigInput } from './pins';
+import { DraftCreate } from './events-draft';
 import { z } from '@hono/zod-openapi';
 import { MapPoolNames } from './pcw';
 import { boolParam, dateParam, Envelope, listQuery } from '../lib/list';
@@ -61,6 +62,9 @@ export const EventListQuery = listQuery(['starts_on', 'name', 'status'], { sort:
   admin_review: boolParam('Solo los que aprueba un admin (`true`: los creó un moderador) o los que aprueba el staff (`false`)'),
 });
 
+/** Estado del draft de capitanes (event_drafts.status, replanteo 173). */
+export const EventDraftStatus = z.enum(['preparing', 'signup', 'short', 'built', 'captains', 'ready', 'picking', 'paused', 'subs', 'closed']);
+
 export const EventSummary = z
   .object({
     id: z.uuid(),
@@ -96,6 +100,16 @@ export const EventSummary = z
     approval_note: z.string().nullable().openapi({ description: 'Motivo del rechazo (lo ven el organizador y el staff)' }),
     pending_games: z.number().int().openapi({ description: 'Mixes vinculados que esperan aprobación' }),
     admin_review: z.boolean().openapi({ description: 'Lo creó un moderador: lo aprueba o lo rechaza solo un admin' }),
+    team_source: z.enum(['signup', 'draft']).openapi({ description: '`draft`: los equipos salen del draft de capitanes (replanteo 173)' }),
+    draft: z
+      .object({
+        status: EventDraftStatus,
+        signed_up: z.number().int().openapi({ description: 'Anotados para jugar' }),
+        teams: z.number().int().openapi({ description: 'Equipos que se armaron al cerrar la inscripción (0 antes)' }),
+        max_teams: z.number().int().nullable().openapi({ description: 'Tope de equipos del draft' }),
+      })
+      .nullable()
+      .openapi({ description: 'El draft del torneo (solo si `team_source` es `draft`), para la lista y la portada (replanteo 175)' }),
   })
   .openapi('EventSummary');
 
@@ -185,6 +199,7 @@ export const LiveMatch = z
 export const EventDetail = EventSummary.extend({
   rules: z.string().nullable(),
   min_teams: z.number().int().nullable(),
+  team_source: z.enum(['signup', 'draft']).openapi({ description: '`draft`: los equipos salen del draft de capitanes (GET /events/{id}/draft)' }),
   live_match: LiveMatch.nullable().openapi({ description: 'La primera partida en vivo del torneo; null si no hay ninguna' }),
   config: z.record(z.string(), z.unknown()).openapi({ description: 'Configuración completa (con los valores por defecto)' }),
   tie_pending: z.object({ grp: z.number().int() }).nullable().openapi({ description: 'Empate de grupo que tiene que resolver el organizador' }),
@@ -232,6 +247,8 @@ export const EventCreate = z
     historic: z.boolean().optional().openapi({ description: 'Torneo histórico (pide `starts_on` y `ends_on`). Lo crean admins, moderadores y organizadores. No se cambia después' }),
     testing: z.boolean().optional().openapi({ description: 'En fase de testing (solo admin o moderador; por defecto `false`)' }),
     pins: PinsConfigInput.nullable().optional().openapi({ description: 'Pines y premios (replanteo 123). Se puede cambiar también con el torneo terminado: recalcula y queda registrado' }),
+    team_source: z.enum(['signup', 'draft']).optional().openapi({ description: 'Cómo se arman los equipos: `signup` se inscriben equipos (por defecto) o `draft` draft de capitanes (pide `draft`). No se cambia con la inscripción abierta (replanteo 173)' }),
+    draft: DraftCreate.optional().openapi({ description: 'Configuración del draft, con `team_source` = `draft`. Se cambia después con PUT /events/{id}/draft' }),
   })
   .openapi('EventCreate', {
     description:
@@ -239,7 +256,8 @@ export const EventCreate = z
       'aprueba solo un admin (`admin_review`). El premio: `prize_amount` y `prize_currency` van juntos, y `prize_currency_other` solo con `other`',
   });
 
-export const EventPatch = EventCreate.omit({ historic: true })
+// (replanteo 175) cómo se arman los equipos se elige al crear: no se cambia con un PATCH.
+export const EventPatch = EventCreate.omit({ historic: true, draft: true, team_source: true })
   .partial()
   .refine((o) => Object.values(o).some((v) => v !== undefined), { message: 'No hay nada para actualizar.' })
   .openapi('EventPatch');
@@ -311,7 +329,7 @@ export const ReviewBody = z
     approve: z.boolean(),
     note: z.string().trim().max(500).optional().openapi({ description: 'Motivo del rechazo (obligatorio al rechazar; lo ve el organizador)' }),
   })
-  .refine((b) => b.approve || !!b.note, { message: 'Para rechazarlo escribí el motivo.', path: ['note'] })
+  .refine((b) => b.approve || !!b.note, { message: 'Para rechazarlo escribe el motivo.', path: ['note'] })
   .openapi('ReviewBody');
 
 export const HistoricTeamBody = z

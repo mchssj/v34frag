@@ -12,29 +12,32 @@ import {
   freeSlots,
   modeText,
   prizeText,
+  draftCountText,
   rulesOf,
-  STATUS_LABEL,
+  statusLabel,
 } from "../lib/model"
 import { eventRegistrationsOptions } from "../api/queries"
 import type { EventDetail } from "../types"
 import { SectionCard, TagBox } from "./ui"
 import { EventPinsSection } from "@/features/pins/EventPinsSection"
 
-/** Resumen: información, reglas y equipos inscriptos. */
+/** Resumen: información, reglas y equipos inscritos. */
 export function SummaryTab({ event }: { event: EventDetail }) {
   const info: [string, string][] = [
     ["Modo", modeText(event)],
     ["Formato", formatText(event.template, event.config)],
     ["Partidas", boText(event) ?? "Por definir"],
-    ["Estado", STATUS_LABEL[event.status]],
+    ["Estado", statusLabel(event)],
     ["Fechas", dateRange(event.starts_on, event.ends_on)],
     ["Premio", prizeText(event)],
-    [
-      "Cupo",
-      event.max_teams
-        ? `${event.teams} / ${event.max_teams} equipos`
-        : `${event.teams} equipos`,
-    ],
+    event.draft
+      ? ["Draft", draftCountText(event.draft)]
+      : [
+          "Cupo",
+          event.max_teams
+            ? `${event.teams} / ${event.max_teams} equipos`
+            : `Sin cupo · ${event.teams} ${event.teams === 1 ? "inscrito" : "inscritos"}`,
+        ],
   ]
   if (event.registration_closes_at)
     info.push([
@@ -70,11 +73,13 @@ export function SummaryTab({ event }: { event: EventDetail }) {
         {!(event.historic && !event.rules?.trim()) && (
           <SectionCard title="Reglas">
             <ol className="flex list-decimal flex-col gap-2 pl-[18px] text-sm leading-normal">
-              {rulesOf(event.rules).map((rule, i) => (
-                <li key={i}>
-                  <Rule text={rule} />
-                </li>
-              ))}
+              {rulesOf(event.rules, event.team_source === "draft").map(
+                (rule, i) => (
+                  <li key={i}>
+                    <Rule text={rule} />
+                  </li>
+                )
+              )}
             </ol>
           </SectionCard>
         )}
@@ -105,7 +110,7 @@ function Entrants({ event }: { event: EventDetail }) {
 
   return (
     <SectionCard
-      title="Equipos inscriptos"
+      title="Equipos inscritos"
       aside={
         <span className="font-mono text-xs font-medium text-muted-foreground">
           {event.teams}
@@ -117,7 +122,9 @@ function Entrants({ event }: { event: EventDetail }) {
         <Skeleton className="h-[92px]" />
       ) : registrations.length === 0 && slots === 0 ? (
         <p className="text-sm text-muted-foreground">
-          Todavía no hay equipos inscriptos.
+          {event.draft
+            ? `Los equipos salen del draft de capitanes: se inscriben solos cuando termina. Por ahora hay ${event.draft.signed_up} ${event.draft.signed_up === 1 ? "anotado" : "anotados"}.`
+            : "Todavía no hay equipos inscritos."}
         </p>
       ) : (
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2">

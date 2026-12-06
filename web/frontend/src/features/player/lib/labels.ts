@@ -102,8 +102,9 @@ export function matchTitle(m: PlayerMatch): { title: string; sub: string } {
 }
 
 /** Resultado: V, D o E (empate, o sin resultado). */
-export function resultOf(won: boolean | null): "V" | "D" | "E" {
-  return won === true ? "V" : won === false ? "D" : "E"
+// G y P (ganada, perdida), como en Jugar y en el ranking de equipos (QA 2026-12-04).
+export function resultOf(won: boolean | null): "G" | "P" | "E" {
+  return won === true ? "G" : won === false ? "P" : "E"
 }
 
 const ROLES: Record<string, string> = {

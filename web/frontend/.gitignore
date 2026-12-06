@@ -40,3 +40,7 @@ dist-ssr
 # Sin ellos, los efectos de tema usan el sonido sintetizado.
 /public/sounds/grenade_hit1.wav
 /public/sounds/sg_explode.wav
+
+# Pruebas exploratorias de los subagentes de QA (docs/qa/PROTOCOLO.md)
+/e2e/_*.tmp.spec.ts
+/e2e/qa/capturas/

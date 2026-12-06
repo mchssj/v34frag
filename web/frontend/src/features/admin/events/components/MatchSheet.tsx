@@ -12,6 +12,7 @@ import { toast } from "sonner"
 
 import type { Schemas } from "@/api/client"
 import { errorMessage } from "@/api/errors"
+import { InfoTip } from "@/components/brand/InfoTip"
 import { ConfirmDialog } from "@/components/brand/ConfirmDialog"
 import { ErrorAlert } from "@/components/brand/ErrorAlert"
 import { Badge } from "@/components/ui/badge"
@@ -87,7 +88,12 @@ export function MatchSheet({
                 {match.label} · BO{match.best_of}
               </SheetDescription>
             </SheetHeader>
-            <Body key={match.id} event={event} match={match} />
+            <Body
+              key={match.id}
+              event={event}
+              match={match}
+              onClose={onClose}
+            />
           </>
         )}
       </SheetContent>
@@ -95,7 +101,15 @@ export function MatchSheet({
   )
 }
 
-function Body({ event, match }: { event: EventDetail; match: EventMatch }) {
+function Body({
+  event,
+  match,
+  onClose,
+}: {
+  event: EventDetail
+  match: EventMatch
+  onClose: () => void
+}) {
   const detail = useQuery(matchDetailOptions(match.id))
   if (detail.isError)
     return (
@@ -111,13 +125,17 @@ function Body({ event, match }: { event: EventDetail; match: EventMatch }) {
     )
   return (
     <div className="flex flex-col gap-6 p-4">
-      <Schedule event={event} match={match} detail={detail.data} />
+      {/* Un histórico ya se jugó: sin horario ni servidor. */}
+      {!event.historic && (
+        <Schedule event={event} match={match} detail={detail.data} />
+      )}
       {match.side1.team && match.side2.team ? (
         <Maps
           key={JSON.stringify(detail.data.maps_detail)}
           event={event}
           match={match}
           detail={detail.data}
+          onDone={onClose}
         />
       ) : (
         <p className="text-sm text-muted-foreground">
@@ -151,7 +169,13 @@ function Schedule({
       </h3>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="flex flex-col gap-1.5 text-[13px] font-medium">
-          Horario
+          <span className="flex items-center gap-1">
+            Horario
+            <InfoTip label="Para qué sirve: Horario">
+              Cuándo se juega. Se ve en la página del torneo y les llega el
+              aviso a los dos equipos.
+            </InfoTip>
+          </span>
           <Input
             type="datetime-local"
             value={when}
@@ -162,7 +186,13 @@ function Schedule({
           </span>
         </label>
         <label className="flex flex-col gap-1.5 text-[13px] font-medium">
-          Servidor
+          <span className="flex items-center gap-1">
+            Servidor
+            <InfoTip label="Para qué sirve: Servidor">
+              Dónde se juega: el servidor que se reserva para esta partida. Sin
+              servidor, se elige al iniciarla.
+            </InfoTip>
+          </span>
           <Select value={server} onValueChange={setServer}>
             <SelectTrigger className="w-full">
               <SelectValue />
@@ -227,10 +257,13 @@ function Maps({
   event,
   match,
   detail,
+  onDone,
 }: {
   event: EventDetail
   match: EventMatch
   detail: Detail
+  /** Cierra la hoja después de un W.O. o de anular: la serie cambió entera. */
+  onDone: () => void
 }) {
   const save = useSeriesMaps(event.id)
   const result = useMatchResult(event.id)
@@ -238,6 +271,12 @@ function Maps({
   const staff = !!event.viewer?.can_review
   const [filters, setFilters] = useState<CandidateFilters>({ page: 1 })
   const [rejecting, setRejecting] = useState<string | null>(null)
+  // W.O. para un equipo o anular: se confirma antes (QA 2026-12-04: un toque de más daba el W.O. al otro).
+  const [asking, setAsking] = useState<
+    | { kind: "wo"; team: { id: string; name: string } }
+    | { kind: "clear" }
+    | null
+  >(null)
   const [woDate, setWoDate] = useState(event.starts_on ?? "")
   const candidates = useQuery(gameCandidatesOptions(match.id, filters))
   const servers = useQuery(serversOptions)
@@ -722,12 +761,7 @@ function Maps({
           variant="outline"
           size="sm"
           disabled={result.isPending}
-          onClick={() =>
-            result.mutate(
-              { matchId: match.id, walkover: t1.id, ...woBody },
-              { onSuccess: () => toast.success(`W.O. para ${t1.name}.`) }
-            )
-          }
+          onClick={() => setAsking({ kind: "wo", team: t1 })}
         >
           W.O. para {t1.tag ?? t1.name}
         </Button>
@@ -735,12 +769,7 @@ function Maps({
           variant="outline"
           size="sm"
           disabled={result.isPending}
-          onClick={() =>
-            result.mutate(
-              { matchId: match.id, walkover: t2.id, ...woBody },
-              { onSuccess: () => toast.success(`W.O. para ${t2.name}.`) }
-            )
-          }
+          onClick={() => setAsking({ kind: "wo", team: t2 })}
         >
           W.O. para {t2.tag ?? t2.name}
         </Button>
@@ -748,16 +777,47 @@ function Maps({
           variant="ghost"
           size="sm"
           disabled={result.isPending || match.status !== "finished"}
-          onClick={() =>
-            result.mutate(
-              { matchId: match.id, clear: true },
-              { onSuccess: () => toast.success("Resultado anulado.") }
-            )
-          }
+          onClick={() => setAsking({ kind: "clear" })}
         >
           Anular resultado
         </Button>
       </div>
+      <ConfirmDialog
+        open={!!asking}
+        onOpenChange={(o) => !o && setAsking(null)}
+        title={
+          asking?.kind === "wo"
+            ? `¿W.O. para ${asking.team.name}?`
+            : "¿Anular el resultado?"
+        }
+        description={
+          asking?.kind === "wo"
+            ? `${asking.team.name} gana la serie por W.O. y la llave avanza. Los mapas cargados se borran.`
+            : "La serie vuelve a quedar sin jugar y sin mapas. Si la llave ya avanzó con este resultado, se deshace."
+        }
+        confirmLabel={asking?.kind === "wo" ? "Dar W.O." : "Anular"}
+        danger
+        pending={result.isPending}
+        error={result.error}
+        onConfirm={() => {
+          if (!asking) return
+          const body =
+            asking.kind === "wo"
+              ? { matchId: match.id, walkover: asking.team.id, ...woBody }
+              : { matchId: match.id, clear: true as const }
+          const done =
+            asking.kind === "wo"
+              ? `W.O. para ${asking.team.name}.`
+              : "Resultado anulado."
+          result.mutate(body, {
+            onSuccess: () => {
+              toast.success(done)
+              setAsking(null)
+              onDone()
+            },
+          })
+        }}
+      />
       <ConfirmDialog
         open={!!rejecting}
         onOpenChange={(o) => !o && setRejecting(null)}

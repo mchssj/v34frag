@@ -92,6 +92,7 @@ Antes de armar algo a mano, se usa shadcn (`components/ui/`) o una de estas piez
 | Campos de formulario | `Field`, `FieldLabel`, `FieldDescription`, `FieldError` (ajustados a la escala del proyecto); `AuthField` con react-hook-form |
 | Carga y error de una consulta | `QueryState`, `QueryErrorMessage` y `RetryButton` (`brand/QueryState`) |
 | Confirmar una acción | `ConfirmDialog` (sobre `AlertDialog`; con frase a escribir o motivo) |
+| Explicar para qué sirve un campo | `InfoTip` (la "i" en un círculo, al lado de la etiqueta). **Obligatorio en todo campo de un formulario nuevo** (Daniel, 2026-12-04); los existentes son deuda en `docs/PENDIENTES.md` |
 | KPI | `StatTile` |
 | Jugador / equipo / tipo de partida | `PlayerAvatar` (e `initialOf`), `TeamCrest`, `KindBadge` y `KIND_LABEL` |
 

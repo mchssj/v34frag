@@ -133,6 +133,15 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         icon: UserCogIcon,
         admin: "players",
       },
+      // Baneos arriba: es la entrada del soporte y del moderador (QA 2026-12-04).
+      {
+        key: "admin-bans",
+        label: "Baneos",
+        to: "/admin/bans",
+        icon: BanIcon,
+        admin: "bans",
+        badge: "adminBans",
+      },
       {
         key: "admin-teams",
         label: "Equipos",
@@ -203,14 +212,6 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         to: "/admin/users",
         icon: ShieldAlertIcon,
         admin: "users",
-      },
-      {
-        key: "admin-bans",
-        label: "Baneos",
-        to: "/admin/bans",
-        icon: BanIcon,
-        admin: "bans",
-        badge: "adminBans",
       },
       {
         key: "admin-anticheat",

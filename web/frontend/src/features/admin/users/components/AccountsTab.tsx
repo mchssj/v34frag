@@ -128,6 +128,7 @@ export function AccountsTab({
   return (
     <SplitLayout
       asideLabel="Detalle de la cuenta"
+      focusKey={selected ?? undefined}
       main={
         <>
           <div className="flex flex-wrap items-center gap-2">
@@ -325,9 +326,12 @@ function AccountPanel({ u, onClose }: { u: AdminUser; onClose: () => void }) {
                 ["organizer", "Además crea y gestiona sus torneos."],
                 [
                   "support",
-                  "Además banea por minutos (con los límites de Baneos › Actividad del soporte), reprocesa clips, quita fotos y logos, borra comentarios y levanta sanciones de la cola.",
+                  "Además banea por minutos (con los límites de Baneos › Actividad del soporte), reprocesa clips, quita fotos y logos, resuelve las denuncias de comentarios e imágenes y levanta sanciones de la cola.",
                 ],
-                ["moderator", "Además banea desde la web (no permanentes)."],
+                [
+                  "moderator",
+                  "Lo del soporte y además banea desde la web (hasta un año, no permanentes), modera equipos, aprueba torneos y mixes y gestiona torneos.",
+                ],
               ] as const
             ).map(([r, desc]) => {
               const on = u.role === r

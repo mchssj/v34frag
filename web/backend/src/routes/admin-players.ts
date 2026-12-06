@@ -52,7 +52,7 @@ export async function checkBlocked(c: C, names: (string | undefined)[], force: b
     if (!name) continue;
     const word = must(await c.var.sb.rpc('admin_name_blocked', { p: name }));
     if (word) {
-      const message = `"${name}" contiene una palabra bloqueada (${word}). Para guardarlo igual, mandá force: true.`;
+      const message = `"${name}" contiene una palabra bloqueada (${word}). Para guardarlo igual, manda force: true.`;
       throw new AppError(400, 'BUSINESS_RULE', message, [{ path, message }]);
     }
   }
@@ -254,7 +254,7 @@ export const adminPlayers = createRouter()
     if (!cur) throw notFound('ese jugador');
     const linked = body.user_id !== undefined ? body.user_id : cur.user_id;
     if (body.nick !== undefined) {
-      if (linked) throw new AppError(400, 'BUSINESS_RULE', 'El nombre de un jugador con cuenta es su alias: cambiá el alias del usuario.');
+      if (linked) throw new AppError(400, 'BUSINESS_RULE', 'El nombre de un jugador con cuenta es su alias: cambia el alias del usuario.');
       await checkBlocked(c, [body.nick], force, 'nick');
     }
     // supabase-js omite las claves undefined: solo se cambia lo enviado.

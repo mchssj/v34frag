@@ -359,9 +359,20 @@ export function ListTab({ reviewer }: { reviewer: boolean }) {
         borra y el nuevo no sale en Discord hasta que lo apruebes en{" "}
         <b className="font-semibold text-foreground">Para revisar</b>. Solo se
         pueden reprocesar las que ya se grabaron (o fallaron) y tienen la demo
-        guardada (90 días). Si una sigue saliendo mal,{" "}
-        <b className="font-semibold text-foreground">recházala</b>: deja de
-        verse y de grabarse, y la recuperas con el filtro Rechazados.
+        guardada (90 días).{" "}
+        {reviewer ? (
+          <>
+            Si una sigue saliendo mal,{" "}
+            <b className="font-semibold text-foreground">recházala</b>: deja de
+            verse y de grabarse, y la recuperas con el filtro Rechazados.
+          </>
+        ) : (
+          <>
+            Si una sigue saliendo mal, recházala desde{" "}
+            <b className="font-semibold text-foreground">Para revisar</b>: deja
+            de verse y de grabarse. Recuperarla es de un admin.
+          </>
+        )}
       </p>
 
       <div className="flex flex-wrap items-center gap-3">

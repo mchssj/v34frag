@@ -5,6 +5,7 @@ import { toast } from "sonner"
 import { z } from "zod"
 
 import {
+  canCreateDraftEvent,
   canCreateEvent,
   canCreateHistoricEvent,
   canReviewEvents,
@@ -15,6 +16,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { eventDetailOptions } from "@/features/events/api/queries"
+import { draftStateOptions } from "@/features/events/api/draft"
 import { AdminHeader, AdminTabs, QueryError } from "../../components/ui"
 import { useCreateEvent } from "../api/queries"
 import { EventForm } from "../components/EventForm"
@@ -26,6 +28,7 @@ import {
 import { MatchesTab } from "../components/MatchesTab"
 import { SeedingTab } from "../components/SeedingTab"
 import { EventMarks } from "@/features/events/components/EventMarks"
+import { DraftAdmin } from "@/features/events/components/DraftTab"
 import { ReviewPanel } from "../components/ReviewPanel"
 import { STATUS_LABEL, TEMPLATE_LABEL } from "../lib/model"
 
@@ -63,6 +66,7 @@ export function AdminEventNewPage({
         initial={{ historic: historic || !normal }}
         kinds={kinds}
         canTesting={canReviewEvents(role)}
+        canDraft={canCreateDraftEvent(role)}
         approver={approver}
         submitLabel={(h) =>
           needsApproval
@@ -82,7 +86,11 @@ export function AdminEventNewPage({
                   ? "Torneo creado: queda pendiente de aprobación."
                   : v.historic
                     ? "Torneo histórico creado: ahora carga los equipos."
-                    : "Torneo creado: las inscripciones están abiertas."
+                    : v.testing
+                      ? "Torneo creado en testing: solo lo ve el staff y no se invita a nadie hasta sacarlo de testing."
+                      : v.team_source === "draft"
+                        ? "Torneo creado: la inscripción del draft está abierta y les llega la invitación a los del ranking."
+                        : "Torneo creado: las inscripciones están abiertas."
               )
               void navigate({
                 to: "/admin/events/$id",
@@ -99,6 +107,7 @@ export function AdminEventNewPage({
 
 export const MANAGE_TABS = [
   "summary",
+  "draft",
   "regs",
   "seed",
   "matches",
@@ -120,6 +129,10 @@ export function AdminEventPage({
   onTab: (t: ManageTab) => void
 }) {
   const detail = useQuery(eventDetailOptions(id))
+  const draft = useQuery({
+    ...draftStateOptions(id),
+    enabled: detail.data?.team_source === "draft",
+  })
   if (detail.isError)
     return (
       <QueryError error={detail.error} onRetry={() => void detail.refetch()} />
@@ -135,11 +148,21 @@ export function AdminEventPage({
         </p>
       </section>
     )
-  // Mientras hay inscripciones, la pestaña por defecto es la siembra; después, las partidas.
+  // Mientras hay inscripciones, la pestaña por defecto es la siembra; después, las partidas. Pendiente de aprobación o
+  // sin inscritos todavía, el Resumen, que dice qué falta (QA 2026-12-04).
+  // (replanteo 173) un torneo con draft se arma en su pestaña Draft; con el draft cerrado, sigue la siembra.
+  const isDraft = event.team_source === "draft"
+  const drafting = isDraft && draft.data?.status !== "closed"
   const current =
-    tab ??
+    (tab === "draft" && !isDraft ? undefined : tab) ??
     (event.status === "registration"
-      ? "seed"
+      ? event.approval !== "approved"
+        ? "summary"
+        : drafting
+          ? "draft"
+          : event.teams === 0
+            ? "summary"
+            : "seed"
       : event.status === "in_progress"
         ? "matches"
         : "summary")
@@ -148,7 +171,12 @@ export function AdminEventPage({
       <BackLink />
       <AdminHeader
         title={event.name}
-        subtitle={`${event.historic ? "Histórico · " : ""}${TEMPLATE_LABEL[event.template]} · ${event.game_mode} · ${event.teams} equipos inscritos`}
+        subtitle={`${event.historic ? "Histórico · " : ""}${TEMPLATE_LABEL[event.template]} · ${event.game_mode} · ${
+          // Mientras el draft no cerró, los equipos no existen: cuentan los anotados.
+          draft.data && draft.data.status !== "closed"
+            ? `${draft.data.signed_up} anotados al draft`
+            : `${event.teams} equipos inscritos`
+        }`}
         action={
           <div className="flex items-center gap-2">
             <EventMarks event={event} />
@@ -178,6 +206,7 @@ export function AdminEventPage({
         onChange={onTab}
         tabs={[
           { key: "summary", label: "Resumen" },
+          ...(isDraft ? [{ key: "draft" as const, label: "Draft" }] : []),
           { key: "regs", label: "Inscripciones", badge: event.teams },
           { key: "seed", label: "Siembra" },
           { key: "matches", label: "Partidas" },
@@ -185,6 +214,7 @@ export function AdminEventPage({
         ]}
       />
       {current === "summary" && <SummaryTab event={event} onTab={onTab} />}
+      {current === "draft" && <DraftAdmin event={event} />}
       {current === "regs" && <RegistrationsTab event={event} />}
       {current === "seed" && <SeedingTab event={event} />}
       {current === "matches" && <MatchesTab event={event} />}

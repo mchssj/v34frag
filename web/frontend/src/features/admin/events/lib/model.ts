@@ -35,7 +35,27 @@ export const STATUS_LABEL: Record<EventStatus, string> = {
 type SummaryLike = Pick<
   Schemas["EventSummary"],
   "status" | "teams" | "max_teams" | "progress" | "current_stage"
-> & { champion: { name: string } | null }
+> & {
+  champion: { name: string } | null
+  draft?: Schemas["EventSummary"]["draft"]
+}
+
+/** Qué falta en el draft de un torneo con draft de capitanes (mientras no se cierra). */
+const DRAFT_NEXT: Record<
+  NonNullable<Schemas["EventSummary"]["draft"]>["status"],
+  string
+> = {
+  preparing: "Draft: sacarlo de testing para invitar",
+  signup: "Draft: inscripción abierta",
+  short: "Draft: faltan anotados (alargar o cancelar)",
+  built: "Draft: revisar categorías e invitar capitanes",
+  captains: "Draft: esperando a los capitanes",
+  ready: "Draft: iniciarlo",
+  picking: "Draft: eligiendo equipos",
+  paused: "Draft en pausa",
+  subs: "Draft: eligiendo suplentes",
+  closed: "Equipos armados · por generar",
+}
 
 /** El siguiente paso de un torneo, para la columna "Qué falta" de la lista. */
 export function nextStep(e: SummaryLike): {
@@ -51,6 +71,15 @@ export function nextStep(e: SummaryLike): {
         tone: "muted",
       }
     case "registration":
+      if (e.draft && e.draft.status !== "closed")
+        return {
+          text: `${DRAFT_NEXT[e.draft.status]} · ${e.draft.signed_up} anotados`,
+          tone: ["captains", "picking", "paused", "subs", "signup"].includes(
+            e.draft.status
+          )
+            ? "muted"
+            : "warn",
+        }
       if (e.teams < 2)
         return {
           text:

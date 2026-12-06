@@ -2,7 +2,7 @@ import { createRoute } from '@hono/zod-openapi';
 import type { Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import type { z } from '@hono/zod-openapi';
-import { requireAdmin, requireModerator, requireUser } from '../lib/auth';
+import { requireAdmin, requireSupport, requireUser } from '../lib/auth';
 import { inBackground } from '../lib/background';
 import { must, mustHave, notFound } from '../lib/db';
 import { AppError } from '../lib/errors';
@@ -100,14 +100,14 @@ const report = createRoute({
 // ---------- rutas: moderación y admin ----------
 
 const reports = createRoute({
-  method: 'get', path: '/api/v1/admin/profile-media-reports', tags: ['Admin'], security: bearer, middleware: [requireUser, requireModerator] as const,
-  summary: 'Imágenes denunciadas', description: 'Moderadores y admins. La base pagina, filtra y ordena.',
+  method: 'get', path: '/api/v1/admin/profile-media-reports', tags: ['Admin'], security: bearer, middleware: [requireUser, requireSupport] as const,
+  summary: 'Imágenes denunciadas', description: 'Soporte, moderadores y admins (replanteo 175). La base pagina, filtra y ordena.',
   request: { query: MediaReportQuery },
   responses: { 200: { description: 'Denuncias', ...json(MediaReportList) }, ...errorResponses(400, 401, 403) },
 });
 const resolve = createRoute({
   method: 'post', path: '/api/v1/admin/profile-media-reports/{id}/resolve', tags: ['Admin'], security: bearer,
-  middleware: [requireUser, requireModerator] as const,
+  middleware: [requireUser, requireSupport] as const,
   summary: 'Resolver una denuncia de una imagen',
   description:
     'Cierra todas las denuncias abiertas de esa imagen. Con `remove`, la saca del perfil (si sigue puesta), borra el archivo y avisa ' +

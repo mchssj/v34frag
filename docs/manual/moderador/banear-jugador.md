@@ -31,7 +31,7 @@ No se le suma una sanción de la cola: el baneo ya es la sanción.
 
 Los baneos anteriores a la lista de motivos (y los que se ponen con `!ban` en el juego) muestran el texto tal como se escribió. Si cambias uno de esos, puedes elegirle un motivo: su texto queda como descripción.
 
-> **Ojo:** el baneo **Permanente** solo lo puede poner un admin. Tampoco puedes cambiar ni levantar uno permanente: pídeselo a un admin.
+> **Ojo:** el baneo **Permanente** solo lo puede poner un admin, y con **Hasta una fecha** llegas como mucho a un año. Tampoco puedes cambiar ni levantar uno permanente: pídeselo a un admin.
 
 Si el jugador ya tenía un baneo activo, el nuevo lo reemplaza y el anterior queda como levantado.
 
@@ -76,6 +76,10 @@ En la misma pestaña están los que se pusieron así y los `!banip` del juego: a
 ## Alguien no puede jugar por la VPN
 
 Si un jugador escribe que la web le dice "Desactiva la VPN o el proxy", es el freno de VPN. Pídele que la desactive y vuelva a probar. Si dice que no usa ninguna (a veces la conexión de una empresa o de una universidad parece una), pásale el caso a un admin: solo un admin puede darle una excepción.
+
+## Baneos y torneos con draft
+
+Un baneo no saca al jugador de la inscripción de un draft. Al cierre, los anotados con un baneo vigente quedan fuera. Después del cierre, un baneado no acepta ser capitán ni puede ser elegido. Si se levanta antes del cierre, sigue anotado como si nada.
 
 ## Los baneos del soporte
 

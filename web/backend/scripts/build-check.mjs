@@ -65,6 +65,16 @@ const notifyOk = codeNotify === 1 && salidaNotify.includes('notify:tick: faltan'
 console.log(`build:check: notify-tick.mjs ${notifyOk ? 'carga' : 'FALLA'}: ${salidaNotify.trim().split('\n')[0]}`);
 if (!notifyOk) process.exitCode = 1;
 
+// draft-tick.mjs: lo mismo (el respaldo del draft de capitanes, cmleague-draft.timer).
+const draft = spawn(process.execPath, ['dist/draft-tick.mjs'], { env: { PATH: process.env.PATH }, stdio: ['ignore', 'pipe', 'pipe'] });
+let salidaDraft = '';
+draft.stdout.on('data', (c) => (salidaDraft += c));
+draft.stderr.on('data', (c) => (salidaDraft += c));
+const codeDraft = await new Promise((r) => draft.once('exit', r));
+const draftOk = codeDraft === 1 && salidaDraft.includes('draft:tick: faltan');
+console.log(`build:check: draft-tick.mjs ${draftOk ? 'carga' : 'FALLA'}: ${salidaDraft.trim().split('\n')[0]}`);
+if (!draftOk) process.exitCode = 1;
+
 // anticheat-tick.mjs: lo mismo (la limpieza diaria del anticheat, cmleague-anticheat.timer).
 const ac = spawn(process.execPath, ['dist/anticheat-tick.mjs'], { env: { PATH: process.env.PATH }, stdio: ['ignore', 'pipe', 'pipe'] });
 let salidaAc = '';

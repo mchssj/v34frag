@@ -26,7 +26,7 @@ Cada equipo recibe un solo pin, el de su puesto final. Si el escalón que le toc
 
 ## Elegir los premios
 
-Cuando el torneo termina, en Torneo › **Resumen** aparece **Premios para elegir** con los que están en "Lo elijo yo" (o con todos, si el torneo no tiene stats porque no se jugó en el servidor).
+Cuando el torneo termina, en la página pública del torneo ([Torneos](/events) › el torneo), en la pestaña **Resumen**, aparece **Premios para elegir** con los que están en "Lo elijo yo" (o con todos, si el torneo no tiene stats porque no se jugó en el servidor).
 
 1. Toca el premio.
 2. Elige al jugador: arriba, en **Sugeridos**, los 10 mejores por la cifra del premio; debajo, el resto del plantel, con un buscador por jugador o equipo. Para la Jugada, eliges el clip.

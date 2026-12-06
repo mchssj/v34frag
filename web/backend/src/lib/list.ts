@@ -72,6 +72,12 @@ export async function runList<Row, Q extends Orderable<Q>>(
   if (tiebreak) q = q.order(tiebreak, { ascending: true });
   const from = (p.page - 1) * p.per;
   const res = await q.range(from, from + p.per - 1);
+  // Una página que pasa del final: PostgREST responde 416 (PGRST103). Es una lista vacía, con el total real.
+  if (res.error?.code === 'PGRST103') {
+    const head = await q.range(0, 0);
+    if (head.error) must({ data: null, error: head.error });
+    return { rows: [], total: head.count ?? 0 };
+  }
   if (res.error) must({ data: null, error: res.error });
   return { rows: (res.data ?? []) as Row[], total: res.count ?? 0 };
 }

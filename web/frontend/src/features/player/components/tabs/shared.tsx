@@ -11,8 +11,8 @@ export function Delta({ v }: { v: number | null }) {
 }
 
 export const RESULT_CHIP = {
-  V: "bg-win/18 text-win",
-  D: "bg-destructive/15 text-destructive",
+  G: "bg-win/18 text-win",
+  P: "bg-destructive/15 text-destructive",
   E: "bg-muted text-muted-foreground",
 }
 

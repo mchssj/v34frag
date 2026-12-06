@@ -131,8 +131,9 @@ const BOOKING_ATTENTION: Record<string, string> = {
   between_long: "Más de 30 minutos entre mapas",
   too_long: "La partida pasó el tiempo máximo",
 }
+// "jugador" como en la barra lateral (QA 2026-12-04: el aviso decía "usuario").
 const ACCOUNT_ROLE: Record<string, string> = {
-  user: "usuario",
+  user: "jugador",
   organizer: "organizador",
   support: "parte del soporte",
   moderator: "moderador",
@@ -185,6 +186,29 @@ const teamLink = (team: unknown): NotificationLink | undefined =>
   idOf(team) ? { to: "/teams/$id", params: { id: idOf(team) } } : undefined
 const eventLink = (event: unknown): NotificationLink | undefined =>
   idOf(event) ? { to: "/events/$id", params: { id: idOf(event) } } : undefined
+/** La pestaña Draft del torneo (replanteo 173). */
+const draftLink = (event: unknown): NotificationLink | undefined =>
+  idOf(event)
+    ? {
+        to: "/events/$id",
+        params: { id: idOf(event) },
+        search: { tab: "draft" },
+      }
+    : undefined
+const count = (v: unknown) => (typeof v === "number" ? v : Number(v) || 0)
+/** Fecha y hora cortas ("vie 5 dic, 18:00"); sin fecha, "cierre". */
+const whenOf = (v: unknown) => {
+  const t = typeof v === "string" ? new Date(v) : null
+  return t && !Number.isNaN(t.getTime())
+    ? t.toLocaleString("es", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : "cierre"
+}
 /** El perfil de un jugador ({ id, alias }); el link va por el nick. */
 const playerLink = (player: unknown): NotificationLink | undefined => {
   const nick = str(obj(player).alias)
@@ -351,7 +375,10 @@ export function describe(n: Notification, me?: string | null): Described {
         title: d.registered
           ? `${team} quedó inscrito en ${nameOf(d.event)}`
           : `${team} quedó fuera de ${nameOf(d.event)}`,
-        body: "Lo hizo el organizador del torneo.",
+        // (replanteo 175) Un equipo de draft lo inscribe el draft al terminar, no el organizador.
+        body: d.draft
+          ? "Lo inscribió el draft: el equipo quedó armado."
+          : "Lo hizo el organizador del torneo.",
         link: eventLink(d.event),
       }
     case "event_fixture":
@@ -446,6 +473,103 @@ export function describe(n: Notification, me?: string | null): Described {
         },
       }
     }
+    // (replanteo 173) Torneo con draft de capitanes.
+    case "draft_invite":
+      return {
+        kind: "tournament",
+        title: `¿Juegas ${nameOf(d.event, "el torneo relámpago")}?`,
+        body: `Estás invitado por estar en el ranking. Anótate antes del ${whenOf(d.closes_at)}.`,
+        link: draftLink(d.event),
+      }
+    case "draft_dropped":
+      return {
+        kind: "tournament",
+        // (replanteo 175) Al cierre, el baneado queda fuera (reason "ban").
+        ...(d.reason === "ban"
+          ? {
+              title: `Quedaste fuera de ${nameOf(d.event, "el torneo")}`,
+              body: "Tenías un baneo vigente al cierre de la inscripción.",
+            }
+          : {
+              title: `Saliste del ranking: ya no estás en ${nameOf(d.event, "el torneo")}`,
+              body: "Si vuelves a entrar antes del cierre, te llega la invitación de nuevo.",
+            }),
+        link: draftLink(d.event),
+      }
+    case "draft_short":
+      return {
+        kind: "tournament",
+        title: `${nameOf(d.event, "Tu torneo")} cerró sin cupo`,
+        body: `Se anotaron ${count(d.signed_up)}: hacen falta 10. Alarga la inscripción o cancélalo.`,
+        link: draftLink(d.event),
+      }
+    case "draft_captain":
+      return {
+        kind: "tournament",
+        title: `Eres capitán en ${nameOf(d.event, "el torneo")}`,
+        body: `Acepta antes del ${whenOf(d.expires_at)} para armar tu equipo en el draft.`,
+        link: draftLink(d.event),
+      }
+    case "draft_your_turn":
+      return {
+        kind: "tournament",
+        title: `Te toca elegir en ${nameOf(d.event, "el draft")}`,
+        body: `${d.pot === "pot2" ? "Bombo 2" : "Bombo 1"} · hasta el ${whenOf(d.ends_at)}. Si no eliges, se elige uno al azar.`,
+        link: draftLink(d.event),
+      }
+    case "event_lineup":
+      return {
+        kind: "tournament",
+        title: d.registered
+          ? `Estás en la alineación de ${nameOf(d.team, "tu equipo")}`
+          : `Te sacaron de la alineación de ${nameOf(d.team, "tu equipo")}`,
+        body: d.registered
+          ? `${d.role === "sub" ? "Como suplente" : "Como titular"} en ${nameOf(d.event, "el torneo")}.`
+          : `Ya no juegas ${nameOf(d.event, "el torneo")} con ese equipo.`,
+        link: eventLink(d.event),
+      }
+    case "draft_picked":
+      return {
+        kind: "tournament",
+        title: `Juegas en ${nameOf(d.team, "un equipo")}`,
+        body: d.auto
+          ? `Te tocó al azar en el turno de ${str(d.captain, "su capitán")} (${nameOf(d.event, "el torneo")}).`
+          : `${str(d.captain, "El capitán")} te eligió en ${nameOf(d.event, "el draft")}.`,
+        link: draftLink(d.event),
+      }
+    case "draft_subs_open":
+      return {
+        kind: "tournament",
+        title: `Fase de suplentes en ${nameOf(d.event, "el draft")}`,
+        body: `Elige ${count(d.subs_max) === 1 ? "tu suplente" : `hasta ${count(d.subs_max)} suplentes`} antes del ${whenOf(d.ends_at)}: el primero que elige a alguien se lo queda.`,
+        link: draftLink(d.event),
+      }
+    case "draft_sub_picked":
+      return {
+        kind: "tournament",
+        title: `Eres suplente de ${nameOf(d.team, "un equipo")}`,
+        body: `${str(d.captain, "El capitán")} te eligió en ${nameOf(d.event, "el draft")}.`,
+        link: draftLink(d.event),
+      }
+    case "draft_sub_added":
+      return {
+        kind: "tournament",
+        title: `Eres suplente de ${nameOf(d.team, "un equipo")}`,
+        body: `Te sumó el organizador de ${nameOf(d.event, "el torneo")}.`,
+        link: draftLink(d.event),
+      }
+    case "admin_team_name_report":
+      return {
+        kind: "admin",
+        title: `Reportaron el nombre ${nameOf(d.team, "de un equipo")}`,
+        body:
+          d.reason === "offensive"
+            ? "Motivo: es ofensivo."
+            : d.reason === "impersonation"
+              ? "Motivo: suplanta a otro equipo o persona."
+              : "Motivo: otro.",
+        link: { to: "/admin/teams", search: { filter: "reported" } },
+      }
     case "event_cancelled":
       return {
         kind: "tournament",
@@ -501,10 +625,12 @@ export function describe(n: Notification, me?: string | null): Described {
         link: matchLink(matchId),
       }
     case "pcw_cancelled":
+      // Llega con match_ref: team1 y team2 sueltos, sin `match`.
       return {
         kind: "pcw",
         title: "Se canceló la PCW",
-        body: vs,
+        body: `${nameOf(d.team1, nameOf(m.team1, "Equipo 1"))} vs ${nameOf(d.team2, nameOf(m.team2, "Equipo 2"))}`,
+        link: matchId ? matchLink(matchId) : undefined,
       }
     case "pcw_server_ready":
       return {
@@ -560,7 +686,7 @@ export function describe(n: Notification, me?: string | null): Described {
       return {
         kind: "pcw",
         title: "Tu anuncio de PCW venció",
-        body: "Nadie lo aceptó a tiempo. Podés publicarlo de nuevo.",
+        body: "Nadie lo aceptó a tiempo. Puedes publicarlo de nuevo.",
         link: { to: "/pcw" },
       }
     case "pcw_result":
@@ -737,8 +863,11 @@ export function describe(n: Notification, me?: string | null): Described {
     case "role_changed":
       return {
         kind: "account",
-        title: `Ahora eres ${ACCOUNT_ROLE[str(d.role)] ?? "usuario"}`,
-        body: "Cambió tu rol en la web.",
+        title: `Ahora eres ${ACCOUNT_ROLE[str(d.role)] ?? "jugador"}`,
+        body:
+          d.role === "user"
+            ? "Cambió tu rol en la web: ya no tienes los permisos del staff."
+            : "Cambió tu rol en la web: tienes una sección nueva en Administración.",
       }
     // ---------- amigos (replanteo 85) ----------
     case "friend_request":
@@ -867,8 +996,78 @@ export function describe(n: Notification, me?: string | null): Described {
         title: `Nuevo torneo: ${nameOf(d.event)}`,
         body: str(d.starts_on)
           ? `Empieza el ${format(parseISO(str(d.starts_on)), "d 'de' MMMM", { locale: es })}.`
-          : "Ya puedes inscribir a tu equipo.",
-        link: eventLink(d.event),
+          : d.team_source === "draft"
+            ? "Se arma con draft de capitanes: si estás en el ranking, te llega la invitación."
+            : "Ya puedes inscribir a tu equipo.",
+        link:
+          d.team_source === "draft" ? draftLink(d.event) : eventLink(d.event),
+      }
+    // (replanteo 32 y 126) VIP y códigos: no tenían texto (QA 2026-12-04).
+    case "vip_granted":
+      return {
+        kind: "account",
+        title: d.lifetime ? "Ahora eres VIP para siempre" : "Ahora eres VIP",
+        body:
+          !d.lifetime && day(d.until)
+            ? `Hasta el ${day(d.until)}.`
+            : "Ya tienes los beneficios VIP.",
+        link: { to: "/shop" },
+      }
+    case "vip_revoked":
+      return {
+        kind: "account",
+        title: "Un admin te quitó el VIP",
+        body: str(d.reason),
+        link: { to: "/shop" },
+      }
+    case "vip_expiring":
+      return {
+        kind: "account",
+        title: "Tu VIP está por vencer",
+        body: day(d.ends_at)
+          ? `Vence el ${day(d.ends_at)}.`
+          : "Vence en unos días.",
+        link: { to: "/shop" },
+      }
+    case "code_redeemed": {
+      const amount = num(d.amount) ?? 0
+      return {
+        kind: "account",
+        title: "Canjeaste un código",
+        body:
+          d.reward === "vip"
+            ? `VIP por ${num(d.days) ?? 0} días${day(d.until) ? `, hasta el ${day(d.until)}` : ""}.`
+            : d.reward === "points"
+              ? `Te sumó ${amount} puntos.`
+              : d.reward === "vip_coins"
+                ? `Te sumó ${amount} monedas VIP.`
+                : `Te dio «${str(d.name, "un artículo")}»: ya está en tu inventario.`,
+        link: { to: "/shop" },
+      }
+    }
+    case "season_ending": {
+      const left = Math.max(
+        0,
+        (num(d.min_matches) ?? 0) - (num(d.matches) ?? 0)
+      )
+      return {
+        kind: "news",
+        title: `Termina la temporada ${season}`,
+        body:
+          left > 0
+            ? `Te ${left === 1 ? "falta 1 partida" : `faltan ${left} partidas`} para entrar al ranking${day(d.ends_at) ? ` antes del ${day(d.ends_at)}` : ""}.`
+            : day(d.ends_at)
+              ? `Cierra el ${day(d.ends_at)}.`
+              : "Cierra en unos días.",
+        link: { to: "/ranking" },
+      }
+    }
+    case "team_dissolved":
+      return {
+        kind: "team",
+        title: `Se disolvió ${team}`,
+        body: "El equipo ya no existe: puedes crear otro o pedir entrar a uno.",
+        link: { to: "/myteam" },
       }
     case "season_started":
       return {

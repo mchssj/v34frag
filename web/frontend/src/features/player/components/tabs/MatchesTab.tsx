@@ -72,9 +72,9 @@ const COLUMNS: DataColumn<PlayerMatch>[] = [
         <span
           className={cn(
             "font-mono font-semibold tabular-nums",
-            r === "V"
+            r === "G"
               ? "text-win"
-              : r === "D"
+              : r === "P"
                 ? "text-destructive"
                 : "text-muted-foreground"
           )}

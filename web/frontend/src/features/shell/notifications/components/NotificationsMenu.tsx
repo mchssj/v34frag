@@ -1,5 +1,5 @@
 import { TournamentPin } from "@/features/pins/TournamentPin"
-import { useQuery } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate, useRouter } from "@tanstack/react-router"
 import { cn } from "cn"
 import {
@@ -21,7 +21,7 @@ import { useEffect, useState } from "react"
 import { toast } from "sonner"
 
 import { errorMessage } from "@/api/errors"
-import { useMe } from "@/auth/queries"
+import { authKeys, useMe } from "@/auth/queries"
 import { Button } from "@/components/ui/button"
 import {
   Popover,
@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/popover"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { InviteDialog } from "./InviteDialog"
+import { confirmsReject, RejectCaptainDialog } from "./RejectCaptainDialog"
 import {
   describe,
   filterByTab,
@@ -76,11 +77,13 @@ const TABS: { value: NotificationTab; label: string }[] = [
 /** Cómo terminó una invitación o un pedido (también si se respondió desde otro lado). */
 export function resolutionLabel(n: Notification) {
   const request = n.type === "team_join_request"
+  // (replanteo 175) El torneo por aprobar queda resuelto al revisarlo.
+  const review = n.type === "admin_event_review"
   switch (n.resolution) {
     case "accepted":
-      return request ? "Aceptado" : "Aceptada"
+      return review ? "Aprobado" : request ? "Aceptado" : "Aceptada"
     case "rejected":
-      return request ? "Rechazado" : "Rechazada"
+      return review || request ? "Rechazado" : "Rechazada"
     case "cancelled":
       return request ? "Cancelado" : "Cancelada"
     case "expired":
@@ -94,6 +97,7 @@ export function NotificationsMenu() {
   const [open, setOpen] = useState(false)
   const [tab, setTab] = useState<NotificationTab>("all")
   const [invite, setInvite] = useState<Notification | null>(null)
+  const [rejecting, setRejecting] = useState<Notification | null>(null)
   const me = useMe().data?.tag ?? null
   // Con una fuente propia (una demo), la campana usa sus notificaciones en lugar de la API.
   const source = useNotificationsSource()
@@ -128,6 +132,14 @@ export function NotificationsMenu() {
   const items = list.data ?? []
   const unread = count?.unread ?? 0
 
+  // Llega un aviso nuevo: puede ser un cambio de rol, y la sesión de esta pestaña se entera sin navegar (QA 2026-12-04).
+  const qc = useQueryClient()
+  const [seen, setSeen] = useState(unread)
+  if (unread !== seen) {
+    setSeen(unread)
+    if (unread > seen) void qc.invalidateQueries({ queryKey: authKeys.me })
+  }
+
   function openItem(item: Notification, d: Described) {
     if (!item.read) markRead.mutate([item.id])
     if (item.type === "team_invite") {
@@ -150,11 +162,13 @@ export function NotificationsMenu() {
         onSuccess: () => {
           const feminine = item.type !== "team_join_request"
           const what =
-            item.type === "team_invite"
+            item.type === "team_invite" || item.type === "draft_invite"
               ? "Invitación"
-              : item.type === "friend_request"
-                ? "Solicitud"
-                : "Pedido"
+              : item.type === "draft_captain"
+                ? "Capitanía"
+                : item.type === "friend_request"
+                  ? "Solicitud"
+                  : "Pedido"
           const done =
             (resolution === "accepted" ? "aceptad" : "rechazad") +
             (feminine ? "a" : "o")
@@ -166,10 +180,12 @@ export function NotificationsMenu() {
   }
 
   const shown = filterByTab(items, tab)
-  const counts: Record<NotificationTab, number> = {
-    all: items.length,
-    unread: items.filter((i) => !i.read).length,
-    requests: items.filter(isPending).length,
+  // La lista trae los últimos 100: más que eso se muestra "100+"; sin leer, el total real.
+  const capped = (n: number) => (n >= 100 ? "100+" : String(n))
+  const counts: Record<NotificationTab, string> = {
+    all: capped(items.length),
+    unread: capped(Math.max(unread, items.filter((i) => !i.read).length)),
+    requests: capped(items.filter(isPending).length),
   }
 
   return (
@@ -205,7 +221,7 @@ export function NotificationsMenu() {
               variant="ghost"
               size="sm"
               className="h-7 text-xs"
-              disabled={unread === 0 && counts.unread === 0}
+              disabled={unread === 0 && counts.unread === "0"}
               onClick={() => markRead.mutate("all")}
             >
               Marcar todo como leído
@@ -257,7 +273,12 @@ export function NotificationsMenu() {
                       resolveRequest.variables?.item.id === item.id
                     }
                     onOpen={() => openItem(item, d)}
-                    onResolve={(r) => resolve(item, r)}
+                    onResolve={(r) => {
+                      if (r === "rejected" && confirmsReject(item)) {
+                        setOpen(false)
+                        setRejecting(item)
+                      } else resolve(item, r)
+                    }}
                     onDetail={() => {
                       setOpen(false)
                       setInvite(item)
@@ -278,6 +299,11 @@ export function NotificationsMenu() {
           if (invite) resolve(invite, r)
           setInvite(null)
         }}
+      />
+      <RejectCaptainDialog
+        item={rejecting}
+        onClose={() => setRejecting(null)}
+        onConfirm={(n) => resolve(n, "rejected")}
       />
     </>
   )

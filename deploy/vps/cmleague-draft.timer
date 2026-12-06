@@ -1,0 +1,11 @@
+# Cada minuto: en vivo, un turno dura 80 segundos. Sin drafts activos, cada corrida es una consulta que no hace nada.
+# Sin Persistent: lo que venció mientras el VPS estaba apagado lo aplica la primera corrida al volver.
+[Unit]
+Description=CMLeague: draft de capitanes cada minuto
+
+[Timer]
+OnCalendar=*:*:00
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

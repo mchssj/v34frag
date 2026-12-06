@@ -18,27 +18,7 @@ export type Database = {
                   Relationships: [
                     
                   ]
-                },"ac_blocked_attempts": {
-                  Row: {
-                    "created_at": string,"id": number,"ip": string | null,"machine_id": string,"score": number | null,"stage": string,"steam_id": string | null,"user_id": string | null
-                  }
-                  Insert: {
-                    "created_at"?: string,"id"?: never,"ip"?: string | null,"machine_id": string,"score"?: number | null,"stage": string,"steam_id"?: string | null,"user_id"?: string | null
-                  }
-                  Update: {
-                    "created_at"?: string,"id"?: never,"ip"?: string | null,"machine_id"?: string,"score"?: number | null,"stage"?: string,"steam_id"?: string | null,"user_id"?: string | null
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "ac_blocked_attempts_machine_id_fkey"
-      columns: ["machine_id"]
-isOneToOne: false
-      referencedRelation: "ac_machines"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },
-"ac_aim_stats": {
+                },"ac_aim_stats": {
                   Row: {
                     "created_at": string,"headshots": number,"id": number,"kills": number,"map": string | null,"match_uid": string | null,"max_snap": number,"player_id": string | null,"server_id": string,"smoke_kills": number,"snaps": number,"steam_id": string
                   }
@@ -141,8 +121,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },
-"ac_capture_requests": {
+                },"ac_blocked_attempts": {
+                  Row: {
+                    "created_at": string,"id": number,"ip": string | null,"machine_id": string,"score": number | null,"stage": string,"steam_id": string | null,"user_id": string | null
+                  }
+                  Insert: {
+                    "created_at"?: string,"id"?: never,"ip"?: string | null,"machine_id": string,"score"?: number | null,"stage": string,"steam_id"?: string | null,"user_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: never,"ip"?: string | null,"machine_id"?: string,"score"?: number | null,"stage"?: string,"steam_id"?: string | null,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ac_blocked_attempts_machine_id_fkey"
+      columns: ["machine_id"]
+isOneToOne: false
+      referencedRelation: "ac_machines"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ac_capture_requests": {
                   Row: {
                     "created_at": string,"id": string,"reason": string,"requested_by": string | null,"resolved_at": string | null,"session_id": string,"status": string
                   }
@@ -163,13 +161,13 @@ isOneToOne: false
                   ]
                 },"ac_config": {
                   Row: {
-                    "agent_config": NonNullable<Json>,"agent_hashes": (string)[],"agent_latest": Json | null,"agent_min_version": string | null,"api_secret_hash": string | null,"capture_max_s": number,"capture_min_s": number,"id": number,"open_until": string | null,"retention_days": number,"screenshot_retention_days": number,"updated_at": string
+                    "agent_config": NonNullable<Json>,"agent_hashes": (string)[],"agent_latest": Json | null,"agent_min_version": string | null,"api_secret_hash": string | null,"capture_max_s": number,"capture_min_s": number,"id": number,"open_until": string | null,"require_scope": string,"retention_days": number,"risk_ip_days": number,"risk_ip_enabled": boolean,"risk_min_matches": number,"screenshot_retention_days": number,"updated_at": string
                   }
                   Insert: {
-                    "agent_config"?: NonNullable<Json>,"agent_hashes"?: (string)[],"agent_latest"?: Json | null,"agent_min_version"?: string | null,"api_secret_hash"?: string | null,"capture_max_s"?: number,"capture_min_s"?: number,"id"?: number,"open_until"?: string | null,"retention_days"?: number,"screenshot_retention_days"?: number,"updated_at"?: string
+                    "agent_config"?: NonNullable<Json>,"agent_hashes"?: (string)[],"agent_latest"?: Json | null,"agent_min_version"?: string | null,"api_secret_hash"?: string | null,"capture_max_s"?: number,"capture_min_s"?: number,"id"?: number,"open_until"?: string | null,"require_scope"?: string,"retention_days"?: number,"risk_ip_days"?: number,"risk_ip_enabled"?: boolean,"risk_min_matches"?: number,"screenshot_retention_days"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "agent_config"?: NonNullable<Json>,"agent_hashes"?: (string)[],"agent_latest"?: Json | null,"agent_min_version"?: string | null,"api_secret_hash"?: string | null,"capture_max_s"?: number,"capture_min_s"?: number,"id"?: number,"open_until"?: string | null,"retention_days"?: number,"screenshot_retention_days"?: number,"updated_at"?: string
+                    "agent_config"?: NonNullable<Json>,"agent_hashes"?: (string)[],"agent_latest"?: Json | null,"agent_min_version"?: string | null,"api_secret_hash"?: string | null,"capture_max_s"?: number,"capture_min_s"?: number,"id"?: number,"open_until"?: string | null,"require_scope"?: string,"retention_days"?: number,"risk_ip_days"?: number,"risk_ip_enabled"?: boolean,"risk_min_matches"?: number,"screenshot_retention_days"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -237,8 +235,7 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },
-"ac_integrity_logs": {
+                },"ac_integrity_logs": {
                   Row: {
                     "checked_by": string | null,"created_at": string,"detail": NonNullable<Json>,"id": number,"result": string,"session_id": string
                   }
@@ -276,61 +273,7 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"ac_machines": {
-                  Row: {
-                    "first_seen_at": string,"id": string,"last_seen_at": string
-                  }
-                  Insert: {
-                    "first_seen_at"?: string,"id"?: string,"last_seen_at"?: string
-                  }
-                  Update: {
-                    "first_seen_at"?: string,"id"?: string,"last_seen_at"?: string
-                  }
-                  Relationships: [
-                    
-                  ]
-                },
-"ac_machine_ids": {
-                  Row: {
-                    "first_seen_at": string,"hash": string,"kind": string,"last_seen_at": string,"machine_id": string
-                  }
-                  Insert: {
-                    "first_seen_at"?: string,"hash": string,"kind": string,"last_seen_at"?: string,"machine_id": string
-                  }
-                  Update: {
-                    "first_seen_at"?: string,"hash"?: string,"kind"?: string,"last_seen_at"?: string,"machine_id"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "ac_machine_ids_machine_id_fkey"
-      columns: ["machine_id"]
-isOneToOne: false
-      referencedRelation: "ac_machines"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },
-"ac_machine_exceptions": {
-                  Row: {
-                    "created_at": string,"created_by": string | null,"machine_id": string,"note": string | null,"user_id": string
-                  }
-                  Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"machine_id": string,"note"?: string | null,"user_id": string
-                  }
-                  Update: {
-                    "created_at"?: string,"created_by"?: string | null,"machine_id"?: string,"note"?: string | null,"user_id"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "ac_machine_exceptions_machine_id_fkey"
-      columns: ["machine_id"]
-isOneToOne: false
-      referencedRelation: "ac_machines"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },
-"ac_machine_bans": {
+                },"ac_machine_bans": {
                   Row: {
                     "ban_id": string | null,"created_at": string,"created_by": string | null,"id": string,"lift_reason": string | null,"lifted_at": string | null,"lifted_by": string | null,"machine_id": string,"reason": string
                   }
@@ -361,8 +304,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },
-"ac_process_events": {
+                },"ac_machine_exceptions": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"machine_id": string,"note": string | null,"user_id": string
+                  }
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"machine_id": string,"note"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"machine_id"?: string,"note"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ac_machine_exceptions_machine_id_fkey"
+      columns: ["machine_id"]
+isOneToOne: false
+      referencedRelation: "ac_machines"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ac_machine_ids": {
+                  Row: {
+                    "first_seen_at": string,"hash": string,"kind": string,"last_seen_at": string,"machine_id": string
+                  }
+                  Insert: {
+                    "first_seen_at"?: string,"hash": string,"kind": string,"last_seen_at"?: string,"machine_id": string
+                  }
+                  Update: {
+                    "first_seen_at"?: string,"hash"?: string,"kind"?: string,"last_seen_at"?: string,"machine_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ac_machine_ids_machine_id_fkey"
+      columns: ["machine_id"]
+isOneToOne: false
+      referencedRelation: "ac_machines"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ac_machines": {
+                  Row: {
+                    "first_seen_at": string,"id": string,"last_seen_at": string
+                  }
+                  Insert: {
+                    "first_seen_at"?: string,"id"?: string,"last_seen_at"?: string
+                  }
+                  Update: {
+                    "first_seen_at"?: string,"id"?: string,"last_seen_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"ac_process_events": {
                   Row: {
                     "client_id": string,"detail": Json | null,"id": number,"kind": string,"name": string,"note": string | null,"observed_at": string,"path": string | null,"pid": number,"publisher": string | null,"received_at": string,"session_id": string,"sha256": string | null,"signature": string | null,"started_at": string | null
                   }
@@ -380,6 +373,19 @@ isOneToOne: false
       referencedRelation: "ac_sessions"
       referencedColumns: ["id"]
     }
+                  ]
+                },"ac_required_overrides": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"expires_at": string | null,"kind": string,"note": string | null,"user_id": string
+                  }
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"expires_at"?: string | null,"kind": string,"note"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"expires_at"?: string | null,"kind"?: string,"note"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"ac_screenshots": {
                   Row: {
@@ -559,8 +565,7 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },
-"account_admin_actions": {
+                },"account_admin_actions": {
                   Row: {
                     "action": string,"admin_id": string | null,"created_at": string,"id": number,"user_id": string | null
                   }
@@ -573,15 +578,162 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"bans": {
+                },"account_ips": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"created_by_name": string | null,"created_by_role": string | null,"created_by_steam": string | null,"expires_at": string | null,"id": string,"lift_reason": string | null,"lifted_at": string | null,"lifted_by": string | null,"lifted_by_name": string | null,"lifted_by_steam": string | null,"nick": string | null,"player_id": string | null,"reason": string,"replaced_by": string | null,"server_id": string | null,"source": string,"steam_id": string,"updated_at": string,"updated_by": string | null
+                    "first_seen_at": string,"ip": unknown,"last_seen_at": string,"times": number,"user_id": string,"vpn_category": string | null,"vpn_source": string | null
                   }
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"created_by_name"?: string | null,"created_by_role"?: string | null,"created_by_steam"?: string | null,"expires_at"?: string | null,"id"?: string,"lift_reason"?: string | null,"lifted_at"?: string | null,"lifted_by"?: string | null,"lifted_by_name"?: string | null,"lifted_by_steam"?: string | null,"nick"?: string | null,"player_id"?: string | null,"reason": string,"replaced_by"?: string | null,"server_id"?: string | null,"source": string,"steam_id": string,"updated_at"?: string,"updated_by"?: string | null
+                    "first_seen_at"?: string,"ip": unknown,"last_seen_at"?: string,"times"?: number,"user_id": string,"vpn_category"?: string | null,"vpn_source"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"created_by_name"?: string | null,"created_by_role"?: string | null,"created_by_steam"?: string | null,"expires_at"?: string | null,"id"?: string,"lift_reason"?: string | null,"lifted_at"?: string | null,"lifted_by"?: string | null,"lifted_by_name"?: string | null,"lifted_by_steam"?: string | null,"nick"?: string | null,"player_id"?: string | null,"reason"?: string,"replaced_by"?: string | null,"server_id"?: string | null,"source"?: string,"steam_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                    "first_seen_at"?: string,"ip"?: unknown,"last_seen_at"?: string,"times"?: number,"user_id"?: string,"vpn_category"?: string | null,"vpn_source"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"ban_ip_exceptions": {
+                  Row: {
+                    "ban_ip_id": string,"created_at": string,"created_by": string | null,"id": string,"player_id": string | null,"user_id": string | null
+                  }
+                  Insert: {
+                    "ban_ip_id": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"player_id"?: string | null,"user_id"?: string | null
+                  }
+                  Update: {
+                    "ban_ip_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"player_id"?: string | null,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ban_ip_exceptions_ban_ip_id_fkey"
+      columns: ["ban_ip_id"]
+isOneToOne: false
+      referencedRelation: "ban_ips"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ban_ip_exceptions_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "admin_team_list"
+      referencedColumns: ["captain_player_id"]
+    },{
+      foreignKeyName: "ban_ip_exceptions_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "admin_user_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "ban_ip_exceptions_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "match_clip_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "ban_ip_exceptions_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "match_clip_ranked"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "ban_ip_exceptions_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_cosmetics_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "ban_ip_exceptions_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "ban_ip_exceptions_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_overview"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ban_ip_exceptions_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ban_ip_exceptions_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ban_ip_exceptions_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "players"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ban_ip_exceptions_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "vip_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "ban_ip_exceptions_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "vip_status"
+      referencedColumns: ["player_id"]
+    }
+                  ]
+                },"ban_ips": {
+                  Row: {
+                    "ban_id": string | null,"created_at": string,"created_by": string | null,"created_by_name": string | null,"created_by_steam": string | null,"expires_at": string,"id": string,"ip": unknown,"lifted_at": string | null,"lifted_by": string | null,"lifted_by_name": string | null,"lifted_by_steam": string | null,"reason": string | null,"server_id": string | null,"source": string
+                  }
+                  Insert: {
+                    "ban_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"created_by_name"?: string | null,"created_by_steam"?: string | null,"expires_at": string,"id"?: string,"ip": unknown,"lifted_at"?: string | null,"lifted_by"?: string | null,"lifted_by_name"?: string | null,"lifted_by_steam"?: string | null,"reason"?: string | null,"server_id"?: string | null,"source"?: string
+                  }
+                  Update: {
+                    "ban_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"created_by_name"?: string | null,"created_by_steam"?: string | null,"expires_at"?: string,"id"?: string,"ip"?: unknown,"lifted_at"?: string | null,"lifted_by"?: string | null,"lifted_by_name"?: string | null,"lifted_by_steam"?: string | null,"reason"?: string | null,"server_id"?: string | null,"source"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ban_ips_ban_id_fkey"
+      columns: ["ban_id"]
+isOneToOne: false
+      referencedRelation: "ban_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ban_ips_ban_id_fkey"
+      columns: ["ban_id"]
+isOneToOne: false
+      referencedRelation: "bans"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ban_ips_server_id_fkey"
+      columns: ["server_id"]
+isOneToOne: false
+      referencedRelation: "admin_server_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ban_ips_server_id_fkey"
+      columns: ["server_id"]
+isOneToOne: false
+      referencedRelation: "game_servers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ban_ips_server_id_fkey"
+      columns: ["server_id"]
+isOneToOne: false
+      referencedRelation: "game_servers_public"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"bans": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"created_by_name": string | null,"created_by_role": string | null,"created_by_steam": string | null,"description": string | null,"evades": string | null,"expires_at": string | null,"id": string,"lift_reason": string | null,"lifted_at": string | null,"lifted_by": string | null,"lifted_by_name": string | null,"lifted_by_steam": string | null,"nick": string | null,"player_id": string | null,"reason": string,"reason_code": string | null,"replaced_by": string | null,"server_id": string | null,"source": string,"steam_id": string | null,"updated_at": string,"updated_by": string | null
+                  }
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"created_by_name"?: string | null,"created_by_role"?: string | null,"created_by_steam"?: string | null,"description"?: string | null,"evades"?: string | null,"expires_at"?: string | null,"id"?: string,"lift_reason"?: string | null,"lifted_at"?: string | null,"lifted_by"?: string | null,"lifted_by_name"?: string | null,"lifted_by_steam"?: string | null,"nick"?: string | null,"player_id"?: string | null,"reason": string,"reason_code"?: string | null,"replaced_by"?: string | null,"server_id"?: string | null,"source": string,"steam_id"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"created_by_name"?: string | null,"created_by_role"?: string | null,"created_by_steam"?: string | null,"description"?: string | null,"evades"?: string | null,"expires_at"?: string | null,"id"?: string,"lift_reason"?: string | null,"lifted_at"?: string | null,"lifted_by"?: string | null,"lifted_by_name"?: string | null,"lifted_by_steam"?: string | null,"nick"?: string | null,"player_id"?: string | null,"reason"?: string,"reason_code"?: string | null,"replaced_by"?: string | null,"server_id"?: string | null,"source"?: string,"steam_id"?: string | null,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -601,6 +753,18 @@ isOneToOne: false
       columns: ["created_by"]
 isOneToOne: false
       referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bans_evades_fkey"
+      columns: ["evades"]
+isOneToOne: false
+      referencedRelation: "ban_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bans_evades_fkey"
+      columns: ["evades"]
+isOneToOne: false
+      referencedRelation: "bans"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "bans_lifted_by_fkey"
@@ -654,6 +818,12 @@ isOneToOne: false
       foreignKeyName: "bans_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "bans_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -661,6 +831,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bans_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "bans_player_id_fkey"
@@ -814,6 +990,12 @@ isOneToOne: false
       foreignKeyName: "claim_log_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "claim_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -821,6 +1003,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "claim_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "claim_log_player_id_fkey"
@@ -959,6 +1147,55 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"conn_blocks": {
+                  Row: {
+                    "applied_at": string | null,"blocked_at": string,"expires_at": string,"id": string,"ip": unknown,"lifted_at": string | null,"lifted_by": string | null,"lifted_by_name": string | null,"lifted_via": string | null,"nick": string | null,"server_id": string,"steam_id": string | null
+                  }
+                  Insert: {
+                    "applied_at"?: string | null,"blocked_at"?: string,"expires_at": string,"id"?: string,"ip": unknown,"lifted_at"?: string | null,"lifted_by"?: string | null,"lifted_by_name"?: string | null,"lifted_via"?: string | null,"nick"?: string | null,"server_id": string,"steam_id"?: string | null
+                  }
+                  Update: {
+                    "applied_at"?: string | null,"blocked_at"?: string,"expires_at"?: string,"id"?: string,"ip"?: unknown,"lifted_at"?: string | null,"lifted_by"?: string | null,"lifted_by_name"?: string | null,"lifted_via"?: string | null,"nick"?: string | null,"server_id"?: string,"steam_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "conn_blocks_lifted_by_fkey"
+      columns: ["lifted_by"]
+isOneToOne: false
+      referencedRelation: "admin_user_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conn_blocks_lifted_by_fkey"
+      columns: ["lifted_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conn_blocks_lifted_by_fkey"
+      columns: ["lifted_by"]
+isOneToOne: false
+      referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conn_blocks_server_id_fkey"
+      columns: ["server_id"]
+isOneToOne: false
+      referencedRelation: "admin_server_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conn_blocks_server_id_fkey"
+      columns: ["server_id"]
+isOneToOne: false
+      referencedRelation: "game_servers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conn_blocks_server_id_fkey"
+      columns: ["server_id"]
+isOneToOne: false
+      referencedRelation: "game_servers_public"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"connect_attempts": {
                   Row: {
                     "count": number,"hour": string,"ip": unknown,"server_id": string
@@ -1078,6 +1315,698 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"email_domain_blocks": {
+                  Row: {
+                    "blocked": boolean,"created_at": string,"domain": string,"reason": string | null,"source": string,"updated_at": string,"updated_by": string | null
+                  }
+                  Insert: {
+                    "blocked"?: boolean,"created_at"?: string,"domain": string,"reason"?: string | null,"source": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "blocked"?: boolean,"created_at"?: string,"domain"?: string,"reason"?: string | null,"source"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"event_draft_captains": {
+                  Row: {
+                    "answered_at": string | null,"event_id": string,"expires_at": string,"invited_at": string,"pick_order": number | null,"player_id": string,"status": string,"team_id": string | null
+                  }
+                  Insert: {
+                    "answered_at"?: string | null,"event_id": string,"expires_at": string,"invited_at"?: string,"pick_order"?: number | null,"player_id": string,"status"?: string,"team_id"?: string | null
+                  }
+                  Update: {
+                    "answered_at"?: string | null,"event_id"?: string,"expires_at"?: string,"invited_at"?: string,"pick_order"?: number | null,"player_id"?: string,"status"?: string,"team_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_draft_captains_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "event_drafts"
+      referencedColumns: ["event_id"]
+    },{
+      foreignKeyName: "event_draft_captains_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "admin_team_list"
+      referencedColumns: ["captain_player_id"]
+    },{
+      foreignKeyName: "event_draft_captains_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "admin_user_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_captains_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "match_clip_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_captains_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "match_clip_ranked"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_captains_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_cosmetics_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_captains_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_captains_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_overview"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_captains_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_captains_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_captains_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "players"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_captains_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "vip_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_captains_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "vip_status"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_captains_team_id_fkey"
+      columns: ["team_id"]
+isOneToOne: false
+      referencedRelation: "admin_team_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_captains_team_id_fkey"
+      columns: ["team_id"]
+isOneToOne: false
+      referencedRelation: "team_overview"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_captains_team_id_fkey"
+      columns: ["team_id"]
+isOneToOne: false
+      referencedRelation: "teams"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"event_draft_entries": {
+                  Row: {
+                    "answered_at": string | null,"event_id": string,"invited_at": string,"player_id": string,"status": string
+                  }
+                  Insert: {
+                    "answered_at"?: string | null,"event_id": string,"invited_at"?: string,"player_id": string,"status"?: string
+                  }
+                  Update: {
+                    "answered_at"?: string | null,"event_id"?: string,"invited_at"?: string,"player_id"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_draft_entries_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "event_drafts"
+      referencedColumns: ["event_id"]
+    },{
+      foreignKeyName: "event_draft_entries_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "admin_team_list"
+      referencedColumns: ["captain_player_id"]
+    },{
+      foreignKeyName: "event_draft_entries_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "admin_user_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_entries_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "match_clip_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_entries_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "match_clip_ranked"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_entries_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_cosmetics_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_entries_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_entries_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_overview"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_entries_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_entries_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_entries_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "players"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_entries_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "vip_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_entries_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "vip_status"
+      referencedColumns: ["player_id"]
+    }
+                  ]
+                },"event_draft_override_log": {
+                  Row: {
+                    "changed_at": string,"changed_by": string | null,"event_id": string,"from_category": string | null,"id": number,"player_id": string,"to_category": string | null
+                  }
+                  Insert: {
+                    "changed_at"?: string,"changed_by"?: string | null,"event_id": string,"from_category"?: string | null,"id"?: never,"player_id": string,"to_category"?: string | null
+                  }
+                  Update: {
+                    "changed_at"?: string,"changed_by"?: string | null,"event_id"?: string,"from_category"?: string | null,"id"?: never,"player_id"?: string,"to_category"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_draft_override_log_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "event_drafts"
+      referencedColumns: ["event_id"]
+    },{
+      foreignKeyName: "event_draft_override_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "admin_team_list"
+      referencedColumns: ["captain_player_id"]
+    },{
+      foreignKeyName: "event_draft_override_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "admin_user_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_override_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "match_clip_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_override_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "match_clip_ranked"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_override_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_cosmetics_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_override_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_override_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_overview"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_override_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_override_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_override_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "players"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_override_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "vip_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_override_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "vip_status"
+      referencedColumns: ["player_id"]
+    }
+                  ]
+                },"event_draft_overrides": {
+                  Row: {
+                    "category": string,"changed_at": string,"changed_by": string | null,"event_id": string,"player_id": string
+                  }
+                  Insert: {
+                    "category": string,"changed_at"?: string,"changed_by"?: string | null,"event_id": string,"player_id": string
+                  }
+                  Update: {
+                    "category"?: string,"changed_at"?: string,"changed_by"?: string | null,"event_id"?: string,"player_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_draft_overrides_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "event_drafts"
+      referencedColumns: ["event_id"]
+    },{
+      foreignKeyName: "event_draft_overrides_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "admin_team_list"
+      referencedColumns: ["captain_player_id"]
+    },{
+      foreignKeyName: "event_draft_overrides_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "admin_user_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_overrides_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "match_clip_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_overrides_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "match_clip_ranked"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_overrides_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_cosmetics_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_overrides_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_overrides_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_overview"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_overrides_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_overrides_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_overrides_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "players"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_overrides_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "vip_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_overrides_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "vip_status"
+      referencedColumns: ["player_id"]
+    }
+                  ]
+                },"event_draft_picks": {
+                  Row: {
+                    "added_by_organizer": boolean,"auto": boolean,"captain_id": string,"created_at": string,"created_by": string | null,"event_id": string,"id": number,"player_id": string,"pot": string,"round": number | null,"sub": boolean,"team_id": string | null,"turn": number | null
+                  }
+                  Insert: {
+                    "added_by_organizer"?: boolean,"auto"?: boolean,"captain_id": string,"created_at"?: string,"created_by"?: string | null,"event_id": string,"id"?: never,"player_id": string,"pot": string,"round"?: number | null,"sub"?: boolean,"team_id"?: string | null,"turn"?: number | null
+                  }
+                  Update: {
+                    "added_by_organizer"?: boolean,"auto"?: boolean,"captain_id"?: string,"created_at"?: string,"created_by"?: string | null,"event_id"?: string,"id"?: never,"player_id"?: string,"pot"?: string,"round"?: number | null,"sub"?: boolean,"team_id"?: string | null,"turn"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_draft_picks_captain_id_fkey"
+      columns: ["captain_id"]
+isOneToOne: false
+      referencedRelation: "admin_team_list"
+      referencedColumns: ["captain_player_id"]
+    },{
+      foreignKeyName: "event_draft_picks_captain_id_fkey"
+      columns: ["captain_id"]
+isOneToOne: false
+      referencedRelation: "admin_user_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_picks_captain_id_fkey"
+      columns: ["captain_id"]
+isOneToOne: false
+      referencedRelation: "match_clip_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_picks_captain_id_fkey"
+      columns: ["captain_id"]
+isOneToOne: false
+      referencedRelation: "match_clip_ranked"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_picks_captain_id_fkey"
+      columns: ["captain_id"]
+isOneToOne: false
+      referencedRelation: "player_cosmetics_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_picks_captain_id_fkey"
+      columns: ["captain_id"]
+isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_picks_captain_id_fkey"
+      columns: ["captain_id"]
+isOneToOne: false
+      referencedRelation: "player_overview"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_picks_captain_id_fkey"
+      columns: ["captain_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_picks_captain_id_fkey"
+      columns: ["captain_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_picks_captain_id_fkey"
+      columns: ["captain_id"]
+isOneToOne: false
+      referencedRelation: "players"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_picks_captain_id_fkey"
+      columns: ["captain_id"]
+isOneToOne: false
+      referencedRelation: "vip_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_picks_captain_id_fkey"
+      columns: ["captain_id"]
+isOneToOne: false
+      referencedRelation: "vip_status"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_picks_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "event_drafts"
+      referencedColumns: ["event_id"]
+    },{
+      foreignKeyName: "event_draft_picks_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "admin_team_list"
+      referencedColumns: ["captain_player_id"]
+    },{
+      foreignKeyName: "event_draft_picks_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "admin_user_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_picks_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "match_clip_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_picks_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "match_clip_ranked"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_picks_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_cosmetics_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_picks_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_picks_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_overview"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_picks_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_picks_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_picks_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "players"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_picks_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "vip_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_picks_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "vip_status"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_picks_team_id_fkey"
+      columns: ["team_id"]
+isOneToOne: false
+      referencedRelation: "admin_team_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_picks_team_id_fkey"
+      columns: ["team_id"]
+isOneToOne: false
+      referencedRelation: "team_overview"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_picks_team_id_fkey"
+      columns: ["team_id"]
+isOneToOne: false
+      referencedRelation: "teams"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"event_draft_pool": {
+                  Row: {
+                    "elo": number,"event_id": string,"manual": boolean,"mixes": number,"place": number,"player_id": string,"pot": string | null,"rating": number | null,"rating_adj": number,"score": number
+                  }
+                  Insert: {
+                    "elo": number,"event_id": string,"manual"?: boolean,"mixes": number,"place": number,"player_id": string,"pot"?: string | null,"rating"?: number | null,"rating_adj": number,"score": number
+                  }
+                  Update: {
+                    "elo"?: number,"event_id"?: string,"manual"?: boolean,"mixes"?: number,"place"?: number,"player_id"?: string,"pot"?: string | null,"rating"?: number | null,"rating_adj"?: number,"score"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_draft_pool_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "event_drafts"
+      referencedColumns: ["event_id"]
+    },{
+      foreignKeyName: "event_draft_pool_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "admin_team_list"
+      referencedColumns: ["captain_player_id"]
+    },{
+      foreignKeyName: "event_draft_pool_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "admin_user_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_pool_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "match_clip_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_pool_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "match_clip_ranked"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_pool_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_cosmetics_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_pool_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_pool_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_overview"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_pool_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_pool_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_pool_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "players"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_pool_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "vip_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_pool_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "vip_status"
+      referencedColumns: ["player_id"]
+    }
+                  ]
+                },"event_drafts": {
+                  Row: {
+                    "captain_hours": number,"created_at": string,"event_id": string,"max_teams": number,"mode": string,"paused_at": string | null,"paused_left": string | null,"pot_size": number,"scheduled_at": string | null,"signup_closes_at": string,"snapshot_at": string | null,"status": string,"subs_ends_at": string | null,"subs_seconds": number,"teams": number | null,"turn": number | null,"turn_ends_at": string | null,"turn_seconds": number,"updated_at": string
+                  }
+                  Insert: {
+                    "captain_hours"?: number,"created_at"?: string,"event_id": string,"max_teams"?: number,"mode"?: string,"paused_at"?: string | null,"paused_left"?: string | null,"pot_size"?: number,"scheduled_at"?: string | null,"signup_closes_at": string,"snapshot_at"?: string | null,"status"?: string,"subs_ends_at"?: string | null,"subs_seconds"?: number,"teams"?: number | null,"turn"?: number | null,"turn_ends_at"?: string | null,"turn_seconds"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "captain_hours"?: number,"created_at"?: string,"event_id"?: string,"max_teams"?: number,"mode"?: string,"paused_at"?: string | null,"paused_left"?: string | null,"pot_size"?: number,"scheduled_at"?: string | null,"signup_closes_at"?: string,"snapshot_at"?: string | null,"status"?: string,"subs_ends_at"?: string | null,"subs_seconds"?: number,"teams"?: number | null,"turn"?: number | null,"turn_ends_at"?: string | null,"turn_seconds"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_drafts_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: true
+      referencedRelation: "event_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_drafts_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: true
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"event_pins_log": {
                   Row: {
                     "after": Json | null,"before": Json | null,"changed_at": string,"changed_by": string | null,"event_id": string,"id": number
@@ -1148,13 +2077,13 @@ isOneToOne: false
                   ]
                 },"events": {
                   Row: {
-                    "admin_review": boolean,"approval": string,"approval_note": string | null,"banner_url": string | null,"champion": string | null,"config": NonNullable<Json>,"drawn_at": string | null,"drawn_by": string | null,"ends_on": string | null,"game_mode": string,"historic": boolean,"id": string,"map_pool": (string)[] | null,"max_teams": number | null,"min_teams": number | null,"name": string,"organizer_id": string | null,"pins": Json | null,"prize": string | null,"prize_amount": number | null,"prize_currency": string | null,"prize_currency_other": string | null,"registration_closes_at": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"rules": string | null,"seeds": (string)[],"starts_on": string | null,"status": string,"subs_max": number,"template": string,"testing": boolean,"tie_pending": Json | null,"veto_turn_seconds": number
+                    "admin_review": boolean,"approval": string,"approval_note": string | null,"banner_url": string | null,"champion": string | null,"config": NonNullable<Json>,"drawn_at": string | null,"drawn_by": string | null,"ends_on": string | null,"game_mode": string,"historic": boolean,"id": string,"map_pool": (string)[] | null,"max_teams": number | null,"min_teams": number | null,"name": string,"organizer_id": string | null,"pins": Json | null,"prize": string | null,"prize_amount": number | null,"prize_currency": string | null,"prize_currency_other": string | null,"registration_closes_at": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"rules": string | null,"seeds": (string)[],"starts_on": string | null,"status": string,"subs_max": number,"team_source": string,"template": string,"testing": boolean,"tie_pending": Json | null,"veto_turn_seconds": number
                   }
                   Insert: {
-                    "admin_review"?: boolean,"approval"?: string,"approval_note"?: string | null,"banner_url"?: string | null,"champion"?: string | null,"config"?: NonNullable<Json>,"drawn_at"?: string | null,"drawn_by"?: string | null,"ends_on"?: string | null,"game_mode"?: string,"historic"?: boolean,"id"?: string,"map_pool"?: (string)[] | null,"max_teams"?: number | null,"min_teams"?: number | null,"name": string,"organizer_id"?: string | null,"pins"?: Json | null,"prize"?: string | null,"prize_amount"?: number | null,"prize_currency"?: string | null,"prize_currency_other"?: string | null,"registration_closes_at"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"rules"?: string | null,"seeds"?: (string)[],"starts_on"?: string | null,"status"?: string,"subs_max"?: number,"template"?: string,"testing"?: boolean,"tie_pending"?: Json | null,"veto_turn_seconds"?: number
+                    "admin_review"?: boolean,"approval"?: string,"approval_note"?: string | null,"banner_url"?: string | null,"champion"?: string | null,"config"?: NonNullable<Json>,"drawn_at"?: string | null,"drawn_by"?: string | null,"ends_on"?: string | null,"game_mode"?: string,"historic"?: boolean,"id"?: string,"map_pool"?: (string)[] | null,"max_teams"?: number | null,"min_teams"?: number | null,"name": string,"organizer_id"?: string | null,"pins"?: Json | null,"prize"?: string | null,"prize_amount"?: number | null,"prize_currency"?: string | null,"prize_currency_other"?: string | null,"registration_closes_at"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"rules"?: string | null,"seeds"?: (string)[],"starts_on"?: string | null,"status"?: string,"subs_max"?: number,"team_source"?: string,"template"?: string,"testing"?: boolean,"tie_pending"?: Json | null,"veto_turn_seconds"?: number
                   }
                   Update: {
-                    "admin_review"?: boolean,"approval"?: string,"approval_note"?: string | null,"banner_url"?: string | null,"champion"?: string | null,"config"?: NonNullable<Json>,"drawn_at"?: string | null,"drawn_by"?: string | null,"ends_on"?: string | null,"game_mode"?: string,"historic"?: boolean,"id"?: string,"map_pool"?: (string)[] | null,"max_teams"?: number | null,"min_teams"?: number | null,"name"?: string,"organizer_id"?: string | null,"pins"?: Json | null,"prize"?: string | null,"prize_amount"?: number | null,"prize_currency"?: string | null,"prize_currency_other"?: string | null,"registration_closes_at"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"rules"?: string | null,"seeds"?: (string)[],"starts_on"?: string | null,"status"?: string,"subs_max"?: number,"template"?: string,"testing"?: boolean,"tie_pending"?: Json | null,"veto_turn_seconds"?: number
+                    "admin_review"?: boolean,"approval"?: string,"approval_note"?: string | null,"banner_url"?: string | null,"champion"?: string | null,"config"?: NonNullable<Json>,"drawn_at"?: string | null,"drawn_by"?: string | null,"ends_on"?: string | null,"game_mode"?: string,"historic"?: boolean,"id"?: string,"map_pool"?: (string)[] | null,"max_teams"?: number | null,"min_teams"?: number | null,"name"?: string,"organizer_id"?: string | null,"pins"?: Json | null,"prize"?: string | null,"prize_amount"?: number | null,"prize_currency"?: string | null,"prize_currency_other"?: string | null,"registration_closes_at"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"rules"?: string | null,"seeds"?: (string)[],"starts_on"?: string | null,"status"?: string,"subs_max"?: number,"team_source"?: string,"template"?: string,"testing"?: boolean,"tie_pending"?: Json | null,"veto_turn_seconds"?: number
                   }
                   Relationships: [
                     {
@@ -1541,6 +2470,37 @@ isOneToOne: false
       referencedColumns: ["match_id"]
     }
                   ]
+                },"match_clip_ranks": {
+                  Row: {
+                    "clip_id": string,"match_id": string,"owner_id": string | null,"position": number,"priority": number | null,"type": string | null,"vip": boolean
+                  }
+                  Insert: {
+                    "clip_id": string,"match_id": string,"owner_id"?: string | null,"position": number,"priority"?: number | null,"type"?: string | null,"vip": boolean
+                  }
+                  Update: {
+                    "clip_id"?: string,"match_id"?: string,"owner_id"?: string | null,"position"?: number,"priority"?: number | null,"type"?: string | null,"vip"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "match_clip_ranks_clip_id_fkey"
+      columns: ["clip_id"]
+isOneToOne: true
+      referencedRelation: "match_clip_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "match_clip_ranks_clip_id_fkey"
+      columns: ["clip_id"]
+isOneToOne: true
+      referencedRelation: "match_clip_ranked"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "match_clip_ranks_clip_id_fkey"
+      columns: ["clip_id"]
+isOneToOne: true
+      referencedRelation: "match_clips"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"match_clips": {
                   Row: {
                     "clutch_start_tick": number | null,"clutch_vs": number | null,"created_at": string,"discord_message_id": string | null,"discord_posted_at": string | null,"end_tick": number | null,"id": string,"kill_ticks": (number)[],"match_id": string,"player_name": string,"player_steamid": string,"round": number,"round_seconds": number,"round_won": boolean,"video_attempts": number,"video_bytes": number | null,"video_claimed_at": string | null,"video_drive_id": string | null,"video_error": string | null,"video_forced": boolean,"video_forced_at": string | null,"video_forced_by": string | null,"video_key": string | null,"video_r2_deleted_at": string | null,"video_reject_reason": string | null,"video_rejected_at": string | null,"video_rejected_by": string | null,"video_rendered_at": string | null,"video_reprocess_count": number,"video_reprocessed_at": string | null,"video_reprocessed_by": string | null,"video_review": string | null,"video_reviewed_at": string | null,"video_reviewed_by": string | null,"video_seconds": number | null,"video_status": string | null
@@ -1669,6 +2629,61 @@ isOneToOne: true
       referencedColumns: ["match_id"]
     }
                   ]
+                },"match_favorites": {
+                  Row: {
+                    "created_at": string,"match_id": string,"user_id": string
+                  }
+                  Insert: {
+                    "created_at"?: string,"match_id": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"match_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "match_favorites_match_id_fkey"
+      columns: ["match_id"]
+isOneToOne: false
+      referencedRelation: "admin_demo_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "match_favorites_match_id_fkey"
+      columns: ["match_id"]
+isOneToOne: false
+      referencedRelation: "live_match_list"
+      referencedColumns: ["parent_match_id"]
+    },{
+      foreignKeyName: "match_favorites_match_id_fkey"
+      columns: ["match_id"]
+isOneToOne: false
+      referencedRelation: "match_clutch_data"
+      referencedColumns: ["match_id"]
+    },{
+      foreignKeyName: "match_favorites_match_id_fkey"
+      columns: ["match_id"]
+isOneToOne: false
+      referencedRelation: "match_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "match_favorites_match_id_fkey"
+      columns: ["match_id"]
+isOneToOne: false
+      referencedRelation: "matches"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "match_favorites_match_id_fkey"
+      columns: ["match_id"]
+isOneToOne: false
+      referencedRelation: "player_matches"
+      referencedColumns: ["match_id"]
+    },{
+      foreignKeyName: "match_favorites_match_id_fkey"
+      columns: ["match_id"]
+isOneToOne: false
+      referencedRelation: "steam_profile_matches"
+      referencedColumns: ["match_id"]
+    }
+                  ]
                 },"match_player_extra": {
                   Row: {
                     "bombs_exploded": number | null,"clutch_1v1": number | null,"clutch_1v2": number | null,"clutch_1v3": number | null,"clutch_1v4": number | null,"clutch_1v5": number | null,"clutch_tries": number | null,"eco_won": number | null,"match_id": string,"pistol_won": number | null,"rounds_survived": number | null,"rounds_won_ct": number | null,"rounds_won_t": number | null,"steam_id": string,"weapon_hs": Json | null,"weapon_kills": Json | null
@@ -1775,6 +2790,12 @@ isOneToOne: false
       foreignKeyName: "match_player_stats_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "match_player_stats_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -1782,6 +2803,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "match_player_stats_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "match_player_stats_player_id_fkey"
@@ -1860,13 +2887,13 @@ isOneToOne: true
                   ]
                 },"match_vetos": {
                   Row: {
-                    "action": string,"by_user": string | null,"created_at": string,"id": string,"map": string,"match_id": string,"seq": number,"side": number | null,"team_id": string | null,"version": string | null
+                    "action": string,"by_user": string | null,"created_at": string,"id": string,"map": string,"match_id": string,"seq": number,"side": number | null,"team_id": string | null,"version": string | null,"vip_votes": number | null
                   }
                   Insert: {
-                    "action": string,"by_user"?: string | null,"created_at"?: string,"id"?: string,"map": string,"match_id": string,"seq": number,"side"?: number | null,"team_id"?: string | null,"version"?: string | null
+                    "action": string,"by_user"?: string | null,"created_at"?: string,"id"?: string,"map": string,"match_id": string,"seq": number,"side"?: number | null,"team_id"?: string | null,"version"?: string | null,"vip_votes"?: number | null
                   }
                   Update: {
-                    "action"?: string,"by_user"?: string | null,"created_at"?: string,"id"?: string,"map"?: string,"match_id"?: string,"seq"?: number,"side"?: number | null,"team_id"?: string | null,"version"?: string | null
+                    "action"?: string,"by_user"?: string | null,"created_at"?: string,"id"?: string,"map"?: string,"match_id"?: string,"seq"?: number,"side"?: number | null,"team_id"?: string | null,"version"?: string | null,"vip_votes"?: number | null
                   }
                   Relationships: [
                     {
@@ -2065,6 +3092,19 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"medal_definitions_127_respaldo": {
+                  Row: {
+                    "activated_at": string | null,"aggregation": string | null,"created_at": string | null,"created_by": string | null,"data_since": string | null,"description": string | null,"design": Json | null,"filters": Json | null,"id": string | null,"key": string | null,"metric": string | null,"retroactive": boolean | null,"scope": string | null,"series": string | null,"series_order": number | null,"status": string | null,"target": number | null,"template": string | null,"title": string | null,"updated_at": string | null,"updated_by": string | null
+                  }
+                  Insert: {
+                    "activated_at"?: string | null,"aggregation"?: string | null,"created_at"?: string | null,"created_by"?: string | null,"data_since"?: string | null,"description"?: string | null,"design"?: Json | null,"filters"?: Json | null,"id"?: string | null,"key"?: string | null,"metric"?: string | null,"retroactive"?: boolean | null,"scope"?: string | null,"series"?: string | null,"series_order"?: number | null,"status"?: string | null,"target"?: number | null,"template"?: string | null,"title"?: string | null,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "activated_at"?: string | null,"aggregation"?: string | null,"created_at"?: string | null,"created_by"?: string | null,"data_since"?: string | null,"description"?: string | null,"design"?: Json | null,"filters"?: Json | null,"id"?: string | null,"key"?: string | null,"metric"?: string | null,"retroactive"?: boolean | null,"scope"?: string | null,"series"?: string | null,"series_order"?: number | null,"status"?: string | null,"target"?: number | null,"template"?: string | null,"title"?: string | null,"updated_at"?: string | null,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"medal_exclusions": {
                   Row: {
                     "created_at": string,"created_by": string | null,"definition_id": string,"player_id": string,"reason": string
@@ -2116,6 +3156,12 @@ isOneToOne: false
       foreignKeyName: "medal_exclusions_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "medal_exclusions_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -2123,6 +3169,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "medal_exclusions_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "medal_exclusions_player_id_fkey"
@@ -2189,6 +3241,12 @@ isOneToOne: true
       foreignKeyName: "medal_queue_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: true
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "medal_queue_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: true
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -2196,6 +3254,12 @@ isOneToOne: true
       columns: ["player_id"]
 isOneToOne: true
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "medal_queue_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: true
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "medal_queue_player_id_fkey"
@@ -2288,6 +3352,12 @@ isOneToOne: true
       foreignKeyName: "mm_balance_overrides_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: true
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "mm_balance_overrides_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: true
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -2295,6 +3365,12 @@ isOneToOne: true
       columns: ["player_id"]
 isOneToOne: true
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mm_balance_overrides_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: true
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "mm_balance_overrides_player_id_fkey"
@@ -2380,6 +3456,12 @@ isOneToOne: false
       foreignKeyName: "mm_block_log_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "mm_block_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -2387,6 +3469,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mm_block_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "mm_block_log_player_id_fkey"
@@ -2410,13 +3498,13 @@ isOneToOne: false
                   ]
                 },"mm_blocks": {
                   Row: {
-                    "created_at": string,"player_id": string,"user_id": string
+                    "created_at": string,"player_id": string,"super": boolean,"user_id": string
                   }
                   Insert: {
-                    "created_at"?: string,"player_id": string,"user_id": string
+                    "created_at"?: string,"player_id": string,"super"?: boolean,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"player_id"?: string,"user_id"?: string
+                    "created_at"?: string,"player_id"?: string,"super"?: boolean,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -2453,6 +3541,12 @@ isOneToOne: false
       foreignKeyName: "mm_blocks_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "mm_blocks_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -2460,6 +3554,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mm_blocks_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "mm_blocks_player_id_fkey"
@@ -2532,6 +3632,12 @@ isOneToOne: false
       foreignKeyName: "mm_commends_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "mm_commends_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -2539,6 +3645,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mm_commends_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "mm_commends_player_id_fkey"
@@ -2562,13 +3674,13 @@ isOneToOne: false
                   ]
                 },"mm_config": {
                   Row: {
-                    "abandon_adjust_pct": number,"abandon_extra_elo": number,"abandon_gg_pct": number,"abandon_loss_max": number,"abandon_loss_min": number,"abandon_rules_from": string,"abandon_win_max": number,"abandon_win_min": number,"accept_seconds": number,"balance_rating": boolean,"balance_rating_cap": number,"balance_rating_days": number,"balance_rating_prior_maps": number,"balance_rating_weight": number,"block_changes_week": number,"block_margin": number,"blocks_vip_only": boolean,"connect_minutes": number,"elo_unlimited_after_s": number,"elo_window_every_s": number,"elo_window_max": number,"elo_window_start": number,"elo_window_step": number,"id": number,"max_blocks": number,"max_party_size": number,"min_account_days": number,"min_mixes": number,"mvp_image_url": string | null,"open": boolean,"party_max_elo_gap": number,"penalty_ladder": (number)[],"reconnect_minutes": number,"replace_enabled": boolean,"replace_link_minutes": number,"replace_min_away_s": number,"replace_min_rounds_left": number,"replace_vote_cooldown_s": number,"replace_vote_pct": number,"replace_vote_seconds": number,"require_anticheat": boolean,"season_queue_close_minutes": number,"server_wait_minutes": number,"veto_seconds": number
+                    "abandon_adjust_pct": number,"abandon_extra_elo": number,"abandon_gg_pct": number,"abandon_loss_max": number,"abandon_loss_min": number,"abandon_rules_from": string,"abandon_win_max": number,"abandon_win_min": number,"accept_seconds": number,"balance_rating": boolean,"balance_rating_cap": number,"balance_rating_days": number,"balance_rating_prior_maps": number,"balance_rating_weight": number,"block_changes_week": number,"block_margin": number,"blocks_vip_only": boolean,"connect_minutes": number,"elo_unlimited_after_s": number,"elo_window_every_s": number,"elo_window_max": number,"elo_window_start": number,"elo_window_step": number,"id": number,"max_blocks": number,"max_party_size": number,"min_account_days": number,"min_mixes": number,"mvp_image_url": string | null,"open": boolean,"party_max_elo_gap": number,"penalty_ladder": (number)[],"reconnect_minutes": number,"replace_enabled": boolean,"replace_link_minutes": number,"replace_min_away_s": number,"replace_min_rounds_left": number,"replace_vote_cooldown_s": number,"replace_vote_pct": number,"replace_vote_seconds": number,"require_anticheat": boolean,"season_queue_close_minutes": number,"server_wait_minutes": number,"veto_seconds": number,"vip_preveto_max": number
                   }
                   Insert: {
-                    "abandon_adjust_pct"?: number,"abandon_extra_elo"?: number,"abandon_gg_pct"?: number,"abandon_loss_max"?: number,"abandon_loss_min"?: number,"abandon_rules_from"?: string,"abandon_win_max"?: number,"abandon_win_min"?: number,"accept_seconds"?: number,"balance_rating"?: boolean,"balance_rating_cap"?: number,"balance_rating_days"?: number,"balance_rating_prior_maps"?: number,"balance_rating_weight"?: number,"block_changes_week"?: number,"block_margin"?: number,"blocks_vip_only"?: boolean,"connect_minutes"?: number,"elo_unlimited_after_s"?: number,"elo_window_every_s"?: number,"elo_window_max"?: number,"elo_window_start"?: number,"elo_window_step"?: number,"id"?: number,"max_blocks"?: number,"max_party_size"?: number,"min_account_days"?: number,"min_mixes"?: number,"mvp_image_url"?: string | null,"open"?: boolean,"party_max_elo_gap"?: number,"penalty_ladder"?: (number)[],"reconnect_minutes"?: number,"replace_enabled"?: boolean,"replace_link_minutes"?: number,"replace_min_away_s"?: number,"replace_min_rounds_left"?: number,"replace_vote_cooldown_s"?: number,"replace_vote_pct"?: number,"replace_vote_seconds"?: number,"require_anticheat"?: boolean,"season_queue_close_minutes"?: number,"server_wait_minutes"?: number,"veto_seconds"?: number
+                    "abandon_adjust_pct"?: number,"abandon_extra_elo"?: number,"abandon_gg_pct"?: number,"abandon_loss_max"?: number,"abandon_loss_min"?: number,"abandon_rules_from"?: string,"abandon_win_max"?: number,"abandon_win_min"?: number,"accept_seconds"?: number,"balance_rating"?: boolean,"balance_rating_cap"?: number,"balance_rating_days"?: number,"balance_rating_prior_maps"?: number,"balance_rating_weight"?: number,"block_changes_week"?: number,"block_margin"?: number,"blocks_vip_only"?: boolean,"connect_minutes"?: number,"elo_unlimited_after_s"?: number,"elo_window_every_s"?: number,"elo_window_max"?: number,"elo_window_start"?: number,"elo_window_step"?: number,"id"?: number,"max_blocks"?: number,"max_party_size"?: number,"min_account_days"?: number,"min_mixes"?: number,"mvp_image_url"?: string | null,"open"?: boolean,"party_max_elo_gap"?: number,"penalty_ladder"?: (number)[],"reconnect_minutes"?: number,"replace_enabled"?: boolean,"replace_link_minutes"?: number,"replace_min_away_s"?: number,"replace_min_rounds_left"?: number,"replace_vote_cooldown_s"?: number,"replace_vote_pct"?: number,"replace_vote_seconds"?: number,"require_anticheat"?: boolean,"season_queue_close_minutes"?: number,"server_wait_minutes"?: number,"veto_seconds"?: number,"vip_preveto_max"?: number
                   }
                   Update: {
-                    "abandon_adjust_pct"?: number,"abandon_extra_elo"?: number,"abandon_gg_pct"?: number,"abandon_loss_max"?: number,"abandon_loss_min"?: number,"abandon_rules_from"?: string,"abandon_win_max"?: number,"abandon_win_min"?: number,"accept_seconds"?: number,"balance_rating"?: boolean,"balance_rating_cap"?: number,"balance_rating_days"?: number,"balance_rating_prior_maps"?: number,"balance_rating_weight"?: number,"block_changes_week"?: number,"block_margin"?: number,"blocks_vip_only"?: boolean,"connect_minutes"?: number,"elo_unlimited_after_s"?: number,"elo_window_every_s"?: number,"elo_window_max"?: number,"elo_window_start"?: number,"elo_window_step"?: number,"id"?: number,"max_blocks"?: number,"max_party_size"?: number,"min_account_days"?: number,"min_mixes"?: number,"mvp_image_url"?: string | null,"open"?: boolean,"party_max_elo_gap"?: number,"penalty_ladder"?: (number)[],"reconnect_minutes"?: number,"replace_enabled"?: boolean,"replace_link_minutes"?: number,"replace_min_away_s"?: number,"replace_min_rounds_left"?: number,"replace_vote_cooldown_s"?: number,"replace_vote_pct"?: number,"replace_vote_seconds"?: number,"require_anticheat"?: boolean,"season_queue_close_minutes"?: number,"server_wait_minutes"?: number,"veto_seconds"?: number
+                    "abandon_adjust_pct"?: number,"abandon_extra_elo"?: number,"abandon_gg_pct"?: number,"abandon_loss_max"?: number,"abandon_loss_min"?: number,"abandon_rules_from"?: string,"abandon_win_max"?: number,"abandon_win_min"?: number,"accept_seconds"?: number,"balance_rating"?: boolean,"balance_rating_cap"?: number,"balance_rating_days"?: number,"balance_rating_prior_maps"?: number,"balance_rating_weight"?: number,"block_changes_week"?: number,"block_margin"?: number,"blocks_vip_only"?: boolean,"connect_minutes"?: number,"elo_unlimited_after_s"?: number,"elo_window_every_s"?: number,"elo_window_max"?: number,"elo_window_start"?: number,"elo_window_step"?: number,"id"?: number,"max_blocks"?: number,"max_party_size"?: number,"min_account_days"?: number,"min_mixes"?: number,"mvp_image_url"?: string | null,"open"?: boolean,"party_max_elo_gap"?: number,"penalty_ladder"?: (number)[],"reconnect_minutes"?: number,"replace_enabled"?: boolean,"replace_link_minutes"?: number,"replace_min_away_s"?: number,"replace_min_rounds_left"?: number,"replace_vote_cooldown_s"?: number,"replace_vote_pct"?: number,"replace_vote_seconds"?: number,"require_anticheat"?: boolean,"season_queue_close_minutes"?: number,"server_wait_minutes"?: number,"veto_seconds"?: number,"vip_preveto_max"?: number
                   }
                   Relationships: [
                     
@@ -2631,6 +3743,12 @@ isOneToOne: false
       foreignKeyName: "mm_friends_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "mm_friends_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -2638,6 +3756,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mm_friends_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "mm_friends_player_id_fkey"
@@ -2759,13 +3883,13 @@ isOneToOne: false
                   ]
                 },"mm_lobby_players": {
                   Row: {
-                    "abandoned": boolean,"accepted_at": string | null,"balance_elo": number | null,"connected_at": string | null,"declined_at": string | null,"elo": number,"is_captain": boolean,"joined_at": string,"left_at": string | null,"lobby_id": string,"party_id": string | null,"player_id": string,"region": string | null,"replaced_by": string | null,"replaces_user_id": string | null,"team": number,"user_id": string
+                    "abandoned": boolean,"accept_ms": number | null,"accept_too_fast": number,"accepted_at": string | null,"balance_elo": number | null,"connected_at": string | null,"declined_at": string | null,"elo": number,"is_captain": boolean,"joined_at": string,"left_at": string | null,"lobby_id": string,"party_id": string | null,"player_id": string,"region": string | null,"replaced_by": string | null,"replaces_user_id": string | null,"team": number,"user_id": string
                   }
                   Insert: {
-                    "abandoned"?: boolean,"accepted_at"?: string | null,"balance_elo"?: number | null,"connected_at"?: string | null,"declined_at"?: string | null,"elo": number,"is_captain"?: boolean,"joined_at": string,"left_at"?: string | null,"lobby_id": string,"party_id"?: string | null,"player_id": string,"region"?: string | null,"replaced_by"?: string | null,"replaces_user_id"?: string | null,"team": number,"user_id": string
+                    "abandoned"?: boolean,"accept_ms"?: number | null,"accept_too_fast"?: number,"accepted_at"?: string | null,"balance_elo"?: number | null,"connected_at"?: string | null,"declined_at"?: string | null,"elo": number,"is_captain"?: boolean,"joined_at": string,"left_at"?: string | null,"lobby_id": string,"party_id"?: string | null,"player_id": string,"region"?: string | null,"replaced_by"?: string | null,"replaces_user_id"?: string | null,"team": number,"user_id": string
                   }
                   Update: {
-                    "abandoned"?: boolean,"accepted_at"?: string | null,"balance_elo"?: number | null,"connected_at"?: string | null,"declined_at"?: string | null,"elo"?: number,"is_captain"?: boolean,"joined_at"?: string,"left_at"?: string | null,"lobby_id"?: string,"party_id"?: string | null,"player_id"?: string,"region"?: string | null,"replaced_by"?: string | null,"replaces_user_id"?: string | null,"team"?: number,"user_id"?: string
+                    "abandoned"?: boolean,"accept_ms"?: number | null,"accept_too_fast"?: number,"accepted_at"?: string | null,"balance_elo"?: number | null,"connected_at"?: string | null,"declined_at"?: string | null,"elo"?: number,"is_captain"?: boolean,"joined_at"?: string,"left_at"?: string | null,"lobby_id"?: string,"party_id"?: string | null,"player_id"?: string,"region"?: string | null,"replaced_by"?: string | null,"replaces_user_id"?: string | null,"team"?: number,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -2808,6 +3932,12 @@ isOneToOne: false
       foreignKeyName: "mm_lobby_players_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "mm_lobby_players_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -2815,6 +3945,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mm_lobby_players_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "mm_lobby_players_player_id_fkey"
@@ -2976,6 +4112,31 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"mm_prevetos": {
+                  Row: {
+                    "map": string,"mode": string,"updated_at": string,"user_id": string
+                  }
+                  Insert: {
+                    "map": string,"mode": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "map"?: string,"mode"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "mm_prevetos_map_fkey"
+      columns: ["map"]
+isOneToOne: false
+      referencedRelation: "map_pool"
+      referencedColumns: ["name"]
+    },{
+      foreignKeyName: "mm_prevetos_mode_fkey"
+      columns: ["mode"]
+isOneToOne: false
+      referencedRelation: "game_modes"
+      referencedColumns: ["code"]
+    }
+                  ]
                 },"mm_queue": {
                   Row: {
                     "away_since": string | null,"elo": number,"joined_at": string,"mode": string,"party_id": string | null,"player_id": string,"ready_at": string | null,"region": string | null,"user_id": string
@@ -3033,6 +4194,12 @@ isOneToOne: false
       foreignKeyName: "mm_queue_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "mm_queue_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -3040,6 +4207,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mm_queue_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "mm_queue_player_id_fkey"
@@ -3264,6 +4437,19 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"notifications_127_respaldo": {
+                  Row: {
+                    "actionable": boolean | null,"actor_id": string | null,"category": string | null,"created_at": string | null,"data": Json | null,"id": number | null,"read_at": string | null,"ref": string | null,"resolution": string | null,"type": string | null,"user_id": string | null
+                  }
+                  Insert: {
+                    "actionable"?: boolean | null,"actor_id"?: string | null,"category"?: string | null,"created_at"?: string | null,"data"?: Json | null,"id"?: number | null,"read_at"?: string | null,"ref"?: string | null,"resolution"?: string | null,"type"?: string | null,"user_id"?: string | null
+                  }
+                  Update: {
+                    "actionable"?: boolean | null,"actor_id"?: string | null,"category"?: string | null,"created_at"?: string | null,"data"?: Json | null,"id"?: number | null,"read_at"?: string | null,"ref"?: string | null,"resolution"?: string | null,"type"?: string | null,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"pcw_bans": {
                   Row: {
                     "created_at": string,"id": string,"lifted_at": string | null,"lifted_by": string | null,"match_id": string | null,"player_id": string | null,"reason": string,"team_id": string | null,"until": string
@@ -3351,6 +4537,12 @@ isOneToOne: false
       foreignKeyName: "pcw_bans_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "pcw_bans_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -3358,6 +4550,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pcw_bans_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "pcw_bans_player_id_fkey"
@@ -3601,6 +4799,12 @@ isOneToOne: false
       foreignKeyName: "player_awards_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "player_awards_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -3608,6 +4812,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "player_awards_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "player_awards_player_id_fkey"
@@ -3749,6 +4959,12 @@ isOneToOne: false
       foreignKeyName: "player_extra_steam_ids_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "player_extra_steam_ids_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -3756,6 +4972,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "player_extra_steam_ids_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "player_extra_steam_ids_player_id_fkey"
@@ -3890,6 +5112,12 @@ isOneToOne: false
       foreignKeyName: "player_medal_featured_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "player_medal_featured_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -3897,6 +5125,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "player_medal_featured_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "player_medal_featured_player_id_fkey"
@@ -3917,6 +5151,19 @@ isOneToOne: false
       referencedRelation: "vip_status"
       referencedColumns: ["player_id"]
     }
+                  ]
+                },"player_medal_featured_127_respaldo": {
+                  Row: {
+                    "definition_id": string | null,"player_id": string | null,"position": number | null,"rank": number | null,"title": string | null
+                  }
+                  Insert: {
+                    "definition_id"?: string | null,"player_id"?: string | null,"position"?: number | null,"rank"?: number | null,"title"?: string | null
+                  }
+                  Update: {
+                    "definition_id"?: string | null,"player_id"?: string | null,"position"?: number | null,"rank"?: number | null,"title"?: string | null
+                  }
+                  Relationships: [
+                    
                   ]
                 },"player_medals": {
                   Row: {
@@ -3981,6 +5228,12 @@ isOneToOne: false
       foreignKeyName: "player_medals_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "player_medals_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -3988,6 +5241,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "player_medals_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "player_medals_player_id_fkey"
@@ -4046,6 +5305,19 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"player_medals_127_respaldo": {
+                  Row: {
+                    "admin_title": string | null,"created_at": string | null,"definition_id": string | null,"event_id": string | null,"icon": string | null,"id": string | null,"player_id": string | null,"rank": number | null,"season_id": string | null,"source": string | null,"tier": string | null,"title": string | null
+                  }
+                  Insert: {
+                    "admin_title"?: string | null,"created_at"?: string | null,"definition_id"?: string | null,"event_id"?: string | null,"icon"?: string | null,"id"?: string | null,"player_id"?: string | null,"rank"?: number | null,"season_id"?: string | null,"source"?: string | null,"tier"?: string | null,"title"?: string | null
+                  }
+                  Update: {
+                    "admin_title"?: string | null,"created_at"?: string | null,"definition_id"?: string | null,"event_id"?: string | null,"icon"?: string | null,"id"?: string | null,"player_id"?: string | null,"rank"?: number | null,"season_id"?: string | null,"source"?: string | null,"tier"?: string | null,"title"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"player_pins": {
                   Row: {
                     "created_at": string,"id": string,"notified": boolean,"player_id": string,"team_pin_id": string
@@ -4091,6 +5363,12 @@ isOneToOne: false
       foreignKeyName: "player_pins_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "player_pins_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -4098,6 +5376,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "player_pins_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "player_pins_player_id_fkey"
@@ -4182,6 +5466,12 @@ isOneToOne: false
       foreignKeyName: "player_showcase_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "player_showcase_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -4189,6 +5479,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "player_showcase_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "player_showcase_player_id_fkey"
@@ -4255,6 +5551,12 @@ isOneToOne: true
       foreignKeyName: "player_showcase_prefs_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: true
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "player_showcase_prefs_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: true
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -4262,6 +5564,12 @@ isOneToOne: true
       columns: ["player_id"]
 isOneToOne: true
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "player_showcase_prefs_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: true
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "player_showcase_prefs_player_id_fkey"
@@ -4464,6 +5772,12 @@ isOneToOne: false
       foreignKeyName: "profile_comments_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "profile_comments_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -4471,6 +5785,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "profile_comments_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "profile_comments_player_id_fkey"
@@ -4581,6 +5901,12 @@ isOneToOne: false
       foreignKeyName: "profile_visits_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "profile_visits_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -4588,6 +5914,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "profile_visits_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "profile_visits_player_id_fkey"
@@ -4654,6 +5986,12 @@ isOneToOne: false
       foreignKeyName: "profile_votes_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "profile_votes_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -4661,6 +5999,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "profile_votes_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "profile_votes_player_id_fkey"
@@ -4922,6 +6266,19 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"saved_searches": {
+                  Row: {
+                    "created_at": string,"id": string,"kind": string,"name": string,"query": NonNullable<Json>,"user_id": string
+                  }
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"kind": string,"name": string,"query": NonNullable<Json>,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"kind"?: string,"name"?: string,"query"?: NonNullable<Json>,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"season_config": {
                   Row: {
                     "duration_days": number,"id": number,"min_matches": number,"reset_all": boolean,"reset_floor": number,"reset_pct": number,"tiers": NonNullable<Json>,"top_n": number,"updated_at": string,"updated_by": string | null
@@ -4937,16 +6294,112 @@ isOneToOne: false
                   ]
                 },"season_recaps": {
                   Row: {
-                    "created_at": string,"data": Json,"player_id": string,"season_id": string
+                    "created_at": string,"data": NonNullable<Json>,"player_id": string,"season_id": string
                   }
                   Insert: {
-                    "created_at"?: string,"data": Json,"player_id": string,"season_id": string
+                    "created_at"?: string,"data": NonNullable<Json>,"player_id": string,"season_id": string
                   }
                   Update: {
-                    "created_at"?: string,"data"?: Json,"player_id"?: string,"season_id"?: string
+                    "created_at"?: string,"data"?: NonNullable<Json>,"player_id"?: string,"season_id"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "season_recaps_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "admin_team_list"
+      referencedColumns: ["captain_player_id"]
+    },{
+      foreignKeyName: "season_recaps_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "admin_user_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "season_recaps_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "match_clip_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "season_recaps_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "match_clip_ranked"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "season_recaps_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_cosmetics_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "season_recaps_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "season_recaps_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_overview"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "season_recaps_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "season_recaps_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "season_recaps_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "players"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "season_recaps_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "vip_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "season_recaps_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "vip_status"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "season_recaps_season_id_fkey"
+      columns: ["season_id"]
+isOneToOne: false
+      referencedRelation: "player_season_list"
+      referencedColumns: ["season_id"]
+    },{
+      foreignKeyName: "season_recaps_season_id_fkey"
+      columns: ["season_id"]
+isOneToOne: false
+      referencedRelation: "season_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "season_recaps_season_id_fkey"
+      columns: ["season_id"]
+isOneToOne: false
+      referencedRelation: "season_live_standings"
+      referencedColumns: ["season_id"]
+    },{
+      foreignKeyName: "season_recaps_season_id_fkey"
+      columns: ["season_id"]
+isOneToOne: false
+      referencedRelation: "seasons"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"season_standings": {
                   Row: {
@@ -4993,6 +6446,12 @@ isOneToOne: false
       foreignKeyName: "season_standings_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "season_standings_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -5000,6 +6459,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "season_standings_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "season_standings_player_id_fkey"
@@ -5047,16 +6512,40 @@ isOneToOne: false
                   ]
                 },"season_summaries": {
                   Row: {
-                    "created_at": string,"data": Json,"season_id": string
+                    "created_at": string,"data": NonNullable<Json>,"season_id": string
                   }
                   Insert: {
-                    "created_at"?: string,"data": Json,"season_id": string
+                    "created_at"?: string,"data": NonNullable<Json>,"season_id": string
                   }
                   Update: {
-                    "created_at"?: string,"data"?: Json,"season_id"?: string
+                    "created_at"?: string,"data"?: NonNullable<Json>,"season_id"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "season_summaries_season_id_fkey"
+      columns: ["season_id"]
+isOneToOne: true
+      referencedRelation: "player_season_list"
+      referencedColumns: ["season_id"]
+    },{
+      foreignKeyName: "season_summaries_season_id_fkey"
+      columns: ["season_id"]
+isOneToOne: true
+      referencedRelation: "season_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "season_summaries_season_id_fkey"
+      columns: ["season_id"]
+isOneToOne: true
+      referencedRelation: "season_live_standings"
+      referencedColumns: ["season_id"]
+    },{
+      foreignKeyName: "season_summaries_season_id_fkey"
+      columns: ["season_id"]
+isOneToOne: true
+      referencedRelation: "seasons"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"seasons": {
                   Row: {
@@ -5142,6 +6631,12 @@ isOneToOne: false
       foreignKeyName: "steam_requests_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "steam_requests_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -5149,6 +6644,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "steam_requests_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "steam_requests_player_id_fkey"
@@ -5308,6 +6809,12 @@ isOneToOne: false
       foreignKeyName: "team_invites_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "team_invites_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -5315,6 +6822,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "team_invites_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "team_invites_player_id_fkey"
@@ -5399,6 +6912,12 @@ isOneToOne: false
       foreignKeyName: "team_members_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "team_members_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -5406,6 +6925,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "team_members_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "team_members_player_id_fkey"
@@ -5439,6 +6964,37 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "team_members_team_id_fkey"
+      columns: ["team_id"]
+isOneToOne: false
+      referencedRelation: "teams"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"team_name_reports": {
+                  Row: {
+                    "created_at": string,"id": string,"name": string,"note": string | null,"reason": string,"reporter": string,"resolved_at": string | null,"resolved_by": string | null,"status": string,"team_id": string
+                  }
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"name": string,"note"?: string | null,"reason": string,"reporter": string,"resolved_at"?: string | null,"resolved_by"?: string | null,"status"?: string,"team_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"name"?: string,"note"?: string | null,"reason"?: string,"reporter"?: string,"resolved_at"?: string | null,"resolved_by"?: string | null,"status"?: string,"team_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "team_name_reports_team_id_fkey"
+      columns: ["team_id"]
+isOneToOne: false
+      referencedRelation: "admin_team_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "team_name_reports_team_id_fkey"
+      columns: ["team_id"]
+isOneToOne: false
+      referencedRelation: "team_overview"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "team_name_reports_team_id_fkey"
       columns: ["team_id"]
 isOneToOne: false
       referencedRelation: "teams"
@@ -5503,16 +7059,28 @@ isOneToOne: false
                   ]
                 },"teams": {
                   Row: {
-                    "captain_id": string | null,"dissolved_at": string | null,"dissolved_by": string | null,"founded_at": string | null,"guests": (string)[],"id": string,"kind": string,"logo_url": string | null,"looking_for": (string)[],"name": string,"name_changed_at": string | null,"owner_id": string | null,"parent_team_id": string | null,"tag": string | null
+                    "captain_id": string | null,"dissolved_at": string | null,"dissolved_by": string | null,"draft_event_id": string | null,"founded_at": string | null,"guests": (string)[],"id": string,"kind": string,"logo_url": string | null,"looking_for": (string)[],"name": string,"name_changed_at": string | null,"owner_id": string | null,"parent_team_id": string | null,"tag": string | null
                   }
                   Insert: {
-                    "captain_id"?: string | null,"dissolved_at"?: string | null,"dissolved_by"?: string | null,"founded_at"?: string | null,"guests"?: (string)[],"id"?: string,"kind"?: string,"logo_url"?: string | null,"looking_for"?: (string)[],"name": string,"name_changed_at"?: string | null,"owner_id"?: string | null,"parent_team_id"?: string | null,"tag"?: string | null
+                    "captain_id"?: string | null,"dissolved_at"?: string | null,"dissolved_by"?: string | null,"draft_event_id"?: string | null,"founded_at"?: string | null,"guests"?: (string)[],"id"?: string,"kind"?: string,"logo_url"?: string | null,"looking_for"?: (string)[],"name": string,"name_changed_at"?: string | null,"owner_id"?: string | null,"parent_team_id"?: string | null,"tag"?: string | null
                   }
                   Update: {
-                    "captain_id"?: string | null,"dissolved_at"?: string | null,"dissolved_by"?: string | null,"founded_at"?: string | null,"guests"?: (string)[],"id"?: string,"kind"?: string,"logo_url"?: string | null,"looking_for"?: (string)[],"name"?: string,"name_changed_at"?: string | null,"owner_id"?: string | null,"parent_team_id"?: string | null,"tag"?: string | null
+                    "captain_id"?: string | null,"dissolved_at"?: string | null,"dissolved_by"?: string | null,"draft_event_id"?: string | null,"founded_at"?: string | null,"guests"?: (string)[],"id"?: string,"kind"?: string,"logo_url"?: string | null,"looking_for"?: (string)[],"name"?: string,"name_changed_at"?: string | null,"owner_id"?: string | null,"parent_team_id"?: string | null,"tag"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "teams_draft_event_id_fkey"
+      columns: ["draft_event_id"]
+isOneToOne: false
+      referencedRelation: "event_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "teams_draft_event_id_fkey"
+      columns: ["draft_event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "teams_parent_team_id_fkey"
       columns: ["parent_team_id"]
 isOneToOne: false
@@ -5530,6 +7098,372 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "teams"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"tierlist_comments": {
+                  Row: {
+                    "author": string,"body": string,"created_at": string,"deleted_at": string | null,"deleted_by": string | null,"id": string,"parent_id": string | null,"tierlist_id": string
+                  }
+                  Insert: {
+                    "author": string,"body": string,"created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"parent_id"?: string | null,"tierlist_id": string
+                  }
+                  Update: {
+                    "author"?: string,"body"?: string,"created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"parent_id"?: string | null,"tierlist_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tierlist_comments_parent_id_fkey"
+      columns: ["parent_id"]
+isOneToOne: false
+      referencedRelation: "tierlist_comments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tierlist_comments_tierlist_id_fkey"
+      columns: ["tierlist_id"]
+isOneToOne: false
+      referencedRelation: "tierlists"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"tierlist_items": {
+                  Row: {
+                    "external_name": string | null,"id": string,"position": number,"ref_player": string | null,"ref_team": string | null,"tier_id": string | null,"tierlist_id": string,"tierlist_item_json": Json | null
+                  }
+                  Insert: {
+                    "external_name"?: string | null,"id"?: string,"position": number,"ref_player"?: string | null,"ref_team"?: string | null,"tier_id"?: string | null,"tierlist_id": string
+                  }
+                  Update: {
+                    "external_name"?: string | null,"id"?: string,"position"?: number,"ref_player"?: string | null,"ref_team"?: string | null,"tier_id"?: string | null,"tierlist_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tierlist_items_ref_player_fkey"
+      columns: ["ref_player"]
+isOneToOne: false
+      referencedRelation: "admin_team_list"
+      referencedColumns: ["captain_player_id"]
+    },{
+      foreignKeyName: "tierlist_items_ref_player_fkey"
+      columns: ["ref_player"]
+isOneToOne: false
+      referencedRelation: "admin_user_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "tierlist_items_ref_player_fkey"
+      columns: ["ref_player"]
+isOneToOne: false
+      referencedRelation: "match_clip_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "tierlist_items_ref_player_fkey"
+      columns: ["ref_player"]
+isOneToOne: false
+      referencedRelation: "match_clip_ranked"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "tierlist_items_ref_player_fkey"
+      columns: ["ref_player"]
+isOneToOne: false
+      referencedRelation: "player_cosmetics_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "tierlist_items_ref_player_fkey"
+      columns: ["ref_player"]
+isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "tierlist_items_ref_player_fkey"
+      columns: ["ref_player"]
+isOneToOne: false
+      referencedRelation: "player_overview"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tierlist_items_ref_player_fkey"
+      columns: ["ref_player"]
+isOneToOne: false
+      referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tierlist_items_ref_player_fkey"
+      columns: ["ref_player"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tierlist_items_ref_player_fkey"
+      columns: ["ref_player"]
+isOneToOne: false
+      referencedRelation: "players"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tierlist_items_ref_player_fkey"
+      columns: ["ref_player"]
+isOneToOne: false
+      referencedRelation: "vip_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "tierlist_items_ref_player_fkey"
+      columns: ["ref_player"]
+isOneToOne: false
+      referencedRelation: "vip_status"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "tierlist_items_ref_team_fkey"
+      columns: ["ref_team"]
+isOneToOne: false
+      referencedRelation: "admin_team_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tierlist_items_ref_team_fkey"
+      columns: ["ref_team"]
+isOneToOne: false
+      referencedRelation: "team_overview"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tierlist_items_ref_team_fkey"
+      columns: ["ref_team"]
+isOneToOne: false
+      referencedRelation: "teams"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tierlist_items_tier_id_fkey"
+      columns: ["tier_id"]
+isOneToOne: false
+      referencedRelation: "tierlist_tiers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tierlist_items_tierlist_id_fkey"
+      columns: ["tierlist_id"]
+isOneToOne: false
+      referencedRelation: "tierlists"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"tierlist_likes": {
+                  Row: {
+                    "created_at": string,"tierlist_id": string,"user_id": string
+                  }
+                  Insert: {
+                    "created_at"?: string,"tierlist_id": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"tierlist_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tierlist_likes_tierlist_id_fkey"
+      columns: ["tierlist_id"]
+isOneToOne: false
+      referencedRelation: "tierlists"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"tierlist_reports": {
+                  Row: {
+                    "author": string | null,"comment_id": string | null,"created_at": string,"id": string,"note": string | null,"reason": string,"reporter": string,"resolved_at": string | null,"resolved_by": string | null,"snapshot": string,"status": string,"target": string,"tierlist_id": string | null
+                  }
+                  Insert: {
+                    "author"?: string | null,"comment_id"?: string | null,"created_at"?: string,"id"?: string,"note"?: string | null,"reason": string,"reporter": string,"resolved_at"?: string | null,"resolved_by"?: string | null,"snapshot": string,"status"?: string,"target": string,"tierlist_id"?: string | null
+                  }
+                  Update: {
+                    "author"?: string | null,"comment_id"?: string | null,"created_at"?: string,"id"?: string,"note"?: string | null,"reason"?: string,"reporter"?: string,"resolved_at"?: string | null,"resolved_by"?: string | null,"snapshot"?: string,"status"?: string,"target"?: string,"tierlist_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tierlist_reports_author_fkey"
+      columns: ["author"]
+isOneToOne: false
+      referencedRelation: "admin_team_list"
+      referencedColumns: ["captain_player_id"]
+    },{
+      foreignKeyName: "tierlist_reports_author_fkey"
+      columns: ["author"]
+isOneToOne: false
+      referencedRelation: "admin_user_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "tierlist_reports_author_fkey"
+      columns: ["author"]
+isOneToOne: false
+      referencedRelation: "match_clip_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "tierlist_reports_author_fkey"
+      columns: ["author"]
+isOneToOne: false
+      referencedRelation: "match_clip_ranked"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "tierlist_reports_author_fkey"
+      columns: ["author"]
+isOneToOne: false
+      referencedRelation: "player_cosmetics_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "tierlist_reports_author_fkey"
+      columns: ["author"]
+isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "tierlist_reports_author_fkey"
+      columns: ["author"]
+isOneToOne: false
+      referencedRelation: "player_overview"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tierlist_reports_author_fkey"
+      columns: ["author"]
+isOneToOne: false
+      referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tierlist_reports_author_fkey"
+      columns: ["author"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tierlist_reports_author_fkey"
+      columns: ["author"]
+isOneToOne: false
+      referencedRelation: "players"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tierlist_reports_author_fkey"
+      columns: ["author"]
+isOneToOne: false
+      referencedRelation: "vip_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "tierlist_reports_author_fkey"
+      columns: ["author"]
+isOneToOne: false
+      referencedRelation: "vip_status"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "tierlist_reports_comment_id_fkey"
+      columns: ["comment_id"]
+isOneToOne: false
+      referencedRelation: "tierlist_comments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tierlist_reports_tierlist_id_fkey"
+      columns: ["tierlist_id"]
+isOneToOne: false
+      referencedRelation: "tierlists"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"tierlist_tiers": {
+                  Row: {
+                    "id": string,"label": string,"position": number,"tierlist_id": string
+                  }
+                  Insert: {
+                    "id"?: string,"label": string,"position": number,"tierlist_id": string
+                  }
+                  Update: {
+                    "id"?: string,"label"?: string,"position"?: number,"tierlist_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tierlist_tiers_tierlist_id_fkey"
+      columns: ["tierlist_id"]
+isOneToOne: false
+      referencedRelation: "tierlists"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"tierlists": {
+                  Row: {
+                    "comments_open": boolean,"copied_from": string | null,"created_at": string,"featured": boolean,"id": string,"kind": string,"name": string,"owner": string,"player_id": string,"updated_at": string
+                  }
+                  Insert: {
+                    "comments_open"?: boolean,"copied_from"?: string | null,"created_at"?: string,"featured"?: boolean,"id"?: string,"kind": string,"name": string,"owner": string,"player_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "comments_open"?: boolean,"copied_from"?: string | null,"created_at"?: string,"featured"?: boolean,"id"?: string,"kind"?: string,"name"?: string,"owner"?: string,"player_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tierlists_copied_from_fkey"
+      columns: ["copied_from"]
+isOneToOne: false
+      referencedRelation: "tierlists"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tierlists_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "admin_team_list"
+      referencedColumns: ["captain_player_id"]
+    },{
+      foreignKeyName: "tierlists_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "admin_user_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "tierlists_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "match_clip_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "tierlists_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "match_clip_ranked"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "tierlists_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_cosmetics_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "tierlists_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "tierlists_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_overview"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tierlists_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tierlists_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tierlists_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "players"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tierlists_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "vip_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "tierlists_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "vip_status"
+      referencedColumns: ["player_id"]
     }
                   ]
                 },"tournament_registration_players": {
@@ -5589,6 +7523,12 @@ isOneToOne: false
       foreignKeyName: "tournament_registration_players_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "tournament_registration_players_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -5596,6 +7536,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tournament_registration_players_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "tournament_registration_players_player_id_fkey"
@@ -5922,6 +7868,143 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"vpn_block_log": {
+                  Row: {
+                    "action": string,"category": string,"created_at": string,"id": number,"ip": unknown,"source": string,"user_id": string | null
+                  }
+                  Insert: {
+                    "action": string,"category": string,"created_at"?: string,"id"?: never,"ip": unknown,"source": string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "action"?: string,"category"?: string,"created_at"?: string,"id"?: never,"ip"?: unknown,"source"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"vpn_config": {
+                  Row: {
+                    "block_relays": boolean,"id": number,"mode": string,"updated_at": string,"updated_by": string | null
+                  }
+                  Insert: {
+                    "block_relays"?: boolean,"id"?: number,"mode"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "block_relays"?: boolean,"id"?: number,"mode"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"vpn_exceptions": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"note": string | null,"player_id": string | null,"user_id": string | null
+                  }
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"note"?: string | null,"player_id"?: string | null,"user_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"note"?: string | null,"player_id"?: string | null,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "vpn_exceptions_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "admin_team_list"
+      referencedColumns: ["captain_player_id"]
+    },{
+      foreignKeyName: "vpn_exceptions_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "admin_user_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "vpn_exceptions_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "match_clip_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "vpn_exceptions_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "match_clip_ranked"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "vpn_exceptions_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_cosmetics_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "vpn_exceptions_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "vpn_exceptions_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_overview"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "vpn_exceptions_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "vpn_exceptions_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "vpn_exceptions_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "players"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "vpn_exceptions_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "vip_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "vpn_exceptions_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "vip_status"
+      referencedColumns: ["player_id"]
+    }
+                  ]
+                },"vpn_ranges": {
+                  Row: {
+                    "category": string,"cidr": unknown,"source": string,"updated_at": string
+                  }
+                  Insert: {
+                    "category": string,"cidr": unknown,"source": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "category"?: string,"cidr"?: unknown,"source"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"vpn_sources": {
+                  Row: {
+                    "category": string,"checked_at": string,"ranges": number,"source": string,"status": string,"updated_at": string | null
+                  }
+                  Insert: {
+                    "category": string,"checked_at"?: string,"ranges"?: number,"source": string,"status": string,"updated_at"?: string | null
+                  }
+                  Update: {
+                    "category"?: string,"checked_at"?: string,"ranges"?: number,"source"?: string,"status"?: string,"updated_at"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"widget_settings": {
                   Row: {
                     "player_id": string,"query": string,"updated_at": string
@@ -5967,6 +8050,12 @@ isOneToOne: true
       foreignKeyName: "widget_settings_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: true
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "widget_settings_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: true
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -5974,6 +8063,12 @@ isOneToOne: true
       columns: ["player_id"]
 isOneToOne: true
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "widget_settings_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: true
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "widget_settings_player_id_fkey"
@@ -6037,6 +8132,12 @@ isOneToOne: false
       foreignKeyName: "claim_log_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "claim_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -6044,6 +8145,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "claim_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "claim_log_player_id_fkey"
@@ -6229,6 +8336,12 @@ isOneToOne: false
       foreignKeyName: "steam_requests_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "steam_requests_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -6236,6 +8349,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "steam_requests_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "steam_requests_player_id_fkey"
@@ -6277,10 +8396,22 @@ isOneToOne: false
                   ]
                 },"admin_team_list": {
                   Row: {
-                    "blocked": boolean | null,"captain_alias": string | null,"captain_player_id": string | null,"events_active": number | null,"founded_at": string | null,"id": string | null,"last_change_at": string | null,"logo_url": string | null,"members": number | null,"name": string | null,"players": number | null,"search": string | null,"tag": string | null
+                    "blocked": boolean | null,"captain_alias": string | null,"captain_player_id": string | null,"draft_event_id": string | null,"events_active": number | null,"founded_at": string | null,"id": string | null,"kind": string | null,"last_change_at": string | null,"logo_url": string | null,"members": number | null,"name": string | null,"name_reports_open": number | null,"players": number | null,"search": string | null,"tag": string | null
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "teams_draft_event_id_fkey"
+      columns: ["draft_event_id"]
+isOneToOne: false
+      referencedRelation: "event_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "teams_draft_event_id_fkey"
+      columns: ["draft_event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"admin_team_requests": {
                   Row: {
@@ -6298,7 +8429,7 @@ isOneToOne: false
                   ]
                 },"ban_list": {
                   Row: {
-                    "created_at": string | null,"created_by": string | null,"created_by_alias": string | null,"created_by_name": string | null,"expires_at": string | null,"id": string | null,"lift_reason": string | null,"lifted_at": string | null,"lifted_by": string | null,"lifted_by_alias": string | null,"lifted_by_name": string | null,"nick": string | null,"permanent": boolean | null,"player_id": string | null,"reason": string | null,"replaced_by": string | null,"search": string | null,"search_all": string | null,"server_id": string | null,"server_name": string | null,"source": string | null,"status": string | null,"steam_id": string | null,"updated_at": string | null
+                    "created_at": string | null,"created_by": string | null,"created_by_alias": string | null,"created_by_name": string | null,"description": string | null,"expires_at": string | null,"id": string | null,"lift_reason": string | null,"lifted_at": string | null,"lifted_by": string | null,"lifted_by_alias": string | null,"lifted_by_name": string | null,"nick": string | null,"permanent": boolean | null,"player_id": string | null,"reason": string | null,"reason_code": string | null,"replaced_by": string | null,"search": string | null,"search_all": string | null,"server_id": string | null,"server_name": string | null,"source": string | null,"status": string | null,"steam_id": string | null,"updated_at": string | null
                   }
                   Relationships: [
                     {
@@ -6367,6 +8498,91 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "game_servers_public"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"event_draft_entry_list": {
+                  Row: {
+                    "answered_at": string | null,"event_id": string | null,"invited_at": string | null,"nick": string | null,"photo_url": string | null,"player_id": string | null,"search": string | null,"status": string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_draft_entries_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "event_drafts"
+      referencedColumns: ["event_id"]
+    },{
+      foreignKeyName: "event_draft_entries_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "admin_team_list"
+      referencedColumns: ["captain_player_id"]
+    },{
+      foreignKeyName: "event_draft_entries_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "admin_user_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_entries_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "match_clip_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_entries_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "match_clip_ranked"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_entries_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_cosmetics_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_entries_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_entries_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_overview"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_entries_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_entries_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_entries_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "players"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_draft_entries_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "vip_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "event_draft_entries_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "vip_status"
+      referencedColumns: ["player_id"]
     }
                   ]
                 },"event_group_double_standings": {
@@ -7022,6 +9238,12 @@ isOneToOne: true
       foreignKeyName: "mm_balance_overrides_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: true
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "mm_balance_overrides_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: true
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -7029,6 +9251,12 @@ isOneToOne: true
       columns: ["player_id"]
 isOneToOne: true
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mm_balance_overrides_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: true
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "mm_balance_overrides_player_id_fkey"
@@ -7211,6 +9439,12 @@ isOneToOne: false
       foreignKeyName: "player_awards_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "player_awards_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -7218,6 +9452,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "player_awards_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "player_awards_player_id_fkey"
@@ -7377,6 +9617,12 @@ isOneToOne: false
       foreignKeyName: "match_player_stats_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "match_player_stats_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -7384,6 +9630,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "match_player_stats_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "match_player_stats_player_id_fkey"
@@ -7404,6 +9656,13 @@ isOneToOne: false
       referencedRelation: "vip_status"
       referencedColumns: ["player_id"]
     }
+                  ]
+                },"player_filters": {
+                  Row: {
+                    "country": string | null,"fav_map": string | null,"hs": number | null,"last_played_at": string | null,"player_id": string | null,"vip": boolean | null
+                  }
+                  Relationships: [
+                    
                   ]
                 },"player_map_stats": {
                   Row: {
@@ -7444,6 +9703,12 @@ isOneToOne: false
       foreignKeyName: "match_player_stats_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "match_player_stats_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -7451,6 +9716,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "match_player_stats_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "match_player_stats_player_id_fkey"
@@ -7511,6 +9782,12 @@ isOneToOne: false
       foreignKeyName: "match_player_stats_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "match_player_stats_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -7518,6 +9795,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "match_player_stats_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "match_player_stats_player_id_fkey"
@@ -7627,6 +9910,12 @@ isOneToOne: false
       foreignKeyName: "player_pins_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "player_pins_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -7634,6 +9923,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "player_pins_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "player_pins_player_id_fkey"
@@ -7692,6 +9987,13 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"player_ranking_search": {
+                  Row: {
+                    "country": string | null,"elo": number | null,"elo_matches": number | null,"fav_map": string | null,"game_role": string | null,"has_team": boolean | null,"hs": number | null,"id": string | null,"kd": number | null,"last_played_at": string | null,"maps": number | null,"nick": string | null,"photo_url": string | null,"position": number | null,"rating": number | null,"search": string | null,"teams": Json | null,"vip": boolean | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"player_season_list": {
                   Row: {
                     "eligible": boolean | null,"elo": number | null,"elo_after": number | null,"ended_at": string | null,"icon": string | null,"losses": number | null,"matches": number | null,"name": string | null,"number": number | null,"peak_elo": number | null,"player_id": string | null,"players": number | null,"rank": number | null,"season_id": string | null,"tier": string | null,"wins": number | null
@@ -7731,6 +10033,12 @@ isOneToOne: false
       foreignKeyName: "season_standings_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "season_standings_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -7738,6 +10046,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "season_standings_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "season_standings_player_id_fkey"
@@ -7805,6 +10119,12 @@ isOneToOne: false
       foreignKeyName: "match_player_stats_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "match_player_stats_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -7812,6 +10132,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "match_player_stats_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "match_player_stats_player_id_fkey"
@@ -7879,6 +10205,12 @@ isOneToOne: false
       foreignKeyName: "tournament_registration_players_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "tournament_registration_players_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -7886,6 +10218,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tournament_registration_players_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "tournament_registration_players_player_id_fkey"
@@ -7959,6 +10297,12 @@ isOneToOne: false
       foreignKeyName: "season_standings_player_id_fkey"
       columns: ["champion_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "season_standings_player_id_fkey"
+      columns: ["champion_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -7966,6 +10310,12 @@ isOneToOne: false
       columns: ["champion_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "season_standings_player_id_fkey"
+      columns: ["champion_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "season_standings_player_id_fkey"
@@ -7997,6 +10347,13 @@ isOneToOne: false
                 },"season_standings_list": {
                   Row: {
                     "eligible": boolean | null,"elo": number | null,"elo_after": number | null,"icon": string | null,"kd": number | null,"losses": number | null,"matches": number | null,"nick": string | null,"peak_elo": number | null,"photo_url": string | null,"player_id": string | null,"rank": number | null,"rating": number | null,"search": string | null,"season_id": string | null,"teams": Json | null,"tier": string | null,"wins": number | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"season_standings_search": {
+                  Row: {
+                    "country": string | null,"eligible": boolean | null,"elo": number | null,"elo_after": number | null,"fav_map": string | null,"has_team": boolean | null,"hs": number | null,"icon": string | null,"kd": number | null,"last_played_at": string | null,"losses": number | null,"matches": number | null,"nick": string | null,"peak_elo": number | null,"photo_url": string | null,"player_id": string | null,"rank": number | null,"rating": number | null,"search": string | null,"season_id": string | null,"teams": Json | null,"tier": string | null,"vip": boolean | null,"wins": number | null
                   }
                   Relationships: [
                     
@@ -8124,6 +10481,12 @@ isOneToOne: false
       foreignKeyName: "team_members_player_id_fkey"
       columns: ["player_id"]
 isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "team_members_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
       referencedRelation: "player_overview"
       referencedColumns: ["id"]
     },{
@@ -8131,6 +10494,12 @@ isOneToOne: false
       columns: ["player_id"]
 isOneToOne: false
       referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "team_members_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "team_members_player_id_fkey"
@@ -8312,41 +10681,67 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "ac_admin_ban_machine":
-{ Args: { "p_reason": string,"p_session": string }; Returns: Json
+            "ac_active_accounts":
+{ Args: { "p_days": number }; Returns: {
+              "last_active": string,"user_id": string
+            }[]
                            },
 "ac_admin_agent_config":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"ac_admin_ban_machine":
+{ Args: { "p_reason": string,"p_session": string }; Returns: Json
+                           },
 "ac_admin_chain":
 { Args: { "p_session": string }; Returns: Json
-                           },
-"ac_admin_hash_search":
-{ Args: { "p_sha256": string }; Returns: Json
-                           },
-"ac_admin_flags":
-{ Args: { "p_limit"?: number,"p_min_severity"?: number,"p_offset"?: number,"p_open"?: boolean }; Returns: Json
                            },
 "ac_admin_flag_review":
 { Args: { "p_flag": number,"p_note"?: string }; Returns: undefined
                            },
+"ac_admin_flags":
+{ Args: { "p_limit"?: number,"p_min_severity"?: number,"p_offset"?: number,"p_open"?: boolean }; Returns: Json
+                           },
+"ac_admin_hash_search":
+{ Args: { "p_sha256": string }; Returns: Json
+                           },
 "ac_admin_hold":
 { Args: { "p_held": boolean,"p_session": string }; Returns: undefined
                            },
-"ac_admin_machine_exception":
-{ Args: { "p_note"?: string,"p_session": string,"p_user": string }; Returns: undefined
+"ac_admin_lift_machine":
+{ Args: { "p_ban": string,"p_reason"?: string }; Returns: undefined
                            },
 "ac_admin_machine_accounts":
 { Args: { "p_session": string }; Returns: Json
                            },
-"ac_admin_lift_machine":
-{ Args: { "p_ban": string,"p_reason"?: string }; Returns: undefined
+"ac_admin_machine_exception":
+{ Args: { "p_note"?: string,"p_session": string,"p_user": string }; Returns: undefined
                            },
 "ac_admin_record_integrity":
 { Args: { "p_detail": Json,"p_result": string,"p_session": string }; Returns: undefined
                            },
 "ac_admin_request_capture":
 { Args: { "p_reason": string,"p_session": string }; Returns: string
+                           },
+"ac_admin_required_accounts":
+{ Args: { "p_active_days"?: number,"p_limit"?: number,"p_linked"?: boolean,"p_list"?: string,"p_offset"?: number,"p_order"?: string,"p_q"?: string,"p_reason"?: string,"p_sort"?: string }; Returns: Json
+                           },
+"ac_admin_required_get":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"ac_admin_required_player":
+{ Args: { "p_player": string }; Returns: Json
+                           },
+"ac_admin_required_preview":
+{ Args: { "p_days": number,"p_ip": boolean,"p_min": number,"p_who": string }; Returns: Json
+                           },
+"ac_admin_required_remove":
+{ Args: { "p_user": string }; Returns: boolean
+                           },
+"ac_admin_required_search":
+{ Args: { "p_q": string }; Returns: Json
+                           },
+"ac_admin_required_set":
+{ Args: { "p_expires"?: string,"p_kind": string,"p_note"?: string,"p_user": string }; Returns: Json
                            },
 "ac_admin_server_policies":
 { Args: { "p_limit"?: number,"p_mode"?: string,"p_offset"?: number,"p_order"?: string,"p_q"?: string,"p_sort"?: string }; Returns: Json
@@ -8357,44 +10752,23 @@ isOneToOne: false
 "ac_admin_sessions":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_q"?: string,"p_status"?: string }; Returns: Json
                            },
-"ac_admin_signatures":
-{ Args: Record<PropertyKey, never>; Returns: Json
-                           },
-"ac_admin_signature_remove":
-{ Args: { "p_id": string }; Returns: undefined
-                           },
-"ac_admin_signature_add":
-{ Args: { "p_kinds": (string)[],"p_label": string,"p_name": string,"p_sha256": string,"p_verdict": string }; Returns: string
-                           },
-"ac_admin_set_server_policy":
-{ Args: { "p_mode": string,"p_server": string }; Returns: Json
-                           },
-"ac_admin_required_get":
-{ Args: Record<PropertyKey, never>; Returns: Json
-                           },
-"ac_admin_required_preview":
-{ Args: { "p_days": number,"p_ip": boolean,"p_min": number,"p_who": string }; Returns: Json
+"ac_admin_set_agent_config":
+{ Args: { "p": Json }; Returns: Json
                            },
 "ac_admin_set_required":
 { Args: { "p_days": number,"p_ip": boolean,"p_min": number,"p_who": string }; Returns: Json
                            },
-"ac_admin_required_accounts":
-{ Args: { "p_active_days"?: number,"p_limit"?: number,"p_linked"?: boolean,"p_list"?: string,"p_offset"?: number,"p_order"?: string,"p_q"?: string,"p_reason"?: string,"p_sort"?: string }; Returns: Json
+"ac_admin_set_server_policy":
+{ Args: { "p_mode": string,"p_server": string }; Returns: Json
                            },
-"ac_admin_required_set":
-{ Args: { "p_expires"?: string,"p_kind": string,"p_note"?: string,"p_user": string }; Returns: Json
+"ac_admin_signature_add":
+{ Args: { "p_kinds": (string)[],"p_label": string,"p_name": string,"p_sha256": string,"p_verdict": string }; Returns: string
                            },
-"ac_admin_required_remove":
-{ Args: { "p_user": string }; Returns: boolean
+"ac_admin_signature_remove":
+{ Args: { "p_id": string }; Returns: undefined
                            },
-"ac_admin_required_player":
-{ Args: { "p_player": string }; Returns: Json
-                           },
-"ac_admin_required_search":
-{ Args: { "p_q": string }; Returns: Json
-                           },
-"ac_admin_set_agent_config":
-{ Args: { "p": Json }; Returns: Json
+"ac_admin_signatures":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "ac_agent_unlink":
 { Args: { "p_access": string,"p_secret": string }; Returns: boolean
@@ -8444,16 +10818,16 @@ isOneToOne: false
 "ac_heartbeat":
 { Args: { "p_access": string,"p_agent_sha"?: string,"p_game"?: Json,"p_hw"?: Json,"p_ip": string,"p_secret": string,"p_ts"?: number,"p_version": string }; Returns: Json
                            },
-"ac_hw_weight":
-{ Args: { "p_kind": string }; Returns: number
+"ac_heartbeat_machine":
+{ Args: { "p_device": string,"p_hw": Json }; Returns: boolean
                            },
 "ac_hw_list":
 { Args: { "p_hw": Json }; Returns: {
               "hash": string,"kind": string
             }[]
                            },
-"ac_heartbeat_machine":
-{ Args: { "p_device": string,"p_hw": Json }; Returns: boolean
+"ac_hw_weight":
+{ Args: { "p_kind": string }; Returns: number
                            },
 "ac_ingest_processes":
 { Args: { "p_access": string,"p_events": Json,"p_secret": string,"p_session": string }; Returns: Json
@@ -8470,17 +10844,26 @@ isOneToOne: false
 "ac_link_start":
 { Args: { "p_device_name": string,"p_hw"?: Json,"p_ip"?: string,"p_secret": string,"p_version": string }; Returns: Json
                            },
-"ac_machine_resolve":
-{ Args: { "p_hw": Json }; Returns: Json
-                           },
 "ac_machine_banned":
 { Args: { "p_machine": string,"p_user"?: string }; Returns: boolean
+                           },
+"ac_machine_resolve":
+{ Args: { "p_hw": Json }; Returns: Json
                            },
 "ac_public_status":
 { Args: { "p_player": string }; Returns: Json
                            },
 "ac_require_api":
 { Args: { "p_secret": string }; Returns: undefined
+                           },
+"ac_required_core":
+{ Args: { "p_user": string }; Returns: Json
+                           },
+"ac_required_eval":
+{ Args: { "p_days": number,"p_ip": boolean,"p_min": number,"p_scope": string,"p_user": string }; Returns: Json
+                           },
+"ac_required_summary":
+{ Args: { "p_active_days"?: number,"p_days": number,"p_ip": boolean,"p_min": number,"p_who": string }; Returns: Json
                            },
 "ac_retention_delete":
 { Args: { "p_session": string }; Returns: boolean
@@ -8491,11 +10874,11 @@ isOneToOne: false
 "ac_retention_paths":
 { Args: { "p_session": string }; Returns: Json
                            },
-"ac_screenshot_purged":
-{ Args: { "p_ids": (string)[] }; Returns: number
-                           },
 "ac_same_ip_family":
 { Args: { "a": string,"b": string }; Returns: boolean
+                           },
+"ac_screenshot_purged":
+{ Args: { "p_ids": (string)[] }; Returns: number
                            },
 "ac_screenshot_register":
 { Args: { "p_access": string,"p_client_id": string,"p_height": number,"p_kind": string,"p_method": string,"p_request"?: string,"p_secret": string,"p_session": string,"p_sha256": string,"p_size": number,"p_taken": string,"p_width": number }; Returns: Json
@@ -8506,11 +10889,11 @@ isOneToOne: false
 "ac_screenshot_stored":
 { Args: { "p_access": string,"p_id": string,"p_secret": string }; Returns: boolean
                            },
-"ac_server_rule":
-{ Args: { "p_server": string }; Returns: Record<string, unknown>
-                           },
 "ac_server_mode":
 { Args: { "p_server": string }; Returns: string
+                           },
+"ac_server_rule":
+{ Args: { "p_server": string }; Returns: Record<string, unknown>
                            },
 "ac_session_accepts":
 { Args: { "p_at": string,"p_device": string,"p_session": string }; Returns: boolean
@@ -8527,11 +10910,29 @@ isOneToOne: false
 "ac_token_refresh":
 { Args: { "p_refresh": string,"p_secret": string }; Returns: Json
                            },
+"ac_try_inet":
+{ Args: { "p": string }; Returns: unknown
+                           },
 "ac_user_code":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"ac_user_ip_exception":
+{ Args: { "p_user": string }; Returns: boolean
+                           },
+"ac_user_matches":
+{ Args: { "p_user": string }; Returns: number
+                           },
+"ac_user_recent_ips":
+{ Args: { "p_days": number,"p_user": string }; Returns: unknown[]
+                           },
+"ac_user_shares_banned_ip":
+{ Args: { "p_days": number,"p_user": string }; Returns: boolean
+                           },
 "ac_version_lt":
 { Args: { "a": string,"b": string }; Returns: boolean
+                           },
+"account_ip_seen":
+{ Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "admin_account_action":
 { Args: { "p_action": string,"p_user": string }; Returns: Json
@@ -8541,6 +10942,39 @@ isOneToOne: false
                            },
 "admin_account_status":
 { Args: { "p_user": string }; Returns: Json
+                           },
+"admin_ban_ip_add":
+{ Args: { "p_ban": string,"p_except_players"?: (string)[],"p_except_users"?: (string)[],"p_full"?: boolean,"p_ip": string }; Returns: string
+                           },
+"admin_ban_ip_add_loose":
+{ Args: { "p_except_players"?: (string)[],"p_except_users"?: (string)[],"p_ip": string,"p_minutes": number,"p_reason": string }; Returns: string
+                           },
+"admin_ban_ip_candidates":
+{ Args: { "p_player"?: string,"p_user"?: string }; Returns: {
+              "banned": boolean,"first_seen_at": string,"ip": string,"last_seen_at": string,"others": Json,"sources": (string)[],"vpn": string
+            }[]
+                           },
+"admin_ban_ip_exception_add":
+{ Args: { "p_ban_ip": string,"p_player"?: string,"p_user"?: string }; Returns: string
+                           },
+"admin_ban_ip_exception_remove":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"admin_ban_ip_lift":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"admin_ban_ips":
+{ Args: { "p_ban": string }; Returns: {
+              "active": boolean,"created_at": string,"created_by_alias": string,"exceptions": Json,"expires_at": string,"id": string,"ip": string
+            }[]
+                           },
+"admin_ban_ips_loose":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "active": boolean,"created_at": string,"created_by_name": string,"exceptions": Json,"expires_at": string,"id": string,"ip": string,"reason": string,"server_name": string
+            }[]
+                           },
+"admin_ban_ips_set":
+{ Args: { "p_ban": string,"p_ips": (string)[] }; Returns: number
                            },
 "admin_code_create":
 { Args: { "p_amount"?: number,"p_count"?: number,"p_custom"?: string,"p_days"?: number,"p_expires_at"?: string,"p_for_user"?: string,"p_item"?: string,"p_label"?: string,"p_max_uses"?: number,"p_note"?: string,"p_reward": string,"p_starts_at"?: string }; Returns: Json
@@ -8556,6 +10990,11 @@ isOneToOne: false
 "admin_codes":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_q"?: string,"p_state"?: string }; Returns: {
               "batch_id": string,"code": string,"created_at": string,"created_by": Json,"custom": boolean,"expires_at": string,"for_user": Json,"id": string,"label": string,"max_uses": number,"note": string,"revoke_reason": string,"revoked_at": string,"reward": Json,"starts_at": string,"state": string,"total": number,"uses": number
+            }[]
+                           },
+"admin_conn_blocks":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "blocked_at": string,"expires_at": string,"id": string,"ip": string,"lifted_at": string,"lifted_by_name": string,"lifted_via": string,"nick": string,"search": string,"server_id": string,"server_name": string,"status": string,"steam_id": string
             }[]
                            },
 "admin_cover_clear":
@@ -8580,8 +11019,37 @@ isOneToOne: false
 "admin_demo_retry":
 { Args: { "p_match": string }; Returns: undefined
                            },
+"admin_email_domain_accounts":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "alias": string,"banned": boolean,"confirmed": boolean,"created_at": string,"domain": string,"email": string,"player_id": string,"user_id": string
+            }[]
+                           },
+"admin_email_domain_block":
+{ Args: { "p_domain": string,"p_reason"?: string }; Returns: {
+              "blocked": boolean,
+"created_at": string,
+"domain": string,
+"reason": string | null,
+"source": string,
+"updated_at": string,
+"updated_by": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "email_domain_blocks"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"admin_email_domain_unblock":
+{ Args: { "p_domain": string }; Returns: Json
+                           },
 "admin_grant_streamer":
 { Args: { "p_user": string }; Returns: undefined
+                           },
+"admin_ip_range_accounts":
+{ Args: { "p_range": string }; Returns: {
+              "alias": string,"banned": boolean,"ips": number,"last_seen_at": string,"player_id": string,"sources": (string)[],"user_id": string
+            }[]
                            },
 "admin_item_grant":
 { Args: { "p_item": string,"p_note"?: string,"p_user": string }; Returns: undefined
@@ -8646,6 +11114,36 @@ isOneToOne: false
 "admin_vip_revoke":
 { Args: { "p_reason": string,"p_user": string }; Returns: number
                            },
+"admin_vpn_accounts":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "alias": string,"category": string,"excepted": boolean,"first_seen_at": string,"ip": string,"last_seen_at": string,"player_id": string,"source": string,"times": number,"user_id": string
+            }[]
+                           },
+"admin_vpn_block_log":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "action": string,"alias": string,"category": string,"created_at": string,"id": number,"ip": string,"player_id": string,"source": string,"user_id": string
+            }[]
+                           },
+"admin_vpn_config_set":
+{ Args: { "p_block_relays": boolean,"p_mode": string }; Returns: Json
+                           },
+"admin_vpn_exception_add":
+{ Args: { "p_note"?: string,"p_player"?: string,"p_user"?: string }; Returns: string
+                           },
+"admin_vpn_exception_remove":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"admin_vpn_exceptions":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "alias": string,"created_at": string,"created_by_alias": string,"id": string,"note": string,"player_id": string,"user_id": string
+            }[]
+                           },
+"admin_vpn_stats":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"admin_vpn_status":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "alias_check":
 { Args: { "p_tag": string }; Returns: string
                            },
@@ -8659,6 +11157,8 @@ isOneToOne: false
 "created_by_name": string | null,
 "created_by_role": string | null,
 "created_by_steam": string | null,
+"description": string | null,
+"evades": string | null,
 "expires_at": string | null,
 "id": string,
 "lift_reason": string | null,
@@ -8669,10 +11169,11 @@ isOneToOne: false
 "nick": string | null,
 "player_id": string | null,
 "reason": string,
+"reason_code": string | null,
 "replaced_by": string | null,
 "server_id": string | null,
 "source": string,
-"steam_id": string,
+"steam_id": string | null,
 "updated_at": string,
 "updated_by": string | null
             }[]
@@ -8682,11 +11183,52 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"ban_active_target":
+{ Args: { "p_player": string,"p_steam": string }; Returns: {
+              "created_at": string,
+"created_by": string | null,
+"created_by_name": string | null,
+"created_by_role": string | null,
+"created_by_steam": string | null,
+"description": string | null,
+"evades": string | null,
+"expires_at": string | null,
+"id": string,
+"lift_reason": string | null,
+"lifted_at": string | null,
+"lifted_by": string | null,
+"lifted_by_name": string | null,
+"lifted_by_steam": string | null,
+"nick": string | null,
+"player_id": string | null,
+"reason": string,
+"reason_code": string | null,
+"replaced_by": string | null,
+"server_id": string | null,
+"source": string,
+"steam_id": string | null,
+"updated_at": string,
+"updated_by": string | null
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "bans"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"ban_compose_reason":
+{ Args: { "p_code": string,"p_description": string }; Returns: string
+                           },
 "ban_create":
-{ Args: { "p_expires": string,"p_player": string,"p_reason_code": string,"p_description": string,"p_steam": string }; Returns: string
+{ Args: { "p_description": string,"p_expires": string,"p_player": string,"p_reason_code": string,"p_steam": string }; Returns: string
                            },
 "ban_insert":
-{ Args: { "p_by": string,"p_by_name": string,"p_by_steam": string,"p_expires": string,"p_nick": string,"p_player": string,"p_reason": string,"p_server": string,"p_source": string,"p_steam": string,"p_reason_code"?: string,"p_description"?: string }; Returns: string
+{ Args: { "p_by": string,"p_by_name": string,"p_by_steam": string,"p_expires": string,"p_nick": string,"p_player": string,"p_reason": string,"p_server": string,"p_source": string,"p_steam": string }; Returns: string
+                           } |
+{ Args: { "p_by": string,"p_by_name": string,"p_by_steam": string,"p_description"?: string,"p_expires": string,"p_nick": string,"p_player": string,"p_reason": string,"p_reason_code"?: string,"p_server": string,"p_source": string,"p_steam": string }; Returns: string
+                           },
+"ban_ip_parse":
+{ Args: { "p": string }; Returns: unknown
                            },
 "ban_lift":
 { Args: { "p_id": string,"p_reason": string }; Returns: undefined
@@ -8694,10 +11236,15 @@ isOneToOne: false
 "ban_owner":
 { Args: { "p_player": string,"p_steam": string }; Returns: string
                            },
+"ban_reason_label":
+{ Args: { "p_code": string }; Returns: string
+                           },
 "ban_steams":
 { Args: { "p_player": string,"p_steam": string }; Returns: (string)[]
                            },
 "ban_support_count":
+{ Args: { "p_player": string,"p_steam": string }; Returns: number
+                           } |
 { Args: { "p_steam": string }; Returns: number
                            },
 "ban_support_quota":
@@ -8710,13 +11257,7 @@ isOneToOne: false
 { Args: { "p_expires": string }; Returns: number
                            },
 "ban_update":
-{ Args: { "p_expires": string,"p_id": string,"p_permanent"?: boolean,"p_reason_code": string,"p_description": string }; Returns: undefined
-                           },
-"ban_reason_label":
-{ Args: { "p_code": string }; Returns: string
-                           },
-"ban_compose_reason":
-{ Args: { "p_code": string,"p_description": string }; Returns: string
+{ Args: { "p_description": string,"p_expires": string,"p_id": string,"p_permanent"?: boolean,"p_reason_code": string }; Returns: undefined
                            },
 "blocked_names_hits":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -8820,6 +11361,15 @@ isOneToOne: false
 "clip_r2_evicted":
 { Args: { "p_clips": (string)[],"p_token": string }; Returns: number
                            },
+"clip_rank_player_steams":
+{ Args: { "p_player": string }; Returns: (string)[]
+                           },
+"clip_rank_refresh":
+{ Args: { "p_matches": (string)[] }; Returns: undefined
+                           },
+"clip_rank_refresh_steams":
+{ Args: { "p_steams": (string)[] }; Returns: undefined
+                           },
 "clip_reject":
 { Args: { "p_clip": string,"p_reason"?: string }; Returns: string
                            },
@@ -8885,6 +11435,14 @@ isOneToOne: false
 "comment_blocked_word":
 { Args: { "p": string }; Returns: string
                            },
+"conn_block_lift":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"conn_block_staff":
+{ Args: { "p_steam": string }; Returns: {
+              "name": string,"user_id": string
+            }[]
+                           },
 "cosmetic_json":
 { Args: { "p_item": string }; Returns: Json
                            },
@@ -8920,8 +11478,32 @@ isOneToOne: false
 "csstv_ban_check":
 { Args: { "p_steam": string,"p_token": string }; Returns: Json
                            },
+"csstv_ban_check_ip":
+{ Args: { "p_ip": string,"p_steam": string,"p_token": string }; Returns: Json
+                           },
+"csstv_ban_ip_add":
+{ Args: { "p_admin_name": string,"p_admin_steam": string,"p_ban_id"?: string,"p_ip": string,"p_minutes": number,"p_reason": string,"p_token": string }; Returns: Json
+                           },
+"csstv_ban_ip_lift":
+{ Args: { "p_admin_name": string,"p_admin_steam": string,"p_ip": string,"p_token": string }; Returns: Json
+                           },
+"csstv_ban_ips_active":
+{ Args: { "p_token": string }; Returns: Json
+                           },
+"csstv_ban_ips_compact":
+{ Args: { "p_token": string }; Returns: string
+                           },
 "csstv_ban_lift":
 { Args: { "p_admin_name": string,"p_admin_steam": string,"p_steam": string,"p_token": string }; Returns: Json
+                           },
+"csstv_ban_list":
+{ Args: { "p_token": string }; Returns: string
+                           },
+"csstv_ban_list_clean":
+{ Args: { "p": string,"p_len": number }; Returns: string
+                           },
+"csstv_bans_compact":
+{ Args: { "p_token": string }; Returns: string
                            },
 "csstv_bans_since":
 { Args: { "p_cursor"?: string,"p_token": string }; Returns: Json
@@ -8931,6 +11513,18 @@ isOneToOne: false
                            },
 "csstv_clips_save":
 { Args: { "p": Json,"p_match": string }; Returns: undefined
+                           },
+"csstv_conn_block_add":
+{ Args: { "p_ip": string,"p_minutes": number,"p_nick": string,"p_steam": string,"p_token": string }; Returns: string
+                           },
+"csstv_conn_block_lift":
+{ Args: { "p_id": string,"p_steam": string,"p_token": string }; Returns: string
+                           },
+"csstv_conn_block_list":
+{ Args: { "p_steam": string,"p_token": string }; Returns: string
+                           },
+"csstv_conn_block_poll":
+{ Args: { "p_token": string }; Returns: string
                            },
 "csstv_connections":
 { Args: { "p_attempts"?: Json,"p_seen"?: Json,"p_token": string }; Returns: Json
@@ -8986,9 +11580,6 @@ isOneToOne: false
 "csstv_npdf":
 { Args: { "x": number }; Returns: number
                            },
-"csstv_player_name":
-{ Args: { "p_steam": string,"p_token": string }; Returns: Json
-                           },
 "csstv_rating":
 { Args: { "deaths": number,"k1": number,"k2": number,"k3": number,"k4": number,"k5": number,"kills": number,"rounds": number }; Returns: number
                            },
@@ -9003,6 +11594,9 @@ isOneToOne: false
                            },
 "csstv_steam64":
 { Args: { "p": string }; Returns: string
+                           },
+"csstv_web_nick":
+{ Args: { "p_steam": string,"p_token": string }; Returns: Json
                            },
 "csstv_whois":
 { Args: { "p_online"?: string,"p_query"?: string,"p_steam"?: string,"p_token": string }; Returns: Json
@@ -9056,6 +11650,127 @@ isOneToOne: false
 { Args: { "p_limit"?: number,"p_token": string,"p_via"?: string }; Returns: {
               "attempts": number,"external_id": string,"map": string,"panel_server_id": string,"panel_url": string,"played_at": string,"score1": number,"score2": number,"server_name": string,"status": string
             }[]
+                           },
+"draft_add_sub":
+{ Args: { "p_event": string,"p_player": string,"p_team": string }; Returns: undefined
+                           },
+"draft_apply_pick":
+{ Args: { "p_auto": boolean,"p_event": string,"p_player": string }; Returns: undefined
+                           },
+"draft_assign":
+{ Args: { "p_event": string }; Returns: undefined
+                           },
+"draft_banned":
+{ Args: { "p_player": string }; Returns: boolean
+                           },
+"draft_captain_answer":
+{ Args: { "p_accept": boolean,"p_event": string }; Returns: undefined
+                           },
+"draft_captain_drop":
+{ Args: { "p_event": string,"p_player": string,"p_status": string }; Returns: undefined
+                           },
+"draft_close":
+{ Args: { "p_event": string }; Returns: undefined
+                           },
+"draft_close_signup":
+{ Args: { "p_event": string }; Returns: string
+                           },
+"draft_configure":
+{ Args: { "p_captain_hours"?: number,"p_event": string,"p_max_teams"?: number,"p_mode"?: string,"p_pot_size"?: number,"p_scheduled_at"?: string,"p_signup_closes_at"?: string,"p_subs_seconds"?: number,"p_turn_seconds"?: number }; Returns: undefined
+                           },
+"draft_do_close":
+{ Args: { "p_event": string }; Returns: string
+                           },
+"draft_eligible":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "player_id": string,"user_id": string
+            }[]
+                           },
+"draft_event_json":
+{ Args: { "p_event": string }; Returns: Json
+                           },
+"draft_extend_signup":
+{ Args: { "p_event": string,"p_until": string }; Returns: undefined
+                           },
+"draft_finish":
+{ Args: { "p_event": string }; Returns: undefined
+                           },
+"draft_free_players":
+{ Args: { "p_event": string }; Returns: string[]
+                           },
+"draft_invite_captains":
+{ Args: { "p_event": string }; Returns: undefined
+                           },
+"draft_invite_new":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"draft_make_ready":
+{ Args: { "p_event": string }; Returns: undefined
+                           },
+"draft_my_player":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"draft_next_turn":
+{ Args: { "p_event": string }; Returns: undefined
+                           },
+"draft_open":
+{ Args: { "p_event": string }; Returns: undefined
+                           },
+"draft_open_subs":
+{ Args: { "p_event": string }; Returns: undefined
+                           },
+"draft_pause":
+{ Args: { "p_event": string }; Returns: undefined
+                           },
+"draft_pick":
+{ Args: { "p_event": string,"p_player": string }; Returns: undefined
+                           },
+"draft_pick_sub":
+{ Args: { "p_event": string,"p_player": string }; Returns: undefined
+                           },
+"draft_pot_each":
+{ Args: { "p_count": number,"p_pot_size": number,"p_teams": number }; Returns: number
+                           },
+"draft_preview":
+{ Args: { "p_event": string }; Returns: Json
+                           },
+"draft_resume":
+{ Args: { "p_event": string }; Returns: undefined
+                           },
+"draft_scores":
+{ Args: { "p_event": string }; Returns: {
+              "elo": number,"mixes": number,"nick": string,"place": number,"player_id": string,"rating": number,"rating_adj": number,"score": number
+            }[]
+                           },
+"draft_set_category":
+{ Args: { "p_category": string,"p_event": string,"p_player": string }; Returns: undefined
+                           },
+"draft_signup":
+{ Args: { "p_accept": boolean,"p_event": string }; Returns: string
+                           },
+"draft_start":
+{ Args: { "p_event": string }; Returns: undefined
+                           },
+"draft_state":
+{ Args: { "p_event": string }; Returns: Json
+                           },
+"draft_subs_done":
+{ Args: { "p_event": string }; Returns: boolean
+                           },
+"draft_sync_captains":
+{ Args: { "p_event": string }; Returns: undefined
+                           },
+"draft_sync_invites":
+{ Args: { "p_event": string }; Returns: undefined
+                           },
+"draft_team_count":
+{ Args: { "p_count": number,"p_event": string }; Returns: number
+                           },
+"draft_tick":
+{ Args: { "p_event"?: string }; Returns: number
+                           },
+"draft_turn_info":
+{ Args: { "p_teams": number,"p_turn": number }; Returns: Record<string, unknown>
                            },
 "elo_add_adjustment":
 { Args: { "p_at"?: string,"p_delta": number,"p_reason": string,"p_steam_ids": (string)[] }; Returns: number
@@ -9120,6 +11835,12 @@ isOneToOne: false
                            },
 "elo_weight":
 { Args: { "p_full_pct": number,"p_min_pct": number,"p_rounds": number,"p_total": number }; Returns: number
+                           },
+"email_domain_blocked":
+{ Args: { "p_email": string }; Returns: boolean
+                           },
+"email_domain_of":
+{ Args: { "p_email": string }; Returns: string
                            },
 "event_award_calculable":
 { Args: { "p_award": string,"p_event": string }; Returns: boolean
@@ -9281,6 +12002,25 @@ isOneToOne: false
 "ingest_server_match":
 { Args: { "p_payload": Json,"p_token": string }; Returns: string
                            },
+"ip_ban_match":
+{ Args: { "p_ip": unknown,"p_player": string,"p_user": string }; Returns: {
+              "ban_id": string,"expires_at": string,"id": string,"ip": unknown,"reason": string
+            }[]
+                           },
+"ip_banned":
+{ Args: { "p_ip": unknown }; Returns: boolean
+                           },
+"ip_banned_for":
+{ Args: { "p_ip": unknown,"p_user": string }; Returns: boolean
+                           },
+"ip_text":
+{ Args: { "p": unknown }; Returns: string
+                           },
+"ip_vpn_match":
+{ Args: { "p_ip": unknown }; Returns: {
+              "category": string,"source": string
+            }[]
+                           },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -9338,6 +12078,9 @@ isOneToOne: false
 "match_chat_can_write":
 { Args: { "p_match": string }; Returns: boolean
                            },
+"match_favorite_set":
+{ Args: { "p_match": string,"p_on": boolean }; Returns: undefined
+                           },
 "match_game_candidates":
 { Args: { "p_from"?: string,"p_limit"?: number,"p_map"?: string,"p_match": string,"p_offset"?: number,"p_server"?: string,"p_to"?: string }; Returns: {
               "approved": boolean,"game_id": string,"linked": boolean,"map": string,"played_at": string,"players": number,"registered": number,"score1": number,"score2": number,"server_name": string,"side1": number,"total": number
@@ -9388,6 +12131,9 @@ isOneToOne: false
                            },
 "match_schedule":
 { Args: { "p_match": string,"p_server": string,"p_starts_at": string }; Returns: undefined
+                           },
+"match_search":
+{ Args: { "p": Json,"p_limit"?: number,"p_offset"?: number,"p_order"?: string,"p_sort"?: string }; Returns: Json
                            },
 "match_series_maps":
 { Args: { "p_match": string }; Returns: (string)[]
@@ -9470,6 +12216,11 @@ isOneToOne: false
                            },
 "mm_add_friend":
 { Args: { "p_player": string }; Returns: undefined
+                           },
+"mm_admin_accept_times":
+{ Args: { "p_days"?: number }; Returns: {
+              "accepts": number,"fast": number,"has_signals": boolean,"last_at": string,"median_ms": number,"min_ms": number,"nick": string,"player_id": string,"search": string,"signals": (string)[],"spread_ms": number,"too_fast": number,"user_id": string
+            }[]
                            },
 "mm_admin_cancel":
 { Args: { "p_lobby": string,"p_reason"?: string }; Returns: undefined
@@ -9562,6 +12313,9 @@ isOneToOne: false
 "mm_block_reason":
 { Args: { "p_user": string }; Returns: string
                            },
+"mm_block_super":
+{ Args: { "p_on": boolean,"p_player": string }; Returns: undefined
+                           },
 "mm_cancel_lobby":
 { Args: { "p_lobby": string,"p_reason": string,"p_requeue"?: boolean }; Returns: undefined
                            },
@@ -9625,6 +12379,9 @@ isOneToOne: false
 "mm_game_stats":
 { Args: { "p_game": string,"p_viewer": string }; Returns: Json
                            },
+"mm_hidden_card":
+{ Args: { "p_lp": Database["public"]['Tables']["mm_lobby_players"]['Row'],"p_n": number }; Returns: Json
+                           },
 "mm_join":
 { Args: { "p_mode": string,"p_region"?: string }; Returns: undefined
                            },
@@ -9633,6 +12390,9 @@ isOneToOne: false
                            },
 "mm_left_last_round":
 { Args: { "p_game": string,"p_player": string }; Returns: boolean
+                           },
+"mm_lobby_hidden":
+{ Args: { "l": Database["public"]['Tables']["mm_lobbies"]['Row'],"p_viewer": string }; Returns: boolean
                            },
 "mm_lobby_json":
 { Args: { "p_lobby": string,"p_viewer": string }; Returns: Json
@@ -9720,6 +12480,9 @@ isOneToOne: false
                            },
 "mm_player_photo":
 { Args: { "p_player": string }; Returns: string
+                           },
+"mm_preveto_slots":
+{ Args: { "p_mode": string }; Returns: number
                            },
 "mm_public_counts":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -9823,6 +12586,9 @@ isOneToOne: false
 "mm_set_my_sound":
 { Args: { "p_name": string,"p_url": string }; Returns: string
                            },
+"mm_set_preveto":
+{ Args: { "p_map": string,"p_mode": string }; Returns: undefined
+                           },
 "mm_set_server_enabled":
 { Args: { "p_enabled": boolean,"p_server": string }; Returns: undefined
                            },
@@ -9858,6 +12624,9 @@ isOneToOne: false
                            },
 "mm_user_banned":
 { Args: { "p_user": string }; Returns: boolean
+                           },
+"my_elo_breakdown":
+{ Args: { "p_limit"?: number,"p_offset"?: number }; Returns: Json
                            },
 "my_profile_visits":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -9956,6 +12725,9 @@ isOneToOne: false
                            },
 "pins_valid":
 { Args: { "p": Json }; Returns: boolean
+                           },
+"player_card":
+{ Args: { "p_from"?: string,"p_player": string }; Returns: Json
                            },
 "player_featured_clips_list":
 { Args: { "p_player": string }; Returns: string[]
@@ -10060,14 +12832,29 @@ isOneToOne: false
 "render_auth":
 { Args: { "p_token": string }; Returns: string
                            },
+"request_ip":
+{ Args: Record<PropertyKey, never>; Returns: unknown
+                           },
+"request_ip_banned":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "request_steam_unlink":
 { Args: { "p_note"?: string,"p_steam": string }; Returns: number
+                           },
+"request_vpn_blocked":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "rotate_demo_worker_token":
 { Args: { "p_worker": string }; Returns: string
                            },
 "rotate_server_token":
 { Args: { "p_server": string }; Returns: string
+                           },
+"saved_search_delete":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"saved_search_save":
+{ Args: { "p_kind": string,"p_name": string,"p_query": Json }; Returns: string
                            },
 "search_norm":
 { Args: { "p": string }; Returns: string
@@ -10081,21 +12868,30 @@ isOneToOne: false
 "season_close_due":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
-"season_recap_live":
-{ Args: { "p_player": string,"p_season": string }; Returns: Json
-                           },
-"season_summary_live":
-{ Args: { "p_season": string }; Returns: Json
-                           },
 "season_close_run":
 { Args: { "p_by": string,"p_season": string }; Returns: Json
                            },
 "season_default_end":
 { Args: { "p_days": number,"p_from": string }; Returns: string
                            },
+"season_final_rows":
+{ Args: { "p_season": string,"p_until": string }; Returns: {
+              "eligible": boolean,"elo": number,"player_id": string,"rank": number,"tier": string
+            }[]
+                           },
+"season_mix_rows":
+{ Args: { "p_from": string,"p_until": string }; Returns: {
+              "assists": number,"at": string,"damage": number,"deaths": number,"defuses": number,"elo_after": number,"elo_before": number,"first_kills": number,"headshots": number,"k1": number,"k2": number,"k3": number,"k4": number,"k5": number,"kills": number,"lost": boolean,"map": string,"match_id": string,"other_score": number,"own_score": number,"plants": number,"player_id": string,"rating": number,"rounds": number,"secs": number,"team": number,"won": boolean
+            }[]
+                           },
 "season_player_stats":
 { Args: { "p_from": string,"p_until": string }; Returns: {
               "kd": number,"player_id": string,"rating": number
+            }[]
+                           },
+"season_player_totals":
+{ Args: { "p_from": string,"p_until": string }; Returns: {
+              "aces": number,"adr": number,"assists": number,"best_streak": number,"deaths": number,"defuses": number,"elo_delta": number,"elo_end": number,"elo_peak": number,"elo_start": number,"first_kills": number,"headshots": number,"hours": number,"hs_pct": number,"k3": number,"k4": number,"kd": number,"kills": number,"losses": number,"matches": number,"plants": number,"player_id": string,"rating": number,"rounds": number,"win_pct": number,"wins": number
             }[]
                            },
 "season_preview":
@@ -10111,6 +12907,17 @@ isOneToOne: false
               "eligible": boolean,"elo": number,"last_at": string,"losses": number,"matches": number,"peak_elo": number,"player_id": string,"rank": number,"wins": number
             }[]
                            },
+"season_recap_build":
+{ Args: { "p_season": string }; Returns: number
+                           },
+"season_recap_compute":
+{ Args: { "p_season": string,"p_until": string }; Returns: {
+              "data": Json,"player_id": string
+            }[]
+                           },
+"season_recap_live":
+{ Args: { "p_player": string,"p_season": string }; Returns: Json
+                           },
 "season_reset_elo":
 { Args: { "p_elo": number,"p_floor": number,"p_pct": number }; Returns: number
                            } |
@@ -10118,6 +12925,12 @@ isOneToOne: false
                            },
 "season_start":
 { Args: { "p_ends_at"?: string,"p_name"?: string }; Returns: string
+                           },
+"season_summary_compute":
+{ Args: { "p_season": string,"p_until": string }; Returns: Json
+                           },
+"season_summary_live":
+{ Args: { "p_season": string }; Returns: Json
                            },
 "season_tier":
 { Args: { "p_rank": number,"p_tiers": Json,"p_top_n": number }; Returns: {
@@ -10311,6 +13124,18 @@ isOneToOne: false
 "team_name_blocked":
 { Args: { "p_name": string,"p_tag": string }; Returns: boolean
                            },
+"team_name_report":
+{ Args: { "p_note"?: string,"p_reason": string,"p_team": string }; Returns: string
+                           },
+"team_name_report_resolve":
+{ Args: { "p_action": string,"p_id": string }; Returns: number
+                           },
+"team_name_reports_list":
+{ Args: { "p_limit"?: number,"p_offset"?: number,"p_q"?: string,"p_status"?: string }; Returns: Json
+                           },
+"team_name_taken":
+{ Args: { "p_except": string,"p_name": string }; Returns: boolean
+                           },
 "team_pcw_ban_until":
 { Args: { "p_team": string }; Returns: string
                            },
@@ -10349,6 +13174,7 @@ isOneToOne: false
               "captain_id": string | null,
 "dissolved_at": string | null,
 "dissolved_by": string | null,
+"draft_event_id": string | null,
 "founded_at": string | null,
 "guests": (string)[],
 "id": string,
@@ -10396,6 +13222,88 @@ isOneToOne: false
 "team_update":
 { Args: { "p_looking_for": (string)[],"p_team": string }; Returns: undefined
                            },
+"tierlist_author_json":
+{ Args: { "p_player": string }; Returns: Json
+                           },
+"tierlist_check_text":
+{ Args: { "p_text": string,"p_what": string }; Returns: string
+                           },
+"tierlist_comment_add":
+{ Args: { "p_body": string,"p_id": string,"p_parent"?: string }; Returns: string
+                           },
+"tierlist_comment_delete":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"tierlist_comment_json":
+{ Args: { "c": Database["public"]['Tables']["tierlist_comments"]['Row'],"p_mod": boolean,"p_owner": string }; Returns: Json
+                           },
+"tierlist_comments_list":
+{ Args: { "p_before"?: string,"p_id": string }; Returns: Json
+                           },
+"tierlist_comments_set":
+{ Args: { "p_id": string,"p_open": boolean }; Returns: undefined
+                           },
+"tierlist_copy":
+{ Args: { "p_id": string }; Returns: string
+                           },
+"tierlist_create":
+{ Args: { "p_kind": string,"p_name": string }; Returns: string
+                           },
+"tierlist_delete":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"tierlist_feature":
+{ Args: { "p_id": string,"p_on": boolean }; Returns: undefined
+                           },
+"tierlist_get":
+{ Args: { "p_id": string }; Returns: Json
+                           },
+"tierlist_insert_items":
+{ Args: { "p_items": Json,"p_tier": string,"t": Database["public"]['Tables']["tierlists"]['Row'] }; Returns: undefined
+                           },
+"tierlist_item_json":
+{ Args: { "i": Database["public"]['Tables']["tierlist_items"]['Row'] }; Returns: Json
+                           },
+"tierlist_like":
+{ Args: { "p_id": string,"p_on": boolean }; Returns: undefined
+                           },
+"tierlist_me_player":
+{ Args: { "p_what": string }; Returns: string
+                           },
+"tierlist_report":
+{ Args: { "p_comment": string,"p_id": string,"p_note"?: string,"p_reason": string }; Returns: string
+                           },
+"tierlist_report_resolve":
+{ Args: { "p_action": string,"p_report": string }; Returns: undefined
+                           },
+"tierlist_reports_admin":
+{ Args: { "p_limit"?: number,"p_offset"?: number,"p_order"?: string,"p_reason"?: string,"p_status"?: string }; Returns: Json
+                           },
+"tierlist_row":
+{ Args: { "p_id": string }; Returns: {
+              "comments_open": boolean,
+"copied_from": string | null,
+"created_at": string,
+"featured": boolean,
+"id": string,
+"kind": string,
+"name": string,
+"owner": string,
+"player_id": string,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "tierlists"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"tierlist_save":
+{ Args: { "p_data": Json,"p_id": string }; Returns: undefined
+                           },
+"tierlists_of":
+{ Args: { "p_player": string }; Returns: Json
+                           },
 "user_items_of":
 { Args: { "p_user"?: string }; Returns: {
               "acquired_at": string,"currency": string,"expires_at": string,"item_id": string,"kind": string,"name": string,"note": string,"price_paid": number,"source": string,"usable": boolean
@@ -10430,6 +13338,15 @@ isOneToOne: false
                            },
 "vip_list_me":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"vpn_block_log":
+{ Args: { "p_action": string }; Returns: boolean
+                           },
+"vpn_blocked_for":
+{ Args: { "p_ip": unknown,"p_user": string }; Returns: boolean
+                           },
+"vpn_ranges_replace":
+{ Args: { "p_category": string,"p_cidrs": (string)[],"p_never"?: (string)[],"p_source": string }; Returns: Json
                            },
 "was_vip":
 { Args: { "p_at": string,"p_user": string }; Returns: boolean

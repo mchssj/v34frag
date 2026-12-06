@@ -1,7 +1,8 @@
-import { useQuery } from "@tanstack/react-query"
+import { useInfiniteQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 
 import { Segmented } from "@/components/brand/Segmented"
+import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -9,9 +10,9 @@ import {
   boText,
   closesText,
   dateRange,
+  draftCountText,
   prizeText,
   progressRatio,
-  sortEvents,
   TEMPLATE_LABEL,
   type EventOrder,
 } from "../lib/model"
@@ -26,7 +27,7 @@ const FILTERS: { id: ListFilter | undefined; label: string }[] = [
   { id: undefined, label: "Todos" },
   { id: "registration", label: "Inscripciones" },
   { id: "in_progress", label: "En curso" },
-  { id: "finished", label: "Finalizados" },
+  { id: "finished", label: "Terminados" },
 ]
 
 const EMPTY: Record<ListFilter | "all", string> = {
@@ -53,11 +54,16 @@ export function EventList({
   order?: EventOrder
   onOrder?: (o: EventOrder) => void
 }) {
-  const { data, isPending, error } = useQuery(eventListOptions)
-  const events = sortEvents(
-    (data ?? []).filter((e) => !filter || e.status === filter),
-    order
-  )
+  // La API filtra por estado, ordena por fecha y pagina (de a 24): "Ver más" trae los siguientes.
+  const {
+    data,
+    isPending,
+    error,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery(eventListOptions(filter, order))
+  const events: EventSummary[] = data?.pages.flatMap((p) => p.items) ?? []
 
   return (
     <div className="flex flex-col gap-5">
@@ -103,11 +109,23 @@ export function EventList({
       ) : events.length === 0 ? (
         <EmptyBox>{EMPTY[filter ?? "all"]}</EmptyBox>
       ) : (
-        <Grid>
-          {events.map((e) => (
-            <EventCard key={e.id} event={e} />
-          ))}
-        </Grid>
+        <>
+          <Grid>
+            {events.map((e) => (
+              <EventCard key={e.id} event={e} />
+            ))}
+          </Grid>
+          {hasNextPage && (
+            <Button
+              variant="outline"
+              className="self-center"
+              disabled={isFetchingNextPage}
+              onClick={() => void fetchNextPage()}
+            >
+              {isFetchingNextPage ? "Cargando…" : "Ver más torneos"}
+            </Button>
+          )}
+        </>
       )}
     </div>
   )
@@ -135,6 +153,7 @@ function EventCard({ event }: { event: EventSummary }) {
         <EventBanner url={event.banner_url} className="h-[88px] border-b">
           <StatusChip
             status={event.status}
+            draft={event.draft}
             className="absolute top-3 right-3"
           />
         </EventBanner>
@@ -186,10 +205,20 @@ function footOf(e: EventSummary): {
 } {
   switch (e.status) {
     case "registration":
+      // Con draft: los anotados (y los equipos, una vez cerrada la inscripción del draft).
+      if (e.draft)
+        return {
+          label: e.draft.teams > 0 ? "Draft" : "Anotados",
+          value: draftCountText(e.draft),
+          ratio:
+            e.draft.teams > 0
+              ? 1
+              : e.draft.max_teams
+                ? Math.min(1, e.draft.signed_up / (e.draft.max_teams * 5))
+                : 0,
+        }
       return {
-        label: e.registration_closes_at
-          ? `Cupo · ${closesText(e.registration_closes_at)}`
-          : "Cupo",
+        label: `${e.max_teams ? "Cupo" : "Inscritos"}${e.registration_closes_at ? ` · ${closesText(e.registration_closes_at)}` : ""}`,
         value: e.max_teams ? `${e.teams}/${e.max_teams}` : `${e.teams}`,
         ratio: e.max_teams ? e.teams / e.max_teams : 0,
       }

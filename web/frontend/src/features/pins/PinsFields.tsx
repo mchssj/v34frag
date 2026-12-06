@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
+import { InfoTip } from "@/components/brand/InfoTip"
 import type { PinsConfig } from "./api"
 import { AWARD_ORDER, TIER_ORDER, tierUnavailable } from "./config"
 import {
@@ -66,8 +67,13 @@ export function PinsFields({
 
   return (
     <div className="flex flex-col gap-2.5">
-      <h2 className="text-[13px] font-semibold tracking-wide text-muted-foreground uppercase">
+      <h2 className="flex items-center gap-1 text-[13px] font-semibold tracking-wide text-muted-foreground uppercase">
         Pines y trofeos
+        <InfoTip label="Para qué sirve: Pines y trofeos">
+          Al terminar el torneo, los equipos reciben un pin según su puesto y
+          los mejores jugadores un premio. Se ven en su perfil y en la página
+          pública del torneo.
+        </InfoTip>
       </h2>
       <label className="flex items-center gap-3 text-sm">
         <Switch
@@ -92,8 +98,12 @@ export function PinsFields({
       {value.enabled && (
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
-            <h3 className="text-[13px] font-semibold text-muted-foreground">
+            <h3 className="flex items-center gap-1 text-[13px] font-semibold text-muted-foreground">
               Diseño
+              <InfoTip label="Para qué sirve: Diseño">
+                El aspecto de los pines de este torneo. Se ve la muestra de cada
+                uno.
+              </InfoTip>
             </h3>
             <div
               role="radiogroup"
@@ -129,8 +139,12 @@ export function PinsFields({
           </div>
 
           <div className="flex flex-col gap-2">
-            <h3 className="text-[13px] font-semibold text-muted-foreground">
+            <h3 className="flex items-center gap-1 text-[13px] font-semibold text-muted-foreground">
               Por puesto
+              <InfoTip label="Para qué sirve: Por puesto">
+                Qué pin recibe cada puesto final, de qué metal y desde cuántos
+                equipos inscritos se da. Apagado: ese puesto no recibe pin.
+              </InfoTip>
             </h3>
             <ul className="flex flex-col divide-y rounded-xl border bg-card">
               {TIER_ORDER.map((t) => {
@@ -228,8 +242,13 @@ export function PinsFields({
           </div>
 
           <div className="flex flex-col gap-2">
-            <h3 className="text-[13px] font-semibold text-muted-foreground">
+            <h3 className="flex items-center gap-1 text-[13px] font-semibold text-muted-foreground">
               Premios individuales
+              <InfoTip label="Para qué sirve: Premios individuales">
+                Premios para jugadores (mejor rating, más kills y otros). Salen
+                de las stats del torneo y el organizador puede cambiar al
+                ganador. Apagado: no se da.
+              </InfoTip>
             </h3>
             <ul className="flex flex-col divide-y rounded-xl border bg-card">
               {AWARD_ORDER.map((a) => {

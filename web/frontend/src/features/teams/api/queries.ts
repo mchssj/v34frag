@@ -24,6 +24,7 @@ export const teamKeys = {
     ["teams", "search", q, lookingFor.join(",")] as const,
   events: (id: string) => ["team", id, "events"] as const,
   mine: ["teams", "mine"] as const,
+  myDraft: ["teams", "mine", "draft"] as const,
   myInvites: ["teams", "my-invites"] as const,
   myRequest: ["teams", "my-request"] as const,
   players: (q: string) => ["teams", "players", q] as const,
@@ -196,6 +197,22 @@ export function teamSearchOptions(q: string, lookingFor: string[] = []) {
 export const myTeamsOptions = queryOptions({
   queryKey: teamKeys.mine,
   queryFn: ({ signal }) => unwrap(api.GET("/api/v1/me/teams", { signal })),
+  staleTime: MINUTE,
+})
+
+/**
+ * (replanteo 173) Los equipos de draft donde juega, de torneos en inscripción o en curso: no están en Mis equipos.
+ * Cuelga de `mine`, así que se refresca con lo mismo.
+ */
+export const myDraftTeamsOptions = queryOptions({
+  queryKey: teamKeys.myDraft,
+  queryFn: ({ signal }) =>
+    unwrap(
+      api.GET("/api/v1/me/draft-teams", {
+        params: { query: { per: 50 } },
+        signal,
+      })
+    ),
   staleTime: MINUTE,
 })
 

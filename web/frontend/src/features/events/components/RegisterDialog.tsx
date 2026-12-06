@@ -160,7 +160,7 @@ function RosterPicker({
       toast.success(
         initial
           ? "Inscritos actualizados"
-          : `${team.name} quedó inscripto en ${event.name}`
+          : `${team.name} quedó inscrito en ${event.name}`
       )
       onDone()
     } catch {
@@ -329,8 +329,8 @@ export function CancelRegistrationDialog({
             Cancelar la inscripción de {team.name}
           </DialogTitle>
           <DialogDescription className="text-pretty">
-            {team.name} deja de estar inscripto en {event.name} y libera su
-            cupo. Puedes volver a inscribirlo mientras sigan abiertas las
+            {team.name} deja de estar inscrito en {event.name} y libera su cupo.
+            Puedes volver a inscribirlo mientras sigan abiertas las
             inscripciones.
           </DialogDescription>
         </div>

@@ -105,7 +105,7 @@ export const ClipConfigPatch = z
     featured_max_vip: ClipConfigValues.shape.featured_max_vip.optional(),
   })
   .strict()
-  .refine((v) => Object.keys(v).length > 0, 'Mandá al menos un valor')
+  .refine((v) => Object.keys(v).length > 0, 'Manda al menos un valor')
   .openapi('ClipConfigPatch', { description: 'Solo lo que cambia. Se aplica al listado de todas las partidas al instante: los datos no se tocan' });
 
 // Reprocesar un clip (plan docs/bitacora/2026-10-28-clips-vip-y-reprocesar).
@@ -180,11 +180,11 @@ export const FeaturedClip = z
 export const FEATURED_MODES = ['auto', 'manual'] as const;
 export const MyClips = z
   .object({
-    mode: z.enum(FEATURED_MODES).openapi({ description: '`auto`: se muestran solos los mejores; `manual`: los que elegí' }),
+    mode: z.enum(FEATURED_MODES).openapi({ description: '`auto`: se muestran solos los mejores; `manual`: los que eligió el admin' }),
     vip: z.boolean(),
     max: z.number().int().openapi({ description: 'Cuántos se ven en mi ficha (el tope de VIP si lo soy)' }),
     max_vip: z.number().int().openapi({ description: 'El tope con VIP, para el aviso' }),
-    picked: z.array(z.uuid()).openapi({ description: 'Los que elegí, en orden (se guardan aunque esté en automático)' }),
+    picked: z.array(z.uuid()).openapi({ description: 'Los que eligió el admin, en orden (se guardan aunque esté en automático)' }),
     shown: z.array(z.uuid()).openapi({ description: 'Los que se ven hoy en mi ficha, en orden' }),
     clips: z.array(FeaturedClip).openapi({ description: 'Mis clips con video, del más nuevo al más viejo' }),
   })

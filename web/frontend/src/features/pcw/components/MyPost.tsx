@@ -105,7 +105,7 @@ export function MyPost({
           {offers.length === 0 ? (
             <p className="px-4 pt-1 pb-3 text-xs text-muted-foreground max-md:pt-3">
               Todavía no llegaron ofertas. Te avisamos cuando llegue una y
-              elegís la que más te sirva.
+              eliges la que más te sirva.
             </p>
           ) : (
             <ul

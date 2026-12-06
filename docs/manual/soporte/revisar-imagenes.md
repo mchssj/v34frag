@@ -1,7 +1,7 @@
 ---
 titulo: Revisar imágenes denunciadas
 resumen: Revisar los avatares, los fondos de miniperfil y las portadas que denunciaron los jugadores, y sacar los que no respetan las reglas.
-orden: 9
+orden: 8
 ---
 
 Los jugadores suben su propio fondo de miniperfil para su tarjeta en el grupo de Jugar y, si son VIP, su avatar y su fondo de miniperfil animados. Cada uno guarda lo que subió y se pone el que quiere. También pueden poner una portada en su perfil. Cualquiera puede denunciar esas imágenes desde el perfil del jugador.
@@ -18,7 +18,7 @@ Cada denuncia muestra:
 - quién la mandó, cuándo y la nota;
 - cuántas denuncias tiene esa imagen.
 
-Si dice **ya no la tiene puesta**, el jugador la borró, o se la sacó un moderador: la denuncia queda sobre la vieja. Si el jugador solo se puso otra, la imagen sigue guardada en su cuenta y la puedes sacar igual.
+Si dice **ya no la tiene puesta**, el jugador la borró, o se la sacó alguien del staff: la denuncia queda sobre la vieja. Si el jugador solo se puso otra, la imagen sigue guardada en su cuenta y la puedes sacar igual.
 
 ## Qué hacer
 

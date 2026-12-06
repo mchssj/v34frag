@@ -62,6 +62,8 @@ export function TeamPanel({
   const members = useQuery(teamMembersOptions(team.id))
   const history = useQuery(teamHistoryOptions(team.id))
   const [dialog, setDialog] = useState<Dialog | null>(null)
+  // (replanteo 173) El plantel de un equipo de draft sale del draft: no se suma, quita ni cambia el líder desde acá.
+  const draft = team.kind === "draft"
   const section = "flex flex-col gap-2.5 border-b p-4 last:border-b-0"
   const h =
     "text-[12px] font-semibold tracking-wide text-muted-foreground uppercase"
@@ -111,7 +113,7 @@ export function TeamPanel({
           >
             {team.logo_url ? "Quitar logo" : "Sin logo"}
           </Button>
-          {isAdmin && (
+          {isAdmin && !draft && (
             <>
               <Button
                 variant="outline"
@@ -163,7 +165,7 @@ export function TeamPanel({
                   {m.is_captain && <Badge variant="primary">líder</Badge>}
                 </span>
                 <span className="flex flex-wrap items-center gap-1.5">
-                  {isAdmin ? (
+                  {isAdmin && !draft ? (
                     <Select
                       value={m.role}
                       onValueChange={(r) =>
@@ -197,7 +199,7 @@ export function TeamPanel({
                     </span>
                   )}
                   <span className="ml-auto flex gap-1">
-                    {isAdmin && !m.is_captain && (
+                    {isAdmin && !draft && !m.is_captain && (
                       <Button
                         variant="ghost"
                         size="sm"
@@ -212,26 +214,28 @@ export function TeamPanel({
                         Hacer líder
                       </Button>
                     )}
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-destructive"
-                      disabled={m.is_captain}
-                      title={
-                        m.is_captain
-                          ? "Primero hay que cambiar el líder"
-                          : undefined
-                      }
-                      onClick={() =>
-                        setDialog({
-                          kind: "kick",
-                          playerId: m.player_id,
-                          alias: m.alias,
-                        })
-                      }
-                    >
-                      Quitar
-                    </Button>
+                    {!draft && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-destructive"
+                        disabled={m.is_captain}
+                        title={
+                          m.is_captain
+                            ? "Primero hay que cambiar el líder"
+                            : undefined
+                        }
+                        onClick={() =>
+                          setDialog({
+                            kind: "kick",
+                            playerId: m.player_id,
+                            alias: m.alias,
+                          })
+                        }
+                      >
+                        Quitar
+                      </Button>
+                    )}
                   </span>
                 </span>
               </li>

@@ -1,0 +1,32 @@
+# Draft de capitanes (plan docs/bitacora/2026-12-03-torneo-con-draft): lo vencido sin nadie mirando y, cada 5 minutos, los nuevos del ranking. Lo lanza cmleague-draft.timer.
+[Unit]
+Description=CMLeague: draft de capitanes
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/srv/cmleague/api/current/draft-tick.mjs
+
+[Service]
+Type=oneshot
+User=cmleague
+Group=cmleague
+WorkingDirectory=/srv/cmleague/api/current
+EnvironmentFile=/etc/cmleague/season.env
+ExecStart=/usr/bin/node --enable-source-maps /srv/cmleague/api/current/draft-tick.mjs
+TimeoutStartSec=50
+MemoryMax=256M
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ReadOnlyPaths=/srv/cmleague
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+SystemCallArchitectures=native

@@ -196,7 +196,7 @@ export function toResult(m: MatchSummaryLike): PcwResult {
 export function contextPlayers(ctx: PcwContext | undefined) {
   const me: PcwPlayer = ctx?.me
     ? { id: ctx.me.player_id, alias: ctx.me.alias, elo: ctx.me.elo ?? 0 }
-    : { id: "me", alias: "vos", elo: 0 }
+    : { id: "me", alias: "tú", elo: 0 }
   const team: PcwTeamRef | null = ctx?.team
     ? {
         id: ctx.team.id,

@@ -52,7 +52,12 @@ export function EventsCard() {
                 <span className="text-xs text-muted-foreground">
                   {live
                     ? (e.current_stage ?? "En juego")
-                    : `${e.teams}/${e.max_teams} equipos`}
+                    : e.max_teams
+                      ? `${e.teams}/${e.max_teams} equipos`
+                      : // Sin cupo (o con draft de capitanes, que no tiene cupo de equipos).
+                        e.teams
+                        ? `${e.teams} ${e.teams === 1 ? "equipo inscrito" : "equipos inscritos"}`
+                        : "Inscripciones abiertas"}
                 </span>
                 <Progress
                   value={pct}

@@ -77,9 +77,18 @@ function NextTournament() {
       : event.starts_on
         ? shortDate(event.starts_on)
         : null
-  const fill = event.max_teams
-    ? Math.min(100, Math.round((event.teams / event.max_teams) * 100))
-    : 0
+  // Con draft de capitanes no se inscriben equipos: se anotan jugadores (replanteo 173).
+  const draft = event.draft
+  const fill = draft
+    ? draft.max_teams
+      ? Math.min(
+          100,
+          Math.round((draft.signed_up / (draft.max_teams * 5)) * 100)
+        )
+      : 0
+    : event.max_teams
+      ? Math.min(100, Math.round((event.teams / event.max_teams) * 100))
+      : 0
 
   return (
     <Card
@@ -108,7 +117,14 @@ function NextTournament() {
           <dl className="grid grid-cols-3 gap-3">
             {[
               ["Premio", prizeOrNull(event) ?? "—"],
-              ["Equipos", `${event.teams}/${event.max_teams ?? "—"}`],
+              draft
+                ? ["Anotados", `${draft.signed_up}`]
+                : [
+                    "Equipos",
+                    event.max_teams
+                      ? `${event.teams}/${event.max_teams}`
+                      : `${event.teams}`,
+                  ],
               // Provisorio: la API no tiene fecha de cierre de inscripciones ("Cierra en").
               ["Empieza en", event.starts_on ? startsIn(event.starts_on) : "—"],
             ].map(([label, value]) => (
@@ -122,12 +138,14 @@ function NextTournament() {
           </dl>
           <Progress
             value={fill}
-            aria-label="Cupo de equipos"
+            aria-label={draft ? "Anotados para el draft" : "Cupo de equipos"}
             className="h-1.5 rounded-[3px]"
           />
           <Button asChild size="md" className="mt-auto text-sm font-semibold">
             <Link to="/register" search={{}}>
-              Regístrate para inscribir a tu equipo
+              {draft
+                ? "Regístrate para anotarte en el draft"
+                : "Regístrate para inscribir a tu equipo"}
               <ArrowRightIcon className="size-3.5" aria-hidden />
             </Link>
           </Button>

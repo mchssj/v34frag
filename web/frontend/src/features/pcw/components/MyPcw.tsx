@@ -135,8 +135,8 @@ export function MyPcw({
           {upcoming.length === 0 ? (
             <p className="px-4 py-6 text-center text-sm text-muted-foreground">
               {next
-                ? "No tenés otras prácticas pendientes."
-                : "No tenés prácticas pendientes. Mandá una oferta en el tablón o publicá la tuya."}
+                ? "No tienes otras prácticas pendientes."
+                : "No tienes prácticas pendientes. Manda una oferta en el tablón o publica la tuya."}
             </p>
           ) : (
             <>

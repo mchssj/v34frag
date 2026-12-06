@@ -5,7 +5,10 @@ import { EventView } from "@/features/events/pages/EventView"
 
 // ?tab: la pestaña (sin él, Resumen). ?phase: la fase de la Llave (sin él, la que está en curso).
 const searchSchema = z.object({
-  tab: z.enum(["bracket", "standings", "matches"]).optional().catch(undefined),
+  tab: z
+    .enum(["draft", "bracket", "standings", "matches"])
+    .optional()
+    .catch(undefined),
   phase: z.string().max(20).optional().catch(undefined),
 })
 

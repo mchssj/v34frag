@@ -27,6 +27,7 @@ import { cn } from "cn"
 import { STATUS_LABEL } from "../lib/model"
 import { Eyebrow, GridBackdrop } from "../components/ui"
 import { TeamCrest } from "@/components/brand/TeamCrest"
+import { DraftTeams } from "../components/DraftTeams"
 
 /** "Vence mañana" / "Vence en N días". */
 function expiry(iso: string) {
@@ -66,6 +67,8 @@ export function NoTeam({
           Crea un equipo oficial o acepta una invitación para inscribirte en
           torneos y sumar puntos en el ranking. Necesitas SteamID vinculado.
         </p>
+        {/* (replanteo 173) El equipo de draft no es un equipo oficial: el camino a él va acá. */}
+        <DraftTeams className="w-full" />
         {request?.status === "rejected" && <RequestCard request={request} />}
         <div className="mt-2 flex flex-wrap justify-center gap-2.5">
           <Button size="xl" onClick={onCreate}>

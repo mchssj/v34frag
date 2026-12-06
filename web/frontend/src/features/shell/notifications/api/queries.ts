@@ -115,6 +115,27 @@ export function useResolveRequest() {
             ? api.POST("/api/v1/mm/friends/{id}/accept", friend)
             : api.POST("/api/v1/mm/friends/{id}/reject", friend)
         )
+      } else if (
+        item.type === "draft_invite" ||
+        item.type === "draft_captain"
+      ) {
+        // (replanteo 173) Juego / No juego, o aceptar ser capitán, del torneo con draft.
+        const event = String(
+          (item.data.event as { id?: string } | undefined)?.id ?? ""
+        )
+        const path = { params: { path: { id: event } } }
+        await unwrap(
+          item.type === "draft_invite"
+            ? api.POST("/api/v1/events/{id}/draft/signup", {
+                ...path,
+                body: { play: verb === "accept" },
+              })
+            : api.POST("/api/v1/events/{id}/draft/captain-answer", {
+                ...path,
+                body: { accept: verb === "accept" },
+              })
+        )
+        void queryClient.invalidateQueries({ queryKey: ["event", event] })
       } else if (item.type === "team_join_request") {
         await unwrap(
           verb === "accept"

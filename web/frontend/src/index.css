@@ -223,3 +223,19 @@
   --text-3xl--line-height: normal;
   --text-4xl--line-height: normal;
 }
+
+/*
+ * Sombra en el borde de una tabla que se desplaza de costado: en el celular no hay barra visible y no se notaba que
+ * había más columnas (QA 2026-12-04). Las capas "local" tapan la sombra cuando se llega al borde.
+ */
+@utility scroll-hint {
+  background:
+    linear-gradient(to right, var(--background) 30%, transparent) left / 40px
+      100% no-repeat local,
+    linear-gradient(to left, var(--background) 30%, transparent) right / 40px
+      100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.16), transparent)
+      left / 12px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.16), transparent)
+      right / 12px 100% no-repeat scroll;
+}

@@ -13,6 +13,7 @@ import {
   type MyTeam,
 } from "@/features/teams/components/TeamSwitcher"
 import { TeamView } from "@/features/teams/pages/TeamView"
+import { DraftTeams } from "@/features/teams/components/DraftTeams"
 
 // ?team: el equipo elegido entre los propios; ?view: Crear o Buscar (así funciona Atrás).
 const searchSchema = z.object({
@@ -67,19 +68,22 @@ function MyTeamPage() {
 
   const current = myTeams.find((t) => t.id === chosen) ?? myTeams[0]
   return (
-    <TeamView
-      key={current.id}
-      teamId={current.id}
-      mode="mine"
-      switcher={
-        <TeamSwitcher
-          teams={myTeams}
-          currentId={current.id}
-          onSelect={(id) => go({ team: id })}
-          onFind={() => go({ view: "find" })}
-          onCreate={canCreate ? () => go({ view: "create" }) : undefined}
-        />
-      }
-    />
+    <>
+      <DraftTeams className="mb-4" />
+      <TeamView
+        key={current.id}
+        teamId={current.id}
+        mode="mine"
+        switcher={
+          <TeamSwitcher
+            teams={myTeams}
+            currentId={current.id}
+            onSelect={(id) => go({ team: id })}
+            onFind={() => go({ view: "find" })}
+            onCreate={canCreate ? () => go({ view: "create" }) : undefined}
+          />
+        }
+      />
+    </>
   )
 }

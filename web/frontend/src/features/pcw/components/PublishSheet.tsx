@@ -139,7 +139,7 @@ function PublishForm({
       <SheetHeader className="border-b">
         <SheetTitle>Publicar una PCW</SheetTitle>
         <SheetDescription>
-          La ven todos en el tablón. Los demás te mandan ofertas y elegís una.
+          La ven todos en el tablón. Los demás te mandan ofertas y eliges una.
           Para publicar hacen falta 4 jugadores con cuenta. Las PCW no suman ni
           restan ELO.
         </SheetDescription>
@@ -188,7 +188,7 @@ function PublishForm({
         </div>
 
         <p className="-mb-3 text-xs text-muted-foreground">
-          Si elegís tantos mapas como el formato (1 en BO1, 3 en BO3), se juegan
+          Si eliges tantos mapas como el formato (1 en BO1, 3 en BO3), se juegan
           esos, sin veto. Con más, se vetan.
         </p>
         <MapPoolPicker

@@ -473,6 +473,17 @@ const SECTIONS: LegalSection[] = [
           tu nombre, escríbenos.
         </p>
         <p>
+          En un torneo con draft de capitanes publicamos la lista de anotados y,
+          cuando el draft está por empezar, quiénes son capitanes, el puesto y
+          el puntaje de cada anotado para el draft (que sale de su ELO y de su
+          rating), su ELO, su rating, cuántos mixes jugó, en qué bombo quedó y a
+          quién eligió cada capitán. Las categorías internas y los cambios que
+          hace el organizador entre bombos los ven solo el organizador, los
+          moderadores y los admins (en público, un capitán puesto a mano lleva
+          la marca "A mano"; los demás cambios no se ven). Si reportas el nombre
+          de un equipo, el equipo no ve quién lo reportó; el staff sí.
+        </p>
+        <p>
           En los mix y en el matchmaking, el servidor te pone el nick de tu
           ficha (el nombre de tu cuenta), si tu SteamID está vinculado: lo ven
           los demás jugadores, el SourceTV y las demos de la partida. Para eso,

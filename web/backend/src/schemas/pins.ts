@@ -120,7 +120,7 @@ export const AwardPick = z
     player_id: z.uuid().optional().openapi({ description: 'El ganador (todos los premios salvo la jugada)' }),
     clip_id: z.uuid().optional().openapi({ description: 'El clip (solo la jugada del torneo): el ganador es su jugador' }),
   })
-  .refine((o) => !!o.player_id !== !!o.clip_id, { message: 'Elegí un jugador o un clip.' })
+  .refine((o) => !!o.player_id !== !!o.clip_id, { message: 'Elige un jugador o un clip.' })
   .openapi('AwardPick');
 
 export const ShowcaseItem = z.discriminatedUnion('kind', [

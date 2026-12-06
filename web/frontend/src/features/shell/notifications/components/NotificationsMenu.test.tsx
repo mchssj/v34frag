@@ -94,9 +94,7 @@ describe("campana de notificaciones", () => {
       screen.getByText("Kova te invitó a unirte al plantel.")
     ).toBeInTheDocument()
     expect(screen.getByText("Te toca vetar")).toBeInTheDocument()
-    expect(
-      screen.getByText("Nueva medalla: 100 headshots")
-    ).toBeInTheDocument()
+    expect(screen.getByText("Nueva medalla: 100 headshots")).toBeInTheDocument()
     // Un pedido ya resuelto muestra cómo quedó, sin botones.
     const done = screen
       .getByText("Mati quiere entrar a Furia Sur")

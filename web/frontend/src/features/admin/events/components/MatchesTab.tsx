@@ -58,10 +58,12 @@ export function MatchesTab({ event }: { event: EventDetail }) {
         >
           Todas
         </Button>
-        <span className="text-xs text-muted-foreground">
-          Las partidas sin horario quedan así hasta que alguien lo ponga: no hay
-          horarios automáticos.
-        </span>
+        {!event.historic && (
+          <span className="text-xs text-muted-foreground">
+            Las partidas sin horario quedan así hasta que alguien lo ponga: no
+            hay horarios automáticos.
+          </span>
+        )}
       </div>
       {rows.length === 0 ? (
         <EmptyState>

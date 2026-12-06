@@ -65,11 +65,32 @@ const NOW_TYPES = new Set([
  * respuesta, 4 = aviso sin leer. null = no va (leída y sin nada que hacer). El 0 y el 2 son del
  * matchmaking (sala para aceptar e invitación a un grupo).
  */
-export function notificationRank(n: Notification): number | null {
+export function notificationRank(
+  n: Notification,
+  now = Date.now()
+): number | null {
+  // Lo ya respondido o vencido no va, aunque siga sin leer (QA 2026-12-04: invitaciones vencidas con Aceptar).
+  if (n.actionable && n.resolution !== null) return null
+  if (deadlinePassed(n, now)) return null
   if (NOW_TYPES.has(n.type) && !n.read) return 1
   if (isPending(n)) return 3
   if (!n.read) return 4
   return null
+}
+
+/** El plazo de una invitación (draft: `expires_at` del capitán, `closes_at` de la inscripción, `ends_at` del turno) ya pasó. */
+function deadlinePassed(n: Notification, now: number) {
+  const d = n.data as Record<string, unknown>
+  // El turno y la fase de suplentes del draft vencen con `ends_at` (QA 2026-12-06).
+  const at =
+    d.expires_at ??
+    d.closes_at ??
+    (n.type === "draft_your_turn" || n.type === "draft_subs_open"
+      ? d.ends_at
+      : undefined)
+  if (typeof at !== "string") return false
+  const t = Date.parse(at)
+  return !Number.isNaN(t) && t < now
 }
 
 /** Las notificaciones que van en Pendientes, por urgencia y, dentro de cada una, la más nueva. */

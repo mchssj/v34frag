@@ -21,6 +21,9 @@ export const ADMIN_SECTIONS = [
 ] as const
 export type AdminSection = (typeof ADMIN_SECTIONS)[number]
 
+/** Torneo con draft de capitanes (replanteo 173): por ahora solo lo crea un admin (Daniel, 2026-12-04). */
+export const canCreateDraftEvent = (role: Role) => role === "admin"
+
 /** El grupo Administración: organizador, soporte, moderador y admin. */
 export const canSeeAdmin = (role: Role) =>
   role === "admin" ||

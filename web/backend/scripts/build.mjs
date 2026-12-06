@@ -1,7 +1,8 @@
 // Build para el VPS: pnpm build. Deja en dist/ cuatro archivos con todas sus dependencias adentro (en el servidor solo
 // hace falta Node 24): server.mjs (la API, desde src/node.ts), season-tick.mjs (el cron de temporadas), demos-sftp.mjs
 // (las demos por SFTP, plan docs/bitacora/2026-10-28-demos-servidores-externos) y notify-tick.mjs (las notificaciones
-// programadas, plan docs/bitacora/2026-10-29-notificaciones-programadas).
+// programadas, plan docs/bitacora/2026-10-29-notificaciones-programadas), además de draft-tick.mjs (el respaldo del draft de
+// capitanes, plan docs/bitacora/2026-12-03-torneo-con-draft) y los demás ticks.
 // BUILD_SHA: el commit que va a mostrar /api/health (lo pone deploy/vps/desplegar.sh; sin él, "dev").
 // Además copia el manual de usuario (docs/manual, o MANUAL_DIR) a dist/manual, después de validarlo: con un error en el
 // manual (encabezado, link roto, captura que falta) el build falla. Plan docs/bitacora/2026-11-02-manual-usuario.
@@ -19,6 +20,7 @@ await build({
     'medals-tick': 'scripts/medals-tick.mts',
     'demos-sftp': 'scripts/demos-sftp.mts',
     'notify-tick': 'scripts/notify-tick.mts',
+    'draft-tick': 'scripts/draft-tick.mts',
     'mm-worker': 'scripts/mm-worker.mts',
     'anticheat-tick': 'scripts/anticheat-tick.mts',
     'vpn-tick': 'scripts/vpn-tick.mts',

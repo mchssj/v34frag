@@ -165,6 +165,7 @@ function AdminCard({
         title="¿Cancelar la sala?"
         description="Libera el servidor y no sanciona a nadie."
         confirmLabel="Cancelar sala"
+        cancelLabel="Volver"
         danger
         pending={cancel.isPending}
         error={cancel.error}

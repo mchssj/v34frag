@@ -102,10 +102,7 @@ describe("BanDialog: cuenta sin ficha", () => {
     await userEvent.click(
       await screen.findByRole("option", { name: /Evasión de ban/ })
     )
-    await userEvent.type(
-      screen.getByLabelText(/Descripción/),
-      "Multicuenta"
-    )
+    await userEvent.type(screen.getByLabelText(/^Descripción/), "Multicuenta")
     await userEvent.click(screen.getByText("Permanente"))
     await userEvent.click(screen.getByRole("button", { name: "Banear" }))
     await waitFor(() => expect(createdBan).toHaveBeenCalled())
@@ -123,11 +120,11 @@ describe("BanDialog: cuenta sin ficha", () => {
     })
   })
 
-  it("el aviso ya no promete echarlo de los servidores", () => {
+  it("el aviso dice que el servidor lo echa (sin syncbans)", () => {
     api()
     renderWithQuery(<BanDialog canPermanent onClose={vi.fn()} />)
     expect(
-      screen.getByText(/Lo saca de la cola del matchmaking/)
+      screen.getByText(/el servidor lo\s+echa en 5 minutos como mucho/)
     ).toBeInTheDocument()
     expect(screen.queryByText(/syncbans/)).not.toBeInTheDocument()
   })
@@ -158,11 +155,11 @@ describe("BanDialog: cuenta sin ficha", () => {
         })
       )
     )
-    renderWithQuery(<BanDialog canPermanent={false} support onClose={vi.fn()} />)
-    await userEvent.click(screen.getByRole("combobox", { name: "Motivo" }))
-    await userEvent.click(
-      await screen.findByRole("option", { name: /Cheats/ })
+    renderWithQuery(
+      <BanDialog canPermanent={false} support onClose={vi.fn()} />
     )
+    await userEvent.click(screen.getByRole("combobox", { name: "Motivo" }))
+    await userEvent.click(await screen.findByRole("option", { name: /Cheats/ }))
     expect(
       screen.getByText(/Pásale el caso a un moderador/)
     ).toBeInTheDocument()
@@ -185,10 +182,7 @@ describe("BanDialog: cuenta sin ficha", () => {
     expect(
       screen.getByText(/Con "Otros" la descripción es obligatoria/)
     ).toBeInTheDocument()
-    await userEvent.type(
-      screen.getByLabelText(/Descripción/),
-      "caso aparte"
-    )
+    await userEvent.type(screen.getByLabelText(/^Descripción/), "caso aparte")
     expect(screen.getByRole("button", { name: "Banear" })).toBeEnabled()
   })
 })

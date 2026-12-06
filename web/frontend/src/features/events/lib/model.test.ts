@@ -316,7 +316,7 @@ describe("ctaFor", () => {
   }
   const none = new Set<string>()
 
-  it("líder: inscribir, ya inscripto o cupo completo", () => {
+  it("líder: inscribir, ya inscrito o cupo completo", () => {
     expect(
       ctaFor({ event: base, myTeams: [leader], registeredIds: none, now })
     ).toEqual({ kind: "register", teams: [leader], free: 5 })
@@ -338,7 +338,7 @@ describe("ctaFor", () => {
     ).toBe("full")
   })
 
-  it("pasado el cierre: el líder sin inscribir ve 'cerradas'; el inscripto, sin cambios", () => {
+  it("pasado el cierre: el líder sin inscribir ve 'cerradas'; el inscrito, sin cambios", () => {
     const closed = { ...base, registration_closes_at: "2026-11-01T11:00:00Z" }
     expect(
       ctaFor({ event: closed, myTeams: [leader], registeredIds: none, now })

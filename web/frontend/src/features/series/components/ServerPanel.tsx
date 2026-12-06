@@ -387,6 +387,7 @@ function OrganizerActions({
             : "El servidor queda libre y la partida vuelve a estar por iniciar, con el marcador como está."
         }
         confirmLabel={confirm === "release" ? "Liberar" : "Cancelar el inicio"}
+        cancelLabel="Volver"
         danger
         pending={act.isPending}
         error={act.error}

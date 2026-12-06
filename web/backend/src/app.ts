@@ -39,6 +39,7 @@ import { codes } from './routes/codes';
 import { hud } from './routes/hud';
 import { elo } from './routes/elo';
 import { events } from './routes/events';
+import { eventsDraft } from './routes/events-draft';
 import { live } from './routes/live';
 import { manual as manualRoutes } from './routes/manual';
 import { medals } from './routes/medals';
@@ -145,6 +146,7 @@ export function createApp(options: AppOptions = {}) {
   app.route('/', mixes);
   app.route('/', live);
   app.route('/', events);
+  app.route('/', eventsDraft); // (replanteo 173) torneo con draft de capitanes
   app.route('/', pcwPlay);
   app.route('/', servers);
   app.route('/', anticheat); // (replanteos 45 a 47 y 156 a 160) agente, Bridge y panel del anticheat

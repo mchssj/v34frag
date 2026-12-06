@@ -44,6 +44,8 @@ export const adminEventsSearch = z.object({
     .optional()
     .catch(undefined),
   mark: z.enum(MARKS).optional().catch(undefined),
+  // `?approval=pending` (el link que se comparte a mano) vale como el filtro Pendientes.
+  approval: z.enum(["pending", "rejected"]).optional().catch(undefined),
   q: z.string().max(60).optional().catch(undefined),
   page: z.number().int().min(1).optional().catch(undefined),
 })
@@ -106,7 +108,11 @@ const COLUMNS: DataColumn<EventSummary>[] = [
     header: "Equipos",
     cellClassName: "font-mono text-xs",
     cell: ({ row: { original: e } }) =>
-      e.max_teams ? `${e.teams} / ${e.max_teams}` : e.teams,
+      e.draft && e.draft.teams === 0
+        ? `${e.draft.signed_up} anot.`
+        : e.max_teams
+          ? `${e.teams} / ${e.max_teams}`
+          : e.teams,
   },
   {
     id: "dates",
@@ -192,10 +198,9 @@ export function AdminEventsPage({
   const canHistoric = !!me && canCreateHistoricEvent(me.role)
   const staff = !!me && canReviewEvents(me.role)
   const page = search.page ?? 1
+  const wanted = search.mark ?? search.approval
   const mark: Mark | undefined =
-    !staff && (search.mark === "testing" || search.mark === "games")
-      ? undefined
-      : search.mark
+    !staff && (wanted === "testing" || wanted === "games") ? undefined : wanted
   const list = useQuery({
     ...adminEventsOptions({
       status: search.status,

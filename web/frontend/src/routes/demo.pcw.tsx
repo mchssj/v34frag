@@ -52,7 +52,7 @@ function demoModel(demo: PcwDemo, onVip: () => void): PcwModel {
     isVip: !demo.flags.notVip,
     onVipRequired: () => {
       toast.error(
-        "Publicar una PCW es para VIP. Sin serlo, podés mandar ofertas a los anuncios del tablón.",
+        "Publicar una PCW es para VIP. Sin serlo, puedes mandar ofertas a los anuncios del tablón.",
         { action: { label: "Hacete VIP", onClick: onVip } }
       )
     },

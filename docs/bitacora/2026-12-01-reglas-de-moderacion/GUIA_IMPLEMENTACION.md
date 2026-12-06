@@ -2,7 +2,7 @@
 
 ## Estado
 
-En `main` el 2026-12-01, sin desplegar. Pasan las pruebas del backend (762 de 762) y del frontend (931 de 931 en la corrida completa; después se sumaron 2 en `BanDialog.test.tsx`, que pasa 5 de 5), el typecheck, el lint del frontend y el build del backend, que valida el manual (84 páginas). El replanteo `170` y su inversa, probados con `rollback` sobre la copia local y contra producción. **Falta** regenerar los tipos y desplegar (base, API y web).
+**Desplegado el 2026-12-01 (20:02-20:08 UTC):** base `170`, API y web `00de126748da`. Falta probarlo en el navegador. Pasan las pruebas del backend (762 de 762) y del frontend (931 de 931 en la corrida completa; después se sumaron 2 en `BanDialog.test.tsx`, que pasa 5 de 5), el typecheck, el lint del frontend y el build del backend, que valida el manual (84 páginas). El replanteo `170` y su inversa, probados con `rollback` sobre la copia local y contra producción. **Falta** regenerar los tipos y desplegar (base, API y web).
 
 ## Archivos
 
@@ -29,7 +29,22 @@ En `main` el 2026-12-01, sin desplegar. Pasan las pruebas del backend (762 de 76
 | `docs/manual/moderador/reglas-de-moderacion.md` | Nueva |
 | `docs/manual/soporte/banear-jugador.md`, `moderador/banear-jugador.md` | Pasos de motivo y descripción |
 
-## Despliegue (pendiente)
+## Despliegue (hecho el 2026-12-01)
+
+| Paso | Resultado |
+|---|---|
+| Commit | `main` `00de1267` (sin push). No va a `feat/frontend-fase-1`: esa rama no tiene el `117`, el `121` ni el `147` (sus baneos son los del `31`), y no es matchmaking. Tampoco a `feat/mm-claim-en-sala` |
+| Momento | 1 sala en vivo (un mix jugándose), 5 en la cola, 2 mixes en vivo y ninguna sala aceptando, revisado justo antes de la base. El `170` solo toca `bans` y `ban_list`; los mixes le escriben a la base, no a la API |
+| Pruebas antes | API 762 de 762 y web 933 de 933 sobre `00de1267`, así que la API y la web se subieron con `--sin-pruebas`, para que el rato sin poder banear fuera corto |
+| Respaldo | `20261201T200208Z` (`cmleague-respaldar`, VPS y R2) |
+| Base `170` | Por SSH al contenedor, con `lock_timeout = 5s`. Quedaron `ban_create(uuid, text, text, text, timestamptz)` y `ban_update(uuid, text, text, timestamptz, boolean)`; `ban_list` con los 45 baneos, ninguno con código |
+| API | `desplegar.sh api --sin-pruebas` → `00de126748da`, `/api/health` bien (20:07). Las tres páginas nuevas del manual en `/srv/cmleague/api/current/manual/` |
+| Web | `desplegar.sh web --sin-pruebas` → `00de126748da` |
+| Después | `GET /api/v1/bans` devuelve `reason_code` y `description` (en `null` en los viejos). `cmleague-api` y `cmleague-mm` activos; la misma sala en vivo y los 5 en la cola |
+
+Entre la base (20:05) y la web (20:08) no se pudo banear desde la web: primero la API vieja con la base nueva y después la web vieja con la API nueva. No se creó ningún baneo en ese rato (siguieron siendo 45); si alguien lo intentó, le dio error y no quedó nada a medias.
+
+### Los pasos, como estaban planeados
 
 En este orden: la base primero, porque la API nueva llama a `ban_create` con la firma nueva (y la vieja deja de existir).
 

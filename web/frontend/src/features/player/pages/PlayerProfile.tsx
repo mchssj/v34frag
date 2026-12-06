@@ -389,7 +389,7 @@ function PlayerHeader({ p }: { p: PlayerDetail }) {
                   })
                 )
               }
-              invalidate={[["players"], ["player"]]}
+              invalidate={[["players"], ["player"], ["public-player"]]}
             />
           )}
           {me && canSupport(me.role) && !owner && p.cover_url && (

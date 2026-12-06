@@ -242,7 +242,7 @@ export const ResultBody = z
     clear: z.literal(true).optional().openapi({ description: 'Anula el resultado y la partida vuelve a pendiente' }),
     played_at: z.iso.date().or(z.iso.datetime({ offset: true })).optional().openapi({ description: 'Con `walkover` o `maps`: cuándo se jugó (por ejemplo, el W.O. de un torneo histórico)' }),
   })
-  .refine((b) => [b.maps, b.walkover, b.clear].filter((x) => x !== undefined).length === 1, { message: 'Mandá maps, walkover o clear (uno solo).' })
+  .refine((b) => [b.maps, b.walkover, b.clear].filter((x) => x !== undefined).length === 1, { message: 'Manda maps, walkover o clear (uno solo).' })
   .openapi('ResultBody');
 
 export const GameCandidate = z

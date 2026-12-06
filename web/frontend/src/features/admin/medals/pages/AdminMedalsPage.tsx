@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query"
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query"
 import { cn } from "cn"
 import {
   ArchiveIcon,
@@ -18,16 +18,18 @@ import { Medal } from "@/features/medals/Medal"
 import { CATEGORIES, templateOf } from "@/features/medals/templates"
 import { AdminHeader, Chip, EmptyState, QueryError } from "../../components/ui"
 import {
+  adminMedalOptions,
   adminMedalsOptions,
   useActivateMedal,
   useArchiveMedal,
   useDeleteMedal,
   type MedalDefinition,
+  type MedalStatusFilter,
 } from "../api/queries"
 import { MedalEditor } from "../components/MedalEditor"
 import { STATUS_LABEL, STATUS_TONE } from "../lib/editor"
 
-type StatusFilter = "active" | "draft" | "archived" | undefined
+type StatusFilter = MedalStatusFilter
 
 /** `edit`: `"new"` para una medalla nueva, el id para editar una, o nada para la lista. */
 export function AdminMedalsPage({
@@ -37,14 +39,19 @@ export function AdminMedalsPage({
   edit: string | undefined
   onEdit: (id: string | undefined) => void
 }) {
-  const q = useQuery(adminMedalsOptions)
   const [status, setStatus] = useState<StatusFilter>(undefined)
+  const q = useInfiniteQuery({ ...adminMedalsOptions(status), enabled: !edit })
+  const one = useQuery({
+    ...adminMedalOptions(edit ?? ""),
+    enabled: !!edit && edit !== "new",
+  })
 
   if (edit) {
-    if (q.isPending) return <Skeleton className="h-[600px] rounded-xl" />
-    if (q.isError)
-      return <QueryError error={q.error} onRetry={() => void q.refetch()} />
-    const def = edit === "new" ? undefined : q.data.find((d) => d.id === edit)
+    if (edit !== "new" && one.isPending)
+      return <Skeleton className="h-[600px] rounded-xl" />
+    if (one.isError)
+      return <QueryError error={one.error} onRetry={() => void one.refetch()} />
+    const def = edit === "new" ? undefined : (one.data ?? undefined)
     if (edit !== "new" && !def) {
       return (
         <section className="flex flex-col gap-5">
@@ -69,7 +76,7 @@ export function AdminMedalsPage({
     )
   }
 
-  const items = (q.data ?? []).filter((d) => !status || d.status === status)
+  const items = q.data?.pages.flatMap((p) => p.items) ?? []
   return (
     <section className="flex flex-col gap-5">
       <AdminHeader
@@ -121,6 +128,16 @@ export function AdminMedalsPage({
             </div>
           )
         })
+      )}
+      {q.hasNextPage && (
+        <Button
+          variant="outline"
+          className="w-fit self-center"
+          disabled={q.isFetchingNextPage}
+          onClick={() => void q.fetchNextPage()}
+        >
+          {q.isFetchingNextPage ? "Cargando…" : "Ver más medallas"}
+        </Button>
       )}
     </section>
   )

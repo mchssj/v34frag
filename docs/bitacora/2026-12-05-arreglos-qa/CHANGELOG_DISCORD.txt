@@ -1,0 +1,43 @@
+CMLeague 2.9.93 --  Changelog
+
+Torneos con draft de capitanes
+- En la lista de torneos y en la portada ahora ves la marca Draft, cuántos se anotaron y en qué etapa va el draft.
+- El Resumen del torneo muestra las reglas del draft y los anotados, en vez de "0 equipos".
+- La página de un equipo de draft lleva a su torneo y ya no muestra "Pedir entrar".
+- Nuevas páginas de ayuda: cómo anotarte y cómo elegir si eres capitán.
+- El organizador puede cambiar la cantidad de equipos del draft después del cierre, hasta que aceptan todos los capitanes.
+- El draft arma los equipos que pidió el organizador (por ejemplo 10), sin bajar a 8: la llave se completa con byes.
+- Si tienes un baneo vigente no te puedes anotar, y si sigue al cierre de la inscripción quedas fuera del draft. Un baneado tampoco puede ser capitán ni ser elegido.
+- La página de un equipo de draft ahora muestra a sus jugadores.
+- Mi equipo ahora te lleva a tu equipo de draft y a su draft, aunque no tengas un equipo oficial.
+- En el tablero del draft, los jugadores baneados aparecen marcados y no se pueden elegir. El reloj tampoco los elige: si en el bombo solo quedan baneados, elige en el acto a otro jugador.
+- Rechazar ser capitán desde la campana o desde Pendientes ahora pide confirmación.
+- Si borran un torneo con draft, a los anotados les llega el aviso.
+- Pendientes ya no muestra "Te toca elegir" ni la fase de suplentes cuando ya pasaron.
+- En la lista de torneos, los que todavía no tienen fecha (como los drafts) ya no quedan al final.
+- Si el turno se te pasó mientras elegías, la web te dice que se eligió al azar.
+- Si cancelan un torneo con el draft en curso, el draft se cierra y te avisamos.
+- Rechazar ser capitán ahora pide confirmación.
+- Si dijiste que no juegas, la pestaña Draft te lo recuerda y te dice hasta cuándo puedes anotarte.
+- En el celular, las tablas del draft se desplazan en vez de cortarse, y las tarjetas de los elegidos se leen mejor.
+
+Avisos
+- Los avisos de VIP, códigos canjeados, fin de temporada y equipo disuelto ahora dicen qué pasó y te llevan a donde corresponde.
+- Inicio › Pendientes ya no muestra invitaciones vencidas ni lo que ya respondiste.
+- Si borran un torneo o una partida, sus avisos se van con ellos: no más links a "no existe".
+- Si te cambian el rol, la web se entera sola, sin recargar.
+
+Torneos
+- Al crear un torneo, la web te avisa si las fechas o el cupo no cierran con el formato.
+- Dar W.O. o anular un resultado ahora pide confirmación.
+- Las reglas por defecto de un torneo están al día: entras con el botón de la sala y el organizador decide la espera.
+
+Moderación
+- Los moderadores banean hasta un año; para más, un admin.
+- El soporte también revisa las imágenes denunciadas, y al quitar una foto saca también el avatar propio.
+- Los nombres de equipo reportados se resuelven desde Administración › Equipos.
+
+Y además
+- Las rachas dicen G y P (ganada y perdida) en toda la web.
+- PCW habla de tú, como el resto de la web.
+- En el celular, las tablas avisan cuando hay más columnas al costado y Pendientes no corta los títulos.

@@ -3698,11 +3698,22 @@ export interface paths {
         };
         /**
          * Todas las medallas (admin)
-         * @description Borradores, activas y archivadas, con cuántos la tienen y desde cuándo hay datos.
+         * @description Borradores, activas y archivadas, con cuántos la tienen y desde cuándo hay datos. La base filtra por estado, ordena (por defecto por serie) y pagina (replanteo de la regla de listas, QA 2026-12-04).
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Página, desde 1 */
+                    page?: number;
+                    /** @description Elementos por página (máximo 200) */
+                    per?: number;
+                    /** @description Campo de orden: `series`, `title`, `status` */
+                    sort?: "series" | "title" | "status";
+                    /** @description `asc` o `desc` */
+                    order?: "asc" | "desc";
+                    /** @description `draft`, `active` o `archived` */
+                    status?: "draft" | "active" | "archived";
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -3715,7 +3726,16 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["MedalDefinitionList"];
+                        "application/json": components["schemas"]["MedalDefinitionPage"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
                     };
                 };
                 /** @description Sin sesión o sesión vencida */
@@ -7894,6 +7914,74 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["MyTeam"][];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/draft-teams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mis equipos de draft
+         * @description Los equipos de draft (replanteo 173) donde juega: como capitán, elegido o suplente. No están en Mis equipos porque no se inscriben en otros torneos ni buscan jugadores. Por defecto, solo los de torneos en inscripción o en curso.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Página, desde 1 */
+                    page?: number;
+                    /** @description Elementos por página (máximo 50) */
+                    per?: number;
+                    /** @description Campo de orden: `created_at` */
+                    sort?: "created_at";
+                    /** @description `asc` o `desc` */
+                    order?: "asc" | "desc";
+                    /** @description `true` (por defecto): solo los de torneos en inscripción o en curso; `false`: todos */
+                    current?: "true" | "false";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Equipos */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MyDraftTeamList"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
                     };
                 };
                 /** @description Sin sesión o sesión vencida */
@@ -12579,8 +12667,8 @@ export interface paths {
                     order?: "asc" | "desc";
                     /** @description Busca en el nombre, la sigla y los jugadores del plantel */
                     q?: string;
-                    /** @description `blocked`: nombre o sigla con una palabra bloqueada; `incomplete`: menos de 5 jugadores o suplentes; `no_leader`: sin líder; `in_event`: inscrito en un torneo abierto o en curso */
-                    filter?: "blocked" | "incomplete" | "no_leader" | "in_event";
+                    /** @description `blocked`: nombre o sigla con una palabra bloqueada; `incomplete`: menos de 5 jugadores o suplentes; `no_leader`: sin líder; `in_event`: inscrito en un torneo abierto o en curso; `reported`: con reportes de nombre abiertos; `draft`: equipos de un draft de capitanes. Sin `draft` ni `reported`, la lista trae solo los equipos oficiales (replanteo 175: los de draft llenaban la lista) */
+                    filter?: "blocked" | "incomplete" | "no_leader" | "in_event" | "reported" | "draft";
                 };
                 header?: never;
                 path?: never;
@@ -18194,7 +18282,7 @@ export interface paths {
         };
         /**
          * Imágenes denunciadas
-         * @description Moderadores y admins. La base pagina, filtra y ordena.
+         * @description Soporte, moderadores y admins (replanteo 175). La base pagina, filtra y ordena.
          */
         get: {
             parameters: {
@@ -27841,7 +27929,7 @@ export interface paths {
         put?: never;
         /**
          * Crear un torneo
-         * @description Un organizador o un admin; un moderador, solo históricos (`historic`). Queda como organizador quien lo crea. Lo de un organizador queda pendiente de aprobación (lo ven él y el staff hasta que un admin o moderador lo apruebe). `testing`, solo admin o moderador.
+         * @description Un organizador, un moderador o un admin. Queda como organizador quien lo crea. Lo de un organizador queda pendiente de aprobación de un admin o un moderador, y lo de un moderador, de un admin (lo ven quien lo creó y el staff hasta entonces). `testing`, solo admin o moderador; con draft de capitanes (`team_source: draft`), por ahora solo un admin.
          */
         post: {
             parameters: {
@@ -29754,6 +29842,1708 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/draft-eligible": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Aptos para un draft y equipos recomendados
+         * @description Cuántos jugadores recibirían hoy la invitación a un torneo con draft (los del ranking de la temporada con cuenta y sin baneo) y el máximo de equipos recomendado: aptos ÷ 8, porque no todos se anotan (entre 2 y 32). Solo un admin.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Aptos */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DraftEligible"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{id}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Estado del draft
+         * @description Configuración, plazos, turno y reloj, capitanes, bombos y elecciones, y lo propio de quien mira (`me`). Antes de responder avanza los plazos vencidos del torneo (cierre, capitanes, turno al azar, fase de suplentes). Con ETag: se puede consultar cada 2 s.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Estado */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DraftState"];
+                    };
+                };
+                /** @description Sin cambios */
+                304: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /**
+         * Configurar el draft
+         * @description Lo que falta queda como está. Con todo preparado y el torneo aprobado, abre la inscripción e invita a los del ranking. Los bombos se cambian hasta el cierre; el máximo de equipos, hasta que aceptan todos los capitanes (después del cierre rearma los equipos con los anotados, las categorías y las invitaciones a capitanes, y da 409 si no cambia la cantidad de equipos: replanteo 175); el plazo de los capitanes, hasta invitarlos; el modo y los relojes, hasta empezar.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DraftConfig"];
+                };
+            };
+            responses: {
+                /** @description Hecho */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con un registro existente */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{id}/draft/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Anotados del draft
+         * @description Los anotados (públicos). Quien gestiona ve también los invitados que no respondieron, los que no juegan y los que salieron del ranking.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Página, desde 1 */
+                    page?: number;
+                    /** @description Elementos por página (máximo 100) */
+                    per?: number;
+                    /** @description Campo de orden: `answered_at`, `nick` */
+                    sort?: "answered_at" | "nick";
+                    /** @description `asc` o `desc` */
+                    order?: "asc" | "desc";
+                    /** @description Por defecto los anotados (`accepted`). Los demás, solo quien gestiona */
+                    status?: "invited" | "accepted" | "declined" | "dropped";
+                    /** @description Busca en el nick */
+                    q?: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Anotados */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DraftEntryList"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{id}/draft/signup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Anotarse o bajarse
+         * @description Juego o No juego, hasta el cierre. Para jugar hay que estar en el ranking de la temporada.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DraftSignupBody"];
+                };
+            };
+            responses: {
+                /** @description Respuesta guardada */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            status: "accepted" | "declined";
+                        };
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con un registro existente */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{id}/draft/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Vista previa de capitanes, bombos y libres
+         * @description Con la inscripción abierta, con los anotados de ahora; desde el cierre, la foto con los cambios a mano y su registro. Solo quien gestiona.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Vista previa */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DraftPreview"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{id}/draft/close-signup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cerrar la inscripción ahora
+         * @description `built` con al menos 10 anotados; si no, `short` (se puede alargar o cancelar el torneo).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Cerrada */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            status: "built" | "short";
+                        };
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con un registro existente */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{id}/draft/extend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Alargar la inscripción
+         * @description Con la inscripción abierta o cerrada sin cupo.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DraftExtendBody"];
+                };
+            };
+            responses: {
+                /** @description Hecho */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con un registro existente */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{id}/draft/placements/{playerId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Mover a un anotado de categoría
+         * @description Queda fijo en la categoría; el resto se reacomoda por puntaje. `409` si la categoría ya tiene todos sus lugares fijados a mano, si ya aceptó ser capitán o si rechazó serlo. Desde el cierre hasta que los capitanes aceptan.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    playerId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DraftPlacementBody"];
+                };
+            };
+            responses: {
+                /** @description Hecho */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con un registro existente */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** Volver a la categoría del puntaje */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    playerId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Hecho */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con un registro existente */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{id}/draft/captains": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Invitar a los capitanes
+         * @description Manda el aviso de capitán a los N de la categoría capitanes, con el plazo configurado.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Hecho */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con un registro existente */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{id}/draft/captain-answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Aceptar o rechazar ser capitán
+         * @description Si rechaza, sube el siguiente del puntaje y el que rechazó sigue anotado como jugador.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DraftCaptainAnswer"];
+                };
+            };
+            responses: {
+                /** @description Hecho */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con un registro existente */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{id}/draft/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Empezar el draft
+         * @description Con los capitanes aceptados. Por turnos, le avisa al primer capitán.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Hecho */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con un registro existente */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{id}/draft/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pausar
+         * @description Guarda lo que le quedaba al turno.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Hecho */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con un registro existente */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{id}/draft/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reanudar
+         * @description El turno sigue con lo que le quedaba (al menos 15 s).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Hecho */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con un registro existente */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{id}/draft/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cerrar el draft
+         * @description En la fase de suplentes: termina y se inscriben los equipos.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Hecho */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con un registro existente */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{id}/draft/picks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Elegir (capitán en su turno)
+         * @description Del bombo de la ronda: 1 y 2 en las rondas 1 y 2, el 2 en las 3 y 4. Un jugador baneado no se elige (`409`). Si el turno ya venció, se elige al azar y responde `409 CONFLICT`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DraftPickBody"];
+                };
+            };
+            responses: {
+                /** @description Hecho */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con un registro existente */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{id}/draft/sub-picks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Elegir un suplente
+         * @description En la fase de suplentes, sin turnos: el primero que lo elige se lo queda (`409` "Ya lo eligió…").
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DraftPickBody"];
+                };
+            };
+            responses: {
+                /** @description Hecho */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con un registro existente */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{id}/draft/subs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sumar un libre a un equipo
+         * @description Con el draft cerrado, el organizador suma de suplente fijo a uno de los libres (hasta los suplentes del torneo).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DraftAddSubBody"];
+                };
+            };
+            responses: {
+                /** @description Hecho */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con un registro existente */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/teams/{id}/name-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reportar el nombre de un equipo
+         * @description Lo revisa un moderador. El equipo no ve quién lo reportó. Uno por persona y nombre; hasta 20 por día.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TeamNameReportBody"];
+                };
+            };
+            responses: {
+                /** @description Reportado */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Created"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con un registro existente */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/team-name-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reportes de nombres de equipos */
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                    per?: number;
+                    status?: "open" | "dismissed" | "renamed" | "all";
+                    /** @description Busca en el nombre reportado, el actual y la sigla */
+                    q?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Reportes */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TeamNameReportList"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/team-name-reports/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resolver un reporte de nombre
+         * @description Vale para todos los reportes abiertos del mismo nombre. El cambio de nombre en sí es el de Moderar equipos.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TeamNameReportResolve"];
+                };
+            };
+            responses: {
+                /** @description Resueltos */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            resolved: number;
+                        };
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pcw/posts": {
         parameters: {
             query?: never;
@@ -31511,9 +33301,9 @@ export interface paths {
             parameters: {
                 query?: {
                     /** @description Página, desde 1 */
-                    page?: number | null;
+                    page?: number;
                     /** @description Elementos por página (máximo 100) */
-                    per?: number | null;
+                    per?: number;
                     /** @description Campo de orden: `started_at` */
                     sort?: "started_at";
                     /** @description `asc` o `desc` */
@@ -34758,6 +36548,16 @@ export interface components {
             /** @description Acento de la paleta del manifiesto */
             accent: string | null;
         };
+        MedalDefinitionPage: {
+            items: components["schemas"]["MedalDefinition"][];
+            /** @description Total con los filtros aplicados */
+            total: number;
+            page: number;
+            per: number;
+            sort: string;
+            /** @enum {string} */
+            order: "asc" | "desc";
+        };
         MedalPreview: {
             /** @description Quiénes la recibirían hoy; null en las de temporada y las manuales */
             players: number | null;
@@ -35911,8 +37711,11 @@ export interface components {
             id: string;
             name: string;
             tag: string | null;
-            /** @enum {string} */
-            kind: "official" | "pcw";
+            /**
+             * @description `draft`: un equipo armado en un draft de capitanes (replanteo 175)
+             * @enum {string}
+             */
+            kind: "official" | "pcw" | "draft";
             captain: components["schemas"]["PlayerRef"];
             /** @description Miembros actuales (activos, suplentes y coach) */
             members: number;
@@ -35952,6 +37755,12 @@ export interface components {
                 is_captain: boolean;
                 is_member: boolean;
                 is_admin: boolean;
+            } | null;
+            /** @description Equipo armado en el draft de capitanes de este torneo: no se pide entrar ni tiene ranking (replanteo 173). null en los demás */
+            draft_event: {
+                /** Format: uuid */
+                id: string;
+                name: string;
             } | null;
         };
         /** @description Récord del ranking (solo equipos oficiales) */
@@ -36073,6 +37882,35 @@ export interface components {
             my_role: "leader" | "player" | "sub" | "coach";
             /** @description Su equipo principal: el que marcó o, si no marcó ninguno, el más antiguo. Siempre es el primero de la lista */
             is_primary: boolean;
+        };
+        MyDraftTeamList: {
+            items: components["schemas"]["MyDraftTeam"][];
+            /** @description Total con los filtros aplicados */
+            total: number;
+            page: number;
+            per: number;
+            sort: string;
+            /** @enum {string} */
+            order: "asc" | "desc";
+        };
+        MyDraftTeam: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            tag: string | null;
+            logo_url: string | null;
+            /**
+             * @description `leader` si es el capitán; `sub` si entró de suplente
+             * @enum {string}
+             */
+            my_role: "leader" | "player" | "sub";
+            event: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                /** @enum {string} */
+                status: "registration" | "in_progress" | "finished" | "cancelled";
+            };
         };
         PrimaryTeamBody: {
             /**
@@ -36855,6 +38693,13 @@ export interface components {
             /** @description El nombre o la sigla tiene una palabra bloqueada */
             blocked: boolean;
             last_change_at: string | null;
+            /**
+             * @description `draft`: lo armó un draft de capitanes (replanteo 173)
+             * @enum {string}
+             */
+            kind: "official" | "draft";
+            /** @description Reportes de nombre sin resolver */
+            name_reports_open: number;
         };
         TeamAuditList: {
             items: components["schemas"]["TeamAuditEntry"][];
@@ -37435,7 +39280,7 @@ export interface components {
              * @enum {string}
              */
             reason_code?: "trolling" | "insults_minor" | "insults_major" | "toxicity" | "abandon" | "no_mic" | "cheats" | "ban_evasion" | "boosting" | "doxxing_threats" | "other";
-            /** @description Detalle libre del caso concreto. Opcional, salvo con `reason_code = "other"` */
+            /** @description Detalle libre del caso concreto. Opcional, salvo con `reason_code = "other"`. `""` al cambiar: borra la descripción */
             description?: string;
             /**
              * Format: date-time
@@ -37456,7 +39301,7 @@ export interface components {
              * @enum {string}
              */
             reason_code?: "trolling" | "insults_minor" | "insults_major" | "toxicity" | "abandon" | "no_mic" | "cheats" | "ban_evasion" | "boosting" | "doxxing_threats" | "other";
-            /** @description Detalle. `""` borra la descripción; omitido la deja como está */
+            /** @description Detalle libre del caso concreto. Opcional, salvo con `reason_code = "other"`. `""` al cambiar: borra la descripción */
             description?: string;
             /**
              * Format: date-time
@@ -39668,7 +41513,7 @@ export interface components {
         };
         MyClips: {
             /**
-             * @description `auto`: se muestran solos los mejores; `manual`: los que elegí
+             * @description `auto`: se muestran solos los mejores; `manual`: los que eligió el admin
              * @enum {string}
              */
             mode: "auto" | "manual";
@@ -39677,7 +41522,7 @@ export interface components {
             max: number;
             /** @description El tope con VIP, para el aviso */
             max_vip: number;
-            /** @description Los que elegí, en orden (se guardan aunque esté en automático) */
+            /** @description Los que eligió el admin, en orden (se guardan aunque esté en automático) */
             picked: string[];
             /** @description Los que se ven hoy en mi ficha, en orden */
             shown: string[];
@@ -39960,9 +41805,30 @@ export interface components {
             pending_games: number;
             /** @description Lo creó un moderador: lo aprueba o lo rechaza solo un admin */
             admin_review: boolean;
+            /**
+             * @description `draft`: los equipos salen del draft de capitanes (replanteo 173)
+             * @enum {string}
+             */
+            team_source: "signup" | "draft";
+            /** @description El draft del torneo (solo si `team_source` es `draft`), para la lista y la portada (replanteo 175) */
+            draft: {
+                /** @enum {string} */
+                status: "preparing" | "signup" | "short" | "built" | "captains" | "ready" | "picking" | "paused" | "subs" | "closed";
+                /** @description Anotados para jugar */
+                signed_up: number;
+                /** @description Equipos que se armaron al cerrar la inscripción (0 antes) */
+                teams: number;
+                /** @description Tope de equipos del draft */
+                max_teams: number | null;
+            } | null;
         };
         /** @description Inscritos, partidas y tablas van en sus propios listados: /events/{id}/registrations, /matches y /standings */
         EventDetail: components["schemas"]["EventSummary"] & {
+            /**
+             * @description `draft`: los equipos salen del draft de capitanes (GET /events/{id}/draft)
+             * @enum {string}
+             */
+            team_source?: "signup" | "draft";
             rules: string | null;
             min_teams: number | null;
             live_match: components["schemas"]["LiveMatch"];
@@ -40286,6 +42152,12 @@ export interface components {
                     };
                 };
             } | null;
+            /**
+             * @description Cómo se arman los equipos: `signup` se inscriben equipos (por defecto) o `draft` draft de capitanes (pide `draft`). No se cambia con la inscripción abierta (replanteo 173)
+             * @enum {string}
+             */
+            team_source?: "signup" | "draft";
+            draft?: components["schemas"]["DraftCreate"];
         };
         /** @description Solo las claves de la plantilla elegida; las que faltan toman el valor por defecto. Por defecto: single todo BO3; double BO3 y gran final BO5, sin mapa de ventaja; groups 2 grupos, clasifican 2, grupos BO1 y playoffs BO3; swiss 1 fase de 16, 3 victorias, BO1 y decisivas BO3, playoffs BO3; groups_double 2 grupos, clasifican 3, grupos BO3, playoffs BO3 y final BO5. 3.er puesto apagado. */
         EventConfig: {
@@ -40318,6 +42190,33 @@ export interface components {
             bo_final?: 1 | 3 | 5;
             third_place?: boolean;
             bo_third?: 1 | 3 | 5;
+        };
+        /** @description Configuración del draft, con `team_source` = `draft`. Se cambia después con PUT /events/{id}/draft */
+        DraftCreate: {
+            /**
+             * @description `live` en vivo (80 s por turno) o `turns` por turnos (4 h)
+             * @enum {string}
+             */
+            mode?: "live" | "turns";
+            max_teams?: number;
+            /**
+             * Format: date-time
+             * @description Cierre de la inscripción
+             */
+            signup_closes_at: string;
+            /** @description Duración del turno. Por defecto 80 en vivo y 14400 por turnos */
+            turn_seconds?: number;
+            /** @description Plazo de los capitanes para aceptar (2 h por defecto) */
+            captain_hours?: number;
+            /** @description Hasta cuántos jugadores por equipo en cada bombo (3 por defecto; nunca menos de 2) */
+            pot_size?: number;
+            /** @description Duración de la fase de suplentes. Por defecto 300 en vivo y 43200 por turnos */
+            subs_seconds?: number;
+            /**
+             * Format: date-time
+             * @description Hora anunciada del draft en vivo, en el futuro (informativa: lo inicia el organizador). `null` la quita
+             */
+            scheduled_at?: string | null;
         };
         EventPatch: {
             name?: string;
@@ -40572,6 +42471,304 @@ export interface components {
         TieBody: {
             grp: number;
             order: string[];
+        };
+        DraftEligible: {
+            eligible: number;
+            recommended: number;
+        };
+        DraftState: {
+            /**
+             * @description `preparing` sin abrir (el torneo espera aprobación), `signup` inscripción abierta, `short` cerró con menos de 10 anotados, `built` cerrado con la foto del puntaje, `captains` avisos de capitán enviados, `ready` listo para empezar, `picking` eligiendo, `paused`, `subs` fase de suplentes, `closed` cerrado (equipos inscritos)
+             * @enum {string}
+             */
+            status: "preparing" | "signup" | "short" | "built" | "captains" | "ready" | "picking" | "paused" | "subs" | "closed";
+            /**
+             * @description `live` en vivo (80 s por turno) o `turns` por turnos (4 h)
+             * @enum {string}
+             */
+            mode: "live" | "turns";
+            max_teams: number;
+            /** @description N, fijado al cierre */
+            teams: number | null;
+            signup_closes_at: string;
+            turn_seconds: number;
+            captain_hours: number;
+            pot_size: number;
+            subs_seconds: number;
+            subs_max: number;
+            scheduled_at: string | null;
+            turn: number | null;
+            total_turns: number | null;
+            round: number | null;
+            /** @enum {string|null} */
+            pot: "pot1" | "pot2" | null;
+            turn_ends_at: string | null;
+            paused_at: string | null;
+            paused_left_s: number | null;
+            subs_ends_at: string | null;
+            snapshot_at: string | null;
+            /** @description Hora del servidor, para el reloj */
+            now: string;
+            updated_at: string;
+            signed_up: number;
+            teams_if_closed_now: number | null;
+            /** @description Quien mira gestiona el torneo */
+            manager: boolean;
+            /** @description Solo en `preparing` y para quien gestiona: los del ranking que recibirían la invitación al abrir la inscripción */
+            invitees?: {
+                /** Format: uuid */
+                player_id: string;
+                nick: string;
+                photo_url: string | null;
+                rank: number | null;
+                elo: number;
+                matches: number;
+            }[] | null;
+            me: {
+                /** Format: uuid */
+                player_id: string;
+                /** @enum {string|null} */
+                entry: "invited" | "accepted" | "declined" | "dropped" | null;
+                eligible: boolean;
+                /** @description Tiene un baneo vigente: no se anota ni acepta ser capitán (replanteo 175) */
+                banned: boolean;
+                matches: number;
+                min_matches: number | null;
+                captain: {
+                    /** @enum {string} */
+                    status: "invited" | "accepted" | "declined" | "expired";
+                    expires_at: string;
+                    pick_order: number | null;
+                    /** Format: uuid */
+                    team_id: string | null;
+                } | null;
+                /** Format: uuid */
+                picked_by_team: string | null;
+            } | null;
+            current: {
+                /** Format: uuid */
+                player_id: string;
+                nick: string;
+                /** Format: uuid */
+                team_id: string | null;
+            } | null;
+            /** @description Públicos desde `ready` (solo los que aceptaron); quien gestiona los ve antes, con su estado */
+            captains: {
+                /** Format: uuid */
+                player_id: string;
+                nick: string;
+                photo_url: string | null;
+                pick_order: number | null;
+                /** @enum {string} */
+                status: "invited" | "accepted" | "declined" | "expired";
+                manual: boolean | null;
+                team: {
+                    /** Format: uuid */
+                    id: string;
+                    name: string;
+                    tag: string | null;
+                } | null;
+            }[] | null;
+            /** @description La foto del puntaje con el bombo de cada uno, pública desde `ready` */
+            pool: {
+                /** Format: uuid */
+                player_id: string;
+                nick: string;
+                photo_url: string | null;
+                place: number;
+                score: number;
+                elo: number;
+                rating: number | null;
+                mixes: number;
+                /**
+                 * @description `captain`, `pot1` (bombo 1), `pot2` (bombo 2) o `free` (libres, pueden ser suplentes)
+                 * @enum {string}
+                 */
+                pot: "captain" | "pot1" | "pot2" | "free";
+                /** Format: uuid */
+                team_id: string | null;
+                sub: boolean | null;
+                /** @description Tiene un baneo vigente: no se elige (replanteo 175) */
+                banned: boolean;
+            }[] | null;
+            picks: {
+                /** Format: uuid */
+                player_id: string;
+                nick: string;
+                turn: number | null;
+                round: number | null;
+                /** Format: uuid */
+                team_id: string | null;
+                /** Format: uuid */
+                captain_id: string;
+                /** @enum {string} */
+                pot: "pot1" | "pot2" | "free";
+                auto: boolean;
+                sub: boolean;
+                added_by_organizer: boolean;
+                at: string;
+            }[];
+        };
+        DraftEntryList: {
+            items: {
+                /** Format: uuid */
+                player_id: string;
+                nick: string;
+                photo_url: string | null;
+                /** @enum {string} */
+                status: "invited" | "accepted" | "declined" | "dropped";
+                invited_at: string;
+                answered_at: string | null;
+            }[];
+            /** @description Total con los filtros aplicados */
+            total: number;
+            page: number;
+            per: number;
+            sort: string;
+            /** @enum {string} */
+            order: "asc" | "desc";
+        };
+        DraftConfig: {
+            /**
+             * @description `live` en vivo (80 s por turno) o `turns` por turnos (4 h)
+             * @enum {string}
+             */
+            mode?: "live" | "turns";
+            max_teams?: number;
+            /**
+             * Format: date-time
+             * @description Cierre de la inscripción
+             */
+            signup_closes_at?: string;
+            /** @description Duración del turno. Por defecto 80 en vivo y 14400 por turnos */
+            turn_seconds?: number;
+            /** @description Plazo de los capitanes para aceptar (2 h por defecto) */
+            captain_hours?: number;
+            /** @description Hasta cuántos jugadores por equipo en cada bombo (3 por defecto; nunca menos de 2) */
+            pot_size?: number;
+            /** @description Duración de la fase de suplentes. Por defecto 300 en vivo y 43200 por turnos */
+            subs_seconds?: number;
+            /**
+             * Format: date-time
+             * @description Hora anunciada del draft en vivo, en el futuro (informativa: lo inicia el organizador). `null` la quita
+             */
+            scheduled_at?: string | null;
+        };
+        DraftSignupBody: {
+            /** @description true: Juego; false: No juego */
+            play: boolean;
+        };
+        /** @description Solo para quien gestiona el torneo. Los nombres internos de los bombos no se muestran en público */
+        DraftPreview: {
+            /** @description true: con la inscripción abierta, con los anotados de ahora; false: la foto del cierre */
+            live: boolean;
+            signed_up: number;
+            teams: number | null;
+            pot_each: number;
+            players: {
+                /** Format: uuid */
+                player_id: string;
+                nick: string;
+                place: number;
+                score: number;
+                elo: number;
+                rating: number | null;
+                rating_adj: number;
+                mixes: number;
+                manual: boolean;
+                /** @description Tiene un baneo vigente: al cierre queda fuera; después, no acepta ser capitán ni se elige (replanteo 175) */
+                banned: boolean;
+                /**
+                 * @description `captain`, `pot1` (bombo 1), `pot2` (bombo 2) o `free` (libres, pueden ser suplentes)
+                 * @enum {string}
+                 */
+                category: "captain" | "pot1" | "pot2" | "free";
+                /** @enum {string|null} */
+                captain_status?: "invited" | "accepted" | "declined" | "expired" | null;
+            }[];
+            log?: {
+                /** Format: uuid */
+                player_id: string;
+                nick: string;
+                /**
+                 * @description `captain`, `pot1` (bombo 1), `pot2` (bombo 2) o `free` (libres, pueden ser suplentes)
+                 * @enum {string|null}
+                 */
+                from: "captain" | "pot1" | "pot2" | "free" | null;
+                /**
+                 * @description `captain`, `pot1` (bombo 1), `pot2` (bombo 2) o `free` (libres, pueden ser suplentes)
+                 * @enum {string|null}
+                 */
+                to: "captain" | "pot1" | "pot2" | "free" | null;
+                by: string | null;
+                at: string;
+            }[];
+        };
+        DraftExtendBody: {
+            /** Format: date-time */
+            until: string;
+        };
+        DraftPlacementBody: {
+            /**
+             * @description `captain`, `pot1` (bombo 1), `pot2` (bombo 2) o `free` (libres, pueden ser suplentes)
+             * @enum {string}
+             */
+            category: "captain" | "pot1" | "pot2" | "free";
+        };
+        DraftCaptainAnswer: {
+            accept: boolean;
+        };
+        DraftPickBody: {
+            /** Format: uuid */
+            player_id: string;
+        };
+        DraftAddSubBody: {
+            /** Format: uuid */
+            team_id: string;
+            /** Format: uuid */
+            player_id: string;
+        };
+        TeamNameReportBody: {
+            /**
+             * @description `offensive` es ofensivo, `impersonation` suplanta a otro equipo o persona, `other` otro motivo
+             * @enum {string}
+             */
+            reason: "offensive" | "impersonation" | "other";
+            note?: string | null;
+        };
+        TeamNameReportList: {
+            items: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                team_id: string;
+                team_name: string;
+                team_tag: string | null;
+                /** @enum {string} */
+                team_kind: "official" | "draft";
+                /** Format: uuid */
+                draft_event_id: string | null;
+                /** @description El nombre reportado (si ya cambió, difiere de `team_name`) */
+                name: string;
+                /**
+                 * @description `offensive` es ofensivo, `impersonation` suplanta a otro equipo o persona, `other` otro motivo
+                 * @enum {string}
+                 */
+                reason: "offensive" | "impersonation" | "other";
+                note: string | null;
+                reporter_alias: string | null;
+                /** @enum {string} */
+                status: "open" | "dismissed" | "renamed";
+                created_at: string;
+                resolved_at: string | null;
+            }[];
+            total: number;
+            page: number;
+            per: number;
+        };
+        TeamNameReportResolve: {
+            /** @enum {string} */
+            action: "dismissed" | "renamed";
         };
         PcwPostList: {
             items: components["schemas"]["PcwPost"][];

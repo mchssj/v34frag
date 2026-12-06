@@ -29,4 +29,4 @@ En el detalle de un equipo, además de cambiar el nombre, quitar el logo y quita
 | **Cambiar rol** | Activo, suplente o coach |
 | **Disolver** | Todos salen y el equipo deja de existir; no se reactiva. No se puede si está en un torneo abierto o en curso |
 
-Como en todas las acciones del staff, el motivo es obligatorio, el líder recibe el aviso y el cambio queda en el historial del equipo.
+Como en todas las acciones del staff sobre un equipo, el motivo es opcional pero recomendado, el líder recibe el aviso y el cambio queda en el historial del equipo.

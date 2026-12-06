@@ -26,6 +26,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
+import { InfoTip } from "@/components/brand/InfoTip"
 import { pickPlayerOptions, useCreatePlayer } from "../../players/api/queries"
 import { usersOptions } from "../../users/api/queries"
 import { useDebouncedValue } from "@/lib/useDebouncedValue"
@@ -187,8 +188,12 @@ export function BanDialog({
   const supportLimit =
     support && ban && maxMinutes ? supportBanLimit(ban, maxMinutes) : null
 
-  const dateOk =
+  // (replanteo 175) Quien no es admin banea hasta un año: la base rechaza más.
+  const maxDate = canPermanent ? undefined : isoDatePlus(364)
+  const dateFuture =
     dur !== "date" || (!!date && new Date(endOfDayIso(date)) > new Date())
+  const dateInRange = dur !== "date" || !maxDate || !date || date <= maxDate
+  const dateOk = dateFuture && dateInRange
   const hoursOk = dur !== "hours" || validBanHours(hoursN)
   // Con el reloj del servidor, el mismo contra el que la base controla el máximo de minutos.
   const now = useNow(dur === "minutes", 15_000)
@@ -208,8 +213,9 @@ export function BanDialog({
       : dur === "minutes"
         ? minutesUntil()
         : banExpiry(dur, date, new Date(), hoursN)
+  // Al cambiar un baneo (`ban`) no se elige a quién: el destino es el del baneo.
   const ready =
-    !!target &&
+    (!!ban || !!target) &&
     hasMotivo &&
     !otherNeedsDesc &&
     dateOk &&
@@ -236,8 +242,10 @@ export function BanDialog({
     reason_code?: BanReasonCode
     description?: string
   } {
-    const code = reasonCode && reasonCode !== ban?.reason_code ? reasonCode : undefined
-    const prevDesc = ban?.description ?? (ban && !ban.reason_code ? ban.reason : "")
+    const code =
+      reasonCode && reasonCode !== ban?.reason_code ? reasonCode : undefined
+    const prevDesc =
+      ban?.description ?? (ban && !ban.reason_code ? ban.reason : "")
     const desc = trimmedDesc === prevDesc.trim() ? undefined : trimmedDesc
     return {
       ...(code ? { reason_code: code } : {}),
@@ -246,7 +254,7 @@ export function BanDialog({
   }
 
   function submit() {
-    if (!target) return
+    if (!ban && !target) return
     const expires = expiry() ?? null
     const timing =
       dur === "minutes"
@@ -268,6 +276,7 @@ export function BanDialog({
       )
       return
     }
+    if (!target) return
     const banWith = (who: { player_id: string } | { steam_id: string }) =>
       create.mutate(
         { ...reasonFields(), ...timing, ...who },
@@ -316,7 +325,14 @@ export function BanDialog({
 
         {!ban && !fixed && (
           <div className="flex flex-col gap-2">
-            <Label htmlFor={`${id}-q`}>Jugador o SteamID</Label>
+            <div className="flex items-center gap-1">
+              <Label htmlFor={`${id}-q`}>Jugador o SteamID</Label>
+              <InfoTip label="Para qué sirve: Jugador o SteamID">
+                El baneo es para la ficha del jugador: vale para todos sus
+                SteamID. Con un SteamID que no está en ninguna ficha, se crea
+                una nueva.
+              </InfoTip>
+            </div>
             <Input
               id={`${id}-q`}
               value={q}
@@ -428,7 +444,13 @@ export function BanDialog({
         )}
 
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${id}-rc`}>Motivo</Label>
+          <div className="flex items-center gap-1">
+            <Label htmlFor={`${id}-rc`}>Motivo</Label>
+            <InfoTip label="Para qué sirve: Motivo">
+              Lo ve el jugador en la web y en el servidor, y es público en la
+              lista de baneos. Elige el de las reglas de moderación.
+            </InfoTip>
+          </div>
           <Select
             value={reasonCode}
             onValueChange={(v) => setReasonCode(v as BanReasonCode)}
@@ -469,26 +491,32 @@ export function BanDialog({
           )}
           {ban && !ban.reason_code && !reasonCode && (
             <p className="text-xs text-muted-foreground">
-              Este baneo es de antes de la lista de motivos. Puedes elegirle
-              uno: su texto queda como descripción.
+              Este baneo se puso antes de que existiera la lista de motivos.
+              Puedes elegirle uno: su texto queda como descripción.
             </p>
           )}
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${id}-r`} className="flex justify-between">
-            <span>
-              Descripción{" "}
-              <span className="font-normal text-muted-foreground">
-                {reasonCode === "other"
-                  ? "(obligatoria)"
-                  : "(opcional, recomendada)"}
-              </span>
+          <div className="flex items-center justify-between gap-2">
+            <span className="flex items-center gap-1">
+              <Label htmlFor={`${id}-r`}>
+                Descripción{" "}
+                <span className="font-normal text-muted-foreground">
+                  {reasonCode === "other"
+                    ? "(obligatoria)"
+                    : "(opcional, recomendada)"}
+                </span>
+              </Label>
+              <InfoTip label="Para qué sirve: Descripción">
+                Lo que pasó en este caso. Es pública: va en la lista de baneos
+                después del motivo, así que sin datos personales.
+              </InfoTip>
             </span>
-            <span className="font-mono font-normal text-muted-foreground">
+            <span className="font-mono text-sm text-muted-foreground">
               {description.length}/200
             </span>
-          </Label>
+          </div>
           <Textarea
             id={`${id}-r`}
             rows={2}
@@ -505,8 +533,18 @@ export function BanDialog({
         </div>
 
         <div className="flex flex-col gap-2">
-          <span id={`${id}-d`} className="text-sm font-medium">
+          <span
+            id={`${id}-d`}
+            className="flex items-center gap-1 text-sm font-medium"
+          >
             Duración
+            <InfoTip label="Para qué sirve: Duración">
+              {support
+                ? "El soporte banea por minutos, hasta el máximo que fija un admin."
+                : canPermanent
+                  ? "Hasta cuándo dura. Permanente solo lo puede cambiar o levantar un admin."
+                  : "Hasta cuándo dura: como mucho un año. Para más, o permanente, pídeselo a un admin."}
+            </InfoTip>
           </span>
           <div
             role="radiogroup"
@@ -567,6 +605,7 @@ export function BanDialog({
             <Input
               type="date"
               aria-label="Vence el"
+              max={maxDate}
               value={date}
               onChange={(e) => setDate(e.target.value)}
               className="w-fit"
@@ -575,22 +614,26 @@ export function BanDialog({
           <span
             className={cn(
               "text-xs",
-              dateOk && hoursOk ? "text-muted-foreground" : "text-destructive"
+              dateOk && hoursOk && minutesOk
+                ? "text-muted-foreground"
+                : "text-destructive"
             )}
           >
-            {!dateOk
+            {!dateFuture
               ? "La fecha tiene que ser futura."
-              : !hoursOk
-                ? `Pon un número entero de horas, de 1 a ${BAN_MAX_HOURS}.`
-                : !minutesOk
-                  ? !maxMinutes
-                    ? "Cargando los límites del soporte…"
-                    : supportLimit && validBanMinutes(minutesN, maxMinutes)
-                      ? `Un baneo de soporte dura hasta ${minutesText(maxMinutes)} desde que lo pusiste: como mucho, hasta el ${fmtDateTime(supportLimit.toISOString())}.`
-                      : `Pon un número entero de minutos, de 1 a ${maxMinutes}.`
-                  : shown === null
-                    ? "No vence. Solo un admin lo puede cambiar o levantar."
-                    : `Vence el ${(dur === "date" ? fmtDate : fmtDateTime)(shown)}.`}
+              : !dateInRange
+                ? "Puedes banear hasta un año. Para más, o permanente, pídeselo a un admin."
+                : !hoursOk
+                  ? `Pon un número entero de horas, de 1 a ${BAN_MAX_HOURS}.`
+                  : !minutesOk
+                    ? !maxMinutes
+                      ? "Cargando los límites del soporte…"
+                      : supportLimit && validBanMinutes(minutesN, maxMinutes)
+                        ? `Un baneo de soporte dura hasta ${minutesText(maxMinutes)} desde que lo pusiste: como mucho, hasta el ${fmtDateTime(supportLimit.toISOString())}.`
+                        : `Pon un número entero de minutos, de 1 a ${maxMinutes}.`
+                    : shown === null
+                      ? "No vence. Solo un admin lo puede cambiar o levantar."
+                      : `Vence el ${(dur === "date" ? fmtDate : fmtDateTime)(shown)}.`}
           </span>
         </div>
 
@@ -598,9 +641,17 @@ export function BanDialog({
           <InfoIcon aria-hidden />
           <AlertDescription>
             Lo saca de la cola del matchmaking y no puede volver a buscar
-            partida. En los servidores todavía no echa a nadie: si está jugando,
-            usa <span className="font-mono">!ban</span> en ese servidor (vale
-            solo en ese). No se le avisa por Discord.
+            partida ni entrar a los servidores: si está jugando, el servidor lo
+            echa en 5 minutos como mucho
+            {support ? (
+              ". Si hace falta más tiempo, pásale el caso a un moderador."
+            ) : (
+              <>
+                {" "}
+                (o en el acto con <span className="font-mono">!ban</span> ahí).
+              </>
+            )}{" "}
+            No se le avisa por Discord.
           </AlertDescription>
         </Alert>
 

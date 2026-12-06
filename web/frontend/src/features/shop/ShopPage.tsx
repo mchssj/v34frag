@@ -78,6 +78,9 @@ import {
 // (kyan/ejemplo-matchmaking, /demo/tienda): mismo lenguaje que Ranking, tarjetas bg-card y el dorado solo
 // para lo VIP. Las reglas las aplica la base: acá solo se muestran y se avisa del error.
 
+/** Artículos por tanda en la grilla de la tienda y del inventario. */
+const SHOP_PAGE = 24
+
 const card = "rounded-xl border bg-card shadow-[0_1px_2px_rgb(0_0_0/.04)]"
 const gold = "text-[#e8b53a]"
 const seg =
@@ -169,6 +172,11 @@ export function ShopPage({
   const [q, setQ] = useState("")
   const [show, setShow] = useState<Show>("all")
   const [sort, setSort] = useState<Sort>("sort")
+  // Se muestran de a SHOP_PAGE: en el celular la lista entera medía decenas de miles de píxeles (QA 2026-12-04).
+  // Al cambiar el tipo, la colección, la búsqueda, el filtro o el orden, vuelve a la primera tanda.
+  const filterKey = [kind, col, q, show, sort].join("|")
+  const [batch, setBatch] = useState({ key: filterKey, n: SHOP_PAGE })
+  const shown = batch.key === filterKey ? batch.n : SHOP_PAGE
   const [trying, setTrying] = useState<string | null>(null)
   const [buying, setBuying] = useState<ShopItem | null>(null)
   const [previewing, setPreviewing] = useState<ShopItem | null>(null)
@@ -701,11 +709,24 @@ export function ShopPage({
               )}
             </p>
           ) : (
-            <Grid>
-              {list.map((c) => (
-                <ItemCard key={c.id} {...cardProps(c)} />
-              ))}
-            </Grid>
+            <>
+              <Grid>
+                {list.slice(0, shown).map((c) => (
+                  <ItemCard key={c.id} {...cardProps(c)} />
+                ))}
+              </Grid>
+              {list.length > shown && (
+                <Button
+                  variant="outline"
+                  className="self-center"
+                  onClick={() =>
+                    setBatch({ key: filterKey, n: shown + SHOP_PAGE })
+                  }
+                >
+                  Ver más ({list.length - shown})
+                </Button>
+              )}
+            </>
           )}
         </div>
       </section>

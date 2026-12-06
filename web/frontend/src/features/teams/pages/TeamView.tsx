@@ -168,8 +168,24 @@ export function TeamView({
               ) : (
                 "Sin líder"
               )}{" "}
-              · {roster.length}/{team.max_members ?? MAX_ROSTER} en el roster ·{" "}
-              {titles.length === 1 ? "1 título" : `${titles.length} títulos`}
+              ·{" "}
+              {team.draft_event ? (
+                <>
+                  equipo del draft de{" "}
+                  <Link
+                    to="/events/$id"
+                    params={{ id: team.draft_event.id }}
+                    className="font-semibold text-foreground underline-offset-4 hover:underline"
+                  >
+                    {team.draft_event.name}
+                  </Link>
+                </>
+              ) : (
+                <>
+                  {roster.length}/{team.max_members ?? MAX_ROSTER} en el roster
+                </>
+              )}{" "}
+              · {titles.length === 1 ? "1 título" : `${titles.length} títulos`}
             </p>
             <div className="flex flex-wrap gap-1.5">
               <EligibleTags team={team} />
@@ -186,7 +202,7 @@ export function TeamView({
           ) : (
             <PublicActions team={team} />
           )}
-          {mode === "public" && team.kind === "official" && team.logo_url && (
+          {mode === "public" && team.kind !== "pcw" && team.logo_url && (
             <StaffLogoAction team={team} />
           )}
         </div>
@@ -553,13 +569,15 @@ function PublicActions({ team }: { team: TeamDetail }) {
   )
   const join = useJoinTeam()
   const cancel = useCancelJoin()
-  const state = joinState({
+  const joinable = joinState({
     signedIn,
     isMember: !!team.viewer?.is_member,
     members: team.members,
     maxMembers: team.max_members,
     hasRequest: !!request,
   })
+  // (replanteo 173) Un equipo de draft lo arma su capitán en el draft: no se pide entrar.
+  const state = team.draft_event ? null : joinable
 
   async function ask() {
     try {
@@ -583,8 +601,12 @@ function PublicActions({ team }: { team: TeamDetail }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <BackButton
-        fallback={{ to: "/ranking/teams" }}
-        label="Equipos"
+        fallback={
+          team.draft_event
+            ? { to: "/events/$id", params: { id: team.draft_event.id } }
+            : { to: "/ranking/teams" }
+        }
+        label={team.draft_event ? "Torneo" : "Equipos"}
         className={buttonVariants({ variant: "ghost" })}
       />
       {state === "signin" && (

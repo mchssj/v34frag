@@ -3,6 +3,7 @@ import type { Context } from 'hono';
 import { currentUser, isAdmin, optionalUser, requireAdmin, requireUser } from '../lib/auth';
 import { must, mustHave, notFound } from '../lib/db';
 import { AppError } from '../lib/errors';
+import { envelope, listQuery, runList } from '../lib/list';
 import { createRouter } from '../lib/router';
 import type { AppEnv } from '../lib/types';
 import { bearer, errorResponses, json } from '../schemas/common';
@@ -12,6 +13,7 @@ import {
   MedalDefinition,
   MedalDefinitionCreate,
   MedalDefinitionList,
+  MedalDefinitionPage,
   MedalDefinitionPatch,
   MedalPreview,
   MedalPreviewBody,
@@ -91,11 +93,18 @@ const publicList = createRoute({
   responses: { 200: { description: 'Medallas', ...json(MedalDefinitionList) }, ...errorResponses(401) },
 });
 
+const AdminMedalQuery = listQuery(['series', 'title', 'status'], { sort: 'series', order: 'asc' }, 200).extend({
+  status: z.enum(['draft', 'active', 'archived']).optional().openapi({ description: '`draft`, `active` o `archived`' }),
+});
+
 const adminList = createRoute({
   method: 'get', path: '/api/v1/admin/medals/definitions', tags: ['Medallas'], security: bearer, middleware: [requireUser, requireAdmin] as const,
   summary: 'Todas las medallas (admin)',
-  description: 'Borradores, activas y archivadas, con cuántos la tienen y desde cuándo hay datos.',
-  responses: { 200: { description: 'Medallas', ...json(MedalDefinitionList) }, ...errorResponses(401, 403) },
+  description:
+    'Borradores, activas y archivadas, con cuántos la tienen y desde cuándo hay datos. La base filtra por estado, ordena (por defecto ' +
+    'por serie) y pagina (replanteo de la regla de listas, QA 2026-12-04).',
+  request: { query: AdminMedalQuery },
+  responses: { 200: { description: 'Medallas', ...json(MedalDefinitionPage) }, ...errorResponses(400, 401, 403) },
 });
 
 const create = createRoute({
@@ -162,7 +171,17 @@ export const medals = createRouter()
   .openapi(publicList, async (c) => c.json({ items: await readDefs(c, { active: true }) }, 200))
   .openapi(adminList, async (c) => {
     c.header('Cache-Control', 'no-store');
-    return c.json({ items: await readDefs(c) }, 200);
+    const p = c.req.valid('query');
+    let q = c.var.sb.from('medal_definitions').select(DEF_FIELDS, { count: 'exact' });
+    if (p.status) q = q.eq('status', p.status);
+    const { rows, total } = await runList<DefRow, typeof q>(
+      q, p, { series: ['series', 'series_order', 'key'], title: ['title', 'key'], status: ['status', 'series', 'series_order'] }, 'id',
+    );
+    const counts = rows.length
+      ? mustHave(await c.var.sb.from('medal_holders').select('definition_id, holders').in('definition_id', rows.map((r) => r.id)))
+      : [];
+    const by = new Map(counts.map((x) => [x.definition_id, x.holders ?? 0]));
+    return c.json(envelope(rows.map((r) => toDef(r, by.get(r.id) ?? 0)), total, p), 200);
   })
   .openapi(preview, async (c) => {
     const b = c.req.valid('json');

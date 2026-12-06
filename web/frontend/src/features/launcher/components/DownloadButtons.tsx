@@ -14,12 +14,15 @@ export const latestLauncherOptions = {
   retry: 1,
 }
 
+// latest.json solo responde (CORS) a cmleague.lat: en local no se pide, para no ensuciar la consola (QA 2026-12-04).
+const onSite = () => location.hostname.endsWith("cmleague.lat")
+
 /** "Descargar para Windows" con la última versión publicada (latest.json), o por qué todavía no se puede. */
 export function DownloadButtons({ size = "xl" }: { size?: "lg" | "xl" }) {
   // Sin publicar no se pide latest.json: no hay nada que mostrar.
   const latest = useQuery({
     ...latestLauncherOptions,
-    enabled: LAUNCHER.published,
+    enabled: LAUNCHER.published && onSite(),
   })
   const release = latest.data ?? null
 
@@ -27,6 +30,13 @@ export function DownloadButtons({ size = "xl" }: { size?: "lg" | "xl" }) {
     return (
       <p className="text-sm font-medium text-primary">
         Ya lo estás usando: esta página se ve dentro del launcher.
+      </p>
+    )
+  if (LAUNCHER.published && !onSite())
+    return (
+      <p className="max-w-[460px] text-sm text-pretty text-muted-foreground">
+        La última versión se consulta solo en cmleague.lat: desde esta copia no
+        se ve el botón de descarga.
       </p>
     )
   if (LAUNCHER.published && latest.isPending)

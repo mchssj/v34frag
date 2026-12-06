@@ -62,6 +62,7 @@ export function RemoveImageButton({
           label: "Motivo",
           help: "Obligatorio (3 caracteres o más). Le llega en el aviso y queda registrado.",
           required: true,
+          min: 3,
         }}
         pending={m.isPending}
         error={m.error}

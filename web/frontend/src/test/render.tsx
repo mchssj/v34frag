@@ -1,3 +1,4 @@
+import { TooltipProvider } from "@/components/ui/tooltip"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { render } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
@@ -12,7 +13,10 @@ export function renderWithQuery(ui: ReactElement) {
     user,
     queryClient,
     ...render(
-      <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>
+      <QueryClientProvider client={queryClient}>
+        {/* Como en la app: las InfoTip necesitan el proveedor de los tooltips. */}
+        <TooltipProvider>{ui}</TooltipProvider>
+      </QueryClientProvider>
     ),
   }
 }

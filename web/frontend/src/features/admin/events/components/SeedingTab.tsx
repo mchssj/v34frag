@@ -69,6 +69,8 @@ type Ctl = {
   saved: string[]
   byId: Map<string, Registration>
   playersPerTeam: number
+  /** Un histórico no inscribe jugadores: sin contador. */
+  historic: boolean
   drag: string | null
   over: number | "bank" | null
   picked: string | null
@@ -137,6 +139,7 @@ function Seeding({
     saved,
     byId,
     playersPerTeam: event.players_per_team,
+    historic: event.historic,
     drag,
     over,
     picked,
@@ -505,17 +508,16 @@ function TeamChip({
       ctl.place(ctl.picked, index!)
     else ctl.setPicked(ctl.picked === id ? null : id)
   }
-  const players =
-    active < ctl.playersPerTeam ? (
-      <Badge variant="danger">
-        {active}/{ctl.playersPerTeam}
-      </Badge>
-    ) : (
-      <span className="font-mono text-[11px] text-muted-foreground">
-        {active}/{ctl.playersPerTeam}
-        {subs > 0 && ` +${subs}`}
-      </span>
-    )
+  const players = ctl.historic ? null : active < ctl.playersPerTeam ? (
+    <Badge variant="danger">
+      {active}/{ctl.playersPerTeam}
+    </Badge>
+  ) : (
+    <span className="font-mono text-[11px] text-muted-foreground">
+      {active}/{ctl.playersPerTeam}
+      {subs > 0 && ` +${subs}`}
+    </span>
+  )
   return (
     <>
       <button
@@ -554,7 +556,10 @@ function TeamChip({
       >
         <TeamCrest team={r.team} size="xs" />
         <span className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate text-sm font-medium">{r.team.name}</span>
+          {/* Los de draft empiezan todos con "Equipo …": el nombre entero al pasar el mouse. */}
+          <span className="truncate text-sm font-medium" title={r.team.name}>
+            {r.team.name}
+          </span>
           {manual && (
             <span
               className="size-1.5 shrink-0 rounded-full bg-primary"

@@ -11,7 +11,7 @@ Lo que hace un organizador no se publica solo:
 
 Los torneos que crea un **moderador** (normales o históricos) también quedan pendientes, pero solo los aprueba o los rechaza **un admin**. Si eres moderador, en el torneo de otro moderador ves **Lo creó un moderador: lo aprueba o lo rechaza un admin**, y la columna **Qué falta** dice **Espera a un admin**.
 
-Lo que crea un admin queda aprobado al instante, y los mixes que vincula un moderador o un admin, también. Cuando hay algo para revisar, te llega un aviso en la campana, en **Administración**: el de un torneo de un moderador les llega solo a los admins.
+Lo que crea un admin queda aprobado al instante, y los mixes que vincula un moderador o un admin, también. Cuando hay algo para revisar, te llega un aviso en la campana (en **Todas** y en **Sin leer**): el de un torneo de un moderador les llega solo a los admins. Cuando alguien lo aprueba o lo rechaza, el aviso queda como **Aprobado** o **Rechazado** para todos.
 
 ## Dónde está lo pendiente
 

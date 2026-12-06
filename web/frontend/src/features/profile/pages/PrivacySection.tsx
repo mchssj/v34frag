@@ -76,7 +76,7 @@ export function PrivacySection() {
       </div>
       <p className="text-[13px] text-muted-foreground">
         {playerId
-          ? "Muy pronto vas a poder cambiarla desde acá."
+          ? "Por ahora, para pasar tu perfil a privado, pídeselo a un admin."
           : "Se aplica cuando vincules tu jugador."}
       </p>
     </SectionCard>
