@@ -1,0 +1,115 @@
+# El port de CS:GO al día con main: documentación
+
+## Qué hace
+
+Deja `csgo_port/` (rama `kyan/csgo`) listo para aplicarse sobre el `main` del 2026-12-06, sin cambiar lo que hace el port. Kyan lo armó sobre el `main` del 2026-11-28; desde entonces, `main` usó los números de replanteo y las versiones del agente que tomaba el port, y cambiaron el reporter, la web y el launcher.
+
+Nada se aplicó a la base de producción, a la web ni a los servidores.
+
+```mermaid
+flowchart TD
+  M[main 2026-12-06<br/>replanteos hasta el 177, agente 0.7.2, reporter 2.13.3] --> B[Base: 178 a 182]
+  M --> P[Plugins: copia de csgo_port con 2.13.2 y 2.13.3]
+  M --> A[Agente 0.7.3]
+  M --> W[Parches de web, launcher, manual, legales y HUD]
+  B --> L[Listo para aplicar con el visto bueno de Daniel]
+  P --> L
+  A --> L
+  W --> L
+```
+
+## Números de replanteo
+
+| Kyan | Ahora | Qué es |
+|---|---|---|
+| 168 | `178_juegos` | Varios juegos: modos, servidores, partidas y ELO por juego |
+| 169 | `179_cuchillos_y_skins` | Cuchillos y skins en la tienda |
+| 170 | `180_elo_por_juego` | El ELO de CSSO y CS:GO en la ficha y los avisos |
+| 171 | `181_anticheat_juegos` | El anticheat exige el juego del servidor |
+| 172 | `182_nombre_stattrak_stickers` | Nombre, StatTrak y stickers |
+
+`main` usa hasta el `177` (`176_reportes_con_aviso` y `177_ip_solo_sala`, del 2026-12-06): por eso empiezan en el 178. En una primera pasada de este mismo día habían quedado del 176 al 180, y `main` ocupó esos dos el mismo día. Si `main` vuelve a usar alguno antes de aplicarlos, se corren al siguiente libre.
+
+Cambia el número en los archivos, las tablas de respaldo (`replanteo178_funciones`…), los mensajes de error, las inversas, los scripts de prueba y los README. Los `PLAN.md` de Kyan y las salidas viejas de las pruebas quedan como estaban, porque son historia.
+
+Los replanteos modifican las funciones vivas con `pg_temp.reemplazar`: buscan un fragmento y lo cambian, y fallan si no lo encuentran. Por eso se probaron sobre el esquema de hoy. De lo que cambió `main`, solo `ac_heartbeat` (replanteo `168` de 32 bits) la toca también el `181`, y sus fragmentos siguen ahí.
+
+## Versiones
+
+| Qué | Kyan | Ahora | Base en main |
+|---|---|---|---|
+| Reporter | 2.15.0 | `2.13.3-juegos` | 2.13.3, con los arreglos de la 2.13.2 (bloqueos de KACR) y la 2.13.3 (el capitán del veto elige el lado) |
+| Bridge del anticheat | 1.7.0 | `1.4.1-juegos` | 1.4.1 |
+| `csstv_hud` | 1.3.0 | `1.1.0-juegos` | 1.1.0 |
+| `csstv_qol` | 1.8.0 | `1.6.0-juegos` | 1.6.0 |
+| `csstv_allchat` | 1.1.0 | `1.0.2-juegos` | 1.0.2 |
+| `csstv_calladmin` | 1.2.0 | `1.1.0-juegos` | 1.1.0 |
+| `cml_aimstats` | 1.0.2 | `1.0.1-juegos` | 1.0.1 |
+| `csstv_password` | 1.1.0 | `1.1.0-juegos` | 1.1.0 |
+| `cml_skins` | 1.2.0 | 1.2.0 | No existe en main |
+| Agente | 0.7.0 (sobre 0.6.2) | `0.7.3` (sobre 0.7.2) | 0.7.2 |
+
+La regla: la versión de `main` de la que parte la copia, más `-juegos`. Cuando `main` cambia un plugin, se le aplica el mismo cambio a la copia y cambia la base (`2.13.4-juegos`). Nadie compara la versión del reporter: solo se muestra en Administración › Servidores.
+
+Con el agente 0.7.2 o anterior, un servidor de CS:GO o CSSO responde `game_not_seen` (`AC-2`): esos agentes no mandan `csgo` ni `csso` en el latido.
+
+## Parches
+
+Se rehicieron sobre `main` y entran en orden (el orden está en `csgo_port/README.md`, "Orden para aplicar"):
+
+- `tienda_csgo_imagenes.patch` tocaba `web/.gitignore`, que no existe en `main`: `public/csgo/` pasa a `web/frontend/.gitignore`.
+- `launcher/game.rs.patch` y `lib.rs.patch` apuntaban a una carpeta de la PC de Kyan y no entraban por los clips de `main`. `game_running()` (la bandeja y Discord) ve ClientMod, CS:GO o CSSO; los clips siguen solo con ClientMod.
+- Nuevos: `manual_y_legales.patch` y `hud_armas_csgo.patch`.
+- `csgo_port/.gitattributes` deja los `.patch` sin conversión de fin de línea: con `core.autocrlf`, git los pasaba a CRLF al sacarlos y dejaban de aplicar.
+
+## Skins y stickers: solo VIP, con puntos
+
+Decisión de Daniel (2026-12-06): las skins y los stickers de CS:GO siguen siendo **solo VIP**, pero se pagan **con puntos**, no con monedas VIP. Así el VIP pago da acceso, pero no se venden skins de Valve una por una con algo que se compra con plata.
+
+- **Base:** siguen siendo `vip_only` con su precio en `vip_price`, así que `can_use_item`, las restricciones y los mensajes de "siendo VIP" no cambian. El `179` le suma a `shop_buy` que un artículo VIP **de juego** (`game` no nulo) cobra ese `vip_price` en puntos (`currency = 'points'`). Lo VIP de la web (avatares animados, marcos VIP…) sigue en monedas VIP. Los catálogos no cambian.
+- **Web:** la tienda de CS:GO muestra el precio en puntos y descuenta del saldo de puntos; la cabecera ya no muestra las monedas VIP.
+- **Tokens (GSLT):** de una cuenta de Steam secundaria, uno por servidor y uno de repuesto. Si bloquean uno, `cml_skins "0"` apaga las skins en ese servidor.
+
+## Sin binarios en el repo
+
+La rama `feat/csgo-port` sale de `main` con solo los fuentes de `csgo_port/`, en un commit. `kyan/csgo` no se une: su historial trae unos 200 MB de binarios.
+
+| Qué | Dónde queda |
+|---|---|
+| SourceMod y Metamod (`servidor/csgo/addons/`) | Los baja `servidor/armar.sh` (versiones oficiales probadas) |
+| Imágenes de la tienda (`skins/img/`, 8640 archivos, 64 MB) | Se generan con `skins/imagenes.mjs` o se sacan de `origin/kyan/csgo` con `git archive`; falta decidir si se suben a R2 |
+| Capturas (29 MB) | En `origin/kyan/csgo` |
+| Extensiones de Linux y `system2.zip` (29 MB) | De sus releases; Linux no se probó |
+| Extensiones de Windows (2,7 MB) y `.smx` (0,3 MB) | En el repo |
+
+## HUD
+
+`hud/relay/public/common.js` conoce los nombres de las armas de CS:GO (P2000, USP-S, M4A1-S, SG 553, SSG 08, Galil AR, Molotov…). La fuente del kill feed es la de ClientMod y no tiene las armas de CS:GO: las que son iguales o casi iguales a una de CS:S usan su ícono (la USP-S y la P2000 el de la USP, la M4A1-S el de la M4A1, el R8 el de la Deagle…), y las demás, la calavera, como cualquier arma desconocida.
+
+## Qué cambia para cada rol
+
+Nada cambia hasta que se apliquen los parches. Al aplicarlos:
+
+| Rol | Qué cambia | Página del manual |
+|---|---|---|
+| Jugador | Elegir CS:GO en Jugar, ELO y ranking de CS:GO, cuchillos, skins, nombre, StatTrak y stickers, `!knife` y `!ws`, el anticheat con CS:GO | `jugador/jugar-en-csgo.md` (nueva), `jugador/comandos-en-el-servidor.md`, `jugador/anticheat.md` |
+| Admin | El juego de cada servidor, los precios de CS:GO y la versión mínima del agente | `admin/servidores.md`, `admin/tienda-y-puntos.md`, `admin/anticheat.md` |
+| Capitán, organizador, moderador, soporte, streamer y dueño de un servidor externo | Nada | |
+
+## Términos y privacidad
+
+En `manual_y_legales.patch`, para aplicar junto con la web (el `.html` de `terms/` y la página de la web dicen lo mismo):
+
+- **Privacidad:** se guarda el juego de cada partida y un ELO aparte por juego; en CS:GO, lo que tienes puesto (cuchillo, skins, stickers, desgaste, semilla, nombre y el contador de StatTrak, que suma tus bajas), que ven todos en el juego, y lo VIP solo mientras eres VIP; el anticheat informa qué juego está abierto (ClientMod, CS:GO o CSSO).
+- **Términos:** los cuchillos, las skins y los stickers de CS:GO son cosméticos de CMLeague, no artículos de Steam; no pasan a tu inventario de Steam, no se venden ni se cambian fuera de la liga, y si dejamos de poder mostrarlos no se devuelve lo pagado.
+
+## Dónde está cada cosa
+
+| Qué | Dónde |
+|---|---|
+| Replanteos e inversas | `csgo_port/supabase/178_*.sql` a `182_*.sql`, `csgo_port/supabase/reversas/` |
+| Armar un servidor | `csgo_port/servidor/armar.sh` |
+| Plugins | `csgo_port/scripting/` (los `.smx` todavía son los de Kyan) |
+| Agente | `csgo_port/agent/agente_0.7.3_juegos.patch` |
+| Web, launcher, manual, legales y HUD | `csgo_port/web/*.patch`, `csgo_port/launcher/` |
+| Orden y pendientes | `csgo_port/README.md` |

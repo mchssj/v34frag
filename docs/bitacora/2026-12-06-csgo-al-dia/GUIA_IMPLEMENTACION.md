@@ -1,0 +1,105 @@
+# El port de CS:GO al día con main: guía de implementación
+
+## Estado
+
+Hecho y probado en copias el 2026-12-06, en la rama `feat/csgo-port` (sale de `main` `9ae02fd8`, un commit, sin push). **No se aplicó nada** a la base, la web ni los servidores. Faltan recompilar los `.smx` con SourceMod 1.12 y `cargo check` del launcher.
+
+## Archivos
+
+| Archivo | Cambio |
+|---|---|
+| `csgo_port/` | Lo de `kyan/csgo` puesto al día, sin binarios (ver la documentación, "Sin binarios en el repo") |
+| `csgo_port/supabase/178_*.sql` a `182_*.sql` y sus inversas | Los 168 a 172 de Kyan, renumerados. El `179` cobra en puntos las skins y los stickers |
+| `csgo_port/web/*.patch`, `csgo_port/launcher/*.patch` | Rehechos sobre el `main` de hoy. Nuevos: `manual_y_legales.patch` y `hud_armas_csgo.patch` |
+| `csgo_port/agent/agente_0.7.3_juegos.patch` | Antes `agente_0.7.0_juegos.patch`, sobre el agente 0.7.2 |
+| `csgo_port/scripting/` | Con la 2.13.2 y la 2.13.3 del reporter de `main`, y versiones `-juegos` |
+| `csgo_port/servidor/armar.sh` | Nuevo: baja Metamod y SourceMod y pone lo nuestro encima |
+| `csgo_port/.gitattributes` | Nuevo: `*.patch -text` |
+| `csgo_port/README.md`, `csgo_port/servidor/README.md` | Al día con `main`, orden para aplicar, lo que falta, precios en puntos y tokens |
+| `docs/bitacora/2026-12-03-csgo-*`, `2026-12-03-anticheat-csgo-y-csso` | Las carpetas de Kyan, con números y versiones nuevos y una nota sobre los puntos (los `PLAN.md` y las salidas viejas, sin tocar) |
+| `docs/bitacora/2026-12-06-csgo-al-dia/` | Esta carpeta y `pruebas/prueba_skins_con_puntos.sql` |
+| `docs/bitacora/README.md` | Las filas de las tres carpetas de Kyan y la de esta |
+
+Lo de 32 bits que traía `kyan/csgo` fuera de `csgo_port/` (agente 0.6.2, replanteo `167`) no se trae: `main` ya tiene la versión definitiva (agente 0.7.1, replanteo `168`).
+
+## Despliegue
+
+No hubo. El orden para aplicar está en `csgo_port/README.md`, "Orden para aplicar".
+
+## Pruebas
+
+### Base (Supabase local de Docker, en una base aparte)
+
+La base `postgres` de la Supabase local no se tocó: se copiaron sus esquemas `public`, `extensions` y `auth` a una base nueva, que ya tenía hasta el `177` de `main`, y se borró al terminar.
+
+- Del 178 al 182 y los dos catálogos aplican sin errores.
+- Las inversas, del 182 al 178, dejan el esquema `public` idéntico (0 líneas distintas en `pg_dump -s`).
+- `pruebas/prueba_skins_con_puntos.sql` (con `assert`): da "todo bien" (`pruebas/salida_prueba_skins_con_puntos.txt`). Comprueba que:
+  - sin VIP no se compra una skin;
+  - con VIP, la skin se paga con puntos;
+  - sin saldo, da "Te faltan N puntos";
+  - el sticker también se paga con puntos;
+  - el saldo de monedas VIP no se toca;
+  - un cosmético VIP de la web sigue en monedas VIP;
+  - el servidor recibe la skin puesta, y deja de recibirla al terminar el VIP.
+- En la primera pasada (con los números 176 a 180 y sobre la base de entonces), las pruebas de Kyan dieron lo mismo que a él:
+  - `prueba_181.sql`, con la lista de hashes del agente vacía, como en su copia;
+  - `prueba_skins.sql`, con los campos del 182 de más;
+  - `prueba_182.sql`, salvo un título y un `HINT` de Postgres.
+
+  No se volvieron a correr: asumen monedas VIP.
+
+### Plugins
+
+- El reporter recibió los cambios de `main` con `git apply`; solo se rechazó la línea de la versión, que se puso a mano.
+- Con el `spcomp` 1.8.0.5963 del servidor v34 compilan los 10 sin errores ni avisos.
+- **Los `.smx` no se recompilaron con SourceMod 1.12.**
+
+### Agente
+
+`agent/build.bat` con el parche: compilan `CMLeagueAC.exe`, `CMLeagueAC32.exe` y `CMLeagueAC_test.exe` con `/W4 /WX`. No se probó con CS:GO abierto.
+
+### Web (worktree temporal sobre `main` `9ae02fd8`, con todos los parches)
+
+- API: `tsc` sin errores, 779 pruebas unitarias y el build, que arma el manual con sus 90 páginas (los links están bien).
+- Web: `tsc -b` sin errores, ESLint sin errores en los archivos cambiados y 241 pruebas: tienda (con "precio en puntos" en los stickers), legales, ranking, matchmaking, Administración › Servidores, anticheat y `launcher.test.ts`.
+
+### `armar.sh`
+
+Corrió completo contra las URLs reales: el `curl` falso de la prueba no se usó, porque el `PATH` con formato de Windows no lo toma Git Bash. Bajó Metamod y SourceMod y dejó:
+
+- los 10 `.smx`, con el Bridge en `disabled/`;
+- System2, Socket y PTaH, con su gamedata;
+- `FollowCSGOServerGuidelines` en `"no"` (venía en `"yes"`);
+- los cfg y `metamod.vdf`.
+
+Lo bajado se borró. Linux no se probó.
+
+### Launcher
+
+Sin probar: en la PC no está Rust (`cargo`).
+
+### HUD
+
+`weaponName('m4a1_silencer')` da "M4A1-S" con el ícono de la M4A1. La AK-47 sigue igual, y la Negev sale con la calavera.
+
+## En qué se apartó del plan
+
+- El `PLAN.md` se escribió con el trabajo ya empezado.
+- **Los números:** primero quedaron del 176 al 180. Ese mismo día `main` usó el 176 y el 177, y pasaron al 178-182.
+- **Las skins y los stickers con puntos:** lo decidió Daniel después del plan.
+- **La rama limpia `feat/csgo-port`** en vez de unir `kyan/csgo`, y `armar.sh` en vez del árbol de SourceMod: también lo decidió Daniel después del plan.
+- Se sumó `csgo_port/.gitattributes`.
+
+## Incidentes durante las pruebas
+
+- **`core.autocrlf`:** git pasaba los `.patch` a CRLF al sacarlos y dejaban de aplicar. Se aplicaron sobre el índice (`git apply --cached`), y quedó `csgo_port/.gitattributes`.
+- **Los parches sobre el `main` nuevo:** se aplicaron sobre el `main` viejo (`f167e550`) y se pasaron con `git rebase`. Hubo tres conflictos, resueltos a mano:
+  - `ShopPage.tsx`: el paginado de **Ver más** de los arreglos de QA, dentro del bloque que no es CS:GO;
+  - `web/frontend/.gitignore`: las dos reglas;
+  - `admin/servidores.md`: el campo **Juego** y la nota de **Ver en TV**.
+- **Configuración del repo:** para apagar `autocrlf` solo en un worktree temporal se prendió `extensions.worktreeConfig` en `.git/config`. Se volvió a apagar.
+
+## Cómo revertir
+
+Nada está aplicado. Para descartar la rama: `git branch -D feat/csgo-port` (y su worktree). `origin/kyan/csgo` no cambió.

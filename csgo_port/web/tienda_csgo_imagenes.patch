@@ -1,0 +1,1569 @@
+diff --git a/web/frontend/.gitignore b/web/frontend/.gitignore
+index f3061879d..19e9a9355 100644
+--- a/web/frontend/.gitignore
++++ b/web/frontend/.gitignore
+@@ -44,3 +44,5 @@ dist-ssr
+ # Pruebas exploratorias de los subagentes de QA (docs/qa/PROTOCOLO.md)
+ /e2e/_*.tmp.spec.ts
+ /e2e/qa/capturas/
++# Imágenes de la tienda de CS:GO: salen de los archivos del juego (csgo_port/skins/imagenes.mjs) y se copian al desplegar
++public/csgo/
+diff --git a/web/frontend/src/features/shop/CsgoPanel.tsx b/web/frontend/src/features/shop/CsgoPanel.tsx
+index f701cb0df..f33ce6a56 100644
+--- a/web/frontend/src/features/shop/CsgoPanel.tsx
++++ b/web/frontend/src/features/shop/CsgoPanel.tsx
+@@ -1,7 +1,17 @@
+ import { useQuery } from "@tanstack/react-query"
+ import { cn } from "cn"
+-import { CheckIcon, LockIcon, SearchIcon, XIcon } from "lucide-react"
+-import { useState } from "react"
++import {
++  ArrowDownWideNarrowIcon,
++  CheckIcon,
++  CoinsIcon,
++  CrownIcon,
++  LockIcon,
++  SearchIcon,
++  SparklesIcon,
++  SwordIcon,
++  XIcon,
++} from "lucide-react"
++import { useMemo, useState, type CSSProperties } from "react"
+ import { toast } from "sonner"
+ 
+ import { errorMessage } from "@/api/errors"
+@@ -11,8 +21,6 @@ import {
+   Dialog,
+   DialogContent,
+   DialogDescription,
+-  DialogFooter,
+-  DialogHeader,
+   DialogTitle,
+ } from "@/components/ui/dialog"
+ import { Input } from "@/components/ui/input"
+@@ -23,14 +31,25 @@ import {
+   SelectTrigger,
+   SelectValue,
+ } from "@/components/ui/select"
++import { Slider } from "@/components/ui/slider"
++import { Switch } from "@/components/ui/switch"
+ 
+ import { useBuy } from "./api"
+ import {
+   RARITY,
++  RARITY_ORDER,
++  WEAPON_GROUPS,
+   csgoCatalogOptions,
++  groupOf,
++  isKnifeClass,
++  itemImage,
+   loadoutOptions,
++  rarityColor,
++  rarityRank,
++  splitName,
+   useSetLoadout,
+   wearName,
++  weaponImage,
+   type GameItem,
+   type LoadoutEntry,
+ } from "./csgo"
+@@ -38,14 +57,25 @@ import type { Points } from "./types"
+ 
+ // Pestaña "CS:GO" de la tienda y del inventario (replanteo 179): cuchillos con puntos (el VIP paga menos) y
+ // skins VIP con monedas VIP, una por una. Lo puesto se ve en los servidores de CS:GO desde la próxima vez que
+-// aparezcas; en el juego se cambia con !knife y !ws. Sin imágenes: los íconos están en los archivos del juego.
++// aparezcas; en el juego se cambia con !knife y !ws.
++//
++// Las imágenes salen de los archivos del juego (csgo_port/skins/imagenes.mjs, en public/csgo/): una por skin y por
++// cuchillo, y una por arma para el selector.
+ 
+ const seg =
+   "inline-flex h-[30px] shrink-0 items-center gap-1.5 rounded-[calc(var(--radius)-4px)] px-3 text-[13px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
+ const segOn = "bg-background text-foreground shadow-[0_1px_2px_rgb(0_0_0/.1)]"
+-const gold = "text-[#e8b53a]"
++const GOLD = "#e8b53a"
+ const num = (n: number) => n.toLocaleString("es")
+ 
++type Sort = "rarity" | "price_asc" | "price_desc" | "name"
++const SORTS: Record<Sort, string> = {
++  rarity: "Más raras primero",
++  price_desc: "Más caras primero",
++  price_asc: "Más baratas primero",
++  name: "Por nombre",
++}
++
+ /** Lo que cuesta hoy, en la moneda que corresponde. */
+ function cost(i: GameItem, vip: boolean) {
+   if (i.kind === "skin")
+@@ -62,6 +92,48 @@ function cost(i: GameItem, vip: boolean) {
+   }
+ }
+ 
++const slotOf = (i: { kind: string; weapon: string | null }) =>
++  i.kind === "knife" ? "knife" : (i.weapon ?? "")
++
++/** El fondo de una imagen: el color de la rareza desde abajo, como en el inventario del juego. */
++const stage = (color: string): CSSProperties => ({
++  background: `radial-gradient(120% 95% at 50% 115%, ${color}55 0%, ${color}14 45%, transparent 75%), linear-gradient(180deg, rgb(255 255 255 / .02), rgb(255 255 255 / 0))`,
++})
++
++/** Imagen del juego; si falta, el arma sin skin y, si tampoco está, nada. */
++function GameImage({
++  id,
++  weapon,
++  alt,
++  className,
++  eager,
++}: {
++  id: string
++  weapon: string | null
++  alt: string
++  className?: string
++  eager?: boolean
++}) {
++  const [src, setSrc] = useState(itemImage(id))
++  const [gone, setGone] = useState(false)
++  if (gone) return <div className={className} aria-hidden />
++  return (
++    <img
++      src={src}
++      alt={alt}
++      loading={eager ? "eager" : "lazy"}
++      decoding="async"
++      draggable={false}
++      className={cn("object-contain select-none", className)}
++      onError={() => {
++        const fallback = weapon ? weaponImage(weapon) : null
++        if (fallback && src !== fallback) setSrc(fallback)
++        else setGone(true)
++      }}
++    />
++  )
++}
++
+ export function CsgoPanel({
+   inventory,
+   points,
+@@ -74,267 +146,844 @@ export function CsgoPanel({
+   const me = useMe().data
+   const [kind, setKind] = useState<"knife" | "skin">("knife")
+   const [weapon, setWeapon] = useState("weapon_ak47")
++  const [group, setGroup] = useState("rifles")
+   const [q, setQ] = useState("")
+-  const [buying, setBuying] = useState<GameItem | null>(null)
++  const [rarities, setRarities] = useState<Set<string>>(new Set())
++  const [sort, setSort] = useState<Sort>("rarity")
++  const [mine, setMine] = useState(false)
++  const [open, setOpen] = useState<GameItem | null>(null)
++  const [editing, setEditing] = useState<LoadoutEntry | null>(null)
+   const term = q.trim()
++  // En el inventario se ve todo lo que tienes, sin elegir arma.
+   const catalog = useQuery(
+-    csgoCatalogOptions(me?.id ?? null, kind, weapon, term, inventory)
++    csgoCatalogOptions(
++      me?.id ?? null,
++      kind,
++      inventory ? "" : weapon,
++      term,
++      inventory
++    )
+   )
+   const loadout = useQuery({ ...loadoutOptions, enabled: !!me })
+   const buy = useBuy()
+   const setLoadout = useSetLoadout()
+ 
+   const vip = catalog.data?.vip ?? points?.vip ?? false
+-  const items = catalog.data?.items ?? []
+-  const weapons = catalog.data?.weapons ?? []
++  const weapons = useMemo(() => catalog.data?.weapons ?? [], [catalog.data])
+   const worn = loadout.data?.items ?? []
+   const wornIds = new Set(worn.map((w) => w.item_id))
++  const all = useMemo(() => catalog.data?.items ?? [], [catalog.data])
++
++  // Rarezas presentes (para los filtros) y la lista ya filtrada y ordenada.
++  const rarityCounts = useMemo(() => {
++    const m = new Map<string, number>()
++    for (const i of all)
++      if (i.rarity) m.set(i.rarity, (m.get(i.rarity) ?? 0) + 1)
++    return m
++  }, [all])
++  const items = useMemo(() => {
++    const list = all.filter(
++      (i) =>
++        (!mine || i.owned) &&
++        (rarities.size === 0 || (i.rarity && rarities.has(i.rarity)))
++    )
++    const price = (i: GameItem) => cost(i, vip).amount
++    const byName = (a: GameItem, b: GameItem) => a.name.localeCompare(b.name)
++    return list.sort((a, b) =>
++      sort === "rarity"
++        ? rarityRank(b.rarity) - rarityRank(a.rarity) || byName(a, b)
++        : sort === "price_asc"
++          ? price(a) - price(b) || byName(a, b)
++          : sort === "price_desc"
++            ? price(b) - price(a) || byName(a, b)
++            : byName(a, b)
++    )
++  }, [all, mine, rarities, sort, vip])
++
++  const balance = (vipCoins: boolean) =>
++    points ? (vipCoins ? points.vip_coins : points.points).balance : 0
+ 
+   const put = (
+     slot: string,
+     item: string | null,
+-    extra?: { wear?: number; seed?: number }
++    extra?: { wear?: number; seed?: number },
++    after?: () => void
+   ) =>
+     setLoadout.mutate(
+       { slot, item, ...extra },
+       {
+-        onSuccess: () =>
++        onSuccess: () => {
++          after?.()
+           toast.success(
+             item
+               ? "Listo: se ve desde que vuelvas a aparecer."
+               : "Volviste al de siempre."
+-          ),
++          )
++        },
+         onError: (e) => toast.error(errorMessage(e)),
+       }
+     )
+ 
+-  const confirmBuy = () => {
+-    if (!buying) return
+-    const it = buying
++  const doBuy = (it: GameItem) =>
+     buy.mutate(it.id, {
+       onSuccess: () => {
+-        setBuying(null)
+         toast.success(`Compraste ${it.name}.`)
+-        put(it.kind === "knife" ? "knife" : it.weapon, it.id)
++        put(slotOf(it), it.id, undefined, () => setOpen(null))
+       },
+       onError: (e) => toast.error(errorMessage(e)),
+     })
++
++  const pickWeapon = (w: string) => {
++    setWeapon(w)
++    setGroup(groupOf(w))
++    setQ("")
++    setRarities(new Set())
+   }
++  const toggleRarity = (r: string) =>
++    setRarities((s) => {
++      const n = new Set(s)
++      if (n.has(r)) n.delete(r)
++      else n.add(r)
++      return n
++    })
++
++  // Armas del grupo elegido, en el orden del juego (las de "other" y los cuchillos, por nombre).
++  const groupWeapons = useMemo(() => {
++    const g = WEAPON_GROUPS.find((x) => x.id === group)
++    const inGroup = weapons.filter((w) => groupOf(w.weapon) === group)
++    return g
++      ? [...inGroup].sort(
++          (a, b) => g.weapons.indexOf(a.weapon) - g.weapons.indexOf(b.weapon)
++        )
++      : [...inGroup].sort((a, b) => a.name.localeCompare(b.name))
++  }, [weapons, group])
++  const groups = useMemo(() => {
++    const count = (id: string) =>
++      weapons
++        .filter((w) => groupOf(w.weapon) === id)
++        .reduce((n, w) => n + w.skins, 0)
++    return [
++      ...WEAPON_GROUPS.map((g) => ({
++        id: g.id,
++        label: g.label,
++        n: count(g.id),
++      })),
++      { id: "knives", label: "Cuchillos ★", n: count("knives") },
++      { id: "other", label: "Otras", n: count("other") },
++    ].filter((g) => g.n > 0)
++  }, [weapons])
++
++  const shownWeapon = weapons.find((w) => w.weapon === weapon)
+ 
+   return (
+-    <div className="flex flex-col gap-3 p-3 sm:p-4">
++    <div className="flex flex-col gap-4 p-3 sm:p-4">
++      {/* Cabecera: qué es, cuánto tienes y cuchillos o skins */}
++      <header className="relative overflow-hidden rounded-xl border bg-[radial-gradient(120%_140%_at_0%_0%,rgb(235_75_75/.16),transparent_55%),radial-gradient(110%_140%_at_100%_100%,rgb(136_71_255/.18),transparent_55%)] p-4">
++        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
++          <div className="min-w-[min(100%,260px)] flex-1">
++            <p className="font-mono text-[11px] font-semibold tracking-[2px] text-primary uppercase">
++              Arsenal CS:GO
++            </p>
++            <h3 className="text-lg font-bold tracking-tight">
++              {inventory ? "Tus cuchillos y skins" : "Cuchillos y skins"}
++            </h3>
++            <p className="text-xs text-muted-foreground">
++              Se ven en los servidores de CS:GO desde que vuelves a aparecer. En
++              el juego: <span className="font-mono">!knife</span> y{" "}
++              <span className="font-mono">!ws</span>.
++            </p>
++          </div>
++          {points && (
++            <dl className="flex gap-2">
++              <div className="rounded-lg border bg-background/60 px-3 py-1.5">
++                <dt className="flex items-center gap-1 text-[11px] text-muted-foreground">
++                  <CoinsIcon aria-hidden className="size-3" /> Puntos
++                </dt>
++                <dd className="font-mono text-sm font-semibold text-primary tabular-nums">
++                  {num(points.points.balance)}
++                </dd>
++              </div>
++              <div className="rounded-lg border bg-background/60 px-3 py-1.5">
++                <dt className="flex items-center gap-1 text-[11px] text-muted-foreground">
++                  <CrownIcon aria-hidden className="size-3" /> Monedas VIP
++                </dt>
++                <dd
++                  className="font-mono text-sm font-semibold tabular-nums"
++                  style={{ color: GOLD }}
++                >
++                  {num(points.vip_coins.balance)}
++                </dd>
++              </div>
++            </dl>
++          )}
++          <nav
++            aria-label="Cuchillos o skins"
++            className="flex gap-0.5 rounded-lg bg-muted p-[3px]"
++          >
++            {(["knife", "skin"] as const).map((k) => (
++              <button
++                key={k}
++                type="button"
++                aria-pressed={kind === k}
++                className={cn(seg, kind === k && segOn)}
++                onClick={() => {
++                  setKind(k)
++                  setRarities(new Set())
++                  setQ("")
++                }}
++              >
++                {k === "knife" ? (
++                  <SwordIcon aria-hidden className="size-3.5" />
++                ) : (
++                  <SparklesIcon aria-hidden className="size-3.5" />
++                )}
++                {k === "knife" ? "Cuchillos" : "Skins"}
++                {k === "skin" && (
++                  <span className="text-[11px]" style={{ color: GOLD }}>
++                    VIP
++                  </span>
++                )}
++              </button>
++            ))}
++          </nav>
++        </div>
++      </header>
++
++      {/* Lo puesto */}
+       {me && worn.length > 0 && (
+         <section
+-          aria-label="Lo que tienes puesto"
++          aria-label="Tu equipo en CS:GO"
+           className="flex flex-col gap-2"
+         >
+-          <h3 className="text-sm font-semibold">Puesto en CS:GO</h3>
+-          <ul className="grid gap-2 sm:grid-cols-2">
+-            {worn.map((w) => (
+-              <Worn
+-                key={w.slot}
+-                entry={w}
+-                busy={setLoadout.isPending}
+-                onSave={(wear, seed) => put(w.slot, w.item_id, { wear, seed })}
+-                onRemove={() => put(w.slot, null)}
+-              />
++          <h3 className="text-sm font-semibold">Tu equipo en CS:GO</h3>
++          <ul className="flex snap-x gap-2 overflow-x-auto pb-1">
++            {[...worn]
++              .sort((a, b) =>
++                a.slot === "knife" ? -1 : b.slot === "knife" ? 1 : 0
++              )
++              .map((w) => {
++                const color = rarityColor(w.rarity, w.kind === "knife")
++                const [base, skin] = splitName(w.name)
++                return (
++                  <li key={w.slot} className="w-[200px] shrink-0 snap-start">
++                    <button
++                      type="button"
++                      onClick={() => setEditing(w)}
++                      aria-label={`Ajustar ${w.name}`}
++                      className="group relative flex w-full flex-col overflow-hidden rounded-lg border bg-card text-left transition hover:-translate-y-0.5"
++                      style={{ boxShadow: `inset 0 -2px 0 ${color}` }}
++                    >
++                      <div className="relative h-[110px]" style={stage(color)}>
++                        <GameImage
++                          id={w.item_id}
++                          weapon={w.weapon}
++                          alt=""
++                          eager
++                          className="absolute inset-0 m-auto h-full w-full p-2 transition-transform duration-300 group-hover:scale-105"
++                        />
++                        {!w.usable && (
++                          <span className="absolute top-1.5 left-1.5 rounded bg-background/80 px-1.5 py-0.5 text-[10px] font-semibold">
++                            Sin VIP: no se ve
++                          </span>
++                        )}
++                      </div>
++                      <div className="px-2.5 py-2">
++                        <p className="truncate text-[11px] text-muted-foreground">
++                          {w.kind === "knife" ? "Cuchillo" : base}
++                        </p>
++                        <p className="truncate text-sm font-semibold">
++                          {skin ?? base}
++                        </p>
++                        {w.kind === "skin" && (
++                          <p className="font-mono text-[10px] text-muted-foreground tabular-nums">
++                            {wearName(w.wear)} · {w.wear.toFixed(3)} · semilla{" "}
++                            {w.seed}
++                          </p>
++                        )}
++                      </div>
++                    </button>
++                  </li>
++                )
++              })}
++          </ul>
++        </section>
++      )}
++
++      {/* Selector de armas (skins) */}
++      {kind === "skin" && !inventory && (
++        <section aria-label="Armas" className="flex flex-col gap-2">
++          <nav
++            aria-label="Tipo de arma"
++            className="flex flex-wrap gap-0.5 rounded-lg bg-muted p-[3px]"
++          >
++            {groups.map((g) => (
++              <button
++                key={g.id}
++                type="button"
++                aria-pressed={group === g.id}
++                className={cn(seg, group === g.id && segOn)}
++                onClick={() => {
++                  setGroup(g.id)
++                  const first = weapons
++                    .filter((w) => groupOf(w.weapon) === g.id)
++                    .sort((a, b) => {
++                      const order = WEAPON_GROUPS.find((x) => x.id === g.id)
++                      return order
++                        ? order.weapons.indexOf(a.weapon) -
++                            order.weapons.indexOf(b.weapon)
++                        : a.name.localeCompare(b.name)
++                    })[0]
++                  if (first) pickWeapon(first.weapon)
++                }}
++              >
++                {g.label}
++                <span className="font-mono text-[10px] font-medium text-muted-foreground tabular-nums">
++                  {g.n}
++                </span>
++              </button>
+             ))}
++          </nav>
++          <ul
++            className={cn(
++              "grid grid-cols-[repeat(auto-fill,minmax(118px,1fr))] gap-1.5 transition-opacity",
++              term && "pointer-events-none opacity-40"
++            )}
++            aria-label="Elige un arma"
++          >
++            {groupWeapons.map((w) => {
++              const on = w.weapon === weapon
++              return (
++                <li key={w.weapon}>
++                  <button
++                    type="button"
++                    aria-pressed={on}
++                    onClick={() => pickWeapon(w.weapon)}
++                    className={cn(
++                      "group flex w-full flex-col items-center gap-0.5 rounded-lg border bg-card px-2 pt-1.5 pb-2 transition hover:border-foreground/30",
++                      on && "border-primary bg-primary/10"
++                    )}
++                  >
++                    <img
++                      src={weaponImage(w.weapon)}
++                      alt=""
++                      loading="lazy"
++                      decoding="async"
++                      className="h-[44px] w-full object-contain brightness-[1.7] contrast-[1.1] transition group-hover:brightness-[2]"
++                    />
++                    <span className="w-full truncate text-center text-xs font-semibold">
++                      {w.name}
++                    </span>
++                    <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
++                      {w.skins} skins
++                    </span>
++                  </button>
++                </li>
++              )
++            })}
+           </ul>
+         </section>
+       )}
+ 
+-      <div className="flex flex-wrap items-center gap-2">
+-        <nav
+-          aria-label="Cuchillos o skins"
+-          className="flex gap-0.5 rounded-lg bg-muted p-[3px]"
+-        >
+-          {(["knife", "skin"] as const).map((k) => (
+-            <button
+-              key={k}
+-              type="button"
+-              aria-pressed={kind === k}
+-              className={cn(seg, kind === k && segOn)}
+-              onClick={() => setKind(k)}
+-            >
+-              {k === "knife" ? "Cuchillos" : "Skins"}
+-              {k === "skin" && (
+-                <span className={cn("text-[11px]", gold)}>VIP</span>
+-              )}
+-            </button>
+-          ))}
+-        </nav>
+-        {kind === "skin" && !inventory && (
+-          <Select value={weapon} onValueChange={setWeapon} disabled={!!term}>
+-            <SelectTrigger className="w-[220px]" aria-label="Arma">
+-              <SelectValue placeholder="Arma" />
++      {/* Búsqueda, filtros y orden */}
++      <div className="flex flex-col gap-2">
++        <div className="flex flex-wrap items-center gap-2">
++          <div className="relative min-w-[200px] flex-1">
++            <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
++            <Input
++              className="h-8 pl-8"
++              placeholder={
++                kind === "knife"
++                  ? "Buscar cuchillo..."
++                  : "Buscar skin en todas las armas (Asiimov, Fade, Dragon Lore...)"
++              }
++              value={q}
++              onChange={(e) => setQ(e.target.value)}
++              aria-label="Buscar"
++            />
++          </div>
++          <Select value={sort} onValueChange={(v) => setSort(v as Sort)}>
++            <SelectTrigger className="h-8 w-[190px]" aria-label="Orden">
++              <ArrowDownWideNarrowIcon aria-hidden className="size-3.5" />
++              <SelectValue />
+             </SelectTrigger>
+             <SelectContent>
+-              {weapons.map((w) => (
+-                <SelectItem key={w.weapon} value={w.weapon}>
+-                  {w.name}{" "}
+-                  <span className="font-mono text-[11px] text-muted-foreground">
+-                    {w.skins}
+-                  </span>
++              {(Object.keys(SORTS) as Sort[]).map((s) => (
++                <SelectItem key={s} value={s}>
++                  {SORTS[s]}
+                 </SelectItem>
+               ))}
+             </SelectContent>
+           </Select>
+-        )}
+-        <div className="relative min-w-[200px] flex-1">
+-          <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+-          <Input
+-            className="h-8 pl-8"
+-            placeholder={
+-              kind === "knife"
+-                ? "Buscar cuchillo..."
+-                : "Buscar skin (en todas las armas)..."
+-            }
+-            value={q}
+-            onChange={(e) => setQ(e.target.value)}
+-            aria-label="Buscar"
+-          />
++          {me && !inventory && (
++            <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
++              <Switch checked={mine} onCheckedChange={setMine} />
++              Solo lo que tengo
++            </label>
++          )}
+         </div>
+-        <span className="ml-auto text-xs text-muted-foreground">
+-          {items.length} artículos
+-        </span>
++        {rarityCounts.size > 1 && (
++          <div
++            className="flex flex-wrap gap-1.5"
++            role="group"
++            aria-label="Rareza"
++          >
++            {RARITY_ORDER.filter((r) => rarityCounts.has(r))
++              .reverse()
++              .map((r) => {
++                const on = rarities.has(r)
++                const meta = RARITY[r]!
++                return (
++                  <button
++                    key={r}
++                    type="button"
++                    aria-pressed={on}
++                    onClick={() => toggleRarity(r)}
++                    className={cn(
++                      "inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition",
++                      on ? "text-foreground" : "text-muted-foreground"
++                    )}
++                    style={
++                      on
++                        ? {
++                            borderColor: meta.color,
++                            background: `${meta.color}22`,
++                          }
++                        : undefined
++                    }
++                  >
++                    <span
++                      aria-hidden
++                      className="size-2 rounded-full"
++                      style={{ background: meta.color }}
++                    />
++                    {meta.label}
++                    <span className="font-mono text-[10px] tabular-nums opacity-70">
++                      {rarityCounts.get(r)}
++                    </span>
++                  </button>
++                )
++              })}
++            {rarities.size > 0 && (
++              <Button
++                size="xs"
++                variant="ghost"
++                onClick={() => setRarities(new Set())}
++              >
++                <XIcon aria-hidden /> Todas
++              </Button>
++            )}
++          </div>
++        )}
++        <p className="flex flex-wrap items-baseline gap-x-2 text-xs text-muted-foreground">
++          <span className="font-semibold text-foreground">
++            {term
++              ? `"${term}" en todas las armas`
++              : kind === "skin" && !inventory
++                ? (shownWeapon?.name ?? "")
++                : kind === "knife"
++                  ? "Cuchillos"
++                  : "Tus skins"}
++          </span>
++          <span>{items.length} artículos</span>
++          <span className="ml-auto">
++            {kind === "knife"
++              ? "Con puntos; siendo VIP salen más baratos."
++              : "Con monedas VIP; se ven mientras dure tu VIP."}
++          </span>
++        </p>
+       </div>
+ 
+-      <p className="text-xs text-muted-foreground">
+-        {kind === "knife"
+-          ? "Los cuchillos se compran con puntos; siendo VIP salen más baratos. En el juego: !knife."
+-          : "Las skins son VIP: se compran con monedas VIP y se ven mientras dure tu VIP. En el juego: !ws."}
+-      </p>
+-
++      {/* Catálogo */}
+       {catalog.isError ? (
+         <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
+           {errorMessage(catalog.error)}
+         </p>
+-      ) : items.length === 0 && !catalog.isPending ? (
++      ) : catalog.isPending ? (
++        <ul className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-2.5">
++          {Array.from({ length: 10 }, (_, i) => (
++            <li
++              key={i}
++              className="h-[228px] animate-pulse rounded-xl border bg-card"
++            />
++          ))}
++        </ul>
++      ) : items.length === 0 ? (
+         <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
+           {inventory
+             ? "Todavía no tienes nada de esto."
+             : "Nada coincide con el filtro."}
+         </p>
+       ) : (
+-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-2">
+-          {items.map((i) => {
+-            const c = cost(i, vip)
+-            const r = i.rarity ? RARITY[i.rarity] : undefined
+-            const on = wornIds.has(i.id)
+-            const short =
+-              (points
+-                ? (c.vipCoins ? points.vip_coins : points.points).balance
+-                : 0) < c.amount
+-            return (
+-              <li
+-                key={i.id}
+-                className="flex flex-col gap-2 rounded-lg border bg-card p-3"
+-                style={r ? { borderLeft: `3px solid ${r.color}` } : undefined}
+-              >
+-                <div className="min-w-0">
+-                  <p className="truncate text-sm font-semibold" title={i.name}>
+-                    {i.name}
+-                  </p>
+-                  <p className="text-[11px] text-muted-foreground">
+-                    {r ? (
+-                      <span style={{ color: r.color }}>{r.label}</span>
+-                    ) : null}
+-                    {i.vip_only && (
+-                      <span className={cn("ml-1", gold)}>VIP</span>
+-                    )}
+-                  </p>
+-                </div>
+-                {!i.owned ? (
+-                  <div className="mt-auto flex items-center justify-between gap-2">
+-                    <span
+-                      className={cn(
+-                        "font-mono text-xs tabular-nums",
+-                        c.vipCoins && gold
+-                      )}
+-                    >
+-                      {c.before != null && (
+-                        <s className="mr-1 text-muted-foreground">
+-                          {num(c.before)}
+-                        </s>
+-                      )}
+-                      {num(c.amount)} {c.vipCoins ? "monedas VIP" : "puntos"}
+-                    </span>
+-                    {inventory ? null : i.vip_only && !vip ? (
+-                      <Button size="xs" variant="outline" onClick={onVip}>
+-                        <LockIcon aria-hidden /> Hazte VIP
+-                      </Button>
+-                    ) : (
+-                      <Button
+-                        size="xs"
+-                        disabled={!me || short}
+-                        title={
+-                          !me
+-                            ? "Inicia sesión"
+-                            : short
+-                              ? "No te alcanza"
+-                              : undefined
+-                        }
+-                        onClick={() => setBuying(i)}
+-                      >
+-                        Comprar
+-                      </Button>
+-                    )}
+-                  </div>
+-                ) : (
+-                  <div className="mt-auto flex items-center justify-between gap-2">
+-                    <span className="text-xs text-muted-foreground">
+-                      {i.usable ? "Lo tienes" : "Lo tienes · se ve siendo VIP"}
+-                    </span>
+-                    {on ? (
+-                      <Button size="xs" variant="secondary" disabled>
+-                        <CheckIcon aria-hidden /> Puesto
+-                      </Button>
+-                    ) : (
+-                      <Button
+-                        size="xs"
+-                        disabled={!i.usable || setLoadout.isPending}
+-                        onClick={() =>
+-                          put(i.kind === "knife" ? "knife" : i.weapon, i.id)
+-                        }
+-                      >
+-                        Poner
+-                      </Button>
+-                    )}
+-                  </div>
+-                )}
+-              </li>
+-            )
+-          })}
++        <ul className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-2.5">
++          {items.map((i) => (
++            <Card
++              key={i.id}
++              item={i}
++              vip={vip}
++              on={wornIds.has(i.id)}
++              onOpen={() => setOpen(i)}
++            />
++          ))}
+         </ul>
+       )}
+ 
+-      <Dialog open={!!buying} onOpenChange={(o) => !o && setBuying(null)}>
+-        <DialogContent>
+-          <DialogHeader>
+-            <DialogTitle>Comprar {buying?.name}</DialogTitle>
+-            <DialogDescription>
+-              {buying &&
+-                (() => {
+-                  const c = cost(buying, vip)
+-                  return `Cuesta ${num(c.amount)} ${c.vipCoins ? "monedas VIP" : "puntos"}. Queda puesto en los servidores de CS:GO.`
+-                })()}
+-            </DialogDescription>
+-          </DialogHeader>
+-          <DialogFooter>
+-            <Button variant="ghost" onClick={() => setBuying(null)}>
+-              Cancelar
+-            </Button>
+-            <Button onClick={confirmBuy} disabled={buy.isPending}>
+-              Comprar
+-            </Button>
+-          </DialogFooter>
+-        </DialogContent>
+-      </Dialog>
++      <Detail
++        item={open}
++        vip={vip}
++        me={!!me}
++        inventory={inventory}
++        on={!!open && wornIds.has(open.id)}
++        balance={open ? balance(cost(open, vip).vipCoins) : 0}
++        hasPoints={!!points}
++        busy={buy.isPending || setLoadout.isPending}
++        onClose={() => setOpen(null)}
++        onBuy={doBuy}
++        onPut={(it) => put(slotOf(it), it.id, undefined, () => setOpen(null))}
++        onVip={onVip}
++        onSkins={(w) => {
++          setOpen(null)
++          setKind("skin")
++          pickWeapon(w)
++        }}
++      />
++      <WornEditor
++        entry={editing}
++        busy={setLoadout.isPending}
++        onClose={() => setEditing(null)}
++        onSave={(e, wear, seed) =>
++          put(e.slot, e.item_id, { wear, seed }, () => setEditing(null))
++        }
++        onRemove={(e) => put(e.slot, null, undefined, () => setEditing(null))}
++      />
+     </div>
+   )
+ }
+ 
+-function Worn({
++function Card({
++  item: i,
++  vip,
++  on,
++  onOpen,
++}: {
++  item: GameItem
++  vip: boolean
++  on: boolean
++  onOpen: () => void
++}) {
++  const c = cost(i, vip)
++  const knife = i.kind === "knife" || isKnifeClass(i.weapon)
++  const color = rarityColor(i.rarity, knife)
++  const r = i.rarity ? RARITY[i.rarity] : undefined
++  const [base, skin] = splitName(i.name)
++  return (
++    <li>
++      <button
++        type="button"
++        onClick={onOpen}
++        aria-label={`Ver ${i.name}`}
++        className="group relative flex h-full w-full flex-col overflow-hidden rounded-xl border bg-card text-left transition duration-200 hover:-translate-y-1 focus-visible:-translate-y-1"
++        style={
++          {
++            "--glow": `${color}66`,
++          } as CSSProperties
++        }
++      >
++        <span
++          aria-hidden
++          className="pointer-events-none absolute inset-0 rounded-xl opacity-0 shadow-[0_14px_40px_-14px_var(--glow),inset_0_0_0_1px_var(--glow)] transition-opacity duration-200 group-hover:opacity-100"
++        />
++        <div className="relative h-[140px]" style={stage(color)}>
++          <GameImage
++            id={i.id}
++            weapon={i.weapon}
++            alt=""
++            className="absolute inset-0 m-auto h-full w-full p-3 drop-shadow-[0_8px_10px_rgb(0_0_0/.45)] transition-transform duration-300 group-hover:scale-[1.07] group-hover:-rotate-2"
++          />
++          <span className="absolute top-2 left-2 flex gap-1">
++            {(r || knife) && (
++              <span
++                className="rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wide uppercase"
++                style={{ background: `${color}2e`, color }}
++              >
++                {r?.label ?? "★ Cuchillo"}
++              </span>
++            )}
++            {i.vip_only && (
++              <span
++                className="rounded px-1.5 py-0.5 text-[10px] font-bold"
++                style={{ background: `${GOLD}24`, color: GOLD }}
++              >
++                VIP
++              </span>
++            )}
++          </span>
++          {(on || i.owned) && (
++            <span
++              className={cn(
++                "absolute top-2 right-2 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-bold",
++                on
++                  ? "bg-primary text-primary-foreground"
++                  : "bg-background/85 text-foreground"
++              )}
++            >
++              {on && <CheckIcon aria-hidden className="size-3" />}
++              {on ? "Puesto" : "Lo tienes"}
++            </span>
++          )}
++        </div>
++        <div className="flex flex-1 flex-col gap-1 border-t border-white/5 px-3 pt-2 pb-2.5">
++          <p className="truncate text-[11px] text-muted-foreground">
++            {knife && i.kind === "skin"
++              ? `★ ${base}`
++              : skin
++                ? base
++                : "Cuchillo"}
++          </p>
++          <p
++            className="truncate text-sm leading-tight font-semibold"
++            title={i.name}
++          >
++            {skin ?? base}
++          </p>
++          <div className="mt-auto flex items-center justify-between gap-2 pt-1">
++            {i.owned ? (
++              <span className="text-xs text-muted-foreground">
++                {i.usable
++                  ? on
++                    ? "En uso"
++                    : "Listo para poner"
++                  : "Se ve siendo VIP"}
++              </span>
++            ) : (
++              <span
++                className="font-mono text-[13px] font-semibold tabular-nums"
++                style={c.vipCoins ? { color: GOLD } : undefined}
++              >
++                {c.before != null && (
++                  <s className="mr-1 text-[11px] font-normal text-muted-foreground">
++                    {num(c.before)}
++                  </s>
++                )}
++                {num(c.amount)}{" "}
++                <span className="text-[10px] font-medium opacity-80">
++                  {c.vipCoins ? "VIP" : "pts"}
++                </span>
++              </span>
++            )}
++            <span
++              aria-hidden
++              className="h-1 w-8 rounded-full"
++              style={{ background: color }}
++            />
++          </div>
++        </div>
++      </button>
++    </li>
++  )
++}
++
++function Detail({
++  item: i,
++  vip,
++  me,
++  inventory,
++  on,
++  balance,
++  hasPoints,
++  busy,
++  onClose,
++  onBuy,
++  onPut,
++  onVip,
++  onSkins,
++}: {
++  item: GameItem | null
++  vip: boolean
++  me: boolean
++  inventory: boolean
++  on: boolean
++  balance: number
++  hasPoints: boolean
++  busy: boolean
++  onClose: () => void
++  onBuy: (i: GameItem) => void
++  onPut: (i: GameItem) => void
++  onVip: () => void
++  onSkins: (weapon: string) => void
++}) {
++  if (!i) return null
++  const c = cost(i, vip)
++  const knife = i.kind === "knife" || isKnifeClass(i.weapon)
++  const color = rarityColor(i.rarity, knife)
++  const r = i.rarity ? RARITY[i.rarity] : undefined
++  const [base, skin] = splitName(i.name)
++  const short = hasPoints && balance < c.amount
++  const coin = c.vipCoins ? "monedas VIP" : "puntos"
++  return (
++    <Dialog open onOpenChange={(o) => !o && onClose()}>
++      <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-[560px]">
++        <div
++          className="relative flex h-[280px] items-center justify-center"
++          style={stage(color)}
++        >
++          <span
++            aria-hidden
++            className="pointer-events-none absolute inset-x-0 bottom-0 h-px"
++            style={{
++              background: `linear-gradient(90deg, transparent, ${color}, transparent)`,
++            }}
++          />
++          <GameImage
++            id={i.id}
++            weapon={i.weapon}
++            alt={i.name}
++            eager
++            className="h-full w-full p-6 drop-shadow-[0_18px_22px_rgb(0_0_0/.55)]"
++          />
++        </div>
++        <div className="flex flex-col gap-3 p-5">
++          <div>
++            <p className="flex flex-wrap items-center gap-1.5 text-xs">
++              <span
++                className="rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wide uppercase"
++                style={{ background: `${color}2e`, color }}
++              >
++                {r?.label ?? "★ Cuchillo"}
++              </span>
++              {i.vip_only && (
++                <span
++                  className="rounded px-1.5 py-0.5 text-[10px] font-bold"
++                  style={{ background: `${GOLD}24`, color: GOLD }}
++                >
++                  VIP
++                </span>
++              )}
++              <span className="text-muted-foreground">
++                {knife ? `★ ${base}` : base}
++              </span>
++            </p>
++            <DialogTitle className="mt-1 text-xl font-bold tracking-tight">
++              {skin ?? base}
++            </DialogTitle>
++            <DialogDescription className="mt-1 text-xs">
++              {i.kind === "knife"
++                ? "Reemplaza el cuchillo de siempre en los servidores de CS:GO. Le puedes poner una de sus skins."
++                : `Va en tu ${base}${knife ? "" : " en los servidores de CS:GO"}. Eliges el desgaste y el dibujo (semilla) en "Tu equipo".`}
++            </DialogDescription>
++          </div>
++
++          {!i.owned && (
++            <dl className="grid grid-cols-2 gap-2 rounded-lg border bg-muted/40 p-3 text-xs">
++              <div>
++                <dt className="text-muted-foreground">Precio</dt>
++                <dd
++                  className="font-mono text-base font-semibold tabular-nums"
++                  style={c.vipCoins ? { color: GOLD } : undefined}
++                >
++                  {c.before != null && (
++                    <s className="mr-1 text-xs font-normal text-muted-foreground">
++                      {num(c.before)}
++                    </s>
++                  )}
++                  {num(c.amount)} {coin}
++                </dd>
++              </div>
++              {hasPoints && (
++                <div>
++                  <dt className="text-muted-foreground">Te quedan</dt>
++                  <dd
++                    className={cn(
++                      "font-mono text-base font-semibold tabular-nums",
++                      short && "text-destructive"
++                    )}
++                  >
++                    {short
++                      ? `Te faltan ${num(c.amount - balance)}`
++                      : num(balance - c.amount)}
++                  </dd>
++                </div>
++              )}
++            </dl>
++          )}
++
++          <div className="flex flex-wrap items-center justify-end gap-2">
++            {i.kind === "knife" && !inventory && (
++              <Button
++                variant="ghost"
++                className="mr-auto"
++                onClick={() => onSkins(i.weapon)}
++              >
++                <SparklesIcon aria-hidden /> Ver sus skins
++              </Button>
++            )}
++            {i.owned ? (
++              on ? (
++                <Button variant="secondary" disabled>
++                  <CheckIcon aria-hidden /> Lo tienes puesto
++                </Button>
++              ) : !i.usable ? (
++                <Button variant="outline" onClick={onVip}>
++                  <LockIcon aria-hidden /> Hazte VIP para usarla
++                </Button>
++              ) : (
++                <Button disabled={busy} onClick={() => onPut(i)}>
++                  Ponérmelo
++                </Button>
++              )
++            ) : inventory ? null : i.vip_only && !vip ? (
++              <Button variant="outline" onClick={onVip}>
++                <LockIcon aria-hidden /> Hazte VIP
++              </Button>
++            ) : (
++              <Button
++                disabled={!me || short || busy}
++                title={
++                  !me ? "Inicia sesión" : short ? "No te alcanza" : undefined
++                }
++                onClick={() => onBuy(i)}
++              >
++                Comprar por {num(c.amount)} {coin}
++              </Button>
++            )}
++          </div>
++        </div>
++      </DialogContent>
++    </Dialog>
++  )
++}
++
++/** Marcas del desgaste, como en el juego. */
++const WEAR_STOPS = [0, 0.07, 0.15, 0.38, 0.45, 1]
++
++function WornEditor({
++  entry,
++  busy,
++  onClose,
++  onSave,
++  onRemove,
++}: {
++  entry: LoadoutEntry | null
++  busy: boolean
++  onClose: () => void
++  onSave: (e: LoadoutEntry, wear: number, seed: number) => void
++  onRemove: (e: LoadoutEntry) => void
++}) {
++  return (
++    <Dialog open={!!entry} onOpenChange={(o) => !o && onClose()}>
++      {entry && (
++        <WornEditorBody
++          key={entry.slot + entry.item_id}
++          entry={entry}
++          busy={busy}
++          onSave={onSave}
++          onRemove={onRemove}
++        />
++      )}
++    </Dialog>
++  )
++}
++
++function WornEditorBody({
+   entry,
+   busy,
+   onSave,
+@@ -342,80 +991,120 @@ function Worn({
+ }: {
+   entry: LoadoutEntry
+   busy: boolean
+-  onSave: (wear: number, seed: number) => void
+-  onRemove: () => void
++  onSave: (e: LoadoutEntry, wear: number, seed: number) => void
++  onRemove: (e: LoadoutEntry) => void
+ }) {
+-  const [wear, setWear] = useState(String(entry.wear))
++  const [wear, setWear] = useState(entry.wear)
+   const [seed, setSeed] = useState(String(entry.seed))
+-  const w = Number(wear)
+   const s = Number(seed)
+-  const ok =
+-    wear !== "" &&
+-    w >= 0 &&
+-    w <= 1 &&
+-    Number.isInteger(s) &&
+-    s >= 0 &&
+-    s <= 1000
+-  const changed = w !== entry.wear || s !== entry.seed
+-  const r = entry.rarity ? RARITY[entry.rarity] : undefined
++  const seedOk = seed !== "" && Number.isInteger(s) && s >= 0 && s <= 1000
++  const changed = wear !== entry.wear || s !== entry.seed
++  const color = rarityColor(entry.rarity, entry.kind === "knife")
++  const [base, skin] = splitName(entry.name)
+   return (
+-    <li
+-      className="flex flex-col gap-2 rounded-lg border bg-card p-3"
+-      style={r ? { borderLeft: `3px solid ${r.color}` } : undefined}
+-    >
+-      <div className="flex items-start justify-between gap-2">
+-        <div className="min-w-0">
+-          <p className="truncate text-sm font-semibold">{entry.name}</p>
+-          <p className="text-[11px] text-muted-foreground">
+-            {entry.kind === "knife" ? "Cuchillo" : "Skin"}
+-            {!entry.usable && " · no se ve: hace falta ser VIP"}
++    <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-[520px]">
++      <div
++        className="relative flex h-[220px] items-center justify-center"
++        style={stage(color)}
++      >
++        <GameImage
++          id={entry.item_id}
++          weapon={entry.weapon}
++          alt={entry.name}
++          eager
++          className="h-full w-full p-6 drop-shadow-[0_18px_22px_rgb(0_0_0/.55)]"
++        />
++        {/* Vista previa aproximada: cuanto más desgaste, más apagada (el juego lo dibuja de verdad). */}
++        {entry.kind === "skin" && (
++          <span
++            aria-hidden
++            className="pointer-events-none absolute inset-0"
++            style={{
++              backdropFilter: `saturate(${1 - wear * 0.55}) brightness(${1 - wear * 0.25})`,
++            }}
++          />
++        )}
++      </div>
++      <div className="flex flex-col gap-4 p-5">
++        <div>
++          <p className="text-xs text-muted-foreground">
++            {entry.kind === "knife" ? "Cuchillo" : base}
+           </p>
++          <DialogTitle className="text-xl font-bold tracking-tight">
++            {skin ?? base}
++          </DialogTitle>
++          <DialogDescription className="mt-1 text-xs">
++            {entry.usable
++              ? "Lo que cambies se ve desde que vuelvas a aparecer en el servidor."
++              : "Está puesto pero hoy no se ve: hace falta ser VIP."}
++          </DialogDescription>
+         </div>
+-        <Button
+-          size="icon-xs"
+-          variant="ghost"
+-          aria-label="Volver al de siempre"
+-          disabled={busy}
+-          onClick={onRemove}
+-        >
+-          <XIcon aria-hidden />
+-        </Button>
+-      </div>
+-      {entry.kind === "skin" && (
+-        <div className="flex flex-wrap items-end gap-2">
+-          <label className="flex flex-col gap-1 text-[11px] text-muted-foreground">
+-            Desgaste ({ok ? wearName(w) : "0 a 1"})
+-            <Input
+-              className="h-7 w-24"
+-              type="number"
+-              min={0}
+-              max={1}
+-              step={0.01}
+-              value={wear}
+-              onChange={(e) => setWear(e.target.value)}
+-            />
+-          </label>
+-          <label className="flex flex-col gap-1 text-[11px] text-muted-foreground">
+-            Semilla
+-            <Input
+-              className="h-7 w-20"
+-              type="number"
+-              min={0}
+-              max={1000}
+-              step={1}
+-              value={seed}
+-              onChange={(e) => setSeed(e.target.value)}
+-            />
+-          </label>
++        {entry.kind === "skin" && (
++          <>
++            <div className="flex flex-col gap-2">
++              <div className="flex items-baseline justify-between text-xs">
++                <span className="font-medium">Desgaste</span>
++                <span className="font-mono tabular-nums">
++                  <span className="font-semibold">{wearName(wear)}</span> ·{" "}
++                  {wear.toFixed(3)}
++                </span>
++              </div>
++              <Slider
++                aria-label="Desgaste"
++                min={0}
++                max={1}
++                step={0.001}
++                value={[wear]}
++                onValueChange={(v) => setWear(v[0] ?? 0)}
++              />
++              <div className="flex text-[10px] text-muted-foreground">
++                {WEAR_STOPS.slice(0, -1).map((a, k) => (
++                  <button
++                    key={a}
++                    type="button"
++                    className="truncate text-left hover:text-foreground"
++                    style={{ width: `${(WEAR_STOPS[k + 1]! - a) * 100}%` }}
++                    onClick={() => setWear(a === 0 ? 0.0001 : a)}
++                    title={wearName(a)}
++                  >
++                    {["RF", "CN", "AD", "BD", "Deplorable"][k]}
++                  </button>
++                ))}
++              </div>
++            </div>
++            <label className="flex items-center justify-between gap-3 text-xs font-medium">
++              Semilla (el dibujo, de 0 a 1000)
++              <Input
++                className="h-8 w-24 font-mono"
++                type="number"
++                min={0}
++                max={1000}
++                step={1}
++                value={seed}
++                onChange={(e) => setSeed(e.target.value)}
++              />
++            </label>
++          </>
++        )}
++        <div className="flex flex-wrap justify-end gap-2">
+           <Button
+-            size="xs"
+-            disabled={!ok || !changed || busy}
+-            onClick={() => onSave(w, s)}
++            variant="ghost"
++            className="mr-auto"
++            disabled={busy}
++            onClick={() => onRemove(entry)}
+           >
+-            Guardar
++            <XIcon aria-hidden /> Volver al de siempre
+           </Button>
++          {entry.kind === "skin" && (
++            <Button
++              disabled={!seedOk || !changed || busy}
++              onClick={() => onSave(entry, wear, s)}
++            >
++              Guardar
++            </Button>
++          )}
+         </div>
+-      )}
+-    </li>
++      </div>
++    </DialogContent>
+   )
+ }
+diff --git a/web/frontend/src/features/shop/ShopPage.tsx b/web/frontend/src/features/shop/ShopPage.tsx
+index 297016cf1..e0cc6fdb7 100644
+--- a/web/frontend/src/features/shop/ShopPage.tsx
++++ b/web/frontend/src/features/shop/ShopPage.tsx
+@@ -593,7 +593,7 @@ export function ShopPage({
+         <div className="flex flex-col gap-3 border-b p-3">
+           <nav
+             aria-label="Tipo de artículo"
+-            className="flex gap-0.5 self-start overflow-x-auto rounded-lg bg-muted p-[3px]"
++            className="flex max-w-full gap-0.5 self-start overflow-x-auto rounded-lg bg-muted p-[3px]"
+           >
+             {(Object.keys(KINDS) as ItemKind[]).map((k) => {
+               const Icon = KIND_ICON[k]
+diff --git a/web/frontend/src/features/shop/csgo.test.tsx b/web/frontend/src/features/shop/csgo.test.tsx
+index 21761d7dd..6ef3804c2 100644
+--- a/web/frontend/src/features/shop/csgo.test.tsx
++++ b/web/frontend/src/features/shop/csgo.test.tsx
+@@ -166,20 +166,31 @@ describe("Tienda › CS:GO", () => {
+     const user = userEvent.setup()
+     await renderWithRouter(<ShopPage />)
+     await user.click(await screen.findByRole("button", { name: /CS:GO/ }))
+-    const karambit = (await screen.findByText("Karambit")).closest("li")!
+-    await user.click(within(karambit).getByRole("button", { name: "Poner" }))
++    // Cada tarjeta tiene la imagen del juego y abre su ficha.
++    const karambit = await screen.findByRole("button", { name: "Ver Karambit" })
++    expect(karambit.querySelector("img")?.getAttribute("src")).toBe(
++      "/csgo/csgo-cuchillo-karambit.webp"
++    )
++    await user.click(karambit)
++    let dialog = await screen.findByRole("dialog")
++    await user.click(within(dialog).getByRole("button", { name: "Ponérmelo" }))
+     expect(calls.put).toEqual([
+       { slot: "knife", item: "csgo-cuchillo-karambit" },
+     ])
+     expect(
+-      await screen.findByRole("heading", { name: "Puesto en CS:GO" })
++      await screen.findByRole("heading", { name: "Tu equipo en CS:GO" })
+     ).toBeInTheDocument()
+ 
+-    const butterfly = screen.getByText("Butterfly Knife").closest("li")!
+-    expect(within(butterfly).getByText(/1.?000 puntos/)).toBeInTheDocument()
+-    await user.click(within(butterfly).getByRole("button", { name: "Comprar" }))
+-    const dialog = await screen.findByRole("dialog")
+-    await user.click(within(dialog).getByRole("button", { name: "Comprar" }))
++    const butterfly = screen.getByRole("button", {
++      name: "Ver Butterfly Knife",
++    })
++    expect(within(butterfly).getByText(/1.?000/)).toBeInTheDocument()
++    await user.click(butterfly)
++    dialog = await screen.findByRole("dialog")
++    expect(within(dialog).getByText(/Te quedan/)).toBeInTheDocument()
++    await user.click(
++      within(dialog).getByRole("button", { name: /Comprar por 1.?000 puntos/ })
++    )
+     await vi_wait(() => calls.put.length === 2)
+     expect(calls.buy).toEqual(["csgo-cuchillo-butterfly"])
+     expect(calls.put[1]).toEqual({
+@@ -188,18 +199,25 @@ describe("Tienda › CS:GO", () => {
+     })
+   })
+ 
+-  it("las skins piden VIP", async () => {
++  it("las skins piden VIP, con el selector de armas", async () => {
+     const user = userEvent.setup()
+     await renderWithRouter(<ShopPage />)
+     await user.click(await screen.findByRole("button", { name: /CS:GO/ }))
+     await user.click(await screen.findByRole("button", { name: /Skins/ }))
+-    const ak = (await screen.findByText("AK-47 | Asiimov")).closest("li")!
++    expect(
++      await screen.findByRole("button", { name: /AK-47s*1 skins/ })
++    ).toHaveAttribute("aria-pressed", "true")
++    const ak = await screen.findByRole("button", {
++      name: "Ver AK-47 | Asiimov",
++    })
+     expect(within(ak).getByText("Encubierta")).toBeInTheDocument()
+-    expect(within(ak).getByText(/500 monedas VIP/)).toBeInTheDocument()
++    expect(within(ak).getByText(/500/)).toBeInTheDocument()
++    await user.click(ak)
++    const dialog = await screen.findByRole("dialog")
+     expect(
+-      within(ak).getByRole("button", { name: /Hazte VIP/ })
++      within(dialog).getByRole("button", { name: /Hazte VIP/ })
+     ).toBeInTheDocument()
+-    expect(within(ak).queryByRole("button", { name: "Comprar" })).toBeNull()
++    expect(within(dialog).queryByRole("button", { name: /Comprar/ })).toBeNull()
+   })
+ })
+ 
+diff --git a/web/frontend/src/features/shop/csgo.ts b/web/frontend/src/features/shop/csgo.ts
+index ad26a0259..547dfab87 100644
+--- a/web/frontend/src/features/shop/csgo.ts
++++ b/web/frontend/src/features/shop/csgo.ts
+@@ -90,3 +90,109 @@ export function wearName(w: number) {
+   if (w < 0.45) return "Bastante desgastado"
+   return "Deplorable"
+ }
++
++/** De la más común a la más rara (para ordenar y para los filtros). */
++export const RARITY_ORDER = [
++  "common",
++  "uncommon",
++  "rare",
++  "mythical",
++  "legendary",
++  "ancient",
++  "immortal",
++  "unusual",
++] as const
++
++export const rarityRank = (r: string | null | undefined) =>
++  r ? RARITY_ORDER.indexOf(r as (typeof RARITY_ORDER)[number]) : -1
++
++/** Color de la rareza; un cuchillo sin skin va como ★. */
++export const rarityColor = (r: string | null | undefined, knife = false) =>
++  (r ? RARITY[r]?.color : undefined) ??
++  (knife ? RARITY.unusual.color : "#8a8f98")
++
++/**
++ * Imágenes de los archivos del juego (csgo_port/skins/imagenes.mjs): una por artículo y una por arma sin
++ * skin, en public/csgo/.
++ */
++export const itemImage = (id: string) => `/csgo/${id}.webp`
++export const weaponImage = (weapon: string) => `/csgo/${weapon}.webp`
++
++/** "AK-47 | Asiimov" → ["AK-47", "Asiimov"]; un cuchillo sin skin → [nombre, null]. */
++export function splitName(name: string): [string, string | null] {
++  const i = name.indexOf(" | ")
++  return i < 0 ? [name, null] : [name.slice(0, i), name.slice(i + 3)]
++}
++
++export const isKnifeClass = (w: string) =>
++  w.startsWith("weapon_knife") || w === "weapon_bayonet"
++
++/** Las armas por tipo, como en el menú de compra de CS:GO. */
++export const WEAPON_GROUPS: { id: string; label: string; weapons: string[] }[] =
++  [
++    {
++      id: "rifles",
++      label: "Rifles",
++      weapons: [
++        "weapon_ak47",
++        "weapon_m4a1",
++        "weapon_m4a1_silencer",
++        "weapon_galilar",
++        "weapon_famas",
++        "weapon_sg556",
++        "weapon_aug",
++      ],
++    },
++    {
++      id: "snipers",
++      label: "Francotiradores",
++      weapons: ["weapon_awp", "weapon_ssg08", "weapon_scar20", "weapon_g3sg1"],
++    },
++    {
++      id: "pistols",
++      label: "Pistolas",
++      weapons: [
++        "weapon_glock",
++        "weapon_usp_silencer",
++        "weapon_hkp2000",
++        "weapon_p250",
++        "weapon_deagle",
++        "weapon_revolver",
++        "weapon_fiveseven",
++        "weapon_tec9",
++        "weapon_cz75a",
++        "weapon_elite",
++      ],
++    },
++    {
++      id: "smgs",
++      label: "Subfusiles",
++      weapons: [
++        "weapon_mac10",
++        "weapon_mp9",
++        "weapon_mp7",
++        "weapon_mp5sd",
++        "weapon_ump45",
++        "weapon_p90",
++        "weapon_bizon",
++      ],
++    },
++    {
++      id: "heavy",
++      label: "Pesadas",
++      weapons: [
++        "weapon_nova",
++        "weapon_xm1014",
++        "weapon_mag7",
++        "weapon_sawedoff",
++        "weapon_m249",
++        "weapon_negev",
++      ],
++    },
++  ]
++
++/** El grupo de un arma: el de la tabla, "knives" para los cuchillos y "other" para lo que no está. */
++export const groupOf = (w: string) =>
++  isKnifeClass(w)
++    ? "knives"
++    : (WEAPON_GROUPS.find((g) => g.weapons.includes(w))?.id ?? "other")

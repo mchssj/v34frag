@@ -1,0 +1,89 @@
+diff --git a/web/backend/src/db/types.ts b/web/backend/src/db/types.ts
+index ec25a5c70..1099b23a5 100644
+--- a/web/backend/src/db/types.ts
++++ b/web/backend/src/db/types.ts
+@@ -174,13 +174,13 @@ isOneToOne: false
+                   ]
+                 },"ac_devices": {
+                   Row: {
+-                    "access_expires_at": string,"access_hash": string,"agent_ok": boolean | null,"agent_sha": string | null,"agent_version": string | null,"created_at": string,"game_clientmod": boolean | null,"game_eac": boolean | null,"game_eac_why": string | null,"game_hl2": boolean | null,"game_ports": (number)[] | null,"game_reported_at": string | null,"hb_last_ts": number | null,"id": string,"last_ip": string | null,"last_seen_at": string | null,"machine_id": string | null,"name": string,"public_key": string | null,"refresh_hash": string,"revoked_at": string | null,"user_id": string
++                    "access_expires_at": string,"access_hash": string,"agent_ok": boolean | null,"agent_sha": string | null,"agent_version": string | null,"created_at": string,"game_clientmod": boolean | null,"game_csgo": boolean | null,"game_csso": boolean | null,"game_eac": boolean | null,"game_eac_why": string | null,"game_hl2": boolean | null,"game_ports": (number)[] | null,"game_reported_at": string | null,"hb_last_ts": number | null,"id": string,"last_ip": string | null,"last_seen_at": string | null,"machine_id": string | null,"name": string,"public_key": string | null,"refresh_hash": string,"revoked_at": string | null,"user_id": string
+                   }
+                   Insert: {
+-                    "access_expires_at": string,"access_hash": string,"agent_ok"?: boolean | null,"agent_sha"?: string | null,"agent_version"?: string | null,"created_at"?: string,"game_clientmod"?: boolean | null,"game_eac"?: boolean | null,"game_eac_why"?: string | null,"game_hl2"?: boolean | null,"game_ports"?: (number)[] | null,"game_reported_at"?: string | null,"hb_last_ts"?: number | null,"id"?: string,"last_ip"?: string | null,"last_seen_at"?: string | null,"machine_id"?: string | null,"name": string,"public_key"?: string | null,"refresh_hash": string,"revoked_at"?: string | null,"user_id": string
++                    "access_expires_at": string,"access_hash": string,"agent_ok"?: boolean | null,"agent_sha"?: string | null,"agent_version"?: string | null,"created_at"?: string,"game_clientmod"?: boolean | null,"game_csgo"?: boolean | null,"game_csso"?: boolean | null,"game_eac"?: boolean | null,"game_eac_why"?: string | null,"game_hl2"?: boolean | null,"game_ports"?: (number)[] | null,"game_reported_at"?: string | null,"hb_last_ts"?: number | null,"id"?: string,"last_ip"?: string | null,"last_seen_at"?: string | null,"machine_id"?: string | null,"name": string,"public_key"?: string | null,"refresh_hash": string,"revoked_at"?: string | null,"user_id": string
+                   }
+                   Update: {
+-                    "access_expires_at"?: string,"access_hash"?: string,"agent_ok"?: boolean | null,"agent_sha"?: string | null,"agent_version"?: string | null,"created_at"?: string,"game_clientmod"?: boolean | null,"game_eac"?: boolean | null,"game_eac_why"?: string | null,"game_hl2"?: boolean | null,"game_ports"?: (number)[] | null,"game_reported_at"?: string | null,"hb_last_ts"?: number | null,"id"?: string,"last_ip"?: string | null,"last_seen_at"?: string | null,"machine_id"?: string | null,"name"?: string,"public_key"?: string | null,"refresh_hash"?: string,"revoked_at"?: string | null,"user_id"?: string
++                    "access_expires_at"?: string,"access_hash"?: string,"agent_ok"?: boolean | null,"agent_sha"?: string | null,"agent_version"?: string | null,"created_at"?: string,"game_clientmod"?: boolean | null,"game_csgo"?: boolean | null,"game_csso"?: boolean | null,"game_eac"?: boolean | null,"game_eac_why"?: string | null,"game_hl2"?: boolean | null,"game_ports"?: (number)[] | null,"game_reported_at"?: string | null,"hb_last_ts"?: number | null,"id"?: string,"last_ip"?: string | null,"last_seen_at"?: string | null,"machine_id"?: string | null,"name"?: string,"public_key"?: string | null,"refresh_hash"?: string,"revoked_at"?: string | null,"user_id"?: string
+                   }
+                   Relationships: [
+                     {
+diff --git a/web/backend/src/schemas/anticheat.ts b/web/backend/src/schemas/anticheat.ts
+index c8305faa5..5db6c9e79 100644
+--- a/web/backend/src/schemas/anticheat.ts
++++ b/web/backend/src/schemas/anticheat.ts
+@@ -54,6 +54,9 @@ export const HeartbeatBody = z
+         // Desde el agente 0.6.0 (replanteo 160). El EAC de ClientMod está prohibido: con true, el Bridge expulsa con AC-6.
+         eac: z.boolean().optional().openapi({ description: 'El juego se abrió con el EAC de ClientMod.' }),
+         eac_why: z.enum(['parent', 'ini', 'service', 'denied']).optional().openapi({ description: 'Qué señal vio el EAC.' }),
++        // Desde el agente 0.7.3 (replanteo 181): CS:GO y CS Source Offensive. El Bridge pide el juego del servidor.
++        csgo: z.boolean().optional().openapi({ description: 'CS:GO (csgo.exe) está abierto.' }),
++        csso: z.boolean().optional().openapi({ description: 'CS Source Offensive (csso_win64.exe o csso_win32.exe) está abierto.' }),
+       })
+       .optional(),
+     agent_sha: z.string().regex(/^[0-9a-f]{64}$/).optional(),
+diff --git a/web/backend/test/unit/anticheat-heartbeat.test.ts b/web/backend/test/unit/anticheat-heartbeat.test.ts
+index 7d197e2d3..d9b340904 100644
+--- a/web/backend/test/unit/anticheat-heartbeat.test.ts
++++ b/web/backend/test/unit/anticheat-heartbeat.test.ts
+@@ -55,3 +55,34 @@ describe('POST /api/v1/anticheat/heartbeat firmado', () => {
+     expect((await beat()).status).toBe(403);
+   });
+ });
++
++// Agente 0.7.3 (replanteo 181, csgo_port): el latido dice si están abiertos CS:GO o CSSO, y la API se lo pasa a la base tal cual.
++describe('POST /api/v1/anticheat/heartbeat con CS:GO o CSSO', () => {
++  it('pasa game.csgo y game.csso a ac_heartbeat', async () => {
++    const bodies: Record<string, unknown>[] = [];
++    vi.stubGlobal(
++      'fetch',
++      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
++        const req = input instanceof Request ? input : new Request(String(input), init);
++        if (new URL(req.url).pathname.endsWith('/rpc/ac_heartbeat')) {
++          bodies.push((await req.json()) as Record<string, unknown>);
++          return Response.json({ ok: true });
++        }
++        return new Response('no simulado', { status: 599 });
++      }),
++    );
++    const game = { clientmod: false, hl2: false, eac: false, csgo: true, csso: false, ports: [27005] };
++    const res = await makeApp().request(
++      '/api/v1/anticheat/heartbeat',
++      {
++        method: 'POST',
++        headers: { 'Content-Type': 'application/json', 'X-Agent-Token': 'acc' },
++        body: JSON.stringify({ agent_version: '0.7.3', game }),
++      },
++      testEnv({ AC_API_SECRET: SECRET }),
++    );
++    expect(res.status).toBe(200);
++    expect(bodies).toHaveLength(1);
++    expect(bodies[0]!.p_game).toEqual(game);
++  });
++});
+diff --git a/web/frontend/src/api/schema.d.ts b/web/frontend/src/api/schema.d.ts
+index 7aad9a5e9..99e40815c 100644
+--- a/web/frontend/src/api/schema.d.ts
++++ b/web/frontend/src/api/schema.d.ts
+@@ -43738,6 +43738,10 @@ export interface components {
+                  * @enum {string}
+                  */
+                 eac_why?: "parent" | "ini" | "service" | "denied";
++                /** @description CS:GO (csgo.exe) está abierto. */
++                csgo?: boolean;
++                /** @description CS Source Offensive (csso_win64.exe o csso_win32.exe) está abierto. */
++                csso?: boolean;
+             };
+             agent_sha?: string;
+             hw?: {
