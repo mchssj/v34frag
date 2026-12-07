@@ -6,7 +6,7 @@ import { notModified } from '../lib/etag';
 import { AppError, fromPostgrest } from '../lib/errors';
 import { envelope, runList } from '../lib/list';
 import { createRouter } from '../lib/router';
-import type { Db } from '../lib/supabase';
+import { serviceClient, type Db } from '../lib/supabase';
 import { bearer, errorResponses, json } from '../schemas/common';
 import {
   ChatBody,
@@ -37,7 +37,7 @@ import { resolvePlayer } from '../services/players';
 import { requireVip } from '../services/vip';
 import { clutchesOf, demoUrl, markHistoricSides, MATCH_LIST, mixReview, sumSeries, toSummary, vetoState, type MatchRow, type StatRow } from '../services/matches';
 
-const DETAIL = 'maps, server_id, server_ip, cancel_reason, external_id, advantage_side, demo_size';
+const DETAIL = 'maps, server_id, cancel_reason, external_id, advantage_side, demo_size';
 
 // Lo que usan los filtros del listado de un query builder de PostgREST (como Orderable en lib/list.ts).
 interface Filters<Q> {
@@ -192,7 +192,7 @@ const adminDelete = createRoute({
 });
 
 type DetailRow = {
-  maps: unknown; server_id: string | null; server_ip: string | null; cancel_reason: string | null; external_id: string | null;
+  maps: unknown; server_id: string | null; cancel_reason: string | null; external_id: string | null;
   advantage_side: number | null; demo_size: number | null;
 };
 
@@ -332,7 +332,7 @@ export const matches = createRouter()
       series ? sb.from('match_vetos').select('seq, team_id, map, action, version').eq('match_id', id).then(mustHave) : Promise.resolve([]),
       // Pool del veto de la partida: el del torneo, el de la PCW o el pool por defecto (replanteo 30).
       series ? sb.rpc('match_map_pool', { p_match: id }).select('name, versions').then(mustHave) : Promise.resolve([]),
-      m.server_id ? sb.from('game_servers_public').select('id, name, connect_address').eq('id', m.server_id).maybeSingle().then(must) : Promise.resolve(null),
+      m.server_id ? sb.from('game_servers_public').select('id, name').eq('id', m.server_id).maybeSingle().then(must) : Promise.resolve(null),
       series && (m.team1_id || m.team2_id)
         ? sb.from('teams').select('id, captain_id, guests').in('id', [m.team1_id, m.team2_id].filter((x): x is string => !!x)).then(mustHave)
         : Promise.resolve([]),
@@ -469,6 +469,12 @@ export const matches = createRouter()
       };
     }
 
+    // (replanteo 177) La dirección, solo para quien juega la partida, el moderador y el admin. game_servers_public no se
+    // la da a un jugador: se lee con el cliente de servicio.
+    const address =
+      server?.id && user && must(await sb.rpc('can_see_match_server', { p_match: id }))
+        ? ((must(await (serviceClient(config) ?? sb).from('game_servers_public').select('connect_address').eq('id', server.id).maybeSingle()) as { connect_address: string | null } | null)?.connect_address ?? null)
+        : null;
     const shown = new Set(games.map((g) => g.id));
     const approvedOf = new Map(games.map((g) => [g.id, (g as { parent_approved?: boolean | null }).parent_approved ?? true]));
     const [summaryWithHistoric] = await markHistoricSides(sb, [toSummary(m)]);
@@ -480,7 +486,7 @@ export const matches = createRouter()
       round: m.round,
       advantage_side: m.advantage_side,
       cancel_reason: m.cancel_reason,
-      server: m.server_id || m.server_ip ? { id: server?.id ?? null, name: server?.name ?? null, address: server?.connect_address ?? m.server_ip } : null,
+      server: m.server_id ? { id: server?.id ?? null, name: server?.name ?? null, address } : null,
       demo_url: demoUrl(config, m),
       demo_size: m.demo_size ?? null,
       clutch_data: clutchData,

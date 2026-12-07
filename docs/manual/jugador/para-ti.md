@@ -30,7 +30,7 @@ La tarjeta **Jugar** muestra cuántos están en la cola, cuántas partidas se es
 
 ## En vivo y próximas partidas
 
-**En vivo ahora** junta las partidas de torneo, los mixes y las partidas del matchmaking que se están jugando, con su marcador. **TV** abre la transmisión del servidor en el juego. **Próximas partidas** muestra los partidos programados, con los de tu equipo resaltados. Si no hay nada, esos bloques no aparecen.
+**En vivo ahora** junta las partidas de torneo, los mixes y las partidas del matchmaking que se están jugando, con su marcador. **Próximas partidas** muestra los partidos programados, con los de tu equipo resaltados. Si no hay nada, esos bloques no aparecen.
 
 ## Tus últimas partidas
 

@@ -1,7 +1,8 @@
 import type { z } from '@hono/zod-openapi';
 import { levelOf } from '../lib/db';
 import { fromPostgrest } from '../lib/errors';
-import type { Db } from '../lib/supabase';
+import type { Config } from '../env';
+import { serviceClient, type Db } from '../lib/supabase';
 import type { LiveGameRef, LiveMixSummary, TvRef } from '../schemas/live';
 
 // Columnas de la vista live_match_list (replanteo 16) que arman un LiveMixSummary.
@@ -22,11 +23,18 @@ export function toTv(host: string | null | undefined, port: number | null | unde
   return host && port ? { host, port } : null;
 }
 
-/** SourceTV de cada servidor (los activos con licencia vigente, como game_servers_public). */
-export async function serverTvs(sb: Db, ids: string[]): Promise<Map<string, Tv>> {
+/**
+ * SourceTV de cada servidor (los activos con licencia vigente, como game_servers_public). Solo para quien puede verlo
+ * (`can_watch_tv()`: soporte, moderador, admin o streamer activo; replanteo 177): a los demás, un mapa vacío. La
+ * dirección se lee con el cliente de servicio, porque game_servers_public solo se la da al moderador y al admin.
+ */
+export async function serverTvs(sb: Db, cfg: Config, ids: string[]): Promise<Map<string, Tv>> {
   const out = new Map<string, Tv>();
   if (!ids.length) return out;
-  const { data, error } = await sb.from('game_servers_public').select('id, connect_address, tv_port').in('id', [...new Set(ids)]);
+  const can = await sb.rpc('can_watch_tv');
+  if (can.error) throw can.error;
+  if (!can.data) return out;
+  const { data, error } = await (serviceClient(cfg) ?? sb).from('game_servers_public').select('id, connect_address, tv_port').in('id', [...new Set(ids)]);
   if (error) throw error;
   for (const s of data ?? []) {
     const tv = toTv((s.connect_address ?? '').split(':')[0], s.tv_port);

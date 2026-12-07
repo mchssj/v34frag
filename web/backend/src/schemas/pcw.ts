@@ -182,5 +182,11 @@ export const MapItem = z
 export const MapList = Envelope(MapItem).openapi('MapList');
 
 export const ServerQuery = listQuery(['name'], { sort: 'name', order: 'asc' }).extend({ q: z.string().max(60).optional() });
-export const ServerItem = z.object({ id: z.uuid(), name: z.string(), address: z.string().nullable() }).openapi('ServerItem');
+export const ServerItem = z
+  .object({
+    id: z.uuid(),
+    name: z.string(),
+    address: z.string().nullable().openapi({ description: 'Dirección (`host:puerto`). Solo para el moderador y el admin (replanteo 177); null para el organizador' }),
+  })
+  .openapi('ServerItem');
 export const ServerList = Envelope(ServerItem).openapi('ServerList');

@@ -137,16 +137,18 @@ describe('GET /api/v1/servers/status', () => {
     const body = await json(res);
     expect(body.servers[0].ping_ms).toEqual(expect.any(Number));
     expect(body.servers).toEqual([
-      { id: A, name: 'v34frag #1', address: '10.0.0.1:27062', tv_address: '10.0.0.1:27020', mode: 'mix', region: 'Argentina', online: true, ping_ms: body.servers[0].ping_ms,
+      { id: A, name: 'v34frag #1', mode: 'mix', region: 'Argentina', online: true, ping_ms: body.servers[0].ping_ms,
         map: 'de_dust2', players: 10, max_players: 12, bots: 1, live_matches: 2 },
-      { id: B, name: 'RBK', address: '10.0.0.2:27015', tv_address: null, mode: null, region: null, online: false, ping_ms: null,
+      { id: B, name: 'RBK', mode: null, region: null, online: false, ping_ms: null,
         map: null, players: null, max_players: null, bots: null, live_matches: 1 },
-      { id: C, name: 'Sin dirección', address: null, tv_address: null, mode: null, region: null, online: false, ping_ms: null,
+      { id: C, name: 'Sin dirección', mode: null, region: null, online: false, ping_ms: null,
         map: null, players: null, max_players: null, bots: null, live_matches: 0 },
     ]);
     expect(body.totals).toEqual({ servers: 3, online: 1, players: 10, live_matches: 3, in_queue: 4 });
     expect(body.mm_open).toBe(true);
     expect(calls).toHaveLength(2); // al de sin dirección no se le pregunta
+    // (replanteo 177) La dirección no sale en la respuesta: solo se usa para la consulta.
+    expect(JSON.stringify(body)).not.toMatch(/10\.0\.0\./);
   });
 
   it('guarda la respuesta 20 s y responde 304 con el mismo ETag', async () => {

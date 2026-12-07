@@ -105,7 +105,7 @@ export const live = createRouter()
     const term = searchTerm(p.q);
     if (term) q = q.ilike('search', `%${term}%`);
     const { rows, total } = await runList<LiveRow, typeof q>(q, p, {}, 'uid');
-    const tvs = await serverTvs(c.var.sb, rows.map((r) => r.server_id));
+    const tvs = await serverTvs(c.var.sb, c.var.config, rows.map((r) => r.server_id));
     return c.json(envelope(rows.map((r) => toLiveSummary(r, tvs.get(r.server_id) ?? null)), total, p), 200);
   })
   .openapi(detail, async (c) => {
@@ -146,7 +146,7 @@ export const live = createRouter()
       }))
       .sort((a, b) => (a.side ?? 0) - (b.side ?? 0) || (b.rating ?? 0) - (a.rating ?? 0));
 
-    const tv = (await serverTvs(sb, [l.server_id])).get(l.server_id) ?? null;
+    const tv = (await serverTvs(sb, c.var.config, [l.server_id])).get(l.server_id) ?? null;
     const body = { ...toLiveSummary(l, tv), seq: l.seq, rounds: liveRounds((foto as { rounds?: unknown } | null)?.rounds), players };
     if (await notModified(c, body)) return c.body(null, 304);
     return c.json(body, 200);

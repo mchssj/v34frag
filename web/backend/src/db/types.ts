@@ -11312,6 +11312,12 @@ isOneToOne: false
 "can_manage_event":
 { Args: { "p_event": string }; Returns: boolean
                            },
+"can_see_match_server":
+{ Args: { "p_match": string }; Returns: boolean
+                           },
+"can_watch_tv":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "can_own_event":
 { Args: { "p_event": string }; Returns: boolean
                            },

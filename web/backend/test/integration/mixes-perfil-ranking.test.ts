@@ -164,9 +164,12 @@ describe('mixes', () => {
     expect(body.players_recent).toBeGreaterThanOrEqual(6);
   });
 
-  it('el detalle en vivo trae la TV y el de la partida, el tamaño de la demo', async () => {
-    expect((await get(`/api/v1/mixes/live/${liveUid}`)).body.tv).toEqual({ host: '10.9.9.9', port: 27020 });
-    expect((await get(`/api/v1/mixes/live?server=${serverId}`)).body.items[0].tv).toEqual({ host: '10.9.9.9', port: 27020 });
+  it('el detalle en vivo trae la TV (solo al staff, replanteo 177) y el de la partida, el tamaño de la demo', async () => {
+    expect((await get(`/api/v1/mixes/live/${liveUid}`, adminToken)).body.tv).toEqual({ host: '10.9.9.9', port: 27020 });
+    expect((await get(`/api/v1/mixes/live?server=${serverId}`, adminToken)).body.items[0].tv).toEqual({ host: '10.9.9.9', port: 27020 });
+    expect((await get(`/api/v1/mixes/live/${liveUid}`)).body.tv).toBeNull();
+    expect((await get(`/api/v1/mixes/live/${liveUid}`, userToken)).body.tv).toBeNull();
+    expect((await get(`/api/v1/mixes/live?server=${serverId}`)).body.items[0].tv).toBeNull();
     expect((await get(`/api/v1/matches/${mixIds[0]}`)).body.demo_size).toBe(52_428_800);
     expect((await get(`/api/v1/matches/${mixIds[1]}`)).body.demo_size).toBeNull();
   });

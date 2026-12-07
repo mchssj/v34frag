@@ -11,12 +11,6 @@ export const SERVER_MODE: Record<ServerMode, string> = {
   practice: "Práctica",
 }
 
-/** Servidor para el `connect` del `!claim`: uno de mix en línea; si no hay, cualquiera en línea. */
-export function claimServer(servers: ServerStatus[]): ServerStatus | null {
-  const reachable = servers.filter((s) => s.online && s.address)
-  return reachable.find((s) => s.mode === "mix") ?? reachable[0] ?? null
-}
-
 const numberFormat = new Intl.NumberFormat("es-AR")
 
 export const formatNumber = (n: number) => numberFormat.format(n)

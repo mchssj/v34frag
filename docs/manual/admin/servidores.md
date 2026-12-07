@@ -13,9 +13,9 @@ Los servidores se manejan en Administración › [Servidores y ELO](/admin/serve
    - **Nombre público** (de 2 a 40 caracteres), por ejemplo "CM League #4". Lo ve todo el mundo: el inicio, la sala de la partida y los avisos. Usa siempre un nombre genérico.
    - **Nombre interno** (opcional, de 2 a 60), por ejemplo "flow" o "MVZG": cómo lo llamamos nosotros. Solo se ve en Administración, y el buscador de la lista también lo encuentra.
    - **Mostrar en el inicio**: si sale en "Ahora en los servidores" de la página de inicio. Viene prendido.
-   - **Dirección para conectarse**, la que usa el botón **Conectar**.
+   - **Dirección para conectarse**, la que usa el botón **Conectar**. Solo la ven los jugadores de la sala o de la partida, los moderadores y los admins: el inicio no la muestra.
    - **Modo** y **Región**.
-   - **Puerto de SourceTV**.
+   - **Puerto de SourceTV**. El botón **Ver en TV** solo les sale al soporte, a los moderadores, a los admins y a los streamers, porque muestra la IP del servidor.
    - **Licencia vence**: la fecha hasta la que el servidor puede subir partidas.
 3. Guarda. La web genera el **token** del servidor y las líneas para pegar.
 4. Pega esas líneas en `cfg/sourcemod/csstv_reporter.cfg` del servidor y cambia de mapa.

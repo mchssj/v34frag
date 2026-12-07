@@ -1,0 +1,8 @@
+CMLeague 2.9.96 --  Changelog
+
+La IP de los servidores, solo para quien juega
+
+- La página de inicio ya no muestra la IP de los servidores. Sigues viendo si están prendidos, el mapa, los jugadores y los mixes en vivo.
+- La IP la ves en la sala de tu partida, como siempre: el botón Conectar y la contraseña no cambian.
+- El botón "Ver en TV" de los mixes en vivo queda para el staff y los streamers. Los mixes los sigues mirando en vivo en la web, con el marcador y las rondas.
+- Es para proteger los servidores: si alguien no tiene la IP, no puede atacarlos en medio de una partida.

@@ -8,8 +8,6 @@ export const STATUS_CACHE_MS = 20_000;
 export type ServerStatusItem = {
   id: string;
   name: string;
-  address: string | null;
-  tv_address: string | null;
   mode: (typeof SERVER_MODES)[number] | null;
   region: string | null;
   online: boolean;
@@ -28,22 +26,18 @@ export type ServersStatus = {
 };
 
 type Row = {
-  id: string | null; name: string | null; connect_address: string | null; mode: string | null; region: string | null; tv_port: number | null;
+  id: string | null; name: string | null; connect_address: string | null; mode: string | null; region: string | null;
 };
-
-/** Dirección de SourceTV: el host de `connect_address` con el puerto de SourceTV. null si falta alguno. */
-export function tvAddress(connect: string | null | undefined, tvPort: number | null | undefined): string | null {
-  const host = parseAddress(connect ?? null)?.host;
-  return host && tvPort ? `${host}:${tvPort}` : null;
-}
 
 /**
  * Los servidores activos con licencia vigente que salen en el inicio (`listed`, replanteo 83), consultados a la vez. Uno que no responde no frena a los demás.
+ * Sin la dirección (replanteo 177): solo la usa para la consulta UDP. `sb` tiene que ser el cliente de servicio, porque
+ * game_servers_public solo le da la dirección a la API, al moderador y al admin.
  * live_matches: mixes con foto en los últimos 10 minutos (los mismos que GET /api/v1/mixes/live muestra en curso).
  */
 export async function serversStatus(sb: Db, udp: UdpExchange, timeoutMs = STATUS_TIMEOUT_MS): Promise<ServersStatus> {
   const [srv, live, mm] = await Promise.all([
-    sb.from('game_servers_public').select('id, name, connect_address, mode, region, tv_port').eq('listed', true).order('name'),
+    sb.from('game_servers_public').select('id, name, connect_address, mode, region').eq('listed', true).order('name'),
     sb.from('live_match_list').select('server_id').eq('stale', false),
     sb.rpc('mm_public_counts'),
   ]);
@@ -59,8 +53,6 @@ export async function serversStatus(sb: Db, udp: UdpExchange, timeoutMs = STATUS
       const base = {
         id: r.id!,
         name: r.name ?? '',
-        address: r.connect_address,
-        tv_address: tvAddress(r.connect_address, r.tv_port),
         mode: r.mode as ServerStatusItem['mode'],
         region: r.region,
         live_matches: liveBy.get(r.id!) ?? 0,

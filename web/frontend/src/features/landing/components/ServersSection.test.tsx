@@ -41,8 +41,6 @@ afterAll(() => server.close())
 const srv = (o: Record<string, unknown>) => ({
   id: crypto.randomUUID(),
   name: "CM League #1",
-  address: "1.2.3.4:27015",
-  tv_address: null,
   mode: "competitive",
   region: null,
   online: true,

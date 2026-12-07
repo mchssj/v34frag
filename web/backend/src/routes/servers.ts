@@ -2,7 +2,7 @@ import { createRoute, z } from '@hono/zod-openapi';
 import { notModified } from '../lib/etag';
 import { AppError, fromPostgrest } from '../lib/errors';
 import { createRouter } from '../lib/router';
-import { anonClient } from '../lib/supabase';
+import { anonClient, serviceClient } from '../lib/supabase';
 import { errorResponses, json } from '../schemas/common';
 import { ServerMode } from '../schemas/servers';
 import { cachedDiscordCounts } from '../services/discord';
@@ -12,8 +12,6 @@ const ServerStatusItem = z
   .object({
     id: z.uuid(),
     name: z.string(),
-    address: z.string().nullable().openapi({ description: 'Para el botón "Conectar" (`host:puerto`)' }),
-    tv_address: z.string().nullable().openapi({ description: 'SourceTV (`host:puerto_tv`), para "Ver en TV". null si el servidor no tiene el puerto cargado' }),
     mode: ServerMode.nullable().openapi({ description: 'Modo de juego. null si no está cargado' }),
     region: z.string().nullable().openapi({ description: 'Región (texto libre). null si no está cargada' }),
     online: z.boolean().openapi({ description: 'Respondió a la consulta en 1,5 s' }),
@@ -85,7 +83,7 @@ export const servers = createRouter()
     if (!udp) throw new AppError(501, 'NOT_AVAILABLE', 'El estado de los servidores solo está disponible en el servidor de Node.');
     let body;
     try {
-      body = await cachedServersStatus(anonClient(c.var.config), udp);
+      body = await cachedServersStatus(serviceClient(c.var.config) ?? anonClient(c.var.config), udp);
     } catch (e) {
       throw fromPostgrest(e as { message: string; code?: string });
     }

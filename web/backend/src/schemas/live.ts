@@ -24,7 +24,7 @@ export const UidParam = z.object({
 /** SourceTV del servidor, para "Ver en TV" (`steam://connect/{host}:{port}`). */
 export const TvRef = z
   .object({ host: z.string(), port: z.number().int() })
-  .openapi('TvRef', { description: 'SourceTV del servidor. null si el servidor no tiene cargado el puerto (`tv_port`)' });
+  .openapi('TvRef', { description: 'SourceTV del servidor. Solo para soporte, moderador, admin y streamers (replanteo 177); null para los demás o si el servidor no tiene cargado el puerto (`tv_port`)' });
 
 const LiveSide = z
   .object({ name: z.string().nullable().openapi({ description: '"Equipo <nick>" o "Mix de <el que más mató>"' }), score: num })

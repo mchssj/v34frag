@@ -41131,6 +41131,7 @@ export interface components {
                 /** Format: uuid */
                 id: string | null;
                 name: string | null;
+                /** @description Dirección (`host:puerto`). Solo para quien juega la partida, el moderador y el admin (replanteo 177); null para los demás */
                 address: string | null;
             } | null;
             /** @description Mix con la demo subida: link de descarga */
@@ -43112,6 +43113,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+            /** @description Dirección (`host:puerto`). Solo para el moderador y el admin (replanteo 177); null para el organizador */
             address: string | null;
         };
         RoleChange: {
@@ -43149,10 +43151,6 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
-            /** @description Para el botón "Conectar" (`host:puerto`) */
-            address: string | null;
-            /** @description SourceTV (`host:puerto_tv`), para "Ver en TV". null si el servidor no tiene el puerto cargado */
-            tv_address: string | null;
             /**
              * @description Modo de juego. null si no está cargado
              * @enum {string|null}

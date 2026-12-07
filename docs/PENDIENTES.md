@@ -2,6 +2,10 @@
 
 Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-12-06** (servidor #4 en Garrys Host).
 
+## La dirección de los servidores solo para la sala y el staff (2026-12-06): sin desplegar
+
+Hecho y probado en local, en la rama `feat/ip-solo-sala` (worktree `v34frag-ipsala`), sin commit ([bitácora](bitacora/2026-12-06-ip-solo-sala/)). Falta, cuando Daniel lo pida: commit en `main` (y la base y la API en `feat/frontend-fase-1` y `feat/mm-claim-en-sala`), la 177 en producción, desplegar la API y la web, y comprobar sin sesión que no sale ninguna dirección.
+
 ## Servidor #4 en Garrys Host (2026-12-06): en línea
 
 - **Qué es:** MVZG (#1, #2 y #3) llevaba más de 24 horas caído y Daniel compró un servidor en Garrys Host: "CM League #4", `45.235.98.247:27090`, fila `094f1dce-…`, tag `srv4`, matchmaking prendido. Bitácora [`2026-12-06-servidor-4-garrys`](bitacora/2026-12-06-servidor-4-garrys/GUIA_IMPLEMENTACION.md).

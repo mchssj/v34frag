@@ -2,19 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { toMixItem } from '../../src/routes/mixes';
 import { eloLevel, toTv } from '../../src/services/live';
 import { likeExact } from '../../src/services/players';
-import { tvAddress } from '../../src/services/servers';
 
 // Lógica pura de los mixes, el SourceTV y el perfil por nick (plan docs/bitacora/2026-10-24-api-mixes-perfil-ranking).
 
 describe('SourceTV', () => {
-  it('dirección: el host del servidor con el puerto de SourceTV', () => {
-    expect(tvAddress('10.0.0.1:27015', 27020)).toBe('10.0.0.1:27020');
-    expect(tvAddress('connect 10.0.0.1:27015', 27020)).toBe('10.0.0.1:27020');
-    expect(tvAddress('10.0.0.1:27015', null)).toBeNull();
-    expect(tvAddress(null, 27020)).toBeNull();
-    expect(tvAddress('no es una dirección', 27020)).toBeNull();
-  });
-
   it('toTv: los dos o nada', () => {
     expect(toTv('10.0.0.1', 27020)).toEqual({ host: '10.0.0.1', port: 27020 });
     expect(toTv('', 27020)).toBeNull();
