@@ -2,7 +2,7 @@
 
 ## Estado
 
-**Hecho y probado en local (2026-12-06), sin desplegar ni commitear.** Rama `feat/ip-solo-sala` (worktree `v34frag-ipsala`). La 177 ya está aplicada en la base local.
+**Desplegado el 2026-12-07 (02:35 UTC).** Commit `4a57c1e2` en `main` (desde la rama `feat/ip-solo-sala`, worktree `v34frag-ipsala`); `9fc745f6` en `feat/frontend-fase-1` y `8c73d39f` en `feat/mm-claim-en-sala` (solo base y API, con `serviceClient`, que esa rama no tenía). La 177 está en producción y en la base local.
 
 ## Archivos
 
@@ -42,12 +42,17 @@
 
 `pnpm typecheck` y `pnpm lint` sin errores. `pnpm test`: 931 de 932. Falló `BanDialog.test.tsx` por tiempo (5 s) con toda la suite; sola, pasa 5 de 5.
 
-## Despliegue (pendiente)
+## Despliegue
 
-1. Commit en `main`, y de la base y la API también en `feat/frontend-fase-1` y `feat/mm-claim-en-sala` (regla de las ramas del matchmaking).
-2. Producción: `177_ip_solo_sala.sql` en una transacción con `lock_timeout`. No cambia firmas: se puede aplicar antes que la API.
-3. `desplegar.sh` de la API y de la web desde `main`. La API usa `SUPABASE_SERVICE_KEY`, que en el VPS está cargada.
-4. Comprobar sin sesión en producción que `/api/v1/servers/status`, `game_servers_public`, `mix_list` y `matches?select=server_ip` no devuelven direcciones.
+1. ~~Commits~~ Hechos en las tres ramas (ver "Estado").
+2. ~~Producción~~ `177_ip_solo_sala.sql` aplicada el 2026-12-07 con `lock_timeout` de 3 s, al primer intento.
+3. ~~`desplegar.sh api` y `web`~~ Hechos desde `main`: `4a57c1e2a694`, `/api/health` al día. Este despliegue también lleva la carpeta por servidor de la tarea de demos (`f167e550`), que en el VPS estaba instalada en caliente.
+4. **Comprobado sin sesión en producción:**
+   - `/api/v1/servers/status` no trae ninguna IP. Sigue consultando los servidores: el #4 sale en línea (`de_dust2_ob`). El #1, el #2 y el #3 salen apagados porque MVZG sigue caído.
+   - `game_servers_public` devuelve `connect_address` y `tv_port` en `null` en los cinco servidores.
+   - `matches?server_ip=not.is.null` y `mix_list?tv_host=not.is.null` vuelven vacíos.
+   - `GET /api/v1/matches/{id}` del último mix devuelve `address: null`.
+   - Falta verlo con sesión en producción: un jugador en su sala y un streamer con **Ver en TV**.
 
 ## En qué se apartó del plan
 

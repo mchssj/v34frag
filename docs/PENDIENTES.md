@@ -2,9 +2,9 @@
 
 Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-12-06** (servidor #4 en Garrys Host).
 
-## La dirección de los servidores solo para la sala y el staff (2026-12-06): sin desplegar
+## La dirección de los servidores solo para la sala y el staff (2026-12-06): desplegado el 2026-12-07
 
-Hecho y probado en local, en la rama `feat/ip-solo-sala` (worktree `v34frag-ipsala`), sin commit ([bitácora](bitacora/2026-12-06-ip-solo-sala/)). Falta, cuando Daniel lo pida: commit en `main` (y la base y la API en `feat/frontend-fase-1` y `feat/mm-claim-en-sala`), la 177 en producción, desplegar la API y la web, y comprobar sin sesión que no sale ninguna dirección.
+Replanteo 177, API y web en producción (`4a57c1e2`), con los commits en las tres ramas ([bitácora](bitacora/2026-12-06-ip-solo-sala/GUIA_IMPLEMENTACION.md)). Comprobado sin sesión: no sale ninguna IP. Falta verlo con sesión: un jugador en su sala (Conectar) y un streamer (Ver en TV). Aparte, sin decidir: `setmaster disable` para sacar los servidores de "Buscar servidores".
 
 ## Servidor #4 en Garrys Host (2026-12-06): en línea
 
@@ -14,7 +14,7 @@ Hecho y probado en local, en la rama `feat/ip-solo-sala` (worktree `v34frag-ipsa
   1. ~~Reiniciarlo y revisar~~ Hecho el 2026-12-06 (18:34 UTC): licencia válida, 2.13.3, poll del matchmaking, tickrate 100 y SourceTV en el `27091`. Sale por la IP `45.235.98.246`, que se sumó al firewall del VPS. Falta ver el HUD en el primer mix y confirmar Stripper.
   2. ~~SourceTV~~ Responde.
   3. Un mix o una sala de prueba.
-  4. Demos: la tarea de SFTP del VPS ya acepta una carpeta por servidor (`dir`), instalada en caliente el 2026-12-06 junto con las credenciales del #4 (`garrys-4127`). **Commitear `web/backend/src/jobs/demos-sftp.ts` y su prueba en `main` antes del próximo despliegue de la API**, o `desplegar.sh` lo pisa. Ver que la primera demo del #4 llegue a R2.
+  4. Demos: la tarea de SFTP del VPS ya acepta una carpeta por servidor (`dir`), instalada en caliente el 2026-12-06 junto con las credenciales del #4 (`garrys-4127`). Commiteado (`f167e550`) y desplegado con la API el 2026-12-07 (`4a57c1e2`), que reemplazó lo instalado en caliente. Ver que la primera demo del #4 llegue a R2.
   5. `clientmod.smx` es una versión vieja: no conoce `se_falldamage_punch`. Subir la del #1 o la última de la ClientMod API. (No hace falta un servidor de ClientMod: los cvars los da ese plugin.)
   6. Admins: se sumaron KilluaZ y Cypee-THOR (2026-12-06). Falta decidir Juanma (soporte en la web, `@Moderador` en el juego) y `STEAM_0:0:797529184` (`99:z`, sin ficha), y comparar con el #1 cuando MVZG vuelva.
   7. **ProtectCMDS** (extensión del host) cambiaba el SteamID de cada jugador: movida a `extensions/disabled/` el 2026-12-06. Comprobado tras el reinicio del 2026-12-06 (18:55 UTC): SteamID correcto, admin funcionando, HUD llegando al relay y humo de ClientMod en el juego. Decidir si se borran las 2 filas con el ID falso `76561199739954869` (`player_connections` y `player_ips`).
