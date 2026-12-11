@@ -20,7 +20,8 @@
  * dar otros cuchillos). Con csstv_send "0" no le pide nada a la base (igual que el reporter).
  *
  * Pruebas con bots: cml_skins_fake <userid> "<línea>;<línea>…" hace como si la base respondiera esas líneas, y
- * cml_skins_pedir <userid> <SteamID> pide a la base lo de ese SteamID para ese jugador.
+ * cml_skins_pedir <userid> <SteamID> pide a la base lo de ese SteamID para ese jugador, y desde la 1.2.1 lo recuerda
+ * para guardar (!knife, !ws) y para la recarga de cada ronda: en LAN el jugador es STEAM_ID_LAN y no tiene SteamID64.
  */
 
 #include <sourcemod>
@@ -37,7 +38,7 @@
 #pragma newdecls required
 #pragma dynamic 262144   // la respuesta de un VIP con muchas skins puede tener unos 100 KB
 
-#define PLUGIN_VERSION "1.2.0"
+#define PLUGIN_VERSION "1.2.1"
 #define MAX_ENT 2048
 
 public Plugin myinfo =
@@ -62,6 +63,7 @@ bool g_bGiving[MAXPLAYERS + 1];
 char g_sMenuClass[MAXPLAYERS + 1][48];
 bool g_bTest[MAXPLAYERS + 1];                      // un bot cargado con cml_skins_fake: su StatTrak cuenta (pruebas)
 float g_fAsked[MAXPLAYERS + 1];                    // cuándo se le pidió a la base por última vez
+char g_sSteamTest[MAXPLAYERS + 1][32];             // SteamID de cml_skins_pedir: en LAN (STEAM_ID_LAN) no hay uno real (pruebas)
 StringMap g_hNames[MAXPLAYERS + 1];                 // clase → nombre (1.2.0)
 StringMap g_hStat[MAXPLAYERS + 1];                  // clase → kills, solo con el StatTrak encendido
 StringMap g_hStickers[MAXPLAYERS + 1];              // clase → "kit0 kit1 kit2 kit3" (0: vacío)
@@ -159,6 +161,7 @@ public void OnClientPutInServer(int client)
 	g_hPending[client].Clear();
 	g_bTest[client] = false;
 	g_fAsked[client] = 0.0;
+	g_sSteamTest[client][0] = '\0';
 	SDKHook(client, SDKHook_WeaponEquipPost, OnWeaponEquipPost);
 }
 
@@ -320,6 +323,8 @@ System2HTTPRequest NewRequest(int client, const char[] fn, const char[] steamOve
 	char steam[32];
 	if (steamOverride[0])
 		strcopy(steam, sizeof(steam), steamOverride);
+	else if (g_sSteamTest[client][0])
+		strcopy(steam, sizeof(steam), g_sSteamTest[client]);
 	else if (IsFakeClient(client) || !GetClientAuthId(client, AuthId_SteamID64, steam, sizeof(steam)))
 		return null;
 	char url[256], key[512], token[128], body[1280];
@@ -354,6 +359,12 @@ void RequestSet(int client, const char[] slot, const char[] item)
 {
 	char extra[192];
 	Format(extra, sizeof(extra), ",\"p_slot\":\"%s\",\"p_item\":\"%s\"", slot, item);
+	char steam[32];
+	if (!g_sSteamTest[client][0] && !GetClientAuthId(client, AuthId_SteamID64, steam, sizeof(steam)))
+	{
+		PrintToChat(client, " \x07[CMLeague]\x01 Steam todavía no confirmó tu cuenta: prueba de nuevo en unos segundos.");
+		return;
+	}
 	System2HTTPRequest req = NewRequest(client, "csstv_loadout_set", "", extra, OnResponse);
 	if (req == null)
 	{
@@ -915,7 +926,10 @@ public Action Cmd_Pedir(int args)
 	GetCmdArg(2, steam, sizeof(steam));
 	int client = GetClientOfUserId(StringToInt(buf));
 	if (client)
-		Request(client, steam);
+	{
+		strcopy(g_sSteamTest[client], sizeof(g_sSteamTest[]), steam);   // también para guardar y para la recarga de cada ronda
+		Request(client, "");
+	}
 	return Plugin_Handled;
 }
 

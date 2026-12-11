@@ -3,6 +3,7 @@
 # y les pone encima lo nuestro (plugins, extensiones, gamedata de PTaH y cfg). Reemplaza al árbol que antes iba en el repo.
 #
 # Uso (Git Bash o Linux):  csgo_port/servidor/armar.sh <carpeta csgo del servidor> [windows|linux]
+# Con ARCHIVOS=<carpeta>, toma de ahí los .zip o .tar.gz que ya estén (con su nombre original) en vez de bajarlos.
 # Después se completa lo propio de cada servidor (ver servidor/README.md).
 set -euo pipefail
 
@@ -23,9 +24,11 @@ mkdir -p "$DEST"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
-bajar() {  # bajar <url>: lo baja y lo descomprime en $DEST
+bajar() {  # bajar <url>: lo baja (o lo toma de $ARCHIVOS si ya está ahí) y lo descomprime en $DEST
   local f="$TMP/$(basename "$1")"
-  curl -fsSL -o "$f" "$1"
+  # ARCHIVOS: carpeta con los paquetes ya bajados a mano (por ejemplo, si el antivirus bloquea la descarga).
+  if [ -n "${ARCHIVOS:-}" ] && [ -f "$ARCHIVOS/$(basename "$1")" ]; then cp "$ARCHIVOS/$(basename "$1")" "$f"
+  else curl -fsSL -o "$f" "$1"; fi
   case "$f" in
     *.zip) unzip -qo "$f" -d "$DEST" ;;
     *.tar.gz) tar -xzf "$f" -C "$DEST" ;;

@@ -302,7 +302,7 @@ Bitácora: [`2026-12-03-csgo-nombre-stattrak-stickers`](../docs/bitacora/2026-12
 
 ## Falta
 
-1. **Recompilar los `.smx`** de `plugins/` con el `spcomp` de SourceMod 1.12: los fuentes tienen los arreglos de `main` y las versiones `-juegos`, los binarios todavía no. Con el `spcomp` 1.8 del servidor v34 compilan los 10 sin avisos.
+1. ~~Recompilar los `.smx`~~: hecho el 2026-12-08 con el `spcomp` 1.12.0.7264 (los 10, sin avisos).
 2. **Aprobación y despliegue:** el visto bueno de Daniel a los replanteos 178 a 182; aplicarlos (ver "Orden para aplicar") y aplicar los parches en las ramas que digan las reglas del matchmaking.
 3. **Un servidor de CS:GO real** (Windows o Linux) en Administración › Servidores, con su juego, GSLT y `csstv_send "1"`; PTaH para los stickers.
 4. **Activar los modos de CS:GO** (`game_modes.active`) cuando haya servidor.
@@ -310,7 +310,7 @@ Bitácora: [`2026-12-03-csgo-nombre-stattrak-stickers`](../docs/bitacora/2026-12
 6. **Launcher:** `cargo check` con los parches (en la PC de Daniel no hay Rust). Los clips siguen siendo solo de ClientMod.
 7. **HUD:** las armas de CS:GO sin equivalente en CS:S salen con la calavera; para íconos propios hace falta una fuente o imágenes de las armas de CS:GO.
 8. **Lo de "Lo que no entra en el 178"** (ELO por juego en el perfil, el historial y Jugar; temporadas por juego; avisos de ELO; torneos y PCW en CS:GO), si se quiere tener completo.
-9. **Probar con un cliente de verdad y en Linux:** cuchillos, skins, nombre, StatTrak, stickers, `!knife`, `!ws` y la recarga por ronda.
+9. **Probar con un cliente de verdad:** hecho en Windows el 2026-12-10 (ver `docs/bitacora/2026-12-06-csgo-al-dia/GUIA_IMPLEMENTACION.md`, "Con un cliente de verdad"): cuchillo, skins, `!ws` (agrupa por arma), el cambio en la mano y la sincronización entre la base y dos servidores. El sticker se vio en la AK. Faltan el StatTrak en una partida en vivo, ver el nombre al inspeccionar, y Linux.
 10. **Reglas de Valve (GSLT):** dar ítems que el jugador no tiene puede costar el token del servidor. Lo aceptaron Kyan (2026-12-03) y Daniel (2026-12-06), con los tokens de una cuenta secundaria.
 11. **Las imágenes en R2:** subir las de `skins/img/` (ver "La tienda con imágenes") y que la web las tome de ahí, en vez de copiarlas a `public/csgo/` en cada despliegue. Hacerlo es publicarlas: falta que Daniel lo decida.
 12. **Los tokens (GSLT)** de una cuenta de Steam secundaria (Daniel, 2026-12-06), uno por servidor y uno de repuesto.

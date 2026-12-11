@@ -75,6 +75,36 @@ Corrió completo contra las URLs reales: el `curl` falso de la prueba no se usó
 
 Lo bajado se borró. Linux no se probó.
 
+### Con un cliente de verdad (2026-12-08 y 2026-12-10, Windows)
+
+Servidor dedicado de CS:GO (`app_update 740`, 1.38.8.1) en `E:\csgo_ds`, armado con `armar.sh`. SourceMod se bajó a mano: Windows Defender marca el zip oficial como `Trojan:Win32/Suschil!rfn`, y Daniel lo permitió. De ahí sale `ARCHIVOS` en `armar.sh`. Los `.smx` se compilaron con su `spcomp` 1.12.0.7264.
+
+- **Base:** los replanteos 178 a 182 y los catálogos aplicados a la Supabase local de Daniel, con un respaldo antes (`pg_dump`). El servidor de prueba, la cuenta `csgo_prueba` (VIP) y las compras se hicieron con `shop_buy` y `set_my_loadout`, como la web. Todo se cobró en puntos.
+- **Cliente:** CS:GO Legacy de Daniel. Dos servidores en la misma PC (#1 en el 27016 y #2 en el 27017).
+
+| Prueba | Resultado |
+|---|---|
+| Cuchillo (Karambit Fade), AK Asiimov con nombre, StatTrak y sticker, AWP Dragon Lore | Se ven en el juego |
+| `!ws`: la primera lista agrupa por arma (lo que Kyan había visto agrupado por nombre) | AK-47, M4A4, Karambit y AWP, una vez cada una. No pasa con la versión actual |
+| Del servidor a la base: `!ws` › Redline | Se guardó en `game_loadouts` y cambió el arma en la mano |
+| De la web a la base y al juego: `set_my_loadout` a la Asiimov | Cambió sola en la ronda siguiente |
+| Entre servidores: elegida en el #2, entrar al #1 | La tiene en el #1 |
+
+**Encontrado y corregido (`cml_skins` 1.2.1):**
+- Si Steam todavía no validó la cuenta, guardar con `!knife` o `!ws` decía "este servidor no está conectado a la web". Ahora dice que Steam todavía no confirmó la cuenta.
+- `cml_skins_pedir` (solo pruebas) recuerda el SteamID para guardar y para la recarga de cada ronda: en LAN el jugador es `STEAM_ID_LAN` y no tiene SteamID64, así que sin eso no pide ni guarda nada solo.
+
+**Solo de la prueba local, no del plugin:**
+- `sv_lan 1`: sin token, con `sv_lan 0` no se puede entrar.
+- `-ip` con la IP de la red local, porque `127.0.0.1` y la del adaptador de Docker no atienden.
+- `+clientport` aparte: si el juego se abre antes, el servidor le pisa el 27005.
+- Un arma entregada antes de recargar el plugin no se cambia en la mano hasta tirarla, porque el plugin pierde su lista en memoria. En un servidor real no se recarga en medio de una partida.
+
+**Falta:**
+- el StatTrak en una partida en vivo (en el calentamiento no cuenta);
+- confirmar a la vista el nombre al inspeccionar (el sticker Crown (Foil) en la Asiimov sí se vio);
+- Linux.
+
 ### Launcher
 
 Sin probar: en la PC no está Rust (`cargo`).
