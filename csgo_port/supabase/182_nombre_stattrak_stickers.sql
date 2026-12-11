@@ -124,7 +124,7 @@ begin
   if v_uid is null then raise exception 'Inicia sesión' using errcode = '42501'; end if;
   perform item_mods_target(v_uid, p_item);
   if v_name is not null and char_length(v_name) > 20 then raise exception 'El nombre va de 1 a 20 caracteres'; end if;
-  if v_name ~ '[[:cntrl:]"\\<>%;]' then raise exception 'El nombre no puede llevar comillas, barras, < >, %% ni ;'; end if;
+  if v_name ~ '[[:cntrl:]"\\<>%;]' then raise exception 'El nombre no puede llevar comillas, barras, < >, %%, ; ni caracteres invisibles (saltos de línea, tabulaciones)'; end if;
   insert into game_item_mods (user_id, item_id, name_tag, stattrak) values (v_uid, p_item, v_name, coalesce(p_stattrak, false))
   on conflict (user_id, item_id) do update set name_tag = excluded.name_tag, stattrak = excluded.stattrak, updated_at = now();
   return my_loadout('csgo');

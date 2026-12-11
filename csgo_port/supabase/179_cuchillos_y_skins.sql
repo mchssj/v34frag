@@ -68,7 +68,10 @@ alter table public.shop_items
   add column def_index        int  check (def_index between 1 and 65535),
   add column paint_kit        int  check (paint_kit between 1 and 65535),
   add column rarity           text check (rarity in ('common', 'uncommon', 'rare', 'mythical', 'legendary', 'ancient', 'immortal', 'unusual')),
-  add column vip_points_price int  check (vip_points_price between 1 and 1000000);
+  add column vip_points_price int  check (vip_points_price between 1 and 1000000),
+  -- El orden de la rareza, de la más común a la más rara: la API ordena por rareza en la base (QA 2026-12-10).
+  add column rarity_rank      smallint generated always as
+    (array_position(array['common', 'uncommon', 'rare', 'mythical', 'legendary', 'ancient', 'immortal', 'unusual'], rarity)) stored;
 comment on column public.shop_items.game is 'Artículos de juego (knife, skin): el juego (replanteo 179)';
 comment on column public.shop_items.weapon is 'Clase del cuchillo o del arma de la skin (weapon_knife_karambit, weapon_ak47…). Replanteo 179';
 comment on column public.shop_items.def_index is 'Cuchillo: m_iItemDefinitionIndex (507 Karambit…). Replanteo 179';
@@ -100,7 +103,7 @@ begin
   end if;
   execute 'create or replace view public.shop_catalog as '
        || regexp_replace(rtrim(d, E'; \n'), 'AS is_new\s+FROM',
-                         'AS is_new, i.game, i.weapon, i.def_index, i.paint_kit, i.rarity, i.vip_points_price FROM');
+                         'AS is_new, i.game, i.weapon, i.def_index, i.paint_kit, i.rarity, i.rarity_rank, i.vip_points_price FROM');
 end $$;
 
 select pg_temp.reemplazar('public.shop_weekly()', array[

@@ -82,6 +82,45 @@ La rama `feat/csgo-port` sale de `main` con solo los fuentes de `csgo_port/`, en
 | Extensiones de Linux y `system2.zip` (29 MB) | De sus releases; Linux no se probó |
 | Extensiones de Windows (2,7 MB) y `.smx` (0,3 MB) | En el repo |
 
+## El selector de juego (2026-12-10)
+
+Pedido por Daniel: el selector **Juego** dentro de Jugar era fácil de ignorar. Ahora está en la barra de arriba, junto al título y al buscador, en todas las secciones (`web/selector_y_arreglos_qa.patch`):
+
+```mermaid
+flowchart LR
+  B[Barra de arriba: ícono y nombre del juego] -->|csstv.game en el navegador| J[Jugar: modos y servidores de ese juego]
+  B --> R[Ranking: abre en su pestaña]
+  B --> T[Tienda e Inventario: pestaña CS:GO si es CS:GO]
+```
+
+- **Juegos:** CS:S v34 y CS:GO (`GAMES` en `web/frontend/src/features/shell/lib/game.ts`). CSSO se suma cuando tenga servidores.
+- **Íconos:** insignias propias ("v34" naranja y "GO" azul), porque el proyecto no usa gráficos de Valve en los íconos.
+- **Recuerda el elegido:** queda en el navegador (`csstv.game`), también entre pestañas. Jugar, Ranking y la Tienda arrancan en él y lo siguen si cambia. Dentro de Ranking y de la Tienda se puede mirar otro juego con sus pestañas, sin cambiar el de arriba.
+- **Jugar:** sin modos habilitados para el juego elegido, muestra un aviso en lugar de la barra de búsqueda.
+
+## Arreglos de la QA del 2026-12-10
+
+`qa-csgo` (reporte `docs/qa/reportes/2026-12-10-csgo.md`) encontró estos problemas, y quedaron así:
+
+| # | Qué pasaba | Arreglo |
+|---|---|---|
+| 1 (crítico) | `matches.game` sin `grant select` para `anon` y `authenticated`: las vistas del 180 fallaban y se rompían el ranking, el perfil y las partidas, **también en v34** | `grant select (game) on public.matches to anon, authenticated` en el 178 |
+| 2 | La pestaña Cuchillos salía vacía: se filtraba por el arma de las skins | La API solo filtra por arma las skins, y la web no la manda para los cuchillos |
+| 3 y 4 | Los 6945 stickers viajaban enteros (1,9 MB) y la búsqueda de skins se cortaba en 600 sin avisar | La API filtra, ordena y pagina (`rarity`, `sort`, `limit`; devuelve `total` y `rarities`). La web pide de a 120 con **Ver más**, hasta 600, y después sugiere afinar la búsqueda. `shop_items.rarity_rank` (columna calculada en el 179) ordena por rareza en la base |
+| 5 | Un filtro de rareza podía quedar puesto sin botones para sacarlo | Con un filtro puesto, sus botones y **Todas** siguen a la vista |
+| 6 | El manual contaba el selector viejo y "Comprar y después Ponérmelo" | `jugador/jugar-en-csgo.md` cuenta el selector de arriba y que la compra ya te lo pone. `admin/servidores.md` aclara que los modos se habilitan en la cola |
+| 7 | Jugar contaba los servidores de v34 con CS:GO elegido | `mm_my_live` devuelve `servers.by_game` (178), y Jugar muestra los del juego elegido |
+| 8 y 9 | El código del modo (`csgo_5v5`) en Jugar y en Administración › Matchmaking | El nombre con el juego ("CS:GO 5v5") |
+| 10 | Ranking con la pestaña CS:S Offensive | Las pestañas son los juegos del selector |
+| 11 | "Te quedan" en la ficha de algo que no puedes comprar sin VIP | No se muestra |
+| 12 | El campo Nombre dejaba 24 caracteres | 20 |
+| 13 | El rechazo de un nombre con saltos de línea no los nombraba | "ni caracteres invisibles (saltos de línea, tabulaciones)" (182) |
+| 14 | `POST /admin/servers` descartaba `game` | El alta recibe `game`; si no se puede poner, se borra el servidor y da error |
+| 15 | `PATCH /admin/servers/{id}` cambiaba el juego antes que el resto | El juego va al final |
+| Ideas | El campo Juego sin "i", y "creá" con voseo en la base | `InfoTip` en el campo y "crea" |
+
+También: la cuenta `csgo_prueba` tenía el tag `user_000000` desde que se creó, porque el perfil lo armó `handle_new_user`; se le puso `csgo_prueba`. La API local devolvía el manual vacío porque corría con Wrangler: el manual solo se carga con `pnpm dev:node`.
+
 ## HUD
 
 `hud/relay/public/common.js` conoce los nombres de las armas de CS:GO (P2000, USP-S, M4A1-S, SG 553, SSG 08, Galil AR, Molotov…). La fuente del kill feed es la de ClientMod y no tiene las armas de CS:GO: las que son iguales o casi iguales a una de CS:S usan su ícono (la USP-S y la P2000 el de la USP, la M4A1-S el de la M4A1, el R8 el de la Deagle…), y las demás, la calavera, como cualquier arma desconocida.

@@ -53,6 +53,15 @@ test("baneos como soporte", async ({ page }) => {
 - Sus archivos temporales (tokens, JSON, scripts) en una subcarpeta propia del scratchpad, `<scratchpad>/qa-<rol>/`, nunca en la raíz. En la primera tanda (2026-12-04) los agentes se pisaron los tokens y crearon cosas con el rol equivocado.
 - Sus pruebas como `_qa-<rol>-*.tmp.spec.ts` y Playwright con `--output=test-results/qa-<rol>`.
 
+## CS:GO (`qa-csgo` y `qa-csgo-servidor`)
+
+El port de CS:GO (`csgo_port/`, rama `feat/csgo-port`) no está en `main`: se prueba en un ambiente aparte.
+
+- **Web:** el worktree `E:\Css V34 Web\v34frag-csgoweb`, con los parches de `csgo_port/web/` aplicados sin commit. La web y la API que se levantan desde ahí usan los mismos puertos (5173 y 8787) y la misma Supabase local, que tiene los replanteos 178 a 182 y los catálogos de CS:GO. Las pruebas de Playwright se corren desde `v34frag-csgoweb\web\frontend`.
+- **Servidores:** dos dedicados locales en `E:\csgo_ds`, en `192.168.1.113`: el #1 en el 27016 y el #2 en el 27017, con `sv_lan 1`. Los levanta Daniel; ningún subagente los levanta, reinicia ni cierra.
+- **Cuentas:** `csgo_sinvip` (sin VIP, con puntos) y `csgo_prueba` (VIP, con skins, stickers y lo puesto; su ficha es `STEAM_1:0:0`, que es como aparece cualquier jugador en un servidor LAN). Se entra con `sesion.sh <tag>`.
+- **Regresión de CM:** los cinco subagentes de rol se pueden correr contra este mismo ambiente, para ver que los parches de CS:GO no rompieron nada de v34.
+
 ## Qué cuenta como hallazgo
 
 - **Permisos:** el rol ve o puede hacer algo que no le corresponde (en la web o llamando a la API), o no puede hacer algo que sí le corresponde. La regla está en `web/frontend/src/auth/permissions.ts`, en la API (`web/backend/src/routes/`) y en el manual del rol (`docs/manual/<rol>/`).

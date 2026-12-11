@@ -105,6 +105,25 @@ Servidor dedicado de CS:GO (`app_update 740`, 1.38.8.1) en `E:\csgo_ds`, armado 
 - confirmar a la vista el nombre al inspeccionar (el sticker Crown (Foil) en la Asiimov sí se vio);
 - Linux.
 
+### Arreglos de la QA del 2026-12-10
+
+- **Base:**
+  - la cadena 178 a 182 y los catálogos aplican sobre una copia de la Supabase local, después de sacarle CS:GO con las inversas;
+  - la prueba de skins con puntos da "todo bien";
+  - `anon` lee `player_elo_history`;
+  - `rarity_rank` y `servers.by_game` responden;
+  - la ida y vuelta da 0 líneas distintas.
+
+  En la base local de Daniel se aplicaron los mismos cambios a mano: el `grant`, `rarity_rank`, `mm_my_live` con su respaldo en `replanteo178_funciones`, y los dos mensajes.
+- **API:** `typecheck` sin errores y 780 pruebas unitarias. Hay dos nuevas en `shop-csgo-routes.test.ts`: los stickers llegan de a tandas con el total y las rarezas, y los cuchillos no se filtran por arma.
+- **Web:** `tsc -b`, ESLint y 268 pruebas de tienda, Jugar, Ranking, Administración › Servidores, Matchmaking y la barra. Hay dos nuevas: el juego elegido (`game.test.ts`) y que los cuchillos se piden sin el arma (`csgo.test.tsx`).
+- **Contra la API levantada:**
+  - Cuchillos da 19;
+  - los stickers llegan 120, en 33 KB (antes 1,9 MB);
+  - el ranking y `/me/profile` dan 200;
+  - el manual carga.
+- **No se volvió a correr `qa-csgo`:** Daniel avisa cuándo.
+
 ### Launcher
 
 Sin probar: en la PC no está Rust (`cargo`).
@@ -129,6 +148,8 @@ Sin probar: en la PC no está Rust (`cargo`).
   - `web/frontend/.gitignore`: las dos reglas;
   - `admin/servidores.md`: el campo **Juego** y la nota de **Ver en TV**.
 - **Configuración del repo:** para apagar `autocrlf` solo en un worktree temporal se prendió `extensions.worktreeConfig` en `.git/config`. Se volvió a apagar.
+
+- **`mm_my_live` rota un momento (2026-12-10, solo en la base local):** el primer reemplazo para `servers.by_game` terminaba en un comentario `--` que se comió la coma de la línea siguiente. La función se creó, pero fallaba al ejecutarse (Jugar no cargaba). Se corrigió al minuto con un comentario `/* */`, que es como quedó en el 178.
 
 ## Cómo revertir
 

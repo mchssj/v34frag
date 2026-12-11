@@ -77,7 +77,7 @@ insert into public.replanteo178_funciones(nombre, def, acl)
 select p.oid::regprocedure::text, pg_get_functiondef(p.oid), p.proacl from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname in ('server_free', 'mm_free_server', 'mm_assign_server', 'mm_tick', 'mm_try_build',
    'elo_key', 'elo_apply_match', 'elo_season_event', 'elo_season_event_key', 'mm_join', 'mm_elo_stake', 'csstv_ingest',
-   'mm_my_profile', 'mm_admin_config');
+   'mm_my_profile', 'mm_admin_config', 'mm_my_live');
 insert into public.replanteo178_funciones(nombre, def, acl)
 select 'view:admin_server_list', pg_get_viewdef('public.admin_server_list'::regclass),
        (select relacl from pg_class where oid = 'public.admin_server_list'::regclass);
@@ -134,6 +134,9 @@ insert into public.mm_mode_maps (mode, map, position)
 alter table public.game_servers add column game text not null default 'v34' references public.games(code);
 comment on column public.game_servers.game is 'Juego del servidor. Las salas solo toman servidores de su juego. Replanteo 178';
 alter table public.matches add column game text not null default 'v34' references public.games(code);
+-- matches tiene permisos por columna (replanteo 118): sin esto, las vistas con security_invoker que leen m.game
+-- (player_matches y player_elo_history, en el 180) fallan para anon y authenticated, también en v34 (QA 2026-12-10).
+grant select (game) on public.matches to anon, authenticated;
 comment on column public.matches.game is 'Juego de la partida: el de su servidor (trigger matches_game). Separa el ELO. Replanteo 178';
 create index matches_game on public.matches (game) where game <> 'v34';
 
@@ -158,7 +161,7 @@ begin
     raise exception 'Juego desconocido: %', p_game using errcode = '22023';
   end if;
   if exists (select 1 from matches where server_id = p_server and game is distinct from p_game) then
-    raise exception 'El servidor ya tiene partidas de otro juego: creá uno nuevo' using errcode = '23514';
+    raise exception 'El servidor ya tiene partidas de otro juego: crea uno nuevo' using errcode = '23514';
   end if;
   if exists (select 1 from mm_lobbies where server_id = p_server and status not in ('finished', 'cancelled')) then
     raise exception 'El servidor tiene una sala abierta' using errcode = '55006';
@@ -299,6 +302,14 @@ grant execute on function public.game_ranking(text, integer, integer) to anon, a
 
 select pg_temp.reemplazar('public.mm_my_profile()', array[
   ['''players_per_team'', g.players_per_team, ''enabled'', true', '''players_per_team'', g.players_per_team, ''game'', g.game, ''enabled'', true']
+]);
+-- Los servidores libres de cada juego, para Jugar (QA 2026-12-10): total y free siguen contando todos.
+select pg_temp.reemplazar('public.mm_my_live(boolean)', array[
+  ['''free'', (select count(*) from game_servers s where server_is_free(s.id, ''mm'')))',
+   '''free'', (select count(*) from game_servers s where server_is_free(s.id, ''mm'')),' || E'\n' ||
+   '        ''by_game'', (select coalesce(jsonb_object_agg(g.game, jsonb_build_object(''total'', g.total, ''free'', g.free)), ''{}'')' || E'\n' ||
+   '            from (select s.game, count(*) total, count(*) filter (where server_is_free(s.id, ''mm'')) free' || E'\n' ||
+   '                    from game_servers s where s.mm_enabled and s.active group by s.game) g)) /* replanteo 178 */']
 ]);
 select pg_temp.reemplazar('public.mm_admin_config()', array[
   ['''players_per_team'', g.players_per_team, ''enabled'', s.enabled', '''players_per_team'', g.players_per_team, ''game'', g.game, ''enabled'', s.enabled']

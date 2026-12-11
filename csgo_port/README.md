@@ -33,8 +33,13 @@ Web, launcher y HUD, desde la raíz con `git apply`, en este orden:
 7. `web/launcher_juegos.patch`
 8. `web/manual_y_legales.patch`: la página **Jugar en CS:GO** del manual, `!knife` y `!ws` en los comandos del jugador, lo del admin (servidores, tienda y anticheat), y términos y privacidad
 9. `web/hud_armas_csgo.patch`: nombres de las armas de CS:GO en el HUD, con el ícono de su equivalente de CS:S
-10. `launcher/game.rs.patch`, `launcher/lib.rs.patch` y copiar `launcher/games.rs` a `launcher/src-tauri/src/`
-11. `agent/agente_0.7.3_juegos.patch`
+10. `web/selector_y_arreglos_qa.patch`:
+    - el selector de juego de la barra de arriba (Jugar, Ranking y la Tienda arrancan en el elegido);
+    - los arreglos de la QA del 2026-12-10: la tienda de CS:GO pide de a tandas a la API con filtros y orden, los cuchillos ya no salen vacíos, Jugar cuenta los servidores del juego elegido, el alta de servidores recibe el juego y el manual cuenta el selector.
+
+    Ver `docs/bitacora/2026-12-06-csgo-al-dia/DOCUMENTACION.md`.
+11. `launcher/game.rs.patch`, `launcher/lib.rs.patch` y copiar `launcher/games.rs` a `launcher/src-tauri/src/`
+12. `agent/agente_0.7.3_juegos.patch`
 
 ## Qué hay
 

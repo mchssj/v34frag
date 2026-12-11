@@ -69,7 +69,7 @@ alter table public.shop_items drop constraint shop_items_de_juego;
 alter table public.shop_items drop constraint shop_items_recurso;
 alter table public.shop_items add constraint shop_items_recurso check ((file is null) <> (css_class is null));
 alter table public.shop_items
-  drop column vip_points_price, drop column rarity, drop column paint_kit, drop column def_index,
+  drop column rarity_rank, drop column vip_points_price, drop column rarity, drop column paint_kit, drop column def_index,
   drop column weapon, drop column game;
 alter table public.shop_items drop constraint shop_items_kind_check;
 alter table public.shop_items add constraint shop_items_kind_check
