@@ -174,8 +174,11 @@ for (const blk of all(ig.sticker_kits)) for (const [id, k] of Object.entries(blk
   if (!/^\d+$/.test(id) || !k.sticker_material || /^(spray|patch)_/.test(k.name)) continue;
   const img = `resource/flash/econ/stickers/${k.sticker_material.toLowerCase()}_large.png`;
   if (!vpk.files.has(img)) continue;
-  const name = tr(k.item_name);
-  if (!name) continue;
+  const base = tr(k.item_name);
+  if (!base) continue;
+  // La versión pintada de los de equipo (<equipo>_graffiti) tiene el mismo texto en el juego: se distingue como las demás
+  // versiones, "Astralis (Graffiti) | Atlanta 2017" (QA 2026-12-11).
+  const name = /_graffiti$/.test(k.name) ? base.replace(/(?= \| |$)/, ' (Graffiti)') : base;
   const rar = STICKER_PRICE[k.item_rarity] ? k.item_rarity : 'rare';
   const special = STICKER_SPECIAL.find(([, re]) => re.test(k.name));
   stickers.push({ id: `csgo-sticker-${id}`, sticker_kit: Number(id), name: name.slice(0, 60), rarity: rar,

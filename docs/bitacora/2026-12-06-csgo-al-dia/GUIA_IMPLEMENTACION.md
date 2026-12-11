@@ -124,6 +124,21 @@ Servidor dedicado de CS:GO (`app_update 740`, 1.38.8.1) en `E:\csgo_ds`, armado 
   - el manual carga.
 - **No se volvió a correr `qa-csgo`:** Daniel avisa cuándo.
 
+### Arreglos de la QA del 2026-12-11
+
+- **Base**, en una copia de la Supabase local (`qa_1211`, borrada al terminar):
+  - sacar CS:GO con las inversas, aplicar del 178 al 182 con los catálogos y volver atrás deja 0 líneas distintas;
+  - `pruebas/prueba_cola_y_juego_del_servidor.sql` da "todo bien": la cola sin servidores y por región, el mensaje del grupo, y el juego de un servidor con partidas, con una sala abierta y sin nada;
+  - `prueba_skins_con_puntos.sql` sigue en "todo bien".
+
+  En la base local de Daniel se aplicó lo mismo (`mm_join`, el trigger, sin `admin_set_server_game`, y los 235 nombres), con un respaldo antes.
+- **API:** `typecheck` sin errores y 793 pruebas unitarias, 13 nuevas.
+- **Web:** `tsc -b`, ESLint y Prettier sin errores en lo cambiado, y 285 pruebas de tienda, Jugar, Ranking, barra, Administración › Servidores, legales y `lib`, 3 nuevas.
+- **En el navegador,** a 360, 390 y 1280 de ancho: los tres botones entran, la cabecera no se corre y el orden se lee entero. Con CS:GO, "Buscar partida" queda apagado.
+- **Parches:** los 11 de la web aplican desde cero sobre la rama y dan lo mismo que el ambiente probado (0 diferencias).
+- **Sin probar:** la cola de punta a punta (pide el anticheat), los avisos de Discord de verdad y el launcher. El catálogo no se regeneró con `catalogo.mjs`: se cambiaron los 235 nombres en los archivos con la misma regla.
+- **No se volvió a correr `qa-csgo`.**
+
 ### Launcher
 
 Sin probar: en la PC no está Rust (`cargo`).

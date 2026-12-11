@@ -45,7 +45,6 @@ drop function public.server_free(text, text[], text);
 drop function public.game_ranking(text, integer, integer);
 drop function public.mm_player_elo_game(uuid, text);
 drop function public.elo_key_game(text, text);
-drop function public.admin_set_server_game(uuid, text);
 
 -- Las demás, con su definición de antes (las de server_free y mm_free_server se vuelven a crear).
 do $$
@@ -73,6 +72,8 @@ drop trigger matches_game on public.matches;
 drop function public.tg_matches_game();
 drop index public.matches_game;
 alter table public.matches drop column game;
+drop trigger game_servers_game on public.game_servers;
+drop function public.tg_game_servers_game();
 alter table public.game_servers drop column game;
 
 delete from public.mm_mode_maps where mode in (select code from public.game_modes where game <> 'v34');

@@ -16,7 +16,7 @@
 --              (vistas, ranking, perfil, temporadas) nunca ve esas filas: siempre busca por elo_key sin juego.
 --              Las temporadas solo tocan las filas de v34. La cola de CS:GO toma el ELO de CS:GO (mm_join).
 --   web        modos con su juego en mm_my_profile y mm_admin_config, game en admin_server_list,
---              admin_set_server_game y game_ranking (el ranking de un juego).
+--              el juego de un servidor (trigger game_servers_game) y game_ranking (el ranking de un juego).
 --
 -- Lo que no entra (queda en el README): temporadas por juego, ELO por juego en el perfil y en el historial,
 -- avisos de ELO de CSSO y CS:GO (tg_notify_player_elo no encuentra la ficha de esas claves) y
@@ -150,26 +150,24 @@ end $$;
 create trigger matches_game before insert or update of server_id on public.matches
   for each row execute function public.tg_matches_game();
 
--- No cambiar el juego de un servidor con una sala o una reserva abierta, ni si ya tiene partidas.
-create function public.admin_set_server_game(p_server uuid, p_game text) returns void
+-- Cambiar el juego de un servidor: las reglas van en un trigger, así el juego se guarda junto con lo demás en un solo update
+-- (si se rechaza, no queda nada a medias; QA 2026-12-11). Quién puede cambiarlo lo decide la RLS de game_servers (admin).
+create function public.tg_game_servers_game() returns trigger
   language plpgsql security definer set search_path = public as $$
 begin
-  if not is_admin() then
-    raise exception 'Solo un admin puede cambiar el juego de un servidor' using errcode = '42501';
+  if new.game is distinct from old.game then
+    if exists (select 1 from matches where server_id = new.id and game is distinct from new.game) then
+      raise exception 'El servidor ya tiene partidas de otro juego: crea uno nuevo' using errcode = '23514';
+    end if;
+    if exists (select 1 from mm_lobbies where server_id = new.id and status not in ('finished', 'cancelled')) then
+      raise exception 'El servidor tiene una sala abierta' using errcode = '55006';
+    end if;
   end if;
-  if not exists (select 1 from games where code = p_game) then
-    raise exception 'Juego desconocido: %', p_game using errcode = '22023';
-  end if;
-  if exists (select 1 from matches where server_id = p_server and game is distinct from p_game) then
-    raise exception 'El servidor ya tiene partidas de otro juego: crea uno nuevo' using errcode = '23514';
-  end if;
-  if exists (select 1 from mm_lobbies where server_id = p_server and status not in ('finished', 'cancelled')) then
-    raise exception 'El servidor tiene una sala abierta' using errcode = '55006';
-  end if;
-  update game_servers set game = p_game where id = p_server;
+  return new;
 end $$;
-revoke all on function public.admin_set_server_game(uuid, text) from public, anon;
-grant execute on function public.admin_set_server_game(uuid, text) to authenticated, service_role;
+revoke all on function public.tg_game_servers_game() from public, anon, authenticated;
+create trigger game_servers_game before update of game on public.game_servers
+  for each row execute function public.tg_game_servers_game();
 
 -- server_free con el juego (último parámetro, 'v34' por defecto: booking_assign sigue igual).
 drop function public.mm_free_server(text[]);
@@ -281,7 +279,18 @@ create function public.mm_player_elo_game(p_player uuid, p_game text) returns in
                               where p.id = p_player), (select start_elo from elo_config where id = 1), 1000) end $$;
 comment on function public.mm_player_elo_game(uuid, text) is 'ELO de una ficha en un juego, para la cola. Replanteo 178';
 select pg_temp.reemplazar('public.mm_join(text, text)', array[
-  ['select u.uid, p.id, v_party, p_mode, p_region, mm_player_elo(p.id)', 'select u.uid, p.id, v_party, p_mode, p_region, mm_player_elo_game(p.id, mm_mode_game(p_mode)) -- (replanteo 178)']
+  ['select u.uid, p.id, v_party, p_mode, p_region, mm_player_elo(p.id)', 'select u.uid, p.id, v_party, p_mode, p_region, mm_player_elo_game(p.id, mm_mode_game(p_mode)) -- (replanteo 178)'],
+  -- El nombre del modo en el mensaje ("CS:GO 2v2"), no su código (QA 2026-12-11).
+  ['raise exception ''Tu grupo no entra en un equipo de %'', p_mode;',
+   'raise exception ''Tu grupo no entra en un equipo de %'', (select case when g.game = ''v34'' then g.code else j.name || '' '' || split_part(g.code, ''_'', 2) end' || E'\n' ||
+   '      from game_modes g join games j on j.code = g.game where g.code = p_mode); -- (replanteo 178)'],
+  -- Solo cuentan los servidores del juego del modo, y sin ninguno no se entra a la cola (QA 2026-12-11).
+  ['if (select count(*) from game_servers s where s.mm_enabled and (s.region = p_region or p_region is null)) = 0 and p_region is not null then',
+   '-- (replanteo 178) Los servidores del juego del modo.' || E'\n' ||
+   '  if not exists (select 1 from game_servers s where s.mm_enabled and s.active and s.game = mm_mode_game(p_mode)) then' || E'\n' ||
+   '    raise exception ''Todavía no hay servidores de %'', (select name from games where code = mm_mode_game(p_mode));' || E'\n' ||
+   '  end if;' || E'\n' ||
+   '  if p_region is not null and not exists (select 1 from game_servers s where s.mm_enabled and s.active and s.game = mm_mode_game(p_mode) and s.region = p_region) then']
 ]);
 
 -- Ranking de un juego (el de v34 sigue en player_overview y player_ranking).

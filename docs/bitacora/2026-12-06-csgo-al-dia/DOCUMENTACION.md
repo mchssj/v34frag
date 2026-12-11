@@ -121,6 +121,32 @@ flowchart LR
 
 También: la cuenta `csgo_prueba` tenía el tag `user_000000` desde que se creó, porque el perfil lo armó `handle_new_user`; se le puso `csgo_prueba`. La API local devolvía el manual vacío porque corría con Wrangler: el manual solo se carga con `pnpm dev:node`.
 
+## Arreglos de la QA del 2026-12-11
+
+`qa-csgo` volvió a pasar (reporte `docs/qa/reportes/2026-12-11-csgo.md`): 12 de los 15 hallazgos del 2026-12-10 quedaron arreglados y 3 a medias (#6, #8 y #15), y encontró 11 nuevos. Los 3 a medias son los nuevos 7, 3 y 4. Quedaron así (`web/arreglos_qa_20261211.patch`, el `178` y el catálogo de stickers):
+
+| # | Qué pasaba | Arreglo |
+|---|---|---|
+| 1 | "Crown (Foil)" o "AK redline" no encontraban nada | La API busca por palabras sueltas, en cualquier orden y sin los signos |
+| 2 | Se podía buscar partida de CS:GO sin ningún servidor | `mm_join` lo rechaza ("Todavía no hay servidores de CS:GO") y el botón queda apagado. La región también se mira entre los servidores del juego. Vale igual para v34 |
+| 3 (y #8) | El código del modo (`csgo_5v5`) en la lista de quién busca, el reemplazo, "Buscando" y un error de `mm_join` | El nombre con el juego. También en otros lugares que el reporte no nombra: el título de la sala, los dos avisos de Discord (reemplazo y "Hay gente en la queue") y el estado del launcher |
+| 4 (y #15) | Si la API rechazaba el juego de un servidor, lo demás ya estaba guardado | Todo va en un solo `update`. Las reglas del juego pasaron de `admin_set_server_game` (que ya no existe) al trigger `game_servers_game`. En el alta, si falla el segundo paso, el servidor se borra |
+| 5 | Con más de 40 letras, la API daba 400 y quedaba la lista anterior | El campo no deja escribir más de 40 |
+| 6 | En el celular, "Stickers VIP" salía cortado y corría la cabecera | Los tres botones se reparten el ancho, sin ícono |
+| 7 (y #6) | El manual decía que Comprar "te lo pone solo" también con los stickers | `jugador/jugar-en-csgo.md` cuenta que se abre Ajustar y hay que tocar **Guardar** |
+| 8 | El manual del admin ofrecía "CS:S Offensive" | `admin/servidores.md` nombra los dos que ofrece el formulario |
+| 9 | En el Inventario, una búsqueda sin resultados decía "Todavía no tienes nada de esto" | "Nada coincide con el filtro" si hay búsqueda o rareza |
+| 10 | "Más baratas primero" salía cortado | El campo es más ancho |
+| 11 | 235 stickers de equipo con el nombre repetido | No son el mismo: uno es la versión pintada (`<equipo>_graffiti` en los archivos del juego), con el mismo texto. Ahora dice "Astralis (Graffiti) \| Atlanta 2017", como (Foil) y (Holo). El id no cambia |
+
+```mermaid
+flowchart LR
+  A[PATCH servidor: nombre, región, juego...] --> U[Un solo update de game_servers]
+  U --> T{Trigger game_servers_game}
+  T -->|partidas de otro juego o sala abierta| N[Error 400 o 409: no se guarda nada]
+  T -->|bien| S[Se guarda todo]
+```
+
 ## HUD
 
 `hud/relay/public/common.js` conoce los nombres de las armas de CS:GO (P2000, USP-S, M4A1-S, SG 553, SSG 08, Galil AR, Molotov…). La fuente del kill feed es la de ClientMod y no tiene las armas de CS:GO: las que son iguales o casi iguales a una de CS:S usan su ícono (la USP-S y la P2000 el de la USP, la M4A1-S el de la M4A1, el R8 el de la Deagle…), y las demás, la calavera, como cualquier arma desconocida.

@@ -38,8 +38,9 @@ Web, launcher y HUD, desde la raíz con `git apply`, en este orden:
     - los arreglos de la QA del 2026-12-10: la tienda de CS:GO pide de a tandas a la API con filtros y orden, los cuchillos ya no salen vacíos, Jugar cuenta los servidores del juego elegido, el alta de servidores recibe el juego y el manual cuenta el selector.
 
     Ver `docs/bitacora/2026-12-06-csgo-al-dia/DOCUMENTACION.md`.
-11. `launcher/game.rs.patch`, `launcher/lib.rs.patch` y copiar `launcher/games.rs` a `launcher/src-tauri/src/`
-12. `agent/agente_0.7.3_juegos.patch`
+11. `web/arreglos_qa_20261211.patch`: los arreglos de la QA del 2026-12-11. La búsqueda de la tienda por palabras, Jugar sin servidores del juego, el nombre del modo en todos lados (también en Discord y en el launcher), el juego de un servidor en el mismo guardado que lo demás, la tienda en el celular y el manual.
+12. `launcher/game.rs.patch`, `launcher/lib.rs.patch` y copiar `launcher/games.rs` a `launcher/src-tauri/src/`
+13. `agent/agente_0.7.3_juegos.patch`
 
 ## Qué hay
 
@@ -130,12 +131,12 @@ Sirve para CSSO y CS:GO a la vez. Lo de v34 queda igual.
 - **Servidores y partidas:**
   - `game_servers.game` y `matches.game`. Un trigger le pone a la partida el juego de su servidor.
   - `server_free` y `mm_free_server` reciben el juego (por defecto `v34`, así `booking_assign` sigue igual). Una sala de CS:GO solo toma un servidor de CS:GO.
-  - `admin_set_server_game` lo cambia. Rechaza el cambio si el servidor tiene partidas de otro juego o una sala abierta.
+  - El juego se cambia con un `update` de la fila, junto con lo demás. El trigger `game_servers_game` rechaza el cambio si el servidor tiene partidas de otro juego o una sala abierta.
 - **Resultados:** `csstv_ingest` rechaza un resultado cuyo `game` (el reporter con juegos lo manda; sin él, v34) no sea el del servidor.
 - **ELO por juego:**
   - Las claves de `player_elo` de los otros juegos llevan el juego delante (`csgo:7656…`).
   - `elo_key` mira `cml.elo_game`, que pone `elo_apply_match` con el juego de la partida y que se restablece después, también si hay error. Lo mismo hace `mm_elo_stake`.
-  - `mm_join` arma los equipos con el ELO del juego del modo (`mm_player_elo_game`).
+  - `mm_join` arma los equipos con el ELO del juego del modo (`mm_player_elo_game`). Sin ningún servidor de ese juego, no deja entrar a la cola; la región también se mira entre los servidores de ese juego.
   - `game_ranking(juego)` da la tabla de un juego.
 - **Temporadas:** el reinicio y el pico solo tocan v34.
 - **Respaldo para volver atrás:** guarda las funciones que cambia, con sus permisos, en `replanteo178_funciones`. La inversa las vuelve a poner.
@@ -177,7 +178,7 @@ Mientras tanto, el parche trae a mano lo que agregaría la regeneración.
 - **Jugar:**
   - Si hay modos de más de un juego, aparece "Juego" (CS:S v34, CS:S Offensive, CS:GO) y después sus modos. Sin modos de otros juegos activos, se ve igual que hoy.
   - Los modos se muestran sin el prefijo ("5v5"), y en la lista de la cola con el juego ("CS:GO 5v5").
-- **Administración › Servidores:** campo "Juego". Al guardar, va por `admin_set_server_game`:
+- **Administración › Servidores:** campo "Juego". Se guarda en el mismo `update` que lo demás: si se rechaza, no se guarda nada:
   - `400` si el servidor ya tiene partidas de otro juego;
   - `409` si tiene una sala abierta.
   
