@@ -30,7 +30,8 @@ begin
     ('public.claim_with_code(text,text,text,text)'::regprocedure,
      '''Listo: sumamos este SteamID a tu ficha''',
      '''Listo: sumamos este SteamID a tu ficha'' || case when current_setting(''v34.claim_merge'', true) = ''on'' then ''. Tu ELO se junta en uno o dos minutos'' else '''' end'),
-    ('public.elo_apply_match_base(uuid)'::regprocedure,
+    -- Sin el port de CS:GO es elo_apply_match; el 178 la renombra a elo_apply_match_base (y el cambio pasa con ella).
+    (coalesce(to_regprocedure('public.elo_apply_match_base(uuid)'), 'public.elo_apply_match(uuid)'::regprocedure),
      '    perform elo_recompute_all();',
      '    perform elo_recompute_request(''mix anterior a un cambio de temporada'');  -- (replanteo 187)'),
     ('public.elo_pcw_link()'::regprocedure,

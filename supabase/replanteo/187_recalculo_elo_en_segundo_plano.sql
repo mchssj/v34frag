@@ -7,7 +7,7 @@
 --      admins (admin_elo_recompute_failed).
 --   4. elo_recompute_status(): el estado para Administración › Servidores y ELO (solo admin).
 --   5. Las seis funciones que recalculaban dentro del pedido (y se cortaban a los 3 u 8 s) ahora lo piden:
---      elo_remove_adjustment, claim_with_code, elo_apply_match_base, elo_pcw_link, steam_make_primary y
+--      elo_remove_adjustment, claim_with_code, elo_apply_match (elo_apply_match_base con el port de CS:GO), elo_pcw_link, steam_make_primary y
 --      elo_set_config. Solo cambia la línea del recálculo (el port de CS:GO busca texto en elo_remove_adjustment). El
 --      !claim de un SteamID que ya tenía ELO lo avisa: "Listo: sumamos este SteamID a tu ficha. Tu ELO se junta en uno o
 --      dos minutos".
@@ -189,7 +189,8 @@ begin
     ('public.claim_with_code(text,text,text,text)'::regprocedure,
      '''Listo: sumamos este SteamID a tu ficha''',
      '''Listo: sumamos este SteamID a tu ficha'' || case when current_setting(''v34.claim_merge'', true) = ''on'' then ''. Tu ELO se junta en uno o dos minutos'' else '''' end'),
-    ('public.elo_apply_match_base(uuid)'::regprocedure,
+    -- Sin el port de CS:GO es elo_apply_match; el 178 la renombra a elo_apply_match_base (y el cambio pasa con ella).
+    (coalesce(to_regprocedure('public.elo_apply_match_base(uuid)'), 'public.elo_apply_match(uuid)'::regprocedure),
      '    perform elo_recompute_all();',
      '    perform elo_recompute_request(''mix anterior a un cambio de temporada'');  -- (replanteo 187)'),
     ('public.elo_pcw_link()'::regprocedure,
