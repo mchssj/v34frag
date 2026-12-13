@@ -1,0 +1,6 @@
+CMLeague 2.9.97 --  Changelog
+
+Vincular un SteamID que ya tenía ELO
+
+- Vincular con !claim una cuenta de Steam que ya tenía partidas ya no falla: queda sumada al instante y su ELO se junta con el de tu ficha en uno o dos minutos. El servidor te avisa con "Tu ELO se junta en uno o dos minutos".
+- Lo mismo al cambiar tu SteamID principal: el cambio es al instante y el ELO se acomoda en uno o dos minutos.

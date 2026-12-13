@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { steam2, steam64 } from "@/lib/steam"
 import { Link } from "@tanstack/react-router"
 import { cn } from "cn"
@@ -56,6 +56,7 @@ import {
 import type { FichaFilter, PlayerDetail, PlayerSummary } from "../types"
 import { Medal } from "@/features/medals/Medal"
 import { activeMedalsOptions } from "../../medals/api/queries"
+import { recomputeOptions } from "../../servers/api/queries"
 import {
   Select,
   SelectContent,
@@ -731,6 +732,7 @@ function SteamIds({
 }) {
   const remove = useRemoveSteam(p.id)
   const primary = useMakePrimary(p.id)
+  const qc = useQueryClient()
   const [target, setTarget] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
   const ids = p.steam_ids
@@ -784,10 +786,17 @@ function SteamIds({
                 disabled={primary.isPending}
                 onClick={() =>
                   primary.mutate(s, {
-                    onSuccess: () =>
+                    // (replanteo 187) Si ese SteamID tenía ELO propio, se junta con el de la ficha en segundo plano.
+                    onSuccess: async () => {
+                      const r = await qc
+                        .fetchQuery({ ...recomputeOptions, staleTime: 0 })
+                        .catch(() => null)
                       toast.success(
-                        "SteamID principal cambiado. El ELO queda igual."
-                      ),
+                        r && r.state !== "idle"
+                          ? "SteamID principal cambiado. El ELO se junta en uno o dos minutos."
+                          : "SteamID principal cambiado. El ELO queda igual."
+                      )
+                    },
                     onError: (e) => toast.error(errorMessage(e)),
                   })
                 }

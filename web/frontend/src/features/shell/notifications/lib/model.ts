@@ -21,6 +21,7 @@ import {
   type PinStyle,
   type PinTier,
 } from "@/features/pins/pinSvg"
+import { eloRecomputeError } from "@/lib/eloRecompute"
 
 // Notificaciones de la API (contrato notificaciones.md, sección 12). La base guarda `type` y `data`
 // con los nombres del momento; el texto, el icono y el link se arman acá.
@@ -1095,6 +1096,14 @@ export function describe(n: Notification, me?: string | null): Described {
         title: `${player} sumó un SteamID con !claim`,
         body: `${str(d.steam_id)}${str(d.nick) ? ` (${str(d.nick)})` : ""}. Revísalo en Administración › Jugadores.`,
         link: { to: "/admin/players" },
+      }
+    // (replanteo 187) El recálculo del ELO de todos (en segundo plano) falló tres veces seguidas; se sigue reintentando.
+    case "admin_elo_recompute_failed":
+      return {
+        kind: "admin",
+        title: "El recálculo del ELO falló tres veces",
+        body: `${eloRecomputeError(str(d.error))}. Se sigue reintentando cada minuto; mientras tanto, el ELO no refleja lo que lo pidió.`,
+        link: { to: "/admin/servers", search: { tab: "elo" } },
       }
     case "admin_team_request":
       return {

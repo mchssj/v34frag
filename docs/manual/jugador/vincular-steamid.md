@@ -39,6 +39,7 @@ Puedes tener hasta {{claim.max_steam_ids}} cuentas de Steam en tu perfil. Si lle
 |---|---|
 | Listo: tu cuenta quedó vinculada | Todo bien |
 | Listo: sumamos este SteamID a tu ficha | Era una cuenta extra y ya quedó sumada |
+| Listo: sumamos este SteamID a tu ficha. Tu ELO se junta en uno o dos minutos | Esa cuenta ya tenía partidas: quedó sumada, y su ELO se junta con el de tu ficha en uno o dos minutos |
 | Código inválido o vencido | Genera otro código en la web |
 | Ese SteamID pertenece a otra cuenta | Esa cuenta de Steam ya está vinculada a otra cuenta de la web. Si es tuya, habla con un admin |
 | Ese SteamID es de otra ficha | Esa cuenta de Steam tiene historial en otro perfil. Pídele a un admin que lo revise |

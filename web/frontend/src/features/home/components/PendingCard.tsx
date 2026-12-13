@@ -339,6 +339,7 @@ function NotificationRow({ n, me }: { n: Notification; me?: string }) {
           <Link
             to={d.link.to}
             params={d.link.params as never}
+            search={d.link.search as never}
             onClick={read}
             className={buttonVariants({
               size: "sm",

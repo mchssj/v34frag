@@ -11822,6 +11822,18 @@ isOneToOne: false
 "elo_recompute_player":
 { Args: { "p_from"?: (string)[],"p_key": string }; Returns: number
                            },
+"elo_recompute_request":
+{ Args: { "p_reason": string }; Returns: undefined
+                           },
+"elo_recompute_run":
+{ Args: { "p_id": number }; Returns: Json
+                           },
+"elo_recompute_status":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"elo_recompute_take":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "elo_remove_adjustment":
 { Args: { "p_id": number }; Returns: undefined
                            },

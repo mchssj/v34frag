@@ -21,7 +21,7 @@ with o as (
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.prokind in ('f', 'p')
 )
-select format('REVOKE ALL ON %s FROM PUBLIC, anon, authenticated, service_role, mm_listener;', obj)
+select format('REVOKE ALL ON %s FROM PUBLIC, anon, authenticated, service_role, mm_listener, elo_worker;', obj)
        || coalesce((select string_agg(format(' GRANT %s ON %s TO %s%s;', x.privilege_type, obj,
                       case when x.grantee = 0 then 'PUBLIC' else quote_ident(pg_get_userbyid(x.grantee)) end,
                       case when x.is_grantable then ' WITH GRANT OPTION' else '' end), '')
@@ -29,7 +29,7 @@ select format('REVOKE ALL ON %s FROM PUBLIC, anon, authenticated, service_role, 
   from o where acl is not null
 union all
 -- Sin ACL propia, una función se puede ejecutar por todos (el valor por defecto de Postgres).
-select format('REVOKE ALL ON %s FROM PUBLIC, anon, authenticated, service_role, mm_listener; GRANT ALL ON %s TO PUBLIC;', obj, obj)
+select format('REVOKE ALL ON %s FROM PUBLIC, anon, authenticated, service_role, mm_listener, elo_worker; GRANT ALL ON %s TO PUBLIC;', obj, obj)
   from o where acl is null and obj like 'FUNCTION %'
 union all
 select format('GRANT %s (%I) ON TABLE %s TO %s%s;', x.privilege_type, a.attname, c.oid::regclass,

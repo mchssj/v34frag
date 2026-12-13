@@ -31,6 +31,7 @@
     "mm:worker": "tsx scripts/mm-worker.mts",
     "anticheat:tick": "tsx scripts/anticheat-tick.mts",
     "vpn:tick": "tsx scripts/vpn-tick.mts",
+    "elo:tick": "tsx scripts/elo-tick.mts",
     "ac:demo": "tsx scripts/anticheat-demo.mts",
     "test:coverage": "vitest run --coverage",
     "test:coverage:unit": "vitest run --project unit --coverage"

@@ -13,6 +13,8 @@ export type ServerCreate = Schemas["AdminServerCreate"]
 export type ServerPatch = Schemas["AdminServerPatch"]
 
 export type AdminDemo = Schemas["AdminDemo"]
+/** (replanteo 187) El recálculo del ELO de todos, en segundo plano. */
+export type EloRecompute = Schemas["EloRecomputeStatus"]
 
 export type DemoStatus = AdminDemo["demo_status"]
 

@@ -15,6 +15,7 @@ import {
 } from "../api/queries"
 import { ReviewTab } from "../components/ReviewTab"
 import { ServersTab } from "../components/ServersTab"
+import { RecomputeStatus } from "../components/RecomputeStatus"
 
 export const SERVER_TABS = [
   "servers",
@@ -132,6 +133,8 @@ export function AdminServersPage({
         />
       )}
       {tab === "demos" && <DemosTab />}
+      {/* (replanteo 187) El recálculo del ELO de todos corre en segundo plano. */}
+      {(tab === "elo" || tab === "adjustments") && <RecomputeStatus />}
       {tab === "elo" && <EloRulesTab />}
       {tab === "adjustments" && <AdjustmentsTab />}
       {tab === "review" && <ReviewTab />}

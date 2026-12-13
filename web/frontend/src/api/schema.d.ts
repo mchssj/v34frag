@@ -14955,7 +14955,7 @@ export interface paths {
         post?: never;
         /**
          * Deshacer un ajuste
-         * @description Lo borra y resta su cambio. Si es un "fijar", o después hubo un cierre o comienzo de temporada o un "fijar" de la misma ficha, recalcula el ELO de todos para que quede como si no hubiera existido. Pide `confirm: "estoy seguro"`.
+         * @description Lo borra y resta su cambio. Si es un "fijar", o después hubo un cierre o comienzo de temporada o un "fijar" de la misma ficha, pide un recálculo del ELO de todos, que corre en segundo plano en uno o dos minutos (`GET /admin/elo/recompute`), para que quede como si no hubiera existido. Responde al instante. Pide `confirm: "estoy seguro"`.
          */
         delete: {
             parameters: {
@@ -15017,6 +15017,63 @@ export interface paths {
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/elo/recompute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Estado del recálculo del ELO
+         * @description El recálculo del ELO de todos corre en segundo plano, una vez por minuto si hay un pedido (replanteo 187): lo piden deshacer ciertos ajustes, vincular un SteamID que ya tenía ELO, un mix atrasado, vincular un mix a una PCW o cambiar el SteamID principal.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Estado */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EloRecomputeStatus"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -39233,6 +39290,28 @@ export interface components {
         EloAdjustUndo: {
             /** @description Doble confirmación: el texto `estoy seguro` que escribió el admin */
             confirm: string;
+        };
+        EloRecomputeStatus: {
+            /**
+             * @description Sin pedidos, pedido (espera la próxima vuelta) o corriendo
+             * @enum {string}
+             */
+            state: "idle" | "pending" | "running";
+            /** @description Cuándo se pidió el que está abierto */
+            requested_at: string | null;
+            started_at: string | null;
+            /** @description Por qué se pidió (varios pedidos se juntan) */
+            reasons: string[];
+            /** @description Cuántas veces falló el que está abierto */
+            attempts: number;
+            /** @description El último error del que está abierto */
+            error: string | null;
+            error_at: string | null;
+            /** @description Cuándo terminó el último */
+            last_finished_at: string | null;
+            last_duration_ms: number | null;
+            /** @description Cuántos mixes recalculó el último */
+            last_matches: number | null;
         };
         EloPlayerAdjustmentList: {
             items: components["schemas"]["EloPlayerAdjustment"][];

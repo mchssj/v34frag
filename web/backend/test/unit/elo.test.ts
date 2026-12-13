@@ -285,6 +285,20 @@ describe('rutas', () => {
     expect(JSON.parse(calls.find((x) => x.url.includes('/rpc/'))!.body!)).toEqual({ p_id: 9 });
   });
 
+  it('estado del recálculo en segundo plano (replanteo 187): solo el admin', async () => {
+    const status = {
+      state: 'pending', requested_at: '2026-12-13T10:00:00Z', started_at: null, reasons: ['deshacer un ajuste'], attempts: 0,
+      error: null, error_at: null, last_finished_at: '2026-12-12T10:00:00Z', last_duration_ms: 25771, last_matches: 543,
+    };
+    const calls = postgrest('admin', (url) => (url.pathname.endsWith('/rpc/elo_recompute_status') ? Response.json(status) : undefined));
+    const res = await call('GET', '/api/v1/admin/elo/recompute');
+    expect(res.status).toBe(200);
+    expect(await json(res)).toEqual(status);
+    expect(calls.some((x) => x.url.includes('/rpc/elo_recompute_status'))).toBe(true);
+    postgrest('user', () => undefined);
+    expect((await call('GET', '/api/v1/admin/elo/recompute')).status).toBe(403);
+  });
+
   it('ajustes de un jugador: públicos', async () => {
     postgrest('user', (url) =>
       url.pathname.endsWith('/player_elo_adjustment_list')
