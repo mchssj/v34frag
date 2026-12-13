@@ -1,0 +1,3472 @@
+diff --git a/docs/manual/admin/mapas-y-ranking-equipos.md b/docs/manual/admin/mapas-y-ranking-equipos.md
+index 7f2da5603..48f66db2c 100644
+--- a/docs/manual/admin/mapas-y-ranking-equipos.md
++++ b/docs/manual/admin/mapas-y-ranking-equipos.md
+@@ -6,12 +6,12 @@ orden: 6
+ 
+ ## Mapas
+ 
+-Administración › [Mapas](/admin/maps) tiene el catálogo de todos los mapas que se pueden jugar. Un mapa no se borra: se retira.
++Administración › [Mapas](/admin/maps) tiene el catálogo de los mapas que se pueden jugar. **Cada juego tiene su catálogo:** la página muestra el del juego elegido arriba (**CS:S v34** o **CS:GO**), con sus fotos y sus marcas. Un mapa con el mismo nombre en los dos juegos es una entrada en cada uno. Si cambias de juego con cambios sin guardar, se descartan. Un mapa no se borra: se retira.
+ 
+ En la lista marcas, para cada mapa:
+ 
+ - **Mixes:** si aparece al crear un mix.
+-- **Pool por defecto del veto:** si entra en el pool de los torneos y PCW que no eligen uno propio.
++- **Pool por defecto del veto:** si entra en el pool de los torneos y PCW de ese juego que no eligen uno propio.
+ 
+ Ordénalos con las flechas y toca **Guardar catálogo**.
+ 
+diff --git a/docs/manual/admin/torneos-con-draft.md b/docs/manual/admin/torneos-con-draft.md
+index 4e1209584..1093e7f2d 100644
+--- a/docs/manual/admin/torneos-con-draft.md
++++ b/docs/manual/admin/torneos-con-draft.md
+@@ -8,10 +8,10 @@ Por ahora solo un admin crea torneos con draft. Lo gestionan los admins y los mo
+ 
+ ## Crearlo
+ 
+-1. En Administración › **Torneos**, toca **Crear torneo**.
++1. Arriba, elige el juego del torneo (**CS:S v34** o **CS:GO**). En Administración › **Torneos**, toca **Crear torneo**. Las invitaciones van a los del ranking de la temporada de ese juego, el puntaje usa su ELO y sus mixes, y los equipos que se arman son de ese juego.
+ 2. En **Cómo se arman los equipos**, elige **Draft de capitanes**. El formato es **Eliminación directa** (por defecto, BO3 en todas las rondas) o **Doble eliminación**. Las series las puedes cambiar.
+ 3. Cómo se arman los equipos se elige acá y después no se cambia: si te equivocaste, borra el torneo y créalo de nuevo.
+-4. Pon el máximo de equipos (el formulario recomienda uno según cuántos están en el ranking), el modo (**En vivo** o **Por turnos**) y el cierre de la inscripción, que es obligatorio.
++4. Pon el máximo de equipos (el formulario recomienda uno según cuántos están en el ranking de ese juego), el modo (**En vivo** o **Por turnos**) y el cierre de la inscripción, que es obligatorio.
+ 
+ > **Ojo:** si lo creas **En fase de testing**, no se invita a nadie hasta que lo saques de testing desde Configuración. Así lo puedes revisar antes.
+ 
+diff --git a/docs/manual/capitan/inscribir-torneo.md b/docs/manual/capitan/inscribir-torneo.md
+index ea4800485..19050d441 100644
+--- a/docs/manual/capitan/inscribir-torneo.md
++++ b/docs/manual/capitan/inscribir-torneo.md
+@@ -6,6 +6,8 @@ orden: 2
+ 
+ Solo el capitán inscribe al equipo. Los demás integrantes ven "La inscripción la gestiona el líder".
+ 
++Cada torneo es de un juego (lo dice junto al nombre: **CS:S v34** o **CS:GO**) y solo acepta equipos de ese juego. Al inscribir, la web te ofrece solo tus equipos de ese juego.
++
+ ## Inscribir
+ 
+ 1. Entra a [Torneos](/events) y abre el torneo.
+diff --git a/docs/manual/capitan/publicar-y-ofertar-pcw.md b/docs/manual/capitan/publicar-y-ofertar-pcw.md
+index 7284a558e..0d05262dc 100644
+--- a/docs/manual/capitan/publicar-y-ofertar-pcw.md
++++ b/docs/manual/capitan/publicar-y-ofertar-pcw.md
+@@ -8,6 +8,8 @@ Una PCW es una práctica entre dos equipos o dos mixes de amigos. No mueve el EL
+ 
+ Todo pasa en [PCW](/pcw), que tiene dos pestañas: **Tablón** y **Mis PCW**.
+ 
++Cada juego tiene sus PCW: la página muestra las del juego elegido arriba (**CS:S v34** o **CS:GO**). Publicas con tu equipo de ese juego, solo te ofertan equipos de ese juego y la PCW se juega con sus mapas y en uno de sus servidores. Puedes tener una sola publicación abierta entre los dos juegos: si la tienes en el otro, la página te lo avisa y no deja publicar otra hasta que la borres o se cierre.
++
+ ## El tablón
+ 
+ Es la lista de PCW publicadas. Cada fila muestra:
+diff --git a/docs/manual/jugador/jugar-en-csgo.md b/docs/manual/jugador/jugar-en-csgo.md
+index b6b8c6344..c744a00eb 100644
+--- a/docs/manual/jugador/jugar-en-csgo.md
++++ b/docs/manual/jugador/jugar-en-csgo.md
+@@ -1,6 +1,6 @@
+ ---
+ titulo: Jugar en CS:GO
+-resumen: Elegir CS:GO arriba, tu ELO, ranking, perfil, temporadas y medallas de CS:GO, cuchillos, skins, nombre, StatTrak y stickers en la tienda, y el anticheat con CS:GO.
++resumen: Elegir CS:GO arriba, tu ELO, ranking, perfil, temporadas y medallas de CS:GO, torneos, draft y PCW de CS:GO, cuchillos, skins, nombre, StatTrak y stickers en la tienda, y el anticheat con CS:GO.
+ orden: 26
+ ---
+ 
+@@ -16,11 +16,12 @@ Además de CS:S v34, la liga tiene servidores de **CS:GO** (la versión Legacy d
+ Arriba, junto al buscador, está el **juego**: un botón con su ícono y su nombre (**CS:S v34** o **CS:GO**). En el celular se ve solo el ícono. Elige **CS:GO** y la web queda en ese juego, también la próxima vez que entres:
+ 
+ - **Jugar** muestra los modos de CS:GO y sus servidores libres. Tu grupo, tus amigos y tu tarjeta muestran el ELO de CS:GO.
+-- **Partidas** muestra solo las de CS:GO, con sus números arriba y las que se están jugando.
++- **Partidas** muestra solo las de CS:GO (mixes, PCW y partidos de torneo), con sus números arriba y las que se están jugando.
+ - **Ranking** muestra la tabla de CS:GO: la de la temporada y el **Histórico**, con todos sus filtros. El de equipos muestra los de CS:GO.
+ - El **perfil** de cada jugador (también el tuyo) muestra su nivel, su ELO, sus estadísticas, su historial, sus mapas, sus temporadas y sus medallas de CS:GO. **Comparar** compara en CS:GO. El [Desglose de tu ELO](/elo) muestra tus mixes de CS:GO.
+ - **Inicio** muestra tu nivel, tus últimas partidas y el **Top jugadores** de CS:GO.
+ - **Mi equipo** muestra tus equipos de CS:GO: son aparte de los de v34. Ver [Unirte a un equipo o crear uno](/help/jugador/equipo).
++- **Torneos** y **PCW** muestran los de CS:GO. Ver "Torneos, draft y PCW de CS:GO", más abajo.
+ - **Mis sanciones** muestra las de CS:GO. Cada juego tiene sus baneos y sanciones. Ver [Baneos y sanciones](/help/jugador/baneos-y-sanciones).
+ - **Tienda** e **Inventario** abren en la pestaña **CS:GO**. Dentro de la Tienda puedes mirar otro juego con sus pestañas, sin cambiar el de arriba.
+ 
+@@ -45,7 +46,17 @@ Las **temporadas** tienen las mismas fechas en los dos juegos, pero cada uno tie
+ 
+ Las **medallas** de logros también son de cada juego: las de CS:GO cuentan solo tus partidas de CS:GO. En tu perfil, **Logros** muestra las del juego elegido. Ver [Medallas y logros](/help/jugador/logros).
+ 
+-> **Ojo:** los torneos y las PCW son solo de v34 por ahora. Por eso Partidas no tiene PCW ni partidos de torneo de CS:GO.
++## Torneos, draft y PCW de CS:GO
++
++Cada juego tiene sus torneos y sus PCW. Con **CS:GO** elegido arriba:
++
++- [Torneos](/events) muestra los de CS:GO. Un torneo de CS:GO solo acepta **equipos de CS:GO**: al inscribirte, la web te ofrece solo esos. Ver [Inscribir a tu equipo en un torneo](/help/capitan/inscribir-torneo).
++- Sus partidas se juegan en un **servidor de CS:GO** y con los **mapas de CS:GO** (de_mirage, de_inferno, de_nuke, de_ancient, de_anubis, de_overpass y de_vertigo, según el pool del torneo). En el servidor, `!match` solo vincula una partida de su mismo juego.
++- La siembra por ranking usa el **ELO de CS:GO** de cada jugador.
++- En un torneo con **draft de capitanes** de CS:GO, el pozo sale del ranking de CS:GO de la temporada, con el ELO de CS:GO, y los equipos que se arman son de CS:GO. Ver [Torneos con draft](/help/jugador/torneos-con-draft).
++- [PCW](/pcw) muestra las publicaciones de CS:GO. Publicas con tu equipo de CS:GO y solo te ofertan equipos de CS:GO. Ver [Publicar y ofertar una PCW](/help/capitan/publicar-y-ofertar-pcw).
++
++Los torneos y las PCW de v34 siguen igual: con **CS:S v34** elegido arriba ves los de siempre.
+ 
+ ## Cuchillos y skins
+ 
+diff --git a/docs/manual/jugador/torneos-con-draft.md b/docs/manual/jugador/torneos-con-draft.md
+index 80352a975..d956041db 100644
+--- a/docs/manual/jugador/torneos-con-draft.md
++++ b/docs/manual/jugador/torneos-con-draft.md
+@@ -8,7 +8,7 @@ En un torneo con draft no se inscriben equipos: se anotan jugadores, y los capit
+ 
+ ## Quién puede jugar
+ 
+-Los jugadores del ranking de la temporada que tienen cuenta en la web y no tienen un baneo vigente. Si estás en el ranking, te llega el aviso "¿Juegas *torneo*?". Si entras al ranking mientras la inscripción está abierta, la invitación te llega en unos minutos.
++Los jugadores del ranking de la temporada **del juego del torneo** (CS:S v34 o CS:GO) que tienen cuenta en la web y no tienen un baneo vigente en ese juego. El puntaje usa tu ELO y tus mixes de ese juego, y los equipos que se arman son de ese juego. Si estás en el ranking, te llega el aviso "¿Juegas *torneo*?". Si entras al ranking mientras la inscripción está abierta, la invitación te llega en unos minutos.
+ 
+ ## Anotarte
+ 
+diff --git a/docs/manual/organizador/crear-torneo.md b/docs/manual/organizador/crear-torneo.md
+index 2314611bc..9c33e7e93 100644
+--- a/docs/manual/organizador/crear-torneo.md
++++ b/docs/manual/organizador/crear-torneo.md
+@@ -6,6 +6,8 @@ orden: 1
+ 
+ Los torneos se manejan en Administración › [Torneos](/admin/events). Como organizador ves los tuyos; los moderadores y los admins ven todos. La columna **Qué falta** te dice el siguiente paso de cada torneo.
+ 
++Cada juego tiene sus torneos: la lista muestra los del juego elegido arriba (**CS:S v34** o **CS:GO**), y el torneo que creas es de ese juego. Para uno de CS:GO, elige **CS:GO** arriba antes de tocar **Crear torneo**. Un torneo de CS:GO solo acepta equipos de CS:GO, se juega con los mapas de CS:GO y en un servidor de CS:GO: al elegir el servidor de una partida o al iniciarla, solo aparecen los de su juego.
++
+ ## Crear el torneo
+ 
+ 1. Toca **Crear torneo**.
+@@ -32,13 +34,13 @@ Después de aprobado lo sigues gestionando como siempre. Los mixes que vincule u
+ | Campo | Qué es |
+ |---|---|
+ | **Nombre** | Al menos 2 letras |
+-| **Modo de juego** | 5v5, 2v2… Define cuántos activos inscribe cada equipo |
++| **Modo de juego** | 5v5, 2v2… del juego del torneo: solo ofrece esos, así que el torneo no cambia de juego. Define cuántos activos inscribe cada equipo |
+ | **Suplentes por equipo** | De 0 a 4 |
+ | **Empieza** y **Termina (aproximado)** | El fin es tentativo: el torneo termina cuando se juega la última partida. No puede terminar antes de empezar |
+ | **Cierran las inscripciones** | Vacío: quedan abiertas hasta que generes el fixture. Si lo pones, tiene que ser en el futuro y antes de que empiece el torneo |
+ | **Premio** | Tres partes, todas opcionales: el **Monto**, la **Divisa** (USD, Pesos argentinos u **Otra**, con su nombre, por ejemplo BRL) y el **Detalle**, en texto libre, para lo que no es plata (medallas, roles…). Debajo ves cómo se va a mostrar, por ejemplo "$ 50.000 ARS + rol en Discord" |
+ | **Cupo de equipos** | Vacío: sin cupo. El suizo pide un cupo exacto y los grupos, un mínimo (cada grupo necesita más equipos que los que clasifican): la web te avisa antes de crear |
+-| **Pool de mapas** | Sin tocar, usa el pool por defecto. Necesita al menos tantos mapas como el BO más alto |
++| **Pool de mapas** | Sin tocar, usa el pool por defecto del juego. Solo ofrece mapas del juego del torneo. Necesita al menos tantos mapas como el BO más alto |
+ | **Reglamento** | Texto libre, hasta 5000 caracteres. Los equipos lo ven en el **Resumen** del torneo. Vacío: se muestran las reglas de la liga |
+ 
+ ## Los formatos
+diff --git a/web/backend/src/db/types.ts b/web/backend/src/db/types.ts
+index 6fe887dd8..6c7994593 100644
+--- a/web/backend/src/db/types.ts
++++ b/web/backend/src/db/types.ts
+@@ -2449,13 +2449,13 @@ isOneToOne: false
+                   ]
+                 },"events": {
+                   Row: {
+-                    "admin_review": boolean,"approval": string,"approval_note": string | null,"banner_url": string | null,"champion": string | null,"config": NonNullable<Json>,"drawn_at": string | null,"drawn_by": string | null,"ends_on": string | null,"game_mode": string,"historic": boolean,"id": string,"map_pool": (string)[] | null,"max_teams": number | null,"min_teams": number | null,"name": string,"organizer_id": string | null,"pins": Json | null,"prize": string | null,"prize_amount": number | null,"prize_currency": string | null,"prize_currency_other": string | null,"registration_closes_at": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"rules": string | null,"seeds": (string)[],"starts_on": string | null,"status": string,"subs_max": number,"team_source": string,"template": string,"testing": boolean,"tie_pending": Json | null,"veto_turn_seconds": number
++                    "admin_review": boolean,"approval": string,"approval_note": string | null,"banner_url": string | null,"champion": string | null,"config": NonNullable<Json>,"drawn_at": string | null,"drawn_by": string | null,"ends_on": string | null,"game": string,"game_mode": string,"historic": boolean,"id": string,"map_pool": (string)[] | null,"max_teams": number | null,"min_teams": number | null,"name": string,"organizer_id": string | null,"pins": Json | null,"prize": string | null,"prize_amount": number | null,"prize_currency": string | null,"prize_currency_other": string | null,"registration_closes_at": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"rules": string | null,"seeds": (string)[],"starts_on": string | null,"status": string,"subs_max": number,"team_source": string,"template": string,"testing": boolean,"tie_pending": Json | null,"veto_turn_seconds": number
+                   }
+                   Insert: {
+-                    "admin_review"?: boolean,"approval"?: string,"approval_note"?: string | null,"banner_url"?: string | null,"champion"?: string | null,"config"?: NonNullable<Json>,"drawn_at"?: string | null,"drawn_by"?: string | null,"ends_on"?: string | null,"game_mode"?: string,"historic"?: boolean,"id"?: string,"map_pool"?: (string)[] | null,"max_teams"?: number | null,"min_teams"?: number | null,"name": string,"organizer_id"?: string | null,"pins"?: Json | null,"prize"?: string | null,"prize_amount"?: number | null,"prize_currency"?: string | null,"prize_currency_other"?: string | null,"registration_closes_at"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"rules"?: string | null,"seeds"?: (string)[],"starts_on"?: string | null,"status"?: string,"subs_max"?: number,"team_source"?: string,"template"?: string,"testing"?: boolean,"tie_pending"?: Json | null,"veto_turn_seconds"?: number
++                    "admin_review"?: boolean,"approval"?: string,"approval_note"?: string | null,"banner_url"?: string | null,"champion"?: string | null,"config"?: NonNullable<Json>,"drawn_at"?: string | null,"drawn_by"?: string | null,"ends_on"?: string | null,"game"?: string,"game_mode"?: string,"historic"?: boolean,"id"?: string,"map_pool"?: (string)[] | null,"max_teams"?: number | null,"min_teams"?: number | null,"name": string,"organizer_id"?: string | null,"pins"?: Json | null,"prize"?: string | null,"prize_amount"?: number | null,"prize_currency"?: string | null,"prize_currency_other"?: string | null,"registration_closes_at"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"rules"?: string | null,"seeds"?: (string)[],"starts_on"?: string | null,"status"?: string,"subs_max"?: number,"team_source"?: string,"template"?: string,"testing"?: boolean,"tie_pending"?: Json | null,"veto_turn_seconds"?: number
+                   }
+                   Update: {
+-                    "admin_review"?: boolean,"approval"?: string,"approval_note"?: string | null,"banner_url"?: string | null,"champion"?: string | null,"config"?: NonNullable<Json>,"drawn_at"?: string | null,"drawn_by"?: string | null,"ends_on"?: string | null,"game_mode"?: string,"historic"?: boolean,"id"?: string,"map_pool"?: (string)[] | null,"max_teams"?: number | null,"min_teams"?: number | null,"name"?: string,"organizer_id"?: string | null,"pins"?: Json | null,"prize"?: string | null,"prize_amount"?: number | null,"prize_currency"?: string | null,"prize_currency_other"?: string | null,"registration_closes_at"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"rules"?: string | null,"seeds"?: (string)[],"starts_on"?: string | null,"status"?: string,"subs_max"?: number,"team_source"?: string,"template"?: string,"testing"?: boolean,"tie_pending"?: Json | null,"veto_turn_seconds"?: number
++                    "admin_review"?: boolean,"approval"?: string,"approval_note"?: string | null,"banner_url"?: string | null,"champion"?: string | null,"config"?: NonNullable<Json>,"drawn_at"?: string | null,"drawn_by"?: string | null,"ends_on"?: string | null,"game"?: string,"game_mode"?: string,"historic"?: boolean,"id"?: string,"map_pool"?: (string)[] | null,"max_teams"?: number | null,"min_teams"?: number | null,"name"?: string,"organizer_id"?: string | null,"pins"?: Json | null,"prize"?: string | null,"prize_amount"?: number | null,"prize_currency"?: string | null,"prize_currency_other"?: string | null,"registration_closes_at"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"rules"?: string | null,"seeds"?: (string)[],"starts_on"?: string | null,"status"?: string,"subs_max"?: number,"team_source"?: string,"template"?: string,"testing"?: boolean,"tie_pending"?: Json | null,"veto_turn_seconds"?: number
+                   }
+                   Relationships: [
+                     {
+@@ -2476,6 +2476,48 @@ isOneToOne: false
+ isOneToOne: false
+       referencedRelation: "teams"
+       referencedColumns: ["id"]
++    },{
++      foreignKeyName: "events_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "games"
++      referencedColumns: ["code"]
++    },{
++      foreignKeyName: "events_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "mix_stats_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "events_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_filters_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "events_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_overview_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "events_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_ranking_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "events_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_ranking_search_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "events_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "season_list_by_game"
++      referencedColumns: ["game"]
+     },{
+       foreignKeyName: "events_game_mode_fkey"
+       columns: ["game_mode"]
+@@ -2983,16 +3025,58 @@ isOneToOne: false
+                   ]
+                 },"map_pool": {
+                   Row: {
+-                    "active": boolean,"image_url": string | null,"mixes": boolean,"name": string,"position": number,"versions": (string)[],"veto_default": boolean
++                    "active": boolean,"game": string,"image_url": string | null,"mixes": boolean,"name": string,"position": number,"versions": (string)[],"veto_default": boolean
+                   }
+                   Insert: {
+-                    "active"?: boolean,"image_url"?: string | null,"mixes"?: boolean,"name": string,"position"?: number,"versions": (string)[],"veto_default"?: boolean
++                    "active"?: boolean,"game"?: string,"image_url"?: string | null,"mixes"?: boolean,"name": string,"position"?: number,"versions": (string)[],"veto_default"?: boolean
+                   }
+                   Update: {
+-                    "active"?: boolean,"image_url"?: string | null,"mixes"?: boolean,"name"?: string,"position"?: number,"versions"?: (string)[],"veto_default"?: boolean
++                    "active"?: boolean,"game"?: string,"image_url"?: string | null,"mixes"?: boolean,"name"?: string,"position"?: number,"versions"?: (string)[],"veto_default"?: boolean
+                   }
+                   Relationships: [
+-                    
++                    {
++      foreignKeyName: "map_pool_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "games"
++      referencedColumns: ["code"]
++    },{
++      foreignKeyName: "map_pool_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "mix_stats_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "map_pool_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_filters_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "map_pool_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_overview_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "map_pool_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_ranking_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "map_pool_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_ranking_search_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "map_pool_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "season_list_by_game"
++      referencedColumns: ["game"]
++    }
+                   ]
+                 },"match_bookings": {
+                   Row: {
+@@ -4981,21 +5065,21 @@ isOneToOne: false
+                   ]
+                 },"mm_mode_maps": {
+                   Row: {
+-                    "map": string,"mode": string,"position": number
++                    "game": string,"map": string,"mode": string,"position": number
+                   }
+                   Insert: {
+-                    "map": string,"mode": string,"position"?: number
++                    "game": string,"map": string,"mode": string,"position"?: number
+                   }
+                   Update: {
+-                    "map"?: string,"mode"?: string,"position"?: number
++                    "game"?: string,"map"?: string,"mode"?: string,"position"?: number
+                   }
+                   Relationships: [
+                     {
+       foreignKeyName: "mm_mode_maps_map_fkey"
+-      columns: ["map"]
++      columns: ["game","map"]
+ isOneToOne: false
+       referencedRelation: "map_pool"
+-      referencedColumns: ["name"]
++      referencedColumns: ["game","name"]
+     },{
+       foreignKeyName: "mm_mode_maps_mode_fkey"
+       columns: ["mode"]
+@@ -5205,21 +5289,21 @@ isOneToOne: false
+                   ]
+                 },"mm_prevetos": {
+                   Row: {
+-                    "map": string,"mode": string,"updated_at": string,"user_id": string
++                    "game": string,"map": string,"mode": string,"updated_at": string,"user_id": string
+                   }
+                   Insert: {
+-                    "map": string,"mode": string,"updated_at"?: string,"user_id": string
++                    "game": string,"map": string,"mode": string,"updated_at"?: string,"user_id": string
+                   }
+                   Update: {
+-                    "map"?: string,"mode"?: string,"updated_at"?: string,"user_id"?: string
++                    "game"?: string,"map"?: string,"mode"?: string,"updated_at"?: string,"user_id"?: string
+                   }
+                   Relationships: [
+                     {
+       foreignKeyName: "mm_prevetos_map_fkey"
+-      columns: ["map"]
++      columns: ["game","map"]
+ isOneToOne: false
+       referencedRelation: "map_pool"
+-      referencedColumns: ["name"]
++      referencedColumns: ["game","name"]
+     },{
+       foreignKeyName: "mm_prevetos_mode_fkey"
+       columns: ["mode"]
+@@ -7942,6 +8026,32 @@ isOneToOne: false
+                   }
+                   Relationships: [
+                     
++                  ]
++                },"replanteo185_mapas": {
++                  Row: {
++                    "active": boolean | null,"image_url": string | null,"mixes": boolean | null,"name": string | null,"position": number | null,"versions": (string)[] | null,"veto_default": boolean | null
++                  }
++                  Insert: {
++                    "active"?: boolean | null,"image_url"?: string | null,"mixes"?: boolean | null,"name"?: string | null,"position"?: number | null,"versions"?: (string)[] | null,"veto_default"?: boolean | null
++                  }
++                  Update: {
++                    "active"?: boolean | null,"image_url"?: string | null,"mixes"?: boolean | null,"name"?: string | null,"position"?: number | null,"versions"?: (string)[] | null,"veto_default"?: boolean | null
++                  }
++                  Relationships: [
++                    
++                  ]
++                },"replanteo185_respaldo": {
++                  Row: {
++                    "acl": (unknown)[] | null,"comentario": string | null,"def": string,"firma": string,"nueva": string | null,"opciones": (string)[] | null,"orden": number,"tipo": string
++                  }
++                  Insert: {
++                    "acl"?: (unknown)[] | null,"comentario"?: string | null,"def": string,"firma": string,"nueva"?: string | null,"opciones"?: (string)[] | null,"orden"?: never,"tipo": string
++                  }
++                  Update: {
++                    "acl"?: (unknown)[] | null,"comentario"?: string | null,"def"?: string,"firma"?: string,"nueva"?: string | null,"opciones"?: (string)[] | null,"orden"?: never,"tipo"?: string
++                  }
++                  Relationships: [
++                    
+                   ]
+                 },"replanteo71_fotos_ficha": {
+                   Row: {
+@@ -11080,7 +11190,7 @@ isOneToOne: false
+                   ]
+                 },"event_list": {
+                   Row: {
+-                    "admin_review": boolean | null,"approval": string | null,"approval_note": string | null,"banner_url": string | null,"bo": number | null,"bo_final": number | null,"champion_id": string | null,"champion_logo_url": string | null,"champion_name": string | null,"champion_tag": string | null,"current_match_id": string | null,"draft_max_teams": number | null,"draft_signed_up": number | null,"draft_status": string | null,"draft_teams": number | null,"ends_on": string | null,"finished_at": string | null,"game_mode": string | null,"historic": boolean | null,"id": string | null,"max_teams": number | null,"name": string | null,"organizer_alias": string | null,"organizer_id": string | null,"pending_games": number | null,"players_per_team": number | null,"prize": string | null,"prize_amount": number | null,"prize_currency": string | null,"prize_currency_other": string | null,"progress_played": number | null,"progress_total": number | null,"registration_closes_at": string | null,"search": string | null,"sort_date": string | null,"starts_on": string | null,"status": string | null,"subs_max": number | null,"team_source": string | null,"teams": number | null,"template": string | null,"testing": boolean | null
++                    "admin_review": boolean | null,"approval": string | null,"approval_note": string | null,"banner_url": string | null,"bo": number | null,"bo_final": number | null,"champion_id": string | null,"champion_logo_url": string | null,"champion_name": string | null,"champion_tag": string | null,"current_match_id": string | null,"draft_max_teams": number | null,"draft_signed_up": number | null,"draft_status": string | null,"draft_teams": number | null,"ends_on": string | null,"finished_at": string | null,"game": string | null,"game_mode": string | null,"historic": boolean | null,"id": string | null,"max_teams": number | null,"name": string | null,"organizer_alias": string | null,"organizer_id": string | null,"pending_games": number | null,"players_per_team": number | null,"prize": string | null,"prize_amount": number | null,"prize_currency": string | null,"prize_currency_other": string | null,"progress_played": number | null,"progress_total": number | null,"registration_closes_at": string | null,"search": string | null,"sort_date": string | null,"starts_on": string | null,"status": string | null,"subs_max": number | null,"team_source": string | null,"teams": number | null,"template": string | null,"testing": boolean | null
+                   }
+                   Relationships: [
+                     {
+@@ -11101,6 +11211,48 @@ isOneToOne: false
+ isOneToOne: false
+       referencedRelation: "teams"
+       referencedColumns: ["id"]
++    },{
++      foreignKeyName: "events_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "games"
++      referencedColumns: ["code"]
++    },{
++      foreignKeyName: "events_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "mix_stats_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "events_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_filters_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "events_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_overview_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "events_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_ranking_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "events_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_ranking_search_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "events_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "season_list_by_game"
++      referencedColumns: ["game"]
+     },{
+       foreignKeyName: "events_game_mode_fkey"
+       columns: ["game_mode"]
+@@ -11199,16 +11351,58 @@ isOneToOne: false
+                   ]
+                 },"game_servers_public": {
+                   Row: {
+-                    "connect_address": string | null,"id": string | null,"listed": boolean | null,"mode": string | null,"name": string | null,"region": string | null,"tv_port": number | null
++                    "connect_address": string | null,"game": string | null,"id": string | null,"listed": boolean | null,"mode": string | null,"name": string | null,"region": string | null,"tv_port": number | null
+                   }
+                   Insert: {
+-                           "connect_address"?: never,"id"?: string | null,"listed"?: boolean | null,"mode"?: string | null,"name"?: string | null,"region"?: string | null,"tv_port"?: never
++                           "connect_address"?: never,"game"?: string | null,"id"?: string | null,"listed"?: boolean | null,"mode"?: string | null,"name"?: string | null,"region"?: string | null,"tv_port"?: never
+                          }
+                         Update: {
+-                           "connect_address"?: never,"id"?: string | null,"listed"?: boolean | null,"mode"?: string | null,"name"?: string | null,"region"?: string | null,"tv_port"?: never
++                           "connect_address"?: never,"game"?: string | null,"id"?: string | null,"listed"?: boolean | null,"mode"?: string | null,"name"?: string | null,"region"?: string | null,"tv_port"?: never
+                          }
+                         Relationships: [
+-                    
++                    {
++      foreignKeyName: "game_servers_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "games"
++      referencedColumns: ["code"]
++    },{
++      foreignKeyName: "game_servers_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "mix_stats_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "game_servers_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_filters_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "game_servers_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_overview_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "game_servers_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_ranking_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "game_servers_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_ranking_search_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "game_servers_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "season_list_by_game"
++      referencedColumns: ["game"]
++    }
+                   ]
+                 },"hud_streamer_list": {
+                   Row: {
+@@ -11785,7 +11979,7 @@ isOneToOne: true
+                   ]
+                 },"pcw_post_list": {
+                   Row: {
+-                    "best_of": number | null,"by_alias": string | null,"by_user": string | null,"created_at": string | null,"id": string | null,"map_pool": (string)[] | null,"maps": string | null,"match_id": string | null,"note": string | null,"parent_name": string | null,"parent_tag": string | null,"parent_team_id": string | null,"search": string | null,"side_name": string | null,"starts_at": string | null,"status": string | null,"team_id": string | null
++                    "best_of": number | null,"by_alias": string | null,"by_user": string | null,"created_at": string | null,"game": string | null,"id": string | null,"map_pool": (string)[] | null,"maps": string | null,"match_id": string | null,"note": string | null,"parent_name": string | null,"parent_tag": string | null,"parent_team_id": string | null,"search": string | null,"side_name": string | null,"starts_at": string | null,"status": string | null,"team_id": string | null
+                   }
+                   Relationships: [
+                     {
+@@ -11848,6 +12042,48 @@ isOneToOne: false
+ isOneToOne: false
+       referencedRelation: "teams"
+       referencedColumns: ["id"]
++    },{
++      foreignKeyName: "teams_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "games"
++      referencedColumns: ["code"]
++    },{
++      foreignKeyName: "teams_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "mix_stats_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "teams_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_filters_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "teams_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_overview_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "teams_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_ranking_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "teams_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_ranking_search_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "teams_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "season_list_by_game"
++      referencedColumns: ["game"]
+     },{
+       foreignKeyName: "teams_parent_team_id_fkey"
+       columns: ["parent_team_id"]
+@@ -14813,7 +15049,7 @@ isOneToOne: false
+ { Args: { "p_name": string }; Returns: string
+                            },
+ "create_pcw_post":
+-{ Args: { "p_best_of": number,"p_guests": (string)[],"p_map_pool"?: (string)[],"p_maps": string,"p_name": string,"p_note": string,"p_players": (string)[],"p_starts_at": string,"p_team"?: string }; Returns: string
++{ Args: { "p_best_of": number,"p_game"?: string,"p_guests": (string)[],"p_map_pool"?: (string)[],"p_maps": string,"p_name": string,"p_note": string,"p_players": (string)[],"p_starts_at": string,"p_team"?: string }; Returns: string
+                            },
+ "create_render_worker_token":
+ { Args: { "p_name": string }; Returns: string
+@@ -15031,7 +15267,7 @@ isOneToOne: false
+ { Args: { "p_event": string,"p_pot": string }; Returns: string
+                            },
+ "draft_banned":
+-{ Args: { "p_player": string }; Returns: boolean
++{ Args: { "p_game"?: string,"p_player": string }; Returns: boolean
+                            },
+ "draft_captain_answer":
+ { Args: { "p_accept": boolean,"p_event": string }; Returns: undefined
+@@ -15055,12 +15291,12 @@ isOneToOne: false
+ { Args: { "p_event": string }; Returns: undefined
+                            },
+ "draft_eligible":
+-{ Args: Record<PropertyKey, never>; Returns: {
++{ Args: { "p_game"?: string }; Returns: {
+               "player_id": string,"user_id": string
+             }[]
+                            },
+ "draft_eligible_count":
+-{ Args: Record<PropertyKey, never>; Returns: number
++{ Args: { "p_game"?: string }; Returns: number
+                            },
+ "draft_event_json":
+ { Args: { "p_event": string }; Returns: Json
+@@ -15284,6 +15520,9 @@ isOneToOne: false
+               "place": number,"team_id": string,"tier": string
+             }[]
+                            },
++"event_game":
++{ Args: { "p_event": string }; Returns: string
++                           },
+ "event_generate":
+ { Args: { "p_event": string }; Returns: undefined
+                            },
+@@ -15373,7 +15612,7 @@ isOneToOne: false
+ { Args: { "p_team": string,"p_url": string }; Returns: undefined
+                            },
+ "historic_team_similar":
+-{ Args: { "p_name": string }; Returns: {
++{ Args: { "p_game"?: string,"p_name": string }; Returns: {
+               "kind": string,"logo_url": string,"name": string,"tag": string,"team_id": string
+             }[]
+                            },
+@@ -15495,7 +15734,7 @@ isOneToOne: false
+ { Args: Record<PropertyKey, never>; Returns: Json
+                            },
+ "map_pool_check":
+-{ Args: { "p_min": number,"p_new": (string)[],"p_old": (string)[] }; Returns: undefined
++{ Args: { "p_game"?: string,"p_min": number,"p_new": (string)[],"p_old": (string)[] }; Returns: undefined
+                            },
+ "match_booking":
+ { Args: { "p_match": string }; Returns: Json
+@@ -15532,6 +15771,7 @@ isOneToOne: false
+ "match_map_pool":
+ { Args: { "p_match": string }; Returns: {
+               "active": boolean,
++"game": string,
+ "image_url": string | null,
+ "mixes": boolean,
+ "name": string,
+@@ -16158,10 +16398,10 @@ isOneToOne: false
+ { Args: Record<PropertyKey, never>; Returns: undefined
+                            },
+ "pcw_make_side":
+-{ Args: { "p_guests": (string)[],"p_name": string,"p_players": (string)[] }; Returns: string
++{ Args: { "p_game"?: string,"p_guests": (string)[],"p_name": string,"p_players": (string)[] }; Returns: string
+                            },
+ "pcw_my_context":
+-{ Args: Record<PropertyKey, never>; Returns: Json
++{ Args: { "p_game"?: string }; Returns: Json
+                            },
+ "pcw_offer_choose":
+ { Args: { "p_offer": string }; Returns: string
+@@ -16211,7 +16451,7 @@ isOneToOne: false
+ { Args: { "p_from": string,"p_to": string }; Returns: undefined
+                            },
+ "player_recent_rating":
+-{ Args: { "p_days"?: number,"p_players": (string)[] }; Returns: {
++{ Args: { "p_days"?: number,"p_game"?: string,"p_players": (string)[] }; Returns: {
+               "maps": number,"player_id": string,"rating": number
+             }[]
+                            },
+diff --git a/web/backend/src/routes/bookings.ts b/web/backend/src/routes/bookings.ts
+index dbfb0212c..8e0023353 100644
+--- a/web/backend/src/routes/bookings.ts
++++ b/web/backend/src/routes/bookings.ts
+@@ -4,6 +4,7 @@ import { optionalUser, requireAdmin, requireModerator, requireUser } from '../li
+ import { must, mustHave } from '../lib/db';
+ import { AppError } from '../lib/errors';
+ import { Envelope, boolParam, envelope, listQuery } from '../lib/list';
++import { gameFilter } from '../schemas/servers';
+ import { createRouter } from '../lib/router';
+ import type { AppEnv } from '../lib/types';
+ import { bearer, errorResponses, json } from '../schemas/common';
+@@ -60,6 +61,7 @@ const FreeQuery = listQuery(['name', 'region'] as const, { sort: 'name', order:
+   kind: z.enum(['official', 'pcw', 'mm']).default('official').openapi({ description: 'Para qué: torneo, PCW o matchmaking' }),
+   q: z.string().max(60).optional().openapi({ description: 'Parte del nombre' }),
+   region: z.string().max(60).optional(),
++  game: gameFilter('Solo los servidores de este juego (replanteo 185). Sin esto, los de todos'),
+ });
+ const PcwBan = z
+   .object({
+@@ -193,9 +195,16 @@ export const bookings = createRouter()
+   .openapi(free, async (c) => {
+     // La base da los libres en este momento (son pocos): acá se filtran, se ordenan y se paginan.
+     const p = c.req.valid('query');
+-    const all = (mustHave(await c.var.sb.rpc('servers_free' as never, { p_kind: p.kind } as never)) as z.infer<typeof FreeServer>[])
++    let all = (mustHave(await c.var.sb.rpc('servers_free' as never, { p_kind: p.kind } as never)) as z.infer<typeof FreeServer>[])
+       .filter((s) => !p.q || s.name.toLowerCase().includes(p.q.toLowerCase()))
+       .filter((s) => !p.region || s.region === p.region);
++    if (p.game && all.length) {
++      // (replanteo 185) servers_free no da el juego: se lee de game_servers_public (game_servers solo lo lee el admin,
++      // y quien inicia la partida puede ser el organizador).
++      const games = mustHave(await c.var.sb.from('game_servers_public').select('id, game').in('id', all.map((s) => s.id)));
++      const ok = new Set(games.filter((g) => g.game === p.game).map((g) => g.id));
++      all = all.filter((s) => ok.has(s.id));
++    }
+     const dir = p.order === 'asc' ? 1 : -1;
+     all.sort((a, b) => dir * String(a[p.sort] ?? '').localeCompare(String(b[p.sort] ?? ''), 'es') || a.id.localeCompare(b.id));
+     const from = (p.page - 1) * p.per;
+diff --git a/web/backend/src/routes/events-draft.ts b/web/backend/src/routes/events-draft.ts
+index 2167db4e5..df864ab3f 100644
+--- a/web/backend/src/routes/events-draft.ts
++++ b/web/backend/src/routes/events-draft.ts
+@@ -6,6 +6,7 @@ import { AppError } from '../lib/errors';
+ import { notModified } from '../lib/etag';
+ import { envelope, runList } from '../lib/list';
+ import { createRouter } from '../lib/router';
++import { gameParam } from '../schemas/servers';
+ import type { AppEnv } from '../lib/types';
+ import { bearer, errorResponses, json } from '../schemas/common';
+ import { EventParam } from '../schemas/events';
+@@ -216,11 +217,12 @@ const eligible = createRoute({
+     200: { description: 'Aptos', ...json(z.object({ eligible: z.number().int(), recommended: z.number().int() }).openapi('DraftEligible')) },
+     ...errorResponses(401, 403),
+   },
++  request: { query: z.object({ game: gameParam('Los aptos de este juego (replanteo 185). Sin esto, CS:S v34') }) },
+ });
+ 
+ export const eventsDraft = createRouter()
+   .openapi(eligible, async (c) => {
+-    const n = Number(await rpc(c, 'draft_eligible_count', {}));
++    const n = Number(await rpc(c, 'draft_eligible_count', { p_game: c.req.valid('query').game ?? 'v34' }));
+     return c.json({ eligible: n, recommended: Math.max(2, Math.min(32, Math.floor(n / 8))) }, 200);
+   })
+   .openapi(state, async (c) => {
+diff --git a/web/backend/src/routes/events.ts b/web/backend/src/routes/events.ts
+index fbbe9417e..862529810 100644
+--- a/web/backend/src/routes/events.ts
++++ b/web/backend/src/routes/events.ts
+@@ -42,7 +42,9 @@ import {
+   TieBody,
+   EventDraftStatus,
+   type EventSummary,
++  GameModeQuery,
+ } from '../schemas/events';
++import type { GameCode } from '../schemas/servers';
+ import { Created } from '../schemas/teams';
+ import { historicTeams, markHistoricSides, MATCH_LIST, toSummary, type MatchRow } from '../services/matches';
+ import { dropPhoto, removePhoto, savePhoto } from '../services/photos';
+@@ -53,14 +55,14 @@ const LIST =
+   'id, name, template, status, starts_on, ends_on, prize, max_teams, organizer_id, organizer_alias, champion_id, champion_name, champion_tag, ' +
+   'champion_logo_url, teams, game_mode, players_per_team, subs_max, bo, bo_final, progress_played, progress_total, current_match_id, banner_url, ' +
+   'registration_closes_at, finished_at, historic, testing, approval, approval_note, pending_games, admin_review, prize_amount, prize_currency, ' +
+-  'prize_currency_other, team_source, draft_status, draft_signed_up, draft_teams, draft_max_teams';
++  'prize_currency_other, team_source, draft_status, draft_signed_up, draft_teams, draft_max_teams, game';
+ const EXTRA = 'id, rules, min_teams, config, tie_pending, drawn_at, drawn_by, map_pool, team_source';
+ const done = { 204: { description: 'Hecho' } } as const;
+ 
+ type EventRow = {
+   id: string; name: string; template: string; status: string; starts_on: string | null; ends_on: string | null; prize: string | null;
+   max_teams: number | null; organizer_id: string | null; organizer_alias: string | null; champion_id: string | null;
+-  champion_name: string | null; champion_tag: string | null; champion_logo_url: string | null; teams: number; game_mode: string;
++  champion_name: string | null; champion_tag: string | null; champion_logo_url: string | null; teams: number; game_mode: string; game?: string | null;
+   players_per_team: number | null; subs_max: number; bo: number | null; bo_final: number | null; progress_played: number | null;
+   progress_total: number | null; current_match_id: string | null; banner_url: string | null; registration_closes_at: string | null;
+   finished_at: string | null; historic: boolean; testing: boolean; approval: string; approval_note: string | null; pending_games: number;
+@@ -91,6 +93,7 @@ const summary = (e: EventRow, stage: string | null = null, hist?: Set<string>):
+     : null,
+   organizer: e.organizer_id ? { user_id: e.organizer_id, alias: e.organizer_alias } : null,
+   game_mode: e.game_mode,
++  game: (e.game ?? 'v34') as GameCode,
+   players_per_team: e.players_per_team ?? 5,
+   subs_max: e.subs_max ?? 0,
+   bo: bo(e.bo),
+@@ -336,7 +339,8 @@ const deleteBanner = createRoute({
+ 
+ const gameModes = createRoute({
+   method: 'get', path: '/api/v1/game-modes', tags: ['Torneos'], middleware: [optionalUser] as const,
+-  summary: 'Modos de juego', description: 'Los habilitados para crear torneos, del más chico al más grande. Sin sesión.',
++  summary: 'Modos de juego', description: 'Los habilitados para crear torneos, del más chico al más grande. Con `game`, los de ese juego. Sin sesión.',
++  request: { query: GameModeQuery },
+   responses: { 200: { description: 'Modos', ...json(z.array(GameMode)) }, ...errorResponses(401) },
+ });
+ 
+@@ -413,7 +417,8 @@ const pendingGames = createRoute({
+   responses: { 200: { description: 'Mixes por aprobar', ...json(PendingGameList) }, ...errorResponses(400, 401, 403) },
+ });
+ 
+-const GAME_MODE = 'code, name, players_per_team, active';
++const GAME_MODE = 'code, name, players_per_team, active, game';
++type GameModeRow = z.infer<typeof GameMode>;
+ 
+ export const events = createRouter()
+   .openapi(list, async (c) => {
+@@ -423,6 +428,7 @@ export const events = createRouter()
+     if (p.template) q = q.eq('template', p.template);
+     if (p.organizer) q = q.eq('organizer_id', p.organizer);
+     if (p.game_mode) q = q.eq('game_mode', p.game_mode);
++    if (p.game) q = q.eq('game', p.game);
+     if (p.from) q = q.gte('starts_on', p.from.slice(0, 10));
+     if (p.to) q = q.lte('starts_on', p.to.slice(0, 10));
+     if (p.historic !== undefined) q = q.eq('historic', p.historic);
+@@ -650,7 +656,9 @@ export const events = createRouter()
+     const p = c.req.valid('query');
+     if (!must(await c.var.sb.rpc('can_manage_event', { p_event: id }))) throw new AppError(403, 'FORBIDDEN', 'Solo quien gestiona el torneo.');
+     type Row = { team_id: string; name: string; tag: string | null; kind: string; logo_url: string | null };
+-    const rows = mustHave(await c.var.sb.rpc('historic_team_similar', { p_name: p.q })) as Row[];
++    // (replanteo 185) Solo equipos del juego del torneo.
++    const ev = must(await c.var.sb.from('events').select('game').eq('id', id).maybeSingle());
++    const rows = mustHave(await c.var.sb.rpc('historic_team_similar', { p_name: p.q, p_game: ev?.game ?? 'v34' })) as Row[];
+     const sorted = [...rows].sort((a, b) => a.name.localeCompare(b.name) * (p.order === 'desc' ? -1 : 1));
+     const items = sorted.slice((p.page - 1) * p.per, p.page * p.per).map((r) => ({
+       id: r.team_id, name: r.name, tag: r.tag, logo_url: r.logo_url, kind: r.kind === 'historic' ? ('historic' as const) : ('official' as const),
+@@ -763,15 +771,18 @@ export const events = createRouter()
+     return c.body(null, 204);
+   })
+   .openapi(gameModes, async (c) => {
+-    return c.json(mustHave(await c.var.sb.from('game_modes').select(GAME_MODE).eq('active', true).order('sort')), 200);
++    const { game } = c.req.valid('query');
++    let q = c.var.sb.from('game_modes').select(GAME_MODE).eq('active', true);
++    if (game) q = q.eq('game', game);
++    return c.json(mustHave(await q.order('sort')) as GameModeRow[], 200);
+   })
+   .openapi(adminGameModes, async (c) => {
+-    return c.json(mustHave(await c.var.sb.from('game_modes').select(GAME_MODE).order('sort')), 200);
++    return c.json(mustHave(await c.var.sb.from('game_modes').select(GAME_MODE).order('sort')) as GameModeRow[], 200);
+   })
+   .openapi(putGameMode, async (c) => {
+     const { code, active } = c.req.valid('json');
+     must(await c.var.sb.rpc('set_game_mode_active', { p_code: code, p_active: active }));
+-    return c.json(mustHave(await c.var.sb.from('game_modes').select(GAME_MODE).order('sort')), 200);
++    return c.json(mustHave(await c.var.sb.from('game_modes').select(GAME_MODE).order('sort')) as GameModeRow[], 200);
+   })
+   .openapi(ties, async (c) => {
+     const { grp, order } = c.req.valid('json');
+diff --git a/web/backend/src/routes/live.ts b/web/backend/src/routes/live.ts
+index b66525157..eefd16e47 100644
+--- a/web/backend/src/routes/live.ts
++++ b/web/backend/src/routes/live.ts
+@@ -131,7 +131,7 @@ export const live = createRouter()
+     const aliases = new Map(fichas.map((x) => [x.id, x.nick]));
+     const primary = new Map(fichas.map((x) => [x.id, x.steam_id]));
+     const steamOf = (r: LivePlayerRow) => (r.player_id ? primary.get(r.player_id) : r.steam_id);
+-    const elos = await eloBySteam(sb, rows.map(steamOf));
++    const elos = await eloBySteam(sb, rows.map(steamOf), l.game);
+     const players: z.infer<typeof LivePlayerLine>[] = rows
+       .map((r) => ({
+         player_id: r.player_id,
+diff --git a/web/backend/src/routes/matches.ts b/web/backend/src/routes/matches.ts
+index 09d8ba7fe..9baaa3af6 100644
+--- a/web/backend/src/routes/matches.ts
++++ b/web/backend/src/routes/matches.ts
+@@ -357,8 +357,9 @@ export const matches = createRouter()
+       const [people, recent] = ids.length
+         ? await Promise.all([
+             sb.from('players').select('id, nick').in('id', ids).then(mustHave),
+-            // Rating de las últimas 4 semanas en 5v5: el de la serie lo da series_players cuando hay juegos con stats.
+-            sb.rpc('player_recent_rating', { p_players: ids }).then(mustHave),
++            // Rating de las últimas 4 semanas en 5v5, del juego de la serie: el de la serie lo da series_players cuando hay
++            // juegos con stats.
++            sb.rpc('player_recent_rating', { p_players: ids, p_game: m.game ?? 'v34' }).then(mustHave),
+           ])
+         : [[], []];
+       const ratingOf = new Map(recent.map((r) => [r.player_id, r.rating === null ? null : Number(r.rating)]));
+@@ -406,7 +407,7 @@ export const matches = createRouter()
+     const aliases = new Map(fichas.map((p) => [p.id, p.nick]));
+     const primary = new Map(fichas.map((p) => [p.id, p.steam_id]));
+     const steamOf = (s: { player_id: string | null; steam_id: string }) => (s.player_id ? primary.get(s.player_id) : s.steam_id);
+-    const elos = await eloBySteam(sb, [...stats, ...seriesStats].map(steamOf));
++    const elos = await eloBySteam(sb, [...stats, ...seriesStats].map(steamOf), m.game);
+     const lineOf = (s: StatRow, clutches: z.infer<typeof PlayerLine>['clutches']): z.infer<typeof PlayerLine> => ({
+       player_id: s.player_id, alias: s.player_id ? (aliases.get(s.player_id) ?? null) : null, game_nick: s.nick, side: s.team,
+       // Sin ficha: el SteamID64 enlaza a su perfil sin reclamar (bots y NOSTEAM no tienen).
+diff --git a/web/backend/src/routes/pcw-play.ts b/web/backend/src/routes/pcw-play.ts
+index 08f0272fb..7876e7ff3 100644
+--- a/web/backend/src/routes/pcw-play.ts
++++ b/web/backend/src/routes/pcw-play.ts
+@@ -11,24 +11,26 @@ import { MAP_IMAGE_MAX_BYTES, readImage, storageError } from '../lib/uploads';
+ import { bearer, errorResponses, json } from '../schemas/common';
+ import { MatchStatus, MatchSummary, ResultBody } from '../schemas/matches';
+ import { Envelope } from '../lib/list';
+-import { MapImageUpload, MapItem, MapList, MapNameParam, MapPoolBody, MapQuery, OfferParam, PcwContext, PcwOffer, PcwOfferBody, PcwSideSchema, PcwPost, PcwPostBody, PcwPostList, PcwPostQuery, PostParam, ServerList, ServerQuery } from '../schemas/pcw';
++import { MapGameQuery, MapImageUpload, MapItem, MapList, MapNameParam, MapPoolBody, MapQuery, OfferParam, PcwContext, PcwOffer, PcwOfferBody, PcwSideSchema, PcwPost, PcwPostBody, PcwPostList, PcwPostQuery, PostParam, ServerList, ServerQuery } from '../schemas/pcw';
+ import { Created } from '../schemas/teams';
++import { gameFilter, gameParam, type GameCode } from '../schemas/servers';
+ import { MATCH_LIST, toSummary, type MatchRow } from '../services/matches';
+ import { eloBySteam } from '../services/live';
+ 
+ const done = { 204: { description: 'Hecho' } } as const;
+-const POST = 'id, by_user, by_alias, best_of, maps, starts_at, note, status, match_id, created_at, team_id, side_name, parent_team_id, parent_name, parent_tag, map_pool';
+-const MAP = 'name, versions, active, position, mixes, veto_default, image_url';
+-// Fotos del catálogo: bucket photos, en maps/{name}/ (plan docs/bitacora/2026-10-25-pool-mapas-torneos-pcw).
++const POST = 'id, by_user, by_alias, best_of, maps, starts_at, note, status, match_id, created_at, team_id, side_name, parent_team_id, parent_name, parent_tag, map_pool, game';
++const MAP = 'game, name, versions, active, position, mixes, veto_default, image_url';
++// Fotos del catálogo: bucket photos, en maps/{name}/ (plan docs/bitacora/2026-10-25-pool-mapas-torneos-pcw); las de otro juego, en
++// maps/{juego}/{name}/ (replanteo 185).
+ const PHOTOS = 'photos';
+ const PHOTO_MARKER = `/storage/v1/object/public/${PHOTOS}/`;
+ 
+ type PostRow = {
+   id: string; by_user: string; by_alias: string | null; best_of: number; maps: string | null; starts_at: string | null; note: string | null;
+   status: string; match_id: string | null; created_at: string; team_id: string; side_name: string; parent_team_id: string | null;
+-  parent_name: string | null; parent_tag: string | null; map_pool: string[] | null;
++  parent_name: string | null; parent_tag: string | null; map_pool: string[] | null; game?: string | null;
+ };
+-type MapRow = { name: string; versions: string[]; active: boolean; position: number; mixes: boolean; veto_default: boolean; image_url: string | null };
++type MapRow = { game: GameCode; name: string; versions: string[]; active: boolean; position: number; mixes: boolean; veto_default: boolean; image_url: string | null };
+ 
+ type SideOut = z.infer<typeof PcwPost>['side'];
+ 
+@@ -40,14 +42,20 @@ async function sidesOf(sb: Db, teamIds: string[]): Promise<Map<string, SideOut>>
+   const ids = [...new Set(teamIds)];
+   if (!ids.length) return new Map();
+   const [teams, members] = await Promise.all([
+-    sb.from('teams').select('id, name, guests, parent_team_id').in('id', ids).then(mustHave),
++    sb.from('teams').select('id, name, guests, parent_team_id, game').in('id', ids).then(mustHave),
+     sb.from('team_members').select('team_id, player:players(id, nick, steam_id)').in('team_id', ids).is('left_at', null).then(mustHave),
+   ]);
+   const parentIds = [...new Set(teams.map((t) => t.parent_team_id).filter((x): x is string => !!x))];
+   const [parents, ranks, elos] = await Promise.all([
+     parentIds.length ? sb.from('teams').select('id, name, tag').in('id', parentIds).then(mustHave) : Promise.resolve([]),
+     parentIds.length ? sb.from('team_ranking').select('team_id, total_position').in('team_id', parentIds).then(mustHave) : Promise.resolve([]),
+-    eloBySteam(sb, members.map((m) => m.player?.steam_id)),
++    // (replanteo 185) el ELO del juego de cada bando
++    Promise.all(
++      [...new Set(teams.map((t) => t.game))].map(async (g) => {
++        const inGame = new Set(teams.filter((t) => t.game === g).map((t) => t.id));
++        return [g, await eloBySteam(sb, members.filter((m) => inGame.has(m.team_id)).map((m) => m.player?.steam_id), g)] as const;
++      }),
++    ).then((xs) => new Map(xs)),
+   ]);
+   return new Map(
+     teams.map((t) => {
+@@ -64,7 +72,7 @@ async function sidesOf(sb: Db, teamIds: string[]): Promise<Map<string, SideOut>>
+               player_id: m.player!.id,
+               alias: m.player!.nick,
+               guest: false,
+-              elo: (m.player!.steam_id ? elos.get(m.player!.steam_id) : undefined) ?? null,
++              elo: (m.player!.steam_id ? elos.get(t.game)?.get(m.player!.steam_id) : undefined) ?? null,
+             })),
+           ...((t.guests as string[] | null) ?? []).map((g) => ({ player_id: null, alias: g, guest: true, elo: null })),
+         ],
+@@ -84,6 +92,7 @@ async function withSides(sb: Db, posts: PostRow[]): Promise<z.infer<typeof PcwPo
+     best_of: p.best_of as 1 | 3 | 5,
+     maps: p.maps,
+     map_pool: p.map_pool,
++    game: (p.game ?? 'v34') as GameCode,
+     starts_at: p.starts_at,
+     note: p.note,
+     status: p.status,
+@@ -144,7 +153,10 @@ async function mySides(sb: Db, userId: string): Promise<string[]> {
+   return [...new Set([...captainOf.map((t) => t.id), ...memberOf.map((m) => m.team_id)])];
+ }
+ 
+-const MyPcwQuery = listQuery(['starts_at', 'played_at'], { sort: 'starts_at', order: 'desc' }).extend({ status: MatchStatus.optional() });
++const MyPcwQuery = listQuery(['starts_at', 'played_at'], { sort: 'starts_at', order: 'desc' }).extend({
++  status: MatchStatus.optional(),
++  game: gameFilter('Solo las PCW de este juego (replanteo 185). Sin esto, las de todos'),
++});
+ 
+ // (replanteo 92) Cada PCW con mi lado y, si está por jugarse o en juego, su reserva (listos de cada lado y estado).
+ const MyPcwMatch = MatchSummary.extend({
+@@ -175,7 +187,8 @@ const myPost = createRoute({
+ 
+ const myContext = createRoute({
+   method: 'get', path: '/api/v1/me/pcw/context', tags: ['PCW'], security: bearer, middleware: [requireUser] as const,
+-  summary: 'Lo mío para la página de PCW', description: 'Si soy VIP, mi ficha, el equipo oficial con el que puedo jugar (con su plantel y su sanción) y mis amigos.',
++  summary: 'Lo mío para la página de PCW', description: 'Si soy VIP, mi ficha, el equipo oficial con el que puedo jugar (con su plantel y su sanción) y mis amigos. Del juego `game` (sin esto, CS:S v34).',
++  request: { query: z.object({ game: gameParam('El juego (replanteo 185). Sin esto, CS:S v34') }) },
+   responses: { 200: { description: 'Contexto', ...json(PcwContext) }, ...errorResponses(401) },
+ });
+ 
+@@ -273,14 +286,14 @@ const uploadMapImage = createRoute({
+   ] as const,
+   summary: 'Foto de un mapa',
+   description: '`multipart/form-data`, campo `file`. JPEG, PNG o WebP de hasta 2 MB. Reemplaza a la anterior.',
+-  request: { params: MapNameParam, body: { required: true, content: { 'multipart/form-data': { schema: MapImageUpload } } } },
++  request: { params: MapNameParam, query: MapGameQuery, body: { required: true, content: { 'multipart/form-data': { schema: MapImageUpload } } } },
+   responses: { 200: { description: 'Mapa', ...json(MapItem) }, ...errorResponses(400, 401, 403, 404, 413) },
+ });
+ 
+ const deleteMapImage = createRoute({
+   method: 'delete', path: '/api/v1/admin/maps/{name}/image', tags: ['Admin'], security: bearer, middleware: [requireUser, requireAdmin] as const,
+   summary: 'Quitar la foto de un mapa', description: 'El mapa sigue igual, sin foto (el marcador sale liso).',
+-  request: { params: MapNameParam },
++  request: { params: MapNameParam, query: MapGameQuery },
+   responses: { 200: { description: 'Mapa', ...json(MapItem) }, ...errorResponses(400, 401, 403, 404) },
+ });
+ 
+@@ -318,6 +331,7 @@ export const pcwPlay = createRouter()
+     const since = new Date(Date.now() - 7 * 86_400_000).toISOString();
+     let q = sb.from('pcw_post_list').select(POST, { count: 'exact' }).eq('status', 'open').gt('created_at', since);
+     if (p.best_of) q = q.eq('best_of', p.best_of);
++    if (p.game) q = q.eq('game', p.game);
+     if (p.from) q = q.gte('starts_at', p.from);
+     if (p.to) q = q.lte('starts_at', p.to);
+     const term = searchTerm(p.q);
+@@ -349,7 +363,9 @@ export const pcwPlay = createRouter()
+     const offers = mustHave(await sb.from('pcw_offers').select(OFFER).eq('post_id', out!.id).eq('status', 'open').order('created_at'));
+     return c.json({ ...out!, offers: await withOfferSides(anonClient(c.var.config), sb, offers as OfferRow[]) }, 200);
+   })
+-  .openapi(myContext, async (c) => c.json(mustHave(await c.var.sb.rpc('pcw_my_context')) as unknown as z.infer<typeof PcwContext>, 200))
++  .openapi(myContext, async (c) =>
++    c.json(mustHave(await c.var.sb.rpc('pcw_my_context', { p_game: c.req.valid('query').game ?? 'v34' })) as unknown as z.infer<typeof PcwContext>, 200),
++  )
+   .openapi(myMatches, async (c) => {
+     const p = c.req.valid('query');
+     const { sb, user } = c.var;
+@@ -358,6 +374,7 @@ export const pcwPlay = createRouter()
+     const list = sides.join(',');
+     let q = sb.from('match_list').select(MATCH_LIST, { count: 'exact' }).eq('kind', 'pcw').or(`team1_id.in.(${list}),team2_id.in.(${list})`);
+     if (p.status) q = q.eq('status', p.status);
++    if (p.game) q = q.eq('game', p.game);
+     const { rows, total } = await runList<MatchRow, typeof q>(q, p, {});
+     // La reserva de las que están por jugarse o en juego (match_booking, replanteo 56): listos de cada lado y estado.
+     type BookingInfo = { booking: { status: string; ready1: boolean; ready2: boolean } | null } | null;
+@@ -387,6 +404,7 @@ export const pcwPlay = createRouter()
+       await c.var.sb.rpc('create_pcw_post', {
+         p_name: side.name, p_best_of: b.best_of, p_maps: b.maps ?? '', p_starts_at: (b.starts_at ?? null) as unknown as string, p_note: b.note ?? '',
+         p_players: side.players, p_guests: side.guests, p_team: b.team_id, p_map_pool: (b.map_pool ?? null) as unknown as string[],
++        p_game: b.game ?? 'v34',
+       }),
+     );
+     return c.json({ id }, 201);
+@@ -426,7 +444,7 @@ export const pcwPlay = createRouter()
+   })
+   .openapi(maps, async (c) => {
+     const p = c.req.valid('query');
+-    let q = anonClient(c.var.config).from('map_pool').select(MAP, { count: 'exact' });
++    let q = anonClient(c.var.config).from('map_pool').select(MAP, { count: 'exact' }).eq('game', p.game ?? 'v34');
+     if (!p.include_inactive) q = q.eq('active', true);
+     if (p.mixes !== undefined) q = q.eq('mixes', p.mixes);
+     if (p.veto_default !== undefined) q = q.eq('veto_default', p.veto_default);
+@@ -436,11 +454,12 @@ export const pcwPlay = createRouter()
+     return c.json(envelope(rows, total, p), 200);
+   })
+   .openapi(putMaps, async (c) => {
+-    const { maps: list } = c.req.valid('json');
++    const { maps: list, game: g } = c.req.valid('json');
++    const game = g ?? 'v34';
+     const names = list.map((m) => m.name);
+     if (new Set(names).size !== names.length) throw new AppError(400, 'VALIDATION_ERROR', 'Hay mapas repetidos.');
+     // Un mapa no se borra (lo usan torneos y PCW con pool propio): tiene que venir en la lista.
+-    const before = mustHave(await c.var.sb.from('map_pool').select('name, mixes, veto_default'));
++    const before = mustHave(await c.var.sb.from('map_pool').select('name, mixes, veto_default').eq('game', game));
+     const missing = before.filter((m) => !names.includes(m.name)).map((m) => m.name);
+     if (missing.length) {
+       throw new AppError(400, 'VALIDATION_ERROR', `Un mapa no se borra: se retira con "active": false. Faltan: ${missing.join(', ')}.`);
+@@ -451,24 +470,25 @@ export const pcwPlay = createRouter()
+       const prev = before.find((x) => x.name === m.name);
+       const veto_default = m.veto_default ?? prev?.veto_default ?? m.active;
+       if (veto_default && !m.active) throw new AppError(400, 'VALIDATION_ERROR', `${m.name} está retirado: no puede estar en el pool por defecto.`);
+-      return { name: m.name, versions, active: m.active, position: i + 1, mixes: m.mixes ?? prev?.mixes ?? m.active, veto_default };
++      return { game, name: m.name, versions, active: m.active, position: i + 1, mixes: m.mixes ?? prev?.mixes ?? m.active, veto_default };
+     });
+     if (rows.filter((m) => m.veto_default).length < 2) throw new AppError(400, 'VALIDATION_ERROR', 'Tienen que quedar al menos 2 mapas en el pool por defecto.');
+-    must(await c.var.sb.from('map_pool').upsert(rows));
++    must(await c.var.sb.from('map_pool').upsert(rows, { onConflict: 'game,name' }));
+     return c.body(null, 204);
+   })
+   .openapi(uploadMapImage, async (c) => {
+     const { name } = c.req.valid('param');
+     const sb = c.var.sb;
+-    const map = must(await sb.from('map_pool').select('image_url').eq('name', name).maybeSingle());
++    const game = c.req.valid('query').game ?? 'v34';
++    const map = must(await sb.from('map_pool').select('image_url').eq('game', game).eq('name', name).maybeSingle());
+     if (!map) throw notFound('ese mapa');
+     const { bytes, type } = await readImage(c.req.valid('form').file, MAP_IMAGE_MAX_BYTES);
+     const bucket = sb.storage.from(PHOTOS);
+-    const path = `maps/${name}/${Date.now()}.${type.ext}`;
++    const path = `maps/${game === 'v34' ? '' : `${game}/`}${name}/${Date.now()}.${type.ext}`;
+     const up = await bucket.upload(path, bytes, { contentType: type.mime, upsert: false });
+     if (up.error) throw storageError(up.error);
+     const image_url = bucket.getPublicUrl(path).data.publicUrl;
+-    const saved = await sb.from('map_pool').update({ image_url }).eq('name', name).select(MAP).single();
++    const saved = await sb.from('map_pool').update({ image_url }).eq('game', game).eq('name', name).select(MAP).single();
+     if (saved.error) {
+       await bucket.remove([path]);
+       throw fromPostgrest(saved.error);
+@@ -479,10 +499,11 @@ export const pcwPlay = createRouter()
+   .openapi(deleteMapImage, async (c) => {
+     const { name } = c.req.valid('param');
+     const sb = c.var.sb;
+-    const map = must(await sb.from('map_pool').select(MAP).eq('name', name).maybeSingle()) as MapRow | null;
++    const game = c.req.valid('query').game ?? 'v34';
++    const map = must(await sb.from('map_pool').select(MAP).eq('game', game).eq('name', name).maybeSingle()) as MapRow | null;
+     if (!map) throw notFound('ese mapa');
+     if (!map.image_url) return c.json(map, 200);
+-    const saved = mustHave(await sb.from('map_pool').update({ image_url: null }).eq('name', name).select(MAP).single());
++    const saved = mustHave(await sb.from('map_pool').update({ image_url: null }).eq('game', game).eq('name', name).select(MAP).single());
+     removeMapImage(c, map.image_url);
+     return c.json(saved as MapRow, 200);
+   })
+@@ -493,6 +514,7 @@ export const pcwPlay = createRouter()
+     let q = c.var.sb.from('game_servers_public').select('id, name, connect_address', { count: 'exact' });
+     const term = searchTerm(p.q);
+     if (term) q = q.ilike('name', `%${term}%`);
++    if (p.game) q = q.eq('game', p.game);
+     type Row = { id: string; name: string | null; connect_address: string | null };
+     const { rows, total } = await runList<Row, typeof q>(q, p, {});
+     return c.json(envelope(rows.map((r) => ({ id: r.id, name: r.name ?? '', address: r.connect_address })), total, p), 200);
+diff --git a/web/backend/src/schemas/events.ts b/web/backend/src/schemas/events.ts
+index 02d9542e0..984e4ad98 100644
+--- a/web/backend/src/schemas/events.ts
++++ b/web/backend/src/schemas/events.ts
+@@ -1,6 +1,7 @@
+ import { PinsConfigInput } from './pins';
+ import { DraftCreate } from './events-draft';
+ import { z } from '@hono/zod-openapi';
++import { Game, gameFilter } from './servers';
+ import { MapPoolNames } from './pcw';
+ import { boolParam, dateParam, Envelope, listQuery } from '../lib/list';
+ import { MatchStatus, MatchSummary } from './matches';
+@@ -52,7 +53,8 @@ export const EventListQuery = listQuery(['starts_on', 'name', 'status'], { sort:
+   status: EventStatus.optional(),
+   template: Template.optional(),
+   organizer: z.uuid().optional().openapi({ description: 'Torneos de un organizador (id de usuario)' }),
+-  game_mode: z.string().max(5).optional().openapi({ description: 'Modo de juego (`5v5`, `2v2`…)' }),
++  game_mode: z.string().max(16).optional().openapi({ description: 'Modo de juego (`5v5`, `csgo_5v5`…)' }),
++  game: gameFilter('Solo los torneos de este juego (replanteo 185). Sin esto, los de todos'),
+   from: dateParam('Empiezan desde esta fecha'),
+   to: dateParam('Empiezan hasta esta fecha'),
+   historic: boolParam('Solo los históricos (`true`) o solo los normales (`false`)'),
+@@ -83,6 +85,7 @@ export const EventSummary = z
+     champion: TeamRef.nullable(),
+     organizer: z.object({ user_id: z.uuid(), alias: z.string().nullable() }).nullable(),
+     game_mode: z.string().openapi({ description: 'Modo de juego (`5v5`, `2v2`…; ver GET /game-modes)' }),
++    game: Game.openapi({ description: 'Juego del torneo: el de su modo (replanteo 185)' }),
+     players_per_team: z.number().int().openapi({ description: 'Activos que inscribe cada equipo (los del modo)' }),
+     subs_max: z.number().int().openapi({ description: 'Suplentes que puede inscribir cada equipo (0 a 4)' }),
+     bo: Bo.nullable().openapi({ description: 'BO de las partidas comunes (`bo` o `bo_group` según la plantilla)' }),
+@@ -225,7 +228,7 @@ export const EventCreate = z
+     name: z.string().trim().min(2).max(80),
+     template: Template,
+     config: EventConfig.optional(),
+-    game_mode: z.string().max(5).optional().openapi({ description: 'Modo de juego habilitado (GET /game-modes). Por defecto `5v5`' }),
++    game_mode: z.string().max(16).optional().openapi({ description: 'Modo de juego habilitado (GET /game-modes). Por defecto `5v5`. El torneo es del juego del modo (replanteo 185)' }),
+     subs_max: z.number().int().min(0).max(4).optional().openapi({ description: 'Suplentes por equipo, de 0 a 4 (por defecto 0)' }),
+     registration_closes_at: z.iso
+       .datetime({ offset: true })
+@@ -316,10 +319,12 @@ export const GameMode = z
+     name: z.string().openapi({ example: '5 vs 5' }),
+     players_per_team: z.number().int(),
+     active: z.boolean().openapi({ description: 'Habilitado para torneos nuevos' }),
++    game: Game.openapi({ description: 'Juego del modo (replanteo 178)' }),
+   })
+   .openapi('GameMode');
++export const GameModeQuery = z.object({ game: gameFilter('Solo los modos de este juego (replanteo 185). Sin esto, los de todos') });
+ export const GameModeBody = z
+-  .object({ code: z.string().max(5), active: z.boolean() })
++  .object({ code: z.string().max(16), active: z.boolean() })
+   .openapi('GameModeBody', { description: 'Habilitar o deshabilitar un modo. Tiene que quedar al menos uno habilitado' });
+ 
+ // ---------- aprobación y torneos históricos ----------
+diff --git a/web/backend/src/schemas/pcw.ts b/web/backend/src/schemas/pcw.ts
+index 59c25a965..a0456a290 100644
+--- a/web/backend/src/schemas/pcw.ts
++++ b/web/backend/src/schemas/pcw.ts
+@@ -1,5 +1,6 @@
+ import { z } from '@hono/zod-openapi';
+ import { boolParam, dateParam, Envelope, listQuery } from '../lib/list';
++import { Game, gameFilter, gameParam } from './servers';
+ 
+ const BestOf = z.union([z.literal(1), z.literal(3), z.literal(5)]).openapi({ description: 'BO1, BO3 o BO5', example: 3 });
+ 
+@@ -44,6 +45,7 @@ export const PcwPostBody = z
+     starts_at: z.iso.datetime({ offset: true }).optional().openapi({ description: 'Sin hora: a convenir' }),
+     note: z.string().trim().max(200).optional(),
+     map_pool: MapPoolNames.optional(),
++    game: gameParam('El juego de la PCW (replanteo 185). Con `team_id`, el de ese equipo. Sin esto, CS:S v34'),
+     ...Roster,
+   })
+   .openapi('PcwPostBody');
+@@ -101,6 +103,7 @@ export const PcwPost = z
+     match_id: z.uuid().nullable(),
+     created_at: z.string(),
+     map_pool: z.array(z.string()).nullable().openapi({ description: 'Pool del veto; `null`: el pool por defecto. Con tantos mapas como el formato, se juegan esos sin veto' }),
++    game: Game.openapi({ description: 'Juego de la PCW: el del equipo que la publicó (replanteo 185)' }),
+     side: PcwSideSchema,
+     my_offer: MyOffer.nullable().optional(),
+     offers: z.array(PcwOffer).optional().openapi({ description: 'Solo en GET /me/pcw/post: las ofertas abiertas que llegaron' }),
+@@ -143,8 +146,12 @@ export const MapPoolItem = z
+   })
+   .openapi('MapPoolItem');
+ export const MapPoolBody = z
+-  .object({ maps: z.array(MapPoolItem).min(2).max(40).openapi({ description: 'El catálogo completo, en orden: tiene que traer todos los mapas que ya existen' }) })
++  .object({
++    maps: z.array(MapPoolItem).min(2).max(40).openapi({ description: 'El catálogo completo del juego, en orden: tiene que traer todos los mapas que ya existen' }),
++    game: gameParam('El catálogo de este juego (replanteo 185). Sin esto, CS:S v34'),
++  })
+   .openapi('MapPoolBody');
++export const MapGameQuery = z.object({ game: gameParam('El mapa de este juego (replanteo 185). Sin esto, CS:S v34') });
+ export const MapNameParam = z.object({ name: z.string().regex(/^[a-z0-9_]{2,40}$/).openapi({ param: { name: 'name', in: 'path' }, example: 'de_inferno' }) });
+ export const MapImageUpload = z
+   .object({
+@@ -159,6 +166,7 @@ export const PcwPostQuery = listQuery(['created_at', 'starts_at'], { sort: 'crea
+   q: z.string().max(60).optional().openapi({ description: 'Busca en el bando y el equipo con el que juega' }),
+   from: dateParam('Hora de inicio desde'),
+   to: dateParam('Hora de inicio hasta'),
++  game: gameFilter('Solo las PCW de este juego (replanteo 185). Sin esto, las de todos'),
+ });
+ export const PcwPostList = Envelope(PcwPost).openapi('PcwPostList');
+ 
+@@ -167,9 +175,11 @@ export const MapQuery = listQuery(['position', 'name'], { sort: 'position', orde
+   include_inactive: boolParam('Incluir los mapas retirados (para el admin y para las fotos de las salas viejas)'),
+   mixes: boolParam('`true` solo los del select de Mixes'),
+   veto_default: boolParam('`true` solo los del pool por defecto del veto'),
++  game: gameParam('El catálogo de este juego (replanteo 185). Sin esto, CS:S v34'),
+ });
+ export const MapItem = z
+   .object({
++    game: Game.openapi({ description: 'Juego del mapa: cada juego tiene su catálogo (replanteo 185)' }),
+     name: z.string(),
+     versions: z.array(z.string()),
+     active: z.boolean().openapi({ description: 'Disponible (`false`: retirado)' }),
+@@ -181,7 +191,10 @@ export const MapItem = z
+   .openapi('MapItem');
+ export const MapList = Envelope(MapItem).openapi('MapList');
+ 
+-export const ServerQuery = listQuery(['name'], { sort: 'name', order: 'asc' }).extend({ q: z.string().max(60).optional() });
++export const ServerQuery = listQuery(['name'], { sort: 'name', order: 'asc' }).extend({
++  q: z.string().max(60).optional(),
++  game: gameFilter('Solo los servidores de este juego (replanteo 185): la partida de un torneo no acepta uno de otro. Sin esto, los de todos'),
++});
+ export const ServerItem = z
+   .object({
+     id: z.uuid(),
+diff --git a/web/backend/src/services/live.ts b/web/backend/src/services/live.ts
+index 1483152c6..50262be8e 100644
+--- a/web/backend/src/services/live.ts
++++ b/web/backend/src/services/live.ts
+@@ -93,12 +93,14 @@ export function liveRounds(raw: unknown) {
+  * ELO actual de cada SteamID (`player_elo`), en una sola consulta. Para una línea con ficha va el SteamID
+  * principal de la ficha; sin ficha, el de la línea. Bots y NOSTEAM no tienen fila: quedan sin ELO.
+  */
+-export async function eloBySteam(sb: Db, steamIds: (string | null | undefined)[]): Promise<Map<string, number>> {
++export async function eloBySteam(sb: Db, steamIds: (string | null | undefined)[], game: string | null = 'v34'): Promise<Map<string, number>> {
+   const ids = [...new Set(steamIds.filter((x): x is string => !!x))];
+   if (!ids.length) return new Map();
+-  const { data, error } = await sb.from('player_elo').select('steam_id, elo').in('steam_id', ids);
++  // (replanteo 185) El ELO de otro juego tiene la clave `<juego>:<steam>` (elo_key_game); el mapa queda por SteamID.
++  const prefix = !game || game === 'v34' ? '' : `${game}:`;
++  const { data, error } = await sb.from('player_elo').select('steam_id, elo').in('steam_id', ids.map((x) => prefix + x));
+   if (error) throw fromPostgrest(error);
+-  return new Map((data ?? []).map((r) => [r.steam_id, r.elo]));
++  return new Map((data ?? []).map((r) => [r.steam_id.slice(prefix.length), r.elo]));
+ }
+ 
+ /** `elo` y `level` de una línea de jugador a partir de `eloBySteam`. */
+diff --git a/web/backend/test/unit/bookings-routes.test.ts b/web/backend/test/unit/bookings-routes.test.ts
+index 85d8ed832..ca7a8e4b8 100644
+--- a/web/backend/test/unit/bookings-routes.test.ts
++++ b/web/backend/test/unit/bookings-routes.test.ts
+@@ -20,7 +20,7 @@ afterEach(() => {
+ });
+ 
+ type Call = { method: string; url: string; body: Record<string, unknown> | null; auth: string | null };
+-type Opts = { role?: string; booking?: unknown; fail?: { fn: string; code: string; message: string; status?: number }; free?: unknown[]; bans?: unknown };
++type Opts = { role?: string; booking?: unknown; fail?: { fn: string; code: string; message: string; status?: number }; free?: unknown[]; bans?: unknown; games?: unknown[] };
+ 
+ function stub(opts: Opts = {}) {
+   const calls: Call[] = [];
+@@ -40,6 +40,7 @@ function stub(opts: Opts = {}) {
+       if (fn === 'admin_pcw_bans') return Response.json(opts.bans ?? { total: 0, items: [] });
+       if (fn === 'team_pcw_ban_until') return Response.json(null);
+       if (fn) return Response.json(null);
++      if (url.includes('/rest/v1/game_servers_public')) return Response.json(opts.games ?? []);
+       if (url.includes('/rest/v1/events') && method === 'PATCH') return Response.json([{ id: MATCH }]);
+       if (url.includes('/rest/v1/events') && method === 'GET') return Response.json({ veto_turn_seconds: 45 });
+       return new Response('no simulado: ' + url, { status: 599 });
+@@ -143,6 +144,13 @@ describe('GET /api/v1/servers/free', () => {
+     const desc = await (await req('/api/v1/servers/free?q=cml&order=desc')).json();
+     expect(desc.items.map((s: { id: string }) => s.id)).toEqual(['c', 'a']);
+   });
++  it('con game, solo los de ese juego, leídos de game_servers_public (replanteo 185)', async () => {
++    const calls = stub({ free, games: [{ id: 'a', game: 'v34' }, { id: 'b', game: 'csgo' }, { id: 'c', game: 'v34' }] });
++    const res = await (await req('/api/v1/servers/free?kind=official&game=csgo')).json();
++    expect(res.items.map((s: { id: string }) => s.id)).toEqual(['b']);
++    expect(calls.some((c) => c.url.includes('/rest/v1/game_servers_public'))).toBe(true);
++    expect(calls.some((c) => c.url.includes('/rest/v1/game_servers?'))).toBe(false);
++  });
+ });
+ 
+ describe('administración', () => {
+diff --git a/web/backend/test/unit/pcw-routes.test.ts b/web/backend/test/unit/pcw-routes.test.ts
+index 3cc3cce8e..513fece08 100644
+--- a/web/backend/test/unit/pcw-routes.test.ts
++++ b/web/backend/test/unit/pcw-routes.test.ts
+@@ -148,13 +148,23 @@ describe('catálogo de mapas', () => {
+     expect((await send('PUT', '/api/v1/admin/maps', { maps: all() })).status).toBe(204);
+     const up = calls.find((c) => c.method === 'POST' && c.url.includes('/rest/v1/map_pool'))!;
+     expect(JSON.parse(up.body!)).toEqual([
+-      { name: 'de_a', versions: ['de_a'], active: true, position: 1, mixes: true, veto_default: true },
+-      { name: 'de_b', versions: ['de_b'], active: true, position: 2, mixes: true, veto_default: true },
+-      { name: 'de_c', versions: ['de_c'], active: true, position: 3, mixes: false, veto_default: false },
++      { game: 'v34', name: 'de_a', versions: ['de_a'], active: true, position: 1, mixes: true, veto_default: true },
++      { game: 'v34', name: 'de_b', versions: ['de_b'], active: true, position: 2, mixes: true, veto_default: true },
++      { game: 'v34', name: 'de_c', versions: ['de_c'], active: true, position: 3, mixes: false, veto_default: false },
+     ]);
++    expect(up.url).toContain('on_conflict=game,name');
+     expect(calls.some((c) => c.method === 'DELETE')).toBe(false);
+   });
+ 
++  it('PUT con game: solo mira y escribe el catálogo de ese juego (replanteo 185)', async () => {
++    const calls = postgrest(admin());
++    expect((await send('PUT', '/api/v1/admin/maps', { maps: all(), game: 'csgo' })).status).toBe(204);
++    const read = calls.find((c) => c.method === 'GET' && c.url.includes('/rest/v1/map_pool'))!;
++    expect(new URL(read.url).searchParams.get('game')).toBe('eq.csgo');
++    const up = calls.find((c) => c.method === 'POST' && c.url.includes('/rest/v1/map_pool'))!;
++    expect((JSON.parse(up.body!) as { game: string }[]).every((m) => m.game === 'csgo')).toBe(true);
++  });
++
+   it('PUT: falta un mapa, retirado en el pool por defecto o menos de 2 en el pool: 400', async () => {
+     postgrest(admin());
+     const missing = await send('PUT', '/api/v1/admin/maps', { maps: all().slice(0, 2) });
+diff --git a/web/frontend/src/api/schema.d.ts b/web/frontend/src/api/schema.d.ts
+index 14953b74b..efa80a2ba 100644
+--- a/web/frontend/src/api/schema.d.ts
++++ b/web/frontend/src/api/schema.d.ts
+@@ -23889,6 +23889,8 @@ export interface paths {
+                     /** @description Parte del nombre */
+                     q?: string;
+                     region?: string;
++                    /** @description Solo los servidores de este juego (replanteo 185). Sin esto, los de todos */
++                    game?: "v34" | "csso" | "csgo";
+                 };
+                 header?: never;
+                 path?: never;
+@@ -28497,8 +28499,10 @@ export interface paths {
+                     template?: "single" | "double" | "groups" | "swiss" | "groups_double";
+                     /** @description Torneos de un organizador (id de usuario) */
+                     organizer?: string;
+-                    /** @description Modo de juego (`5v5`, `2v2`…) */
++                    /** @description Modo de juego (`5v5`, `csgo_5v5`…) */
+                     game_mode?: string;
++                    /** @description Solo los torneos de este juego (replanteo 185). Sin esto, los de todos */
++                    game?: "v34" | "csso" | "csgo";
+                     /** @description Empiezan desde esta fecha */
+                     from?: string;
+                     /** @description Empiezan hasta esta fecha */
+@@ -30245,11 +30249,14 @@ export interface paths {
+         };
+         /**
+          * Modos de juego
+-         * @description Los habilitados para crear torneos, del más chico al más grande. Sin sesión.
++         * @description Los habilitados para crear torneos, del más chico al más grande. Con `game`, los de ese juego. Sin sesión.
+          */
+         get: {
+             parameters: {
+-                query?: never;
++                query?: {
++                    /** @description Solo los modos de este juego (replanteo 185). Sin esto, los de todos */
++                    game?: "v34" | "csso" | "csgo";
++                };
+                 header?: never;
+                 path?: never;
+                 cookie?: never;
+@@ -30478,7 +30485,10 @@ export interface paths {
+          */
+         get: {
+             parameters: {
+-                query?: never;
++                query?: {
++                    /** @description Los aptos de este juego (replanteo 185). Sin esto, CS:S v34 */
++                    game?: "v34" | "csso" | "csgo";
++                };
+                 header?: never;
+                 path?: never;
+                 cookie?: never;
+@@ -32196,6 +32206,8 @@ export interface paths {
+                     from?: string;
+                     /** @description Hora de inicio hasta */
+                     to?: string;
++                    /** @description Solo las PCW de este juego (replanteo 185). Sin esto, las de todos */
++                    game?: "v34" | "csso" | "csgo";
+                 };
+                 header?: never;
+                 path?: never;
+@@ -32342,11 +32354,14 @@ export interface paths {
+         };
+         /**
+          * Lo mío para la página de PCW
+-         * @description Si soy VIP, mi ficha, el equipo oficial con el que puedo jugar (con su plantel y su sanción) y mis amigos.
++         * @description Si soy VIP, mi ficha, el equipo oficial con el que puedo jugar (con su plantel y su sanción) y mis amigos. Del juego `game` (sin esto, CS:S v34).
+          */
+         get: {
+             parameters: {
+-                query?: never;
++                query?: {
++                    /** @description El juego (replanteo 185). Sin esto, CS:S v34 */
++                    game?: "v34" | "csso" | "csgo";
++                };
+                 header?: never;
+                 path?: never;
+                 cookie?: never;
+@@ -32404,6 +32419,8 @@ export interface paths {
+                     /** @description `asc` o `desc` */
+                     order?: "asc" | "desc";
+                     status?: "upcoming" | "live" | "finished" | "cancelled";
++                    /** @description Solo las PCW de este juego (replanteo 185). Sin esto, las de todos */
++                    game?: "v34" | "csso" | "csgo";
+                 };
+                 header?: never;
+                 path?: never;
+@@ -32858,6 +32875,8 @@ export interface paths {
+                     mixes?: "true" | "false";
+                     /** @description `true` solo los del pool por defecto del veto */
+                     veto_default?: "true" | "false";
++                    /** @description El catálogo de este juego (replanteo 185). Sin esto, CS:S v34 */
++                    game?: "v34" | "csso" | "csgo";
+                 };
+                 header?: never;
+                 path?: never;
+@@ -32976,7 +32995,10 @@ export interface paths {
+          */
+         post: {
+             parameters: {
+-                query?: never;
++                query?: {
++                    /** @description El mapa de este juego (replanteo 185). Sin esto, CS:S v34 */
++                    game?: "v34" | "csso" | "csgo";
++                };
+                 header?: never;
+                 path: {
+                     name: string;
+@@ -33051,7 +33073,10 @@ export interface paths {
+          */
+         delete: {
+             parameters: {
+-                query?: never;
++                query?: {
++                    /** @description El mapa de este juego (replanteo 185). Sin esto, CS:S v34 */
++                    game?: "v34" | "csso" | "csgo";
++                };
+                 header?: never;
+                 path: {
+                     name: string;
+@@ -33135,6 +33160,8 @@ export interface paths {
+                     /** @description `asc` o `desc` */
+                     order?: "asc" | "desc";
+                     q?: string;
++                    /** @description Solo los servidores de este juego (replanteo 185): la partida de un torneo no acepta uno de otro. Sin esto, los de todos */
++                    game?: "v34" | "csso" | "csgo";
+                 };
+                 header?: never;
+                 path?: never;
+@@ -42656,6 +42683,11 @@ export interface components {
+             } | null;
+             /** @description Modo de juego (`5v5`, `2v2`…; ver GET /game-modes) */
+             game_mode: string;
++            /**
++             * @description Juego del torneo: el de su modo (replanteo 185)
++             * @enum {string}
++             */
++            game: "v34" | "csso" | "csgo";
+             /** @description Activos que inscribe cada equipo (los del modo) */
+             players_per_team: number;
+             /** @description Suplentes que puede inscribir cada equipo (0 a 4) */
+@@ -42886,7 +42918,7 @@ export interface components {
+              */
+             template: "single" | "double" | "groups" | "swiss" | "groups_double";
+             config?: components["schemas"]["EventConfig"];
+-            /** @description Modo de juego habilitado (GET /game-modes). Por defecto `5v5` */
++            /** @description Modo de juego habilitado (GET /game-modes). Por defecto `5v5`. El torneo es del juego del modo (replanteo 185) */
+             game_mode?: string;
+             /** @description Suplentes por equipo, de 0 a 4 (por defecto 0) */
+             subs_max?: number;
+@@ -43111,7 +43143,7 @@ export interface components {
+              */
+             template?: "single" | "double" | "groups" | "swiss" | "groups_double";
+             config?: components["schemas"]["EventConfig"];
+-            /** @description Modo de juego habilitado (GET /game-modes). Por defecto `5v5` */
++            /** @description Modo de juego habilitado (GET /game-modes). Por defecto `5v5`. El torneo es del juego del modo (replanteo 185) */
+             game_mode?: string;
+             /** @description Suplentes por equipo, de 0 a 4 (por defecto 0) */
+             subs_max?: number;
+@@ -43346,6 +43378,11 @@ export interface components {
+             players_per_team: number;
+             /** @description Habilitado para torneos nuevos */
+             active: boolean;
++            /**
++             * @description Juego del modo (replanteo 178)
++             * @enum {string}
++             */
++            game: "v34" | "csso" | "csgo";
+         };
+         /** @description Habilitar o deshabilitar un modo. Tiene que quedar al menos uno habilitado */
+         GameModeBody: {
+@@ -43687,6 +43724,11 @@ export interface components {
+             created_at: string;
+             /** @description Pool del veto; `null`: el pool por defecto. Con tantos mapas como el formato, se juegan esos sin veto */
+             map_pool: string[] | null;
++            /**
++             * @description Juego de la PCW: el del equipo que la publicó (replanteo 185)
++             * @enum {string}
++             */
++            game: "v34" | "csso" | "csgo";
+             side: components["schemas"]["PcwSide"];
+             my_offer?: components["schemas"]["PcwMyOffer"];
+             /** @description Solo en GET /me/pcw/post: las ofertas abiertas que llegaron */
+@@ -43812,6 +43854,11 @@ export interface components {
+             note?: string;
+             /** @description Pool del veto (nombres del catálogo, disponibles y sin repetir; al menos el BO más alto). `null`: el pool por defecto */
+             map_pool?: string[] | null;
++            /**
++             * @description El juego de la PCW (replanteo 185). Con `team_id`, el de ese equipo. Sin esto, CS:S v34
++             * @enum {string}
++             */
++            game?: "v34" | "csso" | "csgo";
+             /**
+              * @description Jugadores de la lista (al menos 4 con cuenta en total)
+              * @default []
+@@ -43865,6 +43912,11 @@ export interface components {
+             order: "asc" | "desc";
+         };
+         MapItem: {
++            /**
++             * @description Juego del mapa: cada juego tiene su catálogo (replanteo 185)
++             * @enum {string}
++             */
++            game: "v34" | "csso" | "csgo";
+             name: string;
+             versions: string[];
+             /** @description Disponible (`false`: retirado) */
+@@ -43878,8 +43930,13 @@ export interface components {
+             image_url: string | null;
+         };
+         MapPoolBody: {
+-            /** @description El catálogo completo, en orden: tiene que traer todos los mapas que ya existen */
++            /** @description El catálogo completo del juego, en orden: tiene que traer todos los mapas que ya existen */
+             maps: components["schemas"]["MapPoolItem"][];
++            /**
++             * @description El catálogo de este juego (replanteo 185). Sin esto, CS:S v34
++             * @enum {string}
++             */
++            game?: "v34" | "csso" | "csgo";
+         };
+         MapPoolItem: {
+             /** @example de_inferno */
+diff --git a/web/frontend/src/features/admin/events/api/queries.ts b/web/frontend/src/features/admin/events/api/queries.ts
+index 0b3566703..02ce78097 100644
+--- a/web/frontend/src/features/admin/events/api/queries.ts
++++ b/web/frontend/src/features/admin/events/api/queries.ts
+@@ -7,6 +7,7 @@ import {
+ 
+ import { api, unwrap, type Schemas } from "@/api/client"
+ import { eventKeys } from "@/features/events/api/queries"
++import type { Game } from "@/features/shell/lib/game"
+ import type { EventStatus } from "../lib/model"
+ 
+ export const ADMIN_EVENTS_PER = 20
+@@ -28,6 +29,8 @@ export type AdminEventFilters = {
+   /** (replanteo 84) true: los que aprueba solo un admin (los creó un moderador); false: los que aprueba el staff. */
+   admin_review?: boolean
+   q?: string
++  /** (replanteo 185) Los del juego elegido arriba. */
++  game?: Game
+   /** El organizador ve solo los suyos (id de usuario). */
+   organizer?: string
+   page: number
+@@ -53,6 +56,7 @@ export function adminEventsOptions(f: AdminEventFilters) {
+               admin_review: flag(f.admin_review),
+               q: f.q || undefined,
+               organizer: f.organizer,
++              game: f.game,
+               page: f.page,
+               per: ADMIN_EVENTS_PER,
+               sort: "starts_on",
+@@ -66,42 +70,62 @@ export function adminEventsOptions(f: AdminEventFilters) {
+   })
+ }
+ 
+-export const gameModesOptions = queryOptions({
+-  queryKey: ["game-modes"] as const,
+-  queryFn: ({ signal }) => unwrap(api.GET("/api/v1/game-modes", { signal })),
+-  staleTime: 10 * 60_000,
+-})
++/** (replanteo 185) Los modos de un juego: el torneo es del juego de su modo. */
++export const gameModesOptions = (game: Game) =>
++  queryOptions({
++    queryKey: ["game-modes", game] as const,
++    queryFn: ({ signal }) =>
++      unwrap(
++        api.GET("/api/v1/game-modes", { params: { query: { game } }, signal })
++      ),
++    staleTime: 10 * 60_000,
++  })
+ 
+ /** (replanteo 173) Aptos para un draft hoy y el máximo de equipos recomendado (solo admin). */
+-export const draftEligibleOptions = queryOptions({
+-  queryKey: ["draft-eligible"] as const,
+-  queryFn: ({ signal }) =>
+-    unwrap(api.GET("/api/v1/admin/draft-eligible", { signal })),
+-  staleTime: 5 * 60_000,
+-})
++export const draftEligibleOptions = (game: Game) =>
++  queryOptions({
++    queryKey: ["draft-eligible", game] as const,
++    queryFn: ({ signal }) =>
++      unwrap(
++        api.GET("/api/v1/admin/draft-eligible", {
++          params: { query: { game } },
++          signal,
++        })
++      ),
++    staleTime: 5 * 60_000,
++  })
+ 
+-/** Mapas disponibles para el pool de un torneo. */
+-export const poolMapsOptions = queryOptions({
+-  queryKey: ["maps", "active"] as const,
+-  queryFn: async ({ signal }) =>
+-    (
+-      await unwrap(
+-        api.GET("/api/v1/maps", { params: { query: { per: 100 } }, signal })
+-      )
+-    ).items,
+-  staleTime: 10 * 60_000,
+-})
++/** Mapas disponibles para el pool de un torneo: los de su juego (replanteo 185). */
++export const poolMapsOptions = (game: Game) =>
++  queryOptions({
++    queryKey: ["maps", game, "active"] as const,
++    queryFn: async ({ signal }) =>
++      (
++        await unwrap(
++          api.GET("/api/v1/maps", {
++            params: { query: { per: 100, game } },
++            signal,
++          })
++        )
++      ).items,
++    staleTime: 10 * 60_000,
++  })
+ 
+-export const serversOptions = queryOptions({
+-  queryKey: ["admin", "events", "servers"] as const,
+-  queryFn: async ({ signal }) =>
+-    (
+-      await unwrap(
+-        api.GET("/api/v1/servers", { params: { query: { per: 100 } }, signal })
+-      )
+-    ).items,
+-  staleTime: 5 * 60_000,
+-})
++/** Los servidores del juego del torneo (replanteo 185): la partida no acepta uno de otro juego. */
++export const serversOptions = (game: Game) =>
++  queryOptions({
++    queryKey: ["admin", "events", "servers", game] as const,
++    queryFn: async ({ signal }) =>
++      (
++        await unwrap(
++          api.GET("/api/v1/servers", {
++            params: { query: { per: 100, game } },
++            signal,
++          })
++        )
++      ).items,
++    staleTime: 5 * 60_000,
++  })
+ 
+ export type CandidateFilters = {
+   from?: string
+diff --git a/web/frontend/src/features/admin/events/components/EventForm.tsx b/web/frontend/src/features/admin/events/components/EventForm.tsx
+index 2db4a3e05..65331c78d 100644
+--- a/web/frontend/src/features/admin/events/components/EventForm.tsx
++++ b/web/frontend/src/features/admin/events/components/EventForm.tsx
+@@ -1,4 +1,5 @@
+ import { useQuery } from "@tanstack/react-query"
++import { GAMES, gameLabel, useGame, type Game } from "@/features/shell/lib/game"
+ import { cn } from "cn"
+ import { pinsConfig } from "@/features/pins/config"
+ import { PinsFields } from "@/features/pins/PinsFields"
+@@ -111,6 +112,7 @@ export type KindChoice = "both" | "historic-only" | "normal-only"
+  * un admin o moderador; moderador: un admin).
+  */
+ export function EventForm({
++  game: eventGame,
+   initial,
+   finished = false,
+   locked = false,
+@@ -124,6 +126,8 @@ export function EventForm({
+   onSubmit,
+   onCancel,
+ }: {
++  /** (replanteo 185) Al editar, el juego del torneo; al crear, el elegido arriba. */
++  game?: string
+   initial?: Partial<EventFormValues>
+   /** El torneo ya terminó: cambiar los pines los recalcula (replanteo 123). */
+   finished?: boolean
+@@ -140,10 +144,16 @@ export function EventForm({
+   onCancel?: () => void
+ }) {
+   const id = useId()
+-  const modes = useQuery(gameModesOptions).data ?? []
+-  const maps = useQuery(poolMapsOptions).data ?? []
++  const chosen = useGame()
++  const game: Game = (GAMES as readonly string[]).includes(eventGame ?? "")
++    ? (eventGame as Game)
++    : chosen
++  const modes = useQuery(gameModesOptions(game)).data ?? []
++  const maps = useQuery(poolMapsOptions(game)).data ?? []
+   const [name, setName] = useState(initial?.name ?? "")
+-  const [mode, setMode] = useState(initial?.game_mode ?? "5v5")
++  const [mode, setMode] = useState(
++    initial?.game_mode ?? (game === "v34" ? "5v5" : `${game}_5v5`)
++  )
+   const [subs, setSubs] = useState(initial?.subs_max ?? 1)
+   const [startsOn, setStartsOn] = useState(initial?.starts_on ?? "")
+   const [endsOn, setEndsOn] = useState(initial?.ends_on ?? "")
+@@ -180,6 +190,14 @@ export function EventForm({
+   )
+   // null = el pool por defecto del catálogo.
+   const [pool, setPool] = useState<string[] | null>(initial?.map_pool ?? null)
++  // Si cambian el juego de arriba con el formulario abierto, el modo pasa al 5 vs 5 del juego nuevo y el pool vuelve al
++  // de por defecto (los mapas son de cada juego).
++  const [modesOf, setModesOf] = useState(game)
++  if (modesOf !== game && !eventGame) {
++    setModesOf(game)
++    setMode(game === "v34" ? "5v5" : `${game}_5v5`)
++    setPool(null)
++  }
+   const [historic, setHistoric] = useState(
+     initial?.historic ?? kinds === "historic-only"
+   )
+@@ -357,15 +375,15 @@ export function EventForm({
+         </Labeled>
+         <Labeled
+           id={`${id}-mode`}
+-          label="Modo de juego"
+-          info="Cuántos juegan por lado (5 vs 5, 2 vs 2…). Define cuántos titulares inscribe cada equipo."
++          label={`Modo de juego (${gameLabel(game)})`}
++          info={`Cuántos juegan por lado (5 vs 5, 2 vs 2…). Define cuántos titulares inscribe cada equipo. El torneo es de ${gameLabel(game)}: solo se inscriben equipos de ese juego y se juega con sus mapas. Para uno de otro juego, cámbialo en la barra de arriba antes de crearlo.`}
+         >
+           <Select value={mode} onValueChange={setMode} disabled={locked}>
+             <SelectTrigger id={`${id}-mode`} className="w-full">
+               <SelectValue />
+             </SelectTrigger>
+             <SelectContent>
+-              {(modes.length ? modes : [{ code: "5v5", name: "5 vs 5" }]).map(
++              {(modes.length ? modes : [{ code: mode, name: mode }]).map(
+                 (m) => (
+                   <SelectItem key={m.code} value={m.code}>
+                     {m.name}
+@@ -576,6 +594,7 @@ export function EventForm({
+       </Card>
+       {kinds && !historic && canDraft && (
+         <DraftFields
++          game={game}
+           value={draft}
+           onChange={(v) => {
+             setDraft(v)
+@@ -1422,11 +1441,13 @@ const DRAFT_DEFAULTS: DraftValues = {
+ 
+ /** Cómo se arman los equipos: inscripción de equipos (lo de siempre) o draft de capitanes. */
+ function DraftFields({
++  game,
+   value,
+   onChange,
+   subs,
+   onSubs,
+ }: {
++  game: Game
+   value: DraftValues | null
+   onChange: (v: DraftValues | null) => void
+   /** `subs_max` del torneo: con draft, cuántos suplentes elige cada capitán. */
+@@ -1435,7 +1456,7 @@ function DraftFields({
+ }) {
+   const id = useId()
+   // Aptos de hoy y el máximo recomendado (aptos ÷ 8: no todos se anotan).
+-  const reco = useQuery(draftEligibleOptions).data
++  const reco = useQuery(draftEligibleOptions(game)).data
+   const set = (patch: Partial<DraftValues>) =>
+     value && onChange({ ...value, ...patch })
+   return (
+diff --git a/web/frontend/src/features/admin/events/components/ManageTabs.tsx b/web/frontend/src/features/admin/events/components/ManageTabs.tsx
+index ac59ff545..339d551e4 100644
+--- a/web/frontend/src/features/admin/events/components/ManageTabs.tsx
++++ b/web/frontend/src/features/admin/events/components/ManageTabs.tsx
+@@ -445,6 +445,7 @@ export function ConfigTab({ event }: { event: EventDetail }) {
+         <Skeleton className="h-96 rounded-xl" />
+       ) : (
+         <EventForm
++          game={event.game}
+           finished={event.status === "finished"}
+           initial={{
+             pins: pins.data?.custom ?? null,
+diff --git a/web/frontend/src/features/admin/events/components/MatchSheet.tsx b/web/frontend/src/features/admin/events/components/MatchSheet.tsx
+index 1673a6897..e035550fc 100644
+--- a/web/frontend/src/features/admin/events/components/MatchSheet.tsx
++++ b/web/frontend/src/features/admin/events/components/MatchSheet.tsx
+@@ -1,4 +1,5 @@
+ import { useQuery } from "@tanstack/react-query"
++import { asGame } from "@/features/shell/lib/game"
+ import { cn } from "cn"
+ import {
+   ArrowLeftRightIcon,
+@@ -65,6 +66,9 @@ const toLocalInput = (iso: string | null | undefined) => {
+ }
+ 
+ /** Gestionar una partida del torneo: horario, servidor y cada mapa (mix vinculado o resultado a mano). */
++/** El juego del torneo (replanteo 185): sus servidores y sus mapas. */
++const gameOfEvent = (event: EventDetail) => asGame(event.game)
++
+ export function MatchSheet({
+   event,
+   match,
+@@ -155,7 +159,7 @@ function Schedule({
+   match: EventMatch
+   detail: Detail
+ }) {
+-  const servers = useQuery(serversOptions)
++  const servers = useQuery(serversOptions(gameOfEvent(event)))
+   const save = useScheduleMatch(event.id)
+   const [when, setWhen] = useState(toLocalInput(match.starts_at))
+   const [server, setServer] = useState(detail.server?.id ?? "none")
+@@ -279,8 +283,8 @@ function Maps({
+   >(null)
+   const [woDate, setWoDate] = useState(event.starts_on ?? "")
+   const candidates = useQuery(gameCandidatesOptions(match.id, filters))
+-  const servers = useQuery(serversOptions)
+-  const pool = useQuery(poolMapsOptions).data ?? []
++  const servers = useQuery(serversOptions(gameOfEvent(event)))
++  const pool = useQuery(poolMapsOptions(gameOfEvent(event))).data ?? []
+   const mapNames =
+     event.map_pool ?? pool.filter((m) => m.veto_default).map((m) => m.name)
+   const saved = draftsOf(detail)
+diff --git a/web/frontend/src/features/admin/events/pages/AdminEventPages.tsx b/web/frontend/src/features/admin/events/pages/AdminEventPages.tsx
+index cabfd8fcd..c66efc919 100644
+--- a/web/frontend/src/features/admin/events/pages/AdminEventPages.tsx
++++ b/web/frontend/src/features/admin/events/pages/AdminEventPages.tsx
+@@ -1,4 +1,6 @@
+ import { useQuery } from "@tanstack/react-query"
++import { modeLabel } from "@/features/events/lib/model"
++import { gameLabel } from "@/features/shell/lib/game"
+ import { Link, useNavigate } from "@tanstack/react-router"
+ import { BackButton } from "@/components/brand/BackButton"
+ import { toast } from "sonner"
+@@ -171,7 +173,7 @@ export function AdminEventPage({
+       <BackLink />
+       <AdminHeader
+         title={event.name}
+-        subtitle={`${event.historic ? "Histórico · " : ""}${TEMPLATE_LABEL[event.template]} · ${event.game_mode} · ${
++        subtitle={`${event.historic ? "Histórico · " : ""}${TEMPLATE_LABEL[event.template]} · ${gameLabel(event.game)} ${modeLabel(event.game_mode)} · ${
+           // Mientras el draft no cerró, los equipos no existen: cuentan los anotados.
+           draft.data && draft.data.status !== "closed"
+             ? `${draft.data.signed_up} anotados al draft`
+diff --git a/web/frontend/src/features/admin/events/pages/AdminEventsPage.tsx b/web/frontend/src/features/admin/events/pages/AdminEventsPage.tsx
+index 22632b10f..5fd8d661b 100644
+--- a/web/frontend/src/features/admin/events/pages/AdminEventsPage.tsx
++++ b/web/frontend/src/features/admin/events/pages/AdminEventsPage.tsx
+@@ -1,4 +1,6 @@
+ import { useQuery } from "@tanstack/react-query"
++import { modeLabel } from "@/features/events/lib/model"
++import { gameLabel, useGame } from "@/features/shell/lib/game"
+ import { useNavigate } from "@tanstack/react-router"
+ import { cn } from "cn"
+ import { HistoryIcon, PlusIcon } from "lucide-react"
+@@ -93,7 +95,7 @@ const COLUMNS: DataColumn<EventSummary>[] = [
+     id: "mode",
+     header: "Modo",
+     cell: ({ row: { original: e } }) => (
+-      <span className="font-mono text-xs">{e.game_mode}</span>
++      <span className="font-mono text-xs">{modeLabel(e.game_mode)}</span>
+     ),
+   },
+   {
+@@ -192,6 +194,7 @@ export function AdminEventsPage({
+ }) {
+   const me = useMe().data
+   const navigate = useNavigate()
++  const game = useGame()
+   const organizer = me?.role === "organizer" ? me.id : undefined
+   // El moderador no crea torneos normales, pero sí sube históricos.
+   const canCreate = !!me && canCreateEvent(me.role)
+@@ -206,6 +209,7 @@ export function AdminEventsPage({
+       status: search.status,
+       q: search.q,
+       organizer,
++      game,
+       page,
+       approval:
+         mark === "pending"
+@@ -224,6 +228,7 @@ export function AdminEventsPage({
+     // Al moderador no le cuentan los que aprueba solo un admin (replanteo 84).
+     ...adminEventsOptions({
+       approval: "pending",
++      game,
+       page: 1,
+       admin_review: me?.role === "moderator" ? false : undefined,
+     }),
+@@ -249,11 +254,11 @@ export function AdminEventsPage({
+   return (
+     <section className="flex flex-col gap-5">
+       <AdminHeader
+-        title="Torneos"
++        title={`Torneos de ${gameLabel(game)}`}
+         subtitle={
+           organizer
+-            ? "Tus torneos: inscripciones, siembra, fixture, horarios y resultados."
+-            : "Todos los torneos: inscripciones, siembra, fixture, horarios y resultados. La columna «Qué falta» dice el siguiente paso de cada uno."
++            ? `Tus torneos de ${gameLabel(game)}: inscripciones, siembra, fixture, horarios y resultados. Los de otro juego, cambiándolo en la barra de arriba.`
++            : `Todos los torneos de ${gameLabel(game)}: inscripciones, siembra, fixture, horarios y resultados. La columna «Qué falta» dice el siguiente paso de cada uno. Los de otro juego, cambiándolo en la barra de arriba.`
+         }
+         action={
+           (canCreate || canHistoric) && (
+@@ -364,7 +369,7 @@ export function AdminEventsPage({
+         empty={
+           search.status || search.q || mark
+             ? "Ningún torneo con esos filtros."
+-            : "Todavía no hay torneos."
++            : `Todavía no hay torneos de ${gameLabel(game)}.`
+         }
+         selection={{
+           isSelected: () => false,
+diff --git a/web/frontend/src/features/admin/maps/api/queries.ts b/web/frontend/src/features/admin/maps/api/queries.ts
+index 42c0acf68..2e41af174 100644
+--- a/web/frontend/src/features/admin/maps/api/queries.ts
++++ b/web/frontend/src/features/admin/maps/api/queries.ts
+@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
+ 
+ import { api, unwrap } from "@/api/client"
+ import { mapKeys } from "@/features/maps/api/queries"
++import type { Game } from "@/features/shell/lib/game"
+ import type { DraftMap } from "../lib/catalog"
+ import { toBody } from "../lib/catalog"
+ 
+@@ -13,8 +14,10 @@ const touched = (qc: ReturnType<typeof useQueryClient>) =>
+ export function useSaveCatalog() {
+   const qc = useQueryClient()
+   return useMutation({
+-    mutationFn: (draft: DraftMap[]) =>
+-      unwrap(api.PUT("/api/v1/admin/maps", { body: toBody(draft) })),
++    mutationFn: ({ draft, game }: { draft: DraftMap[]; game: Game }) =>
++      unwrap(
++        api.PUT("/api/v1/admin/maps", { body: { ...toBody(draft), game } })
++      ),
+     onSuccess: () => touched(qc),
+   })
+ }
+@@ -22,10 +25,18 @@ export function useSaveCatalog() {
+ export function useUploadMapImage() {
+   const qc = useQueryClient()
+   return useMutation({
+-    mutationFn: ({ name, file }: { name: string; file: File }) =>
++    mutationFn: ({
++      name,
++      file,
++      game,
++    }: {
++      name: string
++      file: File
++      game: Game
++    }) =>
+       unwrap(
+         api.POST("/api/v1/admin/maps/{name}/image", {
+-          params: { path: { name } },
++          params: { path: { name }, query: { game } },
+           // El schema tipa `file` como string (binary); se arma el multipart a mano.
+           body: { file: "" },
+           bodySerializer: () => {
+@@ -42,10 +53,10 @@ export function useUploadMapImage() {
+ export function useDeleteMapImage() {
+   const qc = useQueryClient()
+   return useMutation({
+-    mutationFn: (name: string) =>
++    mutationFn: ({ name, game }: { name: string; game: Game }) =>
+       unwrap(
+         api.DELETE("/api/v1/admin/maps/{name}/image", {
+-          params: { path: { name } },
++          params: { path: { name }, query: { game } },
+         })
+       ),
+     onSuccess: () => touched(qc),
+diff --git a/web/frontend/src/features/admin/maps/components/MapPanel.tsx b/web/frontend/src/features/admin/maps/components/MapPanel.tsx
+index 902eba542..62a21ee98 100644
+--- a/web/frontend/src/features/admin/maps/components/MapPanel.tsx
++++ b/web/frontend/src/features/admin/maps/components/MapPanel.tsx
+@@ -16,10 +16,12 @@ import {
+   versionError,
+   type DraftMap,
+ } from "../lib/catalog"
++import type { Game } from "@/features/shell/lib/game"
+ import { useDeleteMapImage, useUploadMapImage } from "../api/queries"
+ 
+ /** Detalle de un mapa: foto (se guarda al momento), versiones y retirar (van al borrador). */
+ export function MapPanel({
++  game,
+   map,
+   draft,
+   image,
+@@ -27,6 +29,7 @@ export function MapPanel({
+   onChange,
+   onClose,
+ }: {
++  game: Game
+   map: DraftMap
+   draft: DraftMap[]
+   image: string | null
+@@ -57,7 +60,7 @@ export function MapPanel({
+     setFileErr(err)
+     if (err) return
+     upload.mutate(
+-      { name: map.name, file: f },
++      { name: map.name, file: f, game },
+       { onSuccess: () => toast.success(`Foto de ${map.name} guardada.`) }
+     )
+   }
+@@ -253,12 +256,15 @@ export function MapPanel({
+         pending={remove.isPending}
+         error={remove.error}
+         onConfirm={() =>
+-          remove.mutate(map.name, {
+-            onSuccess: () => {
+-              setRemoving(false)
+-              toast.success("Foto quitada.")
+-            },
+-          })
++          remove.mutate(
++            { name: map.name, game },
++            {
++              onSuccess: () => {
++                setRemoving(false)
++                toast.success("Foto quitada.")
++              },
++            }
++          )
+         }
+       />
+     </>
+diff --git a/web/frontend/src/features/admin/maps/lib/catalog.test.ts b/web/frontend/src/features/admin/maps/lib/catalog.test.ts
+index 0ae4fd7f1..d53cf0de6 100644
+--- a/web/frontend/src/features/admin/maps/lib/catalog.test.ts
++++ b/web/frontend/src/features/admin/maps/lib/catalog.test.ts
+@@ -14,6 +14,7 @@ import {
+ } from "./catalog"
+ 
+ const entry = (name: string, o: Partial<MapEntry> = {}): MapEntry => ({
++  game: "v34",
+   name,
+   versions: [name],
+   active: true,
+diff --git a/web/frontend/src/features/admin/maps/pages/AdminMapsPage.tsx b/web/frontend/src/features/admin/maps/pages/AdminMapsPage.tsx
+index efe517b37..85ff37d26 100644
+--- a/web/frontend/src/features/admin/maps/pages/AdminMapsPage.tsx
++++ b/web/frontend/src/features/admin/maps/pages/AdminMapsPage.tsx
+@@ -18,6 +18,7 @@ import {
+   TableRow,
+ } from "@/components/ui/table"
+ import { mapsOptions } from "@/features/maps/api/queries"
++import { gameLabel, useGame, type Game } from "@/features/shell/lib/game"
+ import { SearchBox } from "@/components/brand/SearchBox"
+ import {
+   AdminHeader,
+@@ -50,18 +51,27 @@ import { MapThumb } from "../components/MapThumb"
+ 
+ export type MapFilter = (typeof MAP_FILTERS)[number]
+ 
+-export function AdminMapsPage({
+-  filter,
+-  selected,
+-  onFilter,
+-  onSelect,
+-}: {
++type Props = {
+   filter: MapFilter | undefined
+   selected: string | undefined
+   onFilter: (f: MapFilter | undefined) => void
+   onSelect: (name: string | undefined) => void
+-}) {
+-  const catalog = useQuery(mapsOptions)
++}
++
++/** (replanteo 185) Cada juego tiene su catálogo: el del juego elegido arriba. Al cambiar de juego, el borrador empieza de nuevo. */
++export function AdminMapsPage(props: Props) {
++  const game = useGame()
++  return <Catalog key={game} game={game} {...props} />
++}
++
++function Catalog({
++  game,
++  filter,
++  selected,
++  onFilter,
++  onSelect,
++}: Props & { game: Game }) {
++  const catalog = useQuery(mapsOptions(game))
+   const saved = useMemo(
+     () => (catalog.data ? fromCatalog(catalog.data) : null),
+     [catalog.data]
+@@ -105,8 +115,8 @@ export function AdminMapsPage({
+   return (
+     <section className={cn("flex flex-col gap-5", changes > 0 && "pb-24")}>
+       <AdminHeader
+-        title="Mapas"
+-        subtitle="El catálogo de todos los mapas que se pueden jugar. Acá decides cuáles salen en Mixes, cuáles forman el pool por defecto del veto y la foto de cada uno. Un mapa no se borra: se retira."
++        title={`Mapas de ${gameLabel(game)}`}
++        subtitle={`El catálogo de los mapas de ${gameLabel(game)} (cada juego tiene el suyo; se cambia con el juego de la barra de arriba). Acá decides cuáles salen en Mixes, cuáles forman el pool por defecto del veto de sus torneos y PCW, y la foto de cada uno. Un mapa no se borra: se retira.`}
+         action={
+           <Button size="md" onClick={() => setAdding(true)} disabled={!saved}>
+             <PlusIcon aria-hidden />
+@@ -236,6 +246,7 @@ export function AdminMapsPage({
+             aside={
+               sel ? (
+                 <MapPanel
++                  game={game}
+                   key={sel.name}
+                   map={sel}
+                   draft={current}
+@@ -277,12 +288,15 @@ export function AdminMapsPage({
+             save.reset()
+           }}
+           onSave={() =>
+-            save.mutate(current, {
+-              onSuccess: () => {
+-                setDraft(null)
+-                toast.success("Catálogo guardado.")
+-              },
+-            })
++            save.mutate(
++              { draft: current, game },
++              {
++                onSuccess: () => {
++                  setDraft(null)
++                  toast.success("Catálogo guardado.")
++                },
++              }
++            )
+           }
+         />
+       )}
+diff --git a/web/frontend/src/features/admin/teams/pages/AdminTeamsPage.tsx b/web/frontend/src/features/admin/teams/pages/AdminTeamsPage.tsx
+index 12c7ad7fe..a258ab8be 100644
+--- a/web/frontend/src/features/admin/teams/pages/AdminTeamsPage.tsx
++++ b/web/frontend/src/features/admin/teams/pages/AdminTeamsPage.tsx
+@@ -172,12 +172,10 @@ function Moderate({
+ }) {
+   const game = useGame()
+   const page = search.page ?? 1
+-  // Torneos, draft y reportes de nombre todavía son solo de v34: en otro juego, esos filtros no valen.
+-  const v34Only =
+-    search.filter === "in_event" ||
+-    search.filter === "reported" ||
+-    search.filter === "draft"
+-  const activeFilter = game !== "v34" && v34Only ? undefined : search.filter
++  // Los reportes de nombre todavía son solo de v34 (etapa 3b): en otro juego, ese filtro no vale. Torneos y draft son de
++  // cada juego desde el replanteo 185.
++  const activeFilter =
++    game !== "v34" && search.filter === "reported" ? undefined : search.filter
+   const list = useQuery(
+     adminTeamsOptions({ game, filter: activeFilter, q: search.q, page })
+   )
+@@ -212,14 +210,12 @@ function Moderate({
+             { value: "blocked", label: "Palabra bloqueada" },
+             { value: "incomplete", label: "Incompletos" },
+             { value: "no_leader", label: "Sin líder" },
+-            // Torneos, draft y reportes de nombre todavía son solo de v34.
++            { value: "in_event" as const, label: "En un torneo" },
++            // Los reportes de nombre todavía son solo de v34.
+             ...(game === "v34"
+-              ? [
+-                  { value: "in_event" as const, label: "En un torneo" },
+-                  { value: "reported" as const, label: "Nombre reportado" },
+-                  { value: "draft" as const, label: "De draft" },
+-                ]
++              ? [{ value: "reported" as const, label: "Nombre reportado" }]
+               : []),
++            { value: "draft" as const, label: "De draft" },
+           ]}
+         />
+         <div className="w-full sm:ml-auto sm:w-72">
+diff --git a/web/frontend/src/features/events/api/queries.ts b/web/frontend/src/features/events/api/queries.ts
+index 0b835f1b4..240cf1e00 100644
+--- a/web/frontend/src/features/events/api/queries.ts
++++ b/web/frontend/src/features/events/api/queries.ts
+@@ -7,6 +7,7 @@ import {
+ 
+ import { api, unwrap } from "@/api/client"
+ import { ApiError } from "@/api/errors"
++import type { Game } from "@/features/shell/lib/game"
+ import type { EventDetail, EventMatch } from "../types"
+ 
+ const MINUTE = 60_000
+@@ -28,10 +29,12 @@ const EVENTS_PER_PAGE = 24
+  */
+ export const eventListOptions = (
+   status?: "registration" | "in_progress" | "finished",
+-  order: "asc" | "desc" = "desc"
++  order: "asc" | "desc" = "desc",
++  game: Game = "v34"
+ ) =>
+   infiniteQueryOptions({
+-    queryKey: [...eventKeys.list, { status, order }] as const,
++    // (replanteo 185) Los torneos del juego elegido arriba.
++    queryKey: [...eventKeys.list, { status, order, game }] as const,
+     queryFn: ({ signal, pageParam }) =>
+       unwrap(
+         api.GET("/api/v1/events", {
+@@ -41,6 +44,7 @@ export const eventListOptions = (
+               per: EVENTS_PER_PAGE,
+               sort: "starts_on",
+               order,
++              game,
+               ...(status ? { status } : {}),
+             },
+           },
+diff --git a/web/frontend/src/features/events/lib/model.ts b/web/frontend/src/features/events/lib/model.ts
+index 5a2a04c87..ade3f46aa 100644
+--- a/web/frontend/src/features/events/lib/model.ts
++++ b/web/frontend/src/features/events/lib/model.ts
+@@ -106,13 +106,17 @@ export function boText(e: Pick<EventSummary, "bo" | "bo_final">) {
+ }
+ 
+ /** "5v5 · 5 activos + hasta 2 suplentes". */
++/** (replanteo 185) El modo sin el prefijo del juego: `csgo_5v5` es "5v5" (el juego se muestra aparte). */
++export const modeLabel = (mode: string) => mode.replace(/^[a-z]+_(?=\d)/, "")
++
+ export function modeText(
+   e: Pick<EventSummary, "game_mode" | "players_per_team" | "subs_max">
+ ) {
+   const active = `${e.players_per_team} ${e.players_per_team === 1 ? "activo" : "activos"}`
+-  if (e.subs_max === 0) return `${e.game_mode} · ${active}, sin suplentes`
++  if (e.subs_max === 0)
++    return `${modeLabel(e.game_mode)} · ${active}, sin suplentes`
+   const subs = `${e.subs_max} ${e.subs_max === 1 ? "suplente" : "suplentes"}`
+-  return `${e.game_mode} · ${active} + hasta ${subs}`
++  return `${modeLabel(e.game_mode)} · ${active} + hasta ${subs}`
+ }
+ 
+ /** Si las inscripciones ya cerraron (sin fecha de cierre, siguen abiertas hasta el fixture). */
+diff --git a/web/frontend/src/features/events/pages/EventList.tsx b/web/frontend/src/features/events/pages/EventList.tsx
+index a04f21747..54ebba4f3 100644
+--- a/web/frontend/src/features/events/pages/EventList.tsx
++++ b/web/frontend/src/features/events/pages/EventList.tsx
+@@ -15,7 +15,9 @@ import {
+   progressRatio,
+   TEMPLATE_LABEL,
+   type EventOrder,
++  modeLabel,
+ } from "../lib/model"
++import { gameLabel, useGame } from "@/features/shell/lib/game"
+ import { eventListOptions } from "../api/queries"
+ import type { EventSummary } from "../types"
+ import { EventMarks } from "../components/EventMarks"
+@@ -54,7 +56,8 @@ export function EventList({
+   order?: EventOrder
+   onOrder?: (o: EventOrder) => void
+ }) {
+-  // La API filtra por estado, ordena por fecha y pagina (de a 24): "Ver más" trae los siguientes.
++  // La API filtra por estado y juego, ordena por fecha y pagina (de a 24): "Ver más" trae los siguientes.
++  const game = useGame()
+   const {
+     data,
+     isPending,
+@@ -62,7 +65,7 @@ export function EventList({
+     hasNextPage,
+     fetchNextPage,
+     isFetchingNextPage,
+-  } = useInfiniteQuery(eventListOptions(filter, order))
++  } = useInfiniteQuery(eventListOptions(filter, order, game))
+   const events: EventSummary[] = data?.pages.flatMap((p) => p.items) ?? []
+ 
+   return (
+@@ -73,8 +76,8 @@ export function EventList({
+             Torneos y copas
+           </h1>
+           <p className="text-sm text-pretty text-muted-foreground">
+-            Inscribe a tu equipo, sigue la llave y revisa los campeones
+-            anteriores.
++            Los torneos de {gameLabel(game)}: inscribe a tu equipo de ese juego,
++            sigue la llave y revisa los campeones anteriores.
+           </p>
+         </div>
+         <div className="flex flex-wrap items-center gap-2">
+@@ -107,7 +110,9 @@ export function EventList({
+           ))}
+         </Grid>
+       ) : events.length === 0 ? (
+-        <EmptyBox>{EMPTY[filter ?? "all"]}</EmptyBox>
++        <EmptyBox>
++          {EMPTY[filter ?? "all"].replace(/\.$/, ` de ${gameLabel(game)}.`)}
++        </EmptyBox>
+       ) : (
+         <>
+           <Grid>
+@@ -164,7 +169,7 @@ function EventCard({ event }: { event: EventSummary }) {
+               <EventMarks event={event} />
+             </span>
+             <span className="text-[13px] text-muted-foreground">
+-              {event.game_mode} · {TEMPLATE_LABEL[event.template]}
++              {modeLabel(event.game_mode)} · {TEMPLATE_LABEL[event.template]}
+               {bo && ` · ${bo}`}
+             </span>
+           </div>
+diff --git a/web/frontend/src/features/events/pages/EventView.tsx b/web/frontend/src/features/events/pages/EventView.tsx
+index 7831b9f1a..347b9e6c2 100644
+--- a/web/frontend/src/features/events/pages/EventView.tsx
++++ b/web/frontend/src/features/events/pages/EventView.tsx
+@@ -17,7 +17,7 @@ import { ApiError } from "@/api/errors"
+ import { Button } from "@/components/ui/button"
+ import { Card } from "@/components/ui/card"
+ import { Skeleton } from "@/components/ui/skeleton"
+-import { teamsOf } from "@/features/shell/lib/game"
++import { gameLabel } from "@/features/shell/lib/game"
+ import { myTeamsOptions } from "@/features/teams/api/queries"
+ import { BracketTab } from "../components/BracketTab"
+ import { MatchesTab } from "../components/MatchesTab"
+@@ -32,6 +32,7 @@ import {
+   TEMPLATE_LABEL,
+   type Cta,
+   type MyTeamRef,
++  modeLabel,
+ } from "../lib/model"
+ import { eventDetailOptions, eventRegistrationsOptions } from "../api/queries"
+ import type { EventDetail } from "../types"
+@@ -98,7 +99,8 @@ export function EventView({
+               </h1>
+               <span className="text-sm text-muted-foreground">
+                 {[
+-                  event.game_mode,
++                  gameLabel(event.game),
++                  modeLabel(event.game_mode),
+                   TEMPLATE_LABEL[event.template],
+                   boText(event),
+                   prizeText(event),
+@@ -170,10 +172,11 @@ export function EventView({
+   )
+ }
+ 
+-/** Equipos del usuario (los que lidera y en los que juega), de `GET /me/teams`. */
+-function useMyTeams(): MyTeamRef[] {
+-  // Los torneos son de v34 hasta la etapa 3 (replanteo 183).
+-  const teams = teamsOf(useQuery(myTeamsOptions).data, "v34")
++/** Equipos del usuario (los que lidera y en los que juega) del juego del torneo, de `GET /me/teams` (replanteo 185). */
++function useMyTeams(game: string): MyTeamRef[] {
++  const teams = (useQuery(myTeamsOptions).data ?? []).filter(
++    (t) => (t.game ?? "v34") === game
++  )
+   return teams.map((t) => ({
+     id: t.id,
+     name: t.name,
+@@ -185,7 +188,7 @@ function useMyTeams(): MyTeamRef[] {
+ type Dialog = { kind: "register"; team?: MyTeamRef } | { kind: "cancel" } | null
+ 
+ function EventCta({ event }: { event: EventDetail }) {
+-  const myTeams = useMyTeams()
++  const myTeams = useMyTeams(event.game)
+   const registrations = useQuery(eventRegistrationsOptions(event.id)).data
+   const [dialog, setDialog] = useState<Dialog>(null)
+ 
+diff --git a/web/frontend/src/features/home/api/queries.ts b/web/frontend/src/features/home/api/queries.ts
+index 5de1aaedb..4d92b4be4 100644
+--- a/web/frontend/src/features/home/api/queries.ts
++++ b/web/frontend/src/features/home/api/queries.ts
+@@ -9,8 +9,8 @@ const MINUTE = 60_000
+ 
+ export const homeKeys = {
+   live: (game: Game) => ["home", "live-matches", game] as const,
+-  upcoming: ["home", "upcoming"] as const,
+-  events: ["home", "events"] as const,
++  upcoming: (game: Game) => ["home", "upcoming", game] as const,
++  events: (game: Game) => ["home", "events", game] as const,
+   teams: (game: Game) => ["home", "top-teams", game] as const,
+ }
+ 
+@@ -30,47 +30,50 @@ export const liveMatchesOptions = (game: Game) =>
+     refetchInterval: MIXES_REFRESH_MS,
+   })
+ 
+-/** Las próximas 4 partidas programadas, de la más cercana a la más lejana. */
+-export const upcomingMatchesOptions = queryOptions({
+-  queryKey: homeKeys.upcoming,
+-  queryFn: async ({ signal }) =>
+-    (
+-      await unwrap(
+-        api.GET("/api/v1/matches", {
+-          params: {
+-            query: {
+-              status: "upcoming",
+-              sort: "starts_at",
+-              order: "asc",
+-              per: 4,
++/** Las próximas 4 partidas programadas del juego elegido, de la más cercana a la más lejana. */
++export const upcomingMatchesOptions = (game: Game) =>
++  queryOptions({
++    queryKey: homeKeys.upcoming(game),
++    queryFn: async ({ signal }) =>
++      (
++        await unwrap(
++          api.GET("/api/v1/matches", {
++            params: {
++              query: {
++                status: "upcoming",
++                sort: "starts_at",
++                order: "asc",
++                per: 4,
++                game,
++              },
+             },
+-          },
+-          signal,
+-        })
+-      )
+-    ).items as MatchSummary[],
+-  staleTime: MINUTE,
+-})
++            signal,
++          })
++        )
++      ).items as MatchSummary[],
++    staleTime: MINUTE,
++  })
+ 
+ /** Torneos en curso y con inscripciones abiertas, en ese orden. */
+-export const activeEventsOptions = queryOptions({
+-  queryKey: homeKeys.events,
+-  queryFn: async ({ signal }) => {
+-    const get = (status: "in_progress" | "registration") =>
+-      unwrap(
+-        api.GET("/api/v1/events", {
+-          params: { query: { status, sort: "starts_on", per: 3 } },
+-          signal,
+-        })
+-      )
+-    const [live, open] = await Promise.all([
+-      get("in_progress"),
+-      get("registration"),
+-    ])
+-    return [...live.items, ...open.items].slice(0, 3)
+-  },
+-  staleTime: MINUTE,
+-})
++export const activeEventsOptions = (game: Game) =>
++  queryOptions({
++    queryKey: homeKeys.events(game),
++    queryFn: async ({ signal }) => {
++      const get = (status: "in_progress" | "registration") =>
++        unwrap(
++          api.GET("/api/v1/events", {
++            params: { query: { status, sort: "starts_on", per: 3, game } },
++            signal,
++          })
++        )
++      const [live, open] = await Promise.all([
++        get("in_progress"),
++        get("registration"),
++      ])
++      return [...live.items, ...open.items].slice(0, 3)
++    },
++    staleTime: MINUTE,
++  })
+ 
+ /** Top 5 del ranking de equipos (puntos por partida de torneo ganada). */
+ export const topTeamsOptions = (game: Game) =>
+diff --git a/web/frontend/src/features/home/components/MatchLists.tsx b/web/frontend/src/features/home/components/MatchLists.tsx
+index 6c6b96efd..66e4c4340 100644
+--- a/web/frontend/src/features/home/components/MatchLists.tsx
++++ b/web/frontend/src/features/home/components/MatchLists.tsx
+@@ -19,7 +19,7 @@ const row =
+ 
+ /** "Próximas partidas": las 4 más cercanas, con las de tus equipos resaltadas. Sin ninguna, no va. */
+ export function UpcomingCard() {
+-  const matches = useQuery(upcomingMatchesOptions).data
++  const matches = useQuery(upcomingMatchesOptions(useGame())).data
+   const mine = new Set(
+     useQuery(myProfileOptions).data?.teams.map((t) => t.id) ?? []
+   )
+diff --git a/web/frontend/src/features/home/components/SideCards.tsx b/web/frontend/src/features/home/components/SideCards.tsx
+index b11d718b2..c82f3f609 100644
+--- a/web/frontend/src/features/home/components/SideCards.tsx
++++ b/web/frontend/src/features/home/components/SideCards.tsx
+@@ -21,7 +21,7 @@ const rankRow =
+ 
+ /** Torneos en curso y con inscripciones abiertas. Sin ninguno, no va. */
+ export function EventsCard() {
+-  const events = useQuery(activeEventsOptions).data
++  const events = useQuery(activeEventsOptions(useGame())).data
+   if (!events?.length) return null
+   return (
+     <Box title="Torneos activos" aside={<BoxLink to="/events">Todos</BoxLink>}>
+diff --git a/web/frontend/src/features/maps/api/queries.ts b/web/frontend/src/features/maps/api/queries.ts
+index ea1018403..e31281a87 100644
+--- a/web/frontend/src/features/maps/api/queries.ts
++++ b/web/frontend/src/features/maps/api/queries.ts
+@@ -1,21 +1,25 @@
+ import { queryOptions } from "@tanstack/react-query"
+ 
+ import { api, unwrap } from "@/api/client"
++import type { Game } from "@/features/shell/lib/game"
+ 
+ export const mapKeys = {
+   all: ["maps"] as const,
++  game: (game: Game) => ["maps", game] as const,
+ }
+ 
+-export const mapsOptions = queryOptions({
+-  queryKey: mapKeys.all,
+-  queryFn: async ({ signal }) =>
+-    (
+-      await unwrap(
+-        api.GET("/api/v1/maps", {
+-          params: { query: { include_inactive: "true", per: 100 } },
+-          signal,
+-        })
+-      )
+-    ).items,
+-  staleTime: 10 * 60_000,
+-})
++/** (replanteo 185) El catálogo de mapas de un juego: cada juego tiene el suyo. Sin juego, el de CS:S v34. */
++export const mapsOptions = (game: Game = "v34") =>
++  queryOptions({
++    queryKey: mapKeys.game(game),
++    queryFn: async ({ signal }) =>
++      (
++        await unwrap(
++          api.GET("/api/v1/maps", {
++            params: { query: { include_inactive: "true", per: 100, game } },
++            signal,
++          })
++        )
++      ).items,
++    staleTime: 10 * 60_000,
++  })
+diff --git a/web/frontend/src/features/maps/components/MapPoolPicker.test.tsx b/web/frontend/src/features/maps/components/MapPoolPicker.test.tsx
+index 1a932ff8e..5a7f3a90a 100644
+--- a/web/frontend/src/features/maps/components/MapPoolPicker.test.tsx
++++ b/web/frontend/src/features/maps/components/MapPoolPicker.test.tsx
+@@ -6,6 +6,7 @@ import { MapPoolPicker } from "./MapPoolPicker"
+ import type { MapEntry } from "../types"
+ 
+ const map = (name: string, position: number, veto = true): MapEntry => ({
++  game: "v34",
+   name,
+   versions: [name],
+   active: true,
+diff --git a/web/frontend/src/features/maps/lib/catalog.test.ts b/web/frontend/src/features/maps/lib/catalog.test.ts
+index 6cf86ac3d..91fd98ea9 100644
+--- a/web/frontend/src/features/maps/lib/catalog.test.ts
++++ b/web/frontend/src/features/maps/lib/catalog.test.ts
+@@ -4,6 +4,7 @@ import { mapImage, mixMapNames } from "./catalog"
+ import type { MapEntry } from "../types"
+ 
+ const map = (name: string, o: Partial<MapEntry> = {}): MapEntry => ({
++  game: "v34",
+   name,
+   versions: [name],
+   active: true,
+diff --git a/web/frontend/src/features/maps/lib/pool.test.ts b/web/frontend/src/features/maps/lib/pool.test.ts
+index 630f86304..92619dc89 100644
+--- a/web/frontend/src/features/maps/lib/pool.test.ts
++++ b/web/frontend/src/features/maps/lib/pool.test.ts
+@@ -4,6 +4,7 @@ import { defaultPool, poolChoices, poolError } from "./pool"
+ import type { MapEntry } from "../types"
+ 
+ const map = (name: string, o: Partial<MapEntry> = {}): MapEntry => ({
++  game: "v34",
+   name,
+   versions: [name],
+   active: true,
+diff --git a/web/frontend/src/features/matches/components/MatchFilters.tsx b/web/frontend/src/features/matches/components/MatchFilters.tsx
+index 909a7f672..0b9db9da8 100644
+--- a/web/frontend/src/features/matches/components/MatchFilters.tsx
++++ b/web/frontend/src/features/matches/components/MatchFilters.tsx
+@@ -17,6 +17,7 @@ import {
+ } from "@/components/ui/select"
+ import { Separator } from "@/components/ui/separator"
+ import { Toggle } from "@/components/ui/toggle"
++import { useGame } from "@/features/shell/lib/game"
+ import { mapsOptions } from "@/features/maps/api/queries"
+ import type { MapEntry } from "@/features/maps/types"
+ import { Soon } from "@/components/brand/Soon"
+@@ -68,7 +69,8 @@ export function Filters({
+ }) {
+   const [q, setQ] = useState(search.q ?? "")
+   const debounced = useDebouncedValue(q, 300)
+-  const maps = mapNames(useQuery(mapsOptions).data)
++  const game = useGame()
++  const maps = mapNames(useQuery(mapsOptions(game)).data)
+ 
+   // El texto escrito pasa a la URL con debounce; si la URL cambia por otro lado, se sincroniza.
+   useEffect(() => {
+diff --git a/web/frontend/src/features/matches/components/MatchesTable.tsx b/web/frontend/src/features/matches/components/MatchesTable.tsx
+index ffe6bad8f..cb55ccf6f 100644
+--- a/web/frontend/src/features/matches/components/MatchesTable.tsx
++++ b/web/frontend/src/features/matches/components/MatchesTable.tsx
+@@ -277,16 +277,6 @@ function NoMatches({
+         Prueba con otra búsqueda o quita algún filtro.
+       </EmptyState>
+     )
+-  // (replanteo 184) Los PCW y los torneos de otro juego llegan en la etapa 3.
+-  if (game !== "v34" && (search.kind === "pcw" || search.kind === "official"))
+-    return (
+-      <EmptyState
+-        icon={SwordsIcon}
+-        title={`Todavía no hay ${search.kind === "pcw" ? "PCW" : "partidos de torneo"} de ${gameLabel(game)}`}
+-      >
+-        Por ahora, en {gameLabel(game)} se juegan mixes del matchmaking.
+-      </EmptyState>
+-    )
+   if (search.kind === "pcw")
+     return (
+       <EmptyState icon={SwordsIcon} title="Todavía no se jugó ningún PCW">
+diff --git a/web/frontend/src/features/matches/pages/MatchesList.tsx b/web/frontend/src/features/matches/pages/MatchesList.tsx
+index 7bae67bbc..c133f278b 100644
+--- a/web/frontend/src/features/matches/pages/MatchesList.tsx
++++ b/web/frontend/src/features/matches/pages/MatchesList.tsx
+@@ -23,9 +23,7 @@ export function MatchesList({
+       <div className="flex flex-col gap-1">
+         <h1 className="text-2xl font-semibold tracking-[-0.4px]">Partidas</h1>
+         <p className="max-w-[72ch] text-sm text-pretty text-muted-foreground">
+-          {game === "v34"
+-            ? "Mixes, PCW y partidos de torneo jugados en el servidor."
+-            : `Mixes de ${gameLabel(game)} jugados en nuestros servidores (los PCW y los torneos son de CS:S v34 por ahora).`}{" "}
++          {`Mixes, PCW y partidos de torneo de ${gameLabel(game)} jugados en nuestros servidores.`}{" "}
+           Cada mix actualiza el ELO de quienes jugaron; quien juega sin cuenta
+           aparece como invitado con su nombre del juego.
+         </p>
+diff --git a/web/frontend/src/features/matchmaking/source.ts b/web/frontend/src/features/matchmaking/source.ts
+index 581b026f5..995c5a129 100644
+--- a/web/frontend/src/features/matchmaking/source.ts
++++ b/web/frontend/src/features/matchmaking/source.ts
+@@ -224,7 +224,9 @@ export function createApiSource(openSocket: MmSocketFactory): MmSource {
+         get<Schemas["RankingPlayer"]>(
+           `/api/v1/ranking/players?per=5&game=${game}`
+         ),
+-        get<MapEntry>("/api/v1/maps?include_inactive=true&per=100"),
++        get<MapEntry>(
++          `/api/v1/maps?include_inactive=true&per=100&game=${game}`
++        ),
+       ])
+       return {
+         // La jugada de la semana todavía no tiene ruta.
+diff --git a/web/frontend/src/features/mixes/components/MixHighlights.tsx b/web/frontend/src/features/mixes/components/MixHighlights.tsx
+index 87018151f..8d5874b68 100644
+--- a/web/frontend/src/features/mixes/components/MixHighlights.tsx
++++ b/web/frontend/src/features/mixes/components/MixHighlights.tsx
+@@ -86,7 +86,7 @@ function MixMvp({ room }: { room: Room }) {
+ function MixClips({ matchId, map }: { matchId: string; map: string | null }) {
+   const clips = useQuery(gameClipsOptions(matchId)).data?.items
+   // La foto del mapa del catálogo, para el video y las tarjetas (sin ella, el degradado).
+-  const maps = useQuery(mapsOptions).data
++  const maps = useQuery(mapsOptions()).data
+   if (!clips?.length) return null
+   const items: MmClip[] = clips.map((c) => ({
+     id: c.id,
+diff --git a/web/frontend/src/features/mixes/pages/MixRoomPages.tsx b/web/frontend/src/features/mixes/pages/MixRoomPages.tsx
+index 13ecd4323..f73f9bc62 100644
+--- a/web/frontend/src/features/mixes/pages/MixRoomPages.tsx
++++ b/web/frontend/src/features/mixes/pages/MixRoomPages.tsx
+@@ -49,7 +49,7 @@ export function MixMatchRoom({
+   }) {
+   const match = useQuery(matchDetailOptions(id))
+   const me = useMyPlayerId()
+-  const maps = useQuery(mapsOptions).data
++  const maps = useQuery(mapsOptions()).data
+   const role = useMe().data?.role
+   // (replanteo 78) Un juego con serie puede ser de una sala del matchmaking: entonces el detalle es la sala, con las
+   // estadísticas en su segunda pestaña. Si la base dice que no (null) o falla, queda la sala de mix de siempre.
+@@ -148,7 +148,7 @@ export function MixMatchRoom({
+ export function MixLiveRoom({ uid, tab, onTab }: { uid: string } & TabProps) {
+   const live = useQuery(liveMixOptions(uid))
+   const me = useMyPlayerId()
+-  const maps = useQuery(mapsOptions).data
++  const maps = useQuery(mapsOptions()).data
+ 
+   if (live.isPending) return <RoomSkeleton />
+   if (live.isError) {
+diff --git a/web/frontend/src/features/pcw/api/queries.ts b/web/frontend/src/features/pcw/api/queries.ts
+index 0ae14fb87..0bbae1199 100644
+--- a/web/frontend/src/features/pcw/api/queries.ts
++++ b/web/frontend/src/features/pcw/api/queries.ts
+@@ -5,36 +5,41 @@ import {
+ } from "@tanstack/react-query"
+ 
+ import { api, unwrap } from "@/api/client"
++import type { Game } from "@/features/shell/lib/game"
+ 
+ // La página de PCW contra la API (bitácora 2026-11-08-pcw-real). Las acciones vuelven a pedir lo que cambió.
+ 
+ export const pcwKeys = {
+   all: ["pcw"] as const,
+-  posts: ["pcw", "posts"] as const,
++  posts: (game: Game) => ["pcw", "posts", game] as const,
+   myPost: ["pcw", "my-post"] as const,
+-  myMatches: ["pcw", "my-matches"] as const,
+-  context: ["pcw", "context"] as const,
+-  results: ["pcw", "results"] as const,
++  myMatches: (game: Game) => ["pcw", "my-matches", game] as const,
++  context: (game: Game) => ["pcw", "context", game] as const,
++  results: (game: Game) => ["pcw", "results", game] as const,
+   formats: ["pcw", "formats"] as const,
+-  servers: ["pcw", "servers"] as const,
++  servers: (game: Game) => ["pcw", "servers", game] as const,
+ }
+ 
+ /** El tablón cambia con las ofertas de los demás: se refresca cada 20 s. */
+ const BOARD_MS = 20_000
+ 
+-export const pcwPostsOptions = queryOptions({
+-  queryKey: pcwKeys.posts,
+-  queryFn: async ({ signal }) =>
+-    (
+-      await unwrap(
+-        api.GET("/api/v1/pcw/posts", {
+-          params: { query: { per: 100, sort: "created_at", order: "desc" } },
+-          signal,
+-        })
+-      )
+-    ).items,
+-  refetchInterval: BOARD_MS,
+-})
++// (replanteo 185) Las PCW son del juego elegido arriba: el tablón, mis PCW, el contexto, los resultados y los servidores.
++export const pcwPostsOptions = (game: Game) =>
++  queryOptions({
++    queryKey: pcwKeys.posts(game),
++    queryFn: async ({ signal }) =>
++      (
++        await unwrap(
++          api.GET("/api/v1/pcw/posts", {
++            params: {
++              query: { per: 100, sort: "created_at", order: "desc", game },
++            },
++            signal,
++          })
++        )
++      ).items,
++    refetchInterval: BOARD_MS,
++  })
+ 
+ export const myPcwPostOptions = queryOptions({
+   queryKey: pcwKeys.myPost,
+@@ -43,50 +48,61 @@ export const myPcwPostOptions = queryOptions({
+ })
+ 
+ /** Las próximas y las últimas: las 50 más nuevas por hora. Con una reserva abierta se refresca cada 10 s. */
+-export const myPcwMatchesOptions = queryOptions({
+-  queryKey: pcwKeys.myMatches,
+-  queryFn: async ({ signal }) =>
+-    (
+-      await unwrap(
+-        api.GET("/api/v1/me/pcw/matches", {
+-          params: { query: { per: 50, sort: "starts_at", order: "desc" } },
++export const myPcwMatchesOptions = (game: Game) =>
++  queryOptions({
++    queryKey: pcwKeys.myMatches(game),
++    queryFn: async ({ signal }) =>
++      (
++        await unwrap(
++          api.GET("/api/v1/me/pcw/matches", {
++            params: {
++              query: { per: 50, sort: "starts_at", order: "desc", game },
++            },
++            signal,
++          })
++        )
++      ).items,
++    refetchInterval: (q) =>
++      q.state.data?.some((m) => m.booking) ? 10_000 : BOARD_MS,
++  })
++
++export const pcwContextOptions = (game: Game) =>
++  queryOptions({
++    queryKey: pcwKeys.context(game),
++    queryFn: ({ signal }) =>
++      unwrap(
++        api.GET("/api/v1/me/pcw/context", {
++          params: { query: { game } },
+           signal,
+         })
+-      )
+-    ).items,
+-  refetchInterval: (q) =>
+-    q.state.data?.some((m) => m.booking) ? 10_000 : BOARD_MS,
+-})
+-
+-export const pcwContextOptions = queryOptions({
+-  queryKey: pcwKeys.context,
+-  queryFn: ({ signal }) =>
+-    unwrap(api.GET("/api/v1/me/pcw/context", { signal })),
+-  staleTime: 60_000,
+-})
++      ),
++    staleTime: 60_000,
++  })
+ 
+ /** Las últimas PCW jugadas de todos: la actividad del costado. */
+-export const pcwResultsOptions = queryOptions({
+-  queryKey: pcwKeys.results,
+-  queryFn: async ({ signal }) =>
+-    (
+-      await unwrap(
+-        api.GET("/api/v1/matches", {
+-          params: {
+-            query: {
+-              kind: "pcw",
+-              status: "finished",
+-              per: 20,
+-              sort: "played_at",
+-              order: "desc",
++export const pcwResultsOptions = (game: Game) =>
++  queryOptions({
++    queryKey: pcwKeys.results(game),
++    queryFn: async ({ signal }) =>
++      (
++        await unwrap(
++          api.GET("/api/v1/matches", {
++            params: {
++              query: {
++                kind: "pcw",
++                status: "finished",
++                per: 20,
++                sort: "played_at",
++                order: "desc",
++                game,
++              },
+             },
+-          },
+-          signal,
+-        })
+-      )
+-    ).items,
+-  staleTime: 60_000,
+-})
++            signal,
++          })
++        )
++      ).items,
++    staleTime: 60_000,
++  })
+ 
+ export const pcwFormatsOptions = queryOptions({
+   queryKey: pcwKeys.formats,
+@@ -95,19 +111,20 @@ export const pcwFormatsOptions = queryOptions({
+ })
+ 
+ /** Servidores libres y aptos para PCW. */
+-export const pcwServersOptions = queryOptions({
+-  queryKey: pcwKeys.servers,
+-  queryFn: async ({ signal }) =>
+-    (
+-      await unwrap(
+-        api.GET("/api/v1/servers/free", {
+-          params: { query: { kind: "pcw", per: 100 } },
+-          signal,
+-        })
+-      )
+-    ).items,
+-  refetchInterval: 30_000,
+-})
++export const pcwServersOptions = (game: Game) =>
++  queryOptions({
++    queryKey: pcwKeys.servers(game),
++    queryFn: async ({ signal }) =>
++      (
++        await unwrap(
++          api.GET("/api/v1/servers/free", {
++            params: { query: { kind: "pcw", per: 100, game } },
++            signal,
++          })
++        )
++      ).items,
++    refetchInterval: 30_000,
++  })
+ 
+ function usePcwMutation<V, R>(fn: (v: V) => Promise<R>) {
+   const qc = useQueryClient()
+@@ -122,6 +139,7 @@ export type PublishBody = {
+   starts_at?: string
+   note?: string
+   map_pool?: string[] | null
++  game?: Game
+   team_id?: string
+   name?: string
+   players: string[]
+diff --git a/web/frontend/src/features/pcw/api/usePcwApi.tsx b/web/frontend/src/features/pcw/api/usePcwApi.tsx
+index 70b665c69..ef0d0ec31 100644
+--- a/web/frontend/src/features/pcw/api/usePcwApi.tsx
++++ b/web/frontend/src/features/pcw/api/usePcwApi.tsx
+@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query"
+ import { format, parseISO } from "date-fns"
+ 
+ import { mapsOptions } from "@/features/maps/api/queries"
++import { gameLabel, useGame } from "@/features/shell/lib/game"
+ import { mapImage as catalogImage } from "@/features/maps/lib/catalog"
+ import type { SideChoice } from "../components/SidePicker"
+ import { contextPlayers, toMatch, toPost, toResult, toSide } from "../lib/adapt"
+@@ -44,14 +45,15 @@ function sideBody(c: SideChoice, teamId: string | null) {
+ }
+ 
+ export function usePcwApi(onVipRequired: () => void): PcwModel {
+-  const ctx = useQuery(pcwContextOptions)
+-  const posts = useQuery(pcwPostsOptions)
++  const game = useGame()
++  const ctx = useQuery(pcwContextOptions(game))
++  const posts = useQuery(pcwPostsOptions(game))
+   const myPost = useQuery(myPcwPostOptions)
+-  const matches = useQuery(myPcwMatchesOptions)
+-  const results = useQuery(pcwResultsOptions)
++  const matches = useQuery(myPcwMatchesOptions(game))
++  const results = useQuery(pcwResultsOptions(game))
+   const formats = useQuery(pcwFormatsOptions)
+-  const servers = useQuery(pcwServersOptions)
+-  const maps = useQuery(mapsOptions)
++  const servers = useQuery(pcwServersOptions(game))
++  const maps = useQuery(mapsOptions(game))
+ 
+   const publish = usePublishPcw()
+   const cancelPost = useCancelPcwPost()
+@@ -94,9 +96,14 @@ export function usePcwApi(onVipRequired: () => void): PcwModel {
+     ])
+   )
+ 
++  // Mi anuncio, si es del juego elegido; si es de otro, solo se avisa (uno abierto entre todos los juegos).
++  const mine = myPost.data
++  const mineHere = !!mine && (mine.game ?? "v34") === game
++
+   return {
+     posts: postList,
+-    myPost: myPost.data ? toPost(myPost.data) : null,
++    myPost: mine && mineHere ? toPost(mine) : null,
++    myPostElsewhere: mine && !mineHere ? gameLabel(mine.game ?? "v34") : null,
+     matches: matchList,
+     results: (results.data ?? []).map(toResult),
+     servers: (servers.data ?? []).map((s) => ({ name: s.name, free: true })),
+@@ -126,6 +133,7 @@ export function usePcwApi(onVipRequired: () => void): PcwModel {
+         starts_at: i.starts_at ?? undefined,
+         note: i.note.trim() || undefined,
+         map_pool: i.map_pool,
++        game,
+         ...sideBody(i, team?.id ?? null),
+       }),
+     removeMyPost: () =>
+diff --git a/web/frontend/src/features/pcw/demo.ts b/web/frontend/src/features/pcw/demo.ts
+index 52859a760..872f20b76 100644
+--- a/web/frontend/src/features/pcw/demo.ts
++++ b/web/frontend/src/features/pcw/demo.ts
+@@ -121,6 +121,7 @@ const MAPS = [
+ ]
+ 
+ export const DEMO_MAPS: MapEntry[] = MAPS.map((name, i) => ({
++  game: "v34",
+   name,
+   versions: name === "de_inferno" ? [name, "de_inferno_classic"] : [name],
+   active: true,
+diff --git a/web/frontend/src/features/pcw/lib/adapt.test.ts b/web/frontend/src/features/pcw/lib/adapt.test.ts
+index 87f99546b..a8d3d4a63 100644
+--- a/web/frontend/src/features/pcw/lib/adapt.test.ts
++++ b/web/frontend/src/features/pcw/lib/adapt.test.ts
+@@ -54,6 +54,7 @@ describe("toPost", () => {
+     const p = toPost({
+       id: "post",
+       by: { user_id: "u1", alias: "kyan" },
++      game: "v34",
+       best_of: 3,
+       maps: null,
+       starts_at: null,
+diff --git a/web/frontend/src/features/pcw/model.ts b/web/frontend/src/features/pcw/model.ts
+index 21c565085..025c8bf16 100644
+--- a/web/frontend/src/features/pcw/model.ts
++++ b/web/frontend/src/features/pcw/model.ts
+@@ -48,6 +48,11 @@ export type PcwFeatures = {
+ export type PcwModel = {
+   posts: PcwPost[]
+   myPost: PcwPost | null
++  /**
++   * El juego de mi anuncio abierto, si es de otro juego que el elegido arriba (replanteo 185): la API admite uno solo
++   * entre todos los juegos, así que no se publica otro. null si no tengo o es de este.
++   */
++  myPostElsewhere?: string | null
+   matches: PcwMatch[]
+   results: PcwResult[]
+   servers: PcwServer[]
+diff --git a/web/frontend/src/features/pcw/pages/PcwLiveRoom.tsx b/web/frontend/src/features/pcw/pages/PcwLiveRoom.tsx
+index f33ef36fe..857c81056 100644
+--- a/web/frontend/src/features/pcw/pages/PcwLiveRoom.tsx
++++ b/web/frontend/src/features/pcw/pages/PcwLiveRoom.tsx
+@@ -55,7 +55,7 @@ export function PcwLiveRoom({
+   const refresh = () => {
+     void qc.invalidateQueries({ queryKey: shellKeys.match(matchId) })
+     void qc.invalidateQueries({ queryKey: bookingKeys.booking(matchId) })
+-    void qc.invalidateQueries({ queryKey: pcwKeys.myMatches })
++    void qc.invalidateQueries({ queryKey: [...pcwKeys.all, "my-matches"] })
+   }
+   const [source] = useState(() => liveRoomSource(refresh))
+ 
+@@ -79,7 +79,9 @@ export function PcwLiveRoom({
+         onUnready: () =>
+           unready.mutate(false, {
+             onSuccess: () => {
+-              void qc.invalidateQueries({ queryKey: pcwKeys.myMatches })
++              void qc.invalidateQueries({
++                queryKey: [...pcwKeys.all, "my-matches"],
++              })
+               toast("Ya no están listos", {
+                 description:
+                   "Cuando los dos vuelvan a marcar Listos, sigue la serie.",
+diff --git a/web/frontend/src/features/pcw/pages/PcwPage.tsx b/web/frontend/src/features/pcw/pages/PcwPage.tsx
+index 09f4a1830..52aaf3430 100644
+--- a/web/frontend/src/features/pcw/pages/PcwPage.tsx
++++ b/web/frontend/src/features/pcw/pages/PcwPage.tsx
+@@ -181,6 +181,7 @@ export function PcwPage({
+           <Button
+             size="sm"
+             className="h-8 max-sm:flex-1"
++            disabled={!!demo.myPostElsewhere}
+             onClick={() => startPublish(emptyForm())}
+           >
+             {isVip ? <PlusIcon /> : <CrownIcon />}
+@@ -189,6 +190,16 @@ export function PcwPage({
+         </div>
+       </div>
+ 
++      {demo.myPostElsewhere && (
++        <Alert>
++          <AlertDescription>
++            Tienes una PCW abierta en {demo.myPostElsewhere}. Elige{" "}
++            {demo.myPostElsewhere} arriba para verla; mientras siga abierta, no
++            puedes publicar otra.
++          </AlertDescription>
++        </Alert>
++      )}
++
+       {demo.banned && (
+         <Alert variant="warning">
+           <AlertDescription>{demo.banned}</AlertDescription>
+diff --git a/web/frontend/src/features/player/components/tabs/ClipsTab.tsx b/web/frontend/src/features/player/components/tabs/ClipsTab.tsx
+index 66d66a698..80defe607 100644
+--- a/web/frontend/src/features/player/components/tabs/ClipsTab.tsx
++++ b/web/frontend/src/features/player/components/tabs/ClipsTab.tsx
+@@ -27,7 +27,7 @@ export function Clips({
+   alias: string
+ }) {
+   const items = useQuery(featuredClipsOptions(playerId)).data ?? []
+-  const maps = useQuery(mapsOptions).data
++  const maps = useQuery(mapsOptions()).data
+   const [current, setCurrent] = useState<string | null>(null)
+   const it = items.find((x) => x.clip.id === current) ?? items[0]
+   if (!it)
+diff --git a/web/frontend/src/features/player/components/tabs/MapsTab.tsx b/web/frontend/src/features/player/components/tabs/MapsTab.tsx
+index dd3c79e1d..73ea0eb40 100644
+--- a/web/frontend/src/features/player/components/tabs/MapsTab.tsx
++++ b/web/frontend/src/features/player/components/tabs/MapsTab.tsx
+@@ -15,12 +15,12 @@ import { mapStatsOptions } from "../../api/queries"
+ export function Maps({ nick }: { nick: string }) {
+   const game = useGame()
+   const q = useQuery(mapStatsOptions(nick, game))
+-  const catalog = useQuery(mapsOptions).data
++  const catalog = useQuery(mapsOptions(game)).data
+   return (
+     <QueryState q={q}>
+       {(items) => {
+-        // (replanteo 184) El catálogo de mapas es el de v34: en otro juego, solo los que jugó.
+-        const cards = mapCards(game === "v34" ? catalog : [], items)
++        // (replanteo 185) El catálogo de mapas del juego elegido: cada juego tiene el suyo.
++        const cards = mapCards(catalog, items)
+         if (!cards.length)
+           return (
+             <Card variant="outline" className="flex min-h-[396px]">
+@@ -143,7 +143,7 @@ export function BestMapsCard({
+ }) {
+   const game = useGame()
+   const q = useQuery(mapStatsOptions(nick, game))
+-  const catalog = useQuery(mapsOptions).data
++  const catalog = useQuery(mapsOptions(game)).data
+   return (
+     <Card variant="outline" className="flex flex-col gap-3 p-4">
+       <div className="flex items-center text-sm font-semibold">
+@@ -161,7 +161,7 @@ export function BestMapsCard({
+       <QueryState q={q}>
+         {(items) => {
+           // Los jugados vienen primero, en el orden de la API (por mapas jugados).
+-          const top = mapCards(game === "v34" ? catalog : [], items)
++          const top = mapCards(catalog, items)
+             .filter((m) => m.stat)
+             .slice(0, SUMMARY_MAPS)
+           if (!top.length)
+diff --git a/web/frontend/src/features/player/lib/labels.test.ts b/web/frontend/src/features/player/lib/labels.test.ts
+index 7f7803461..e2bc13c36 100644
+--- a/web/frontend/src/features/player/lib/labels.test.ts
++++ b/web/frontend/src/features/player/lib/labels.test.ts
+@@ -182,6 +182,7 @@ describe("otros", () => {
+ 
+ describe("pestañas del perfil", () => {
+   const entry = (name: string, o: Partial<MapEntry> = {}): MapEntry => ({
++    game: "v34",
+     name,
+     versions: [name],
+     active: true,
+diff --git a/web/frontend/src/features/profile/pages/ClipsSection.tsx b/web/frontend/src/features/profile/pages/ClipsSection.tsx
+index d3aab7178..b6c9897df 100644
+--- a/web/frontend/src/features/profile/pages/ClipsSection.tsx
++++ b/web/frontend/src/features/profile/pages/ClipsSection.tsx
+@@ -51,7 +51,7 @@ export function ClipsSection() {
+ 
+ function ClipsForm({ data }: { data: Data }) {
+   const save = useSaveMyClips()
+-  const maps = useQuery(mapsOptions).data
++  const maps = useQuery(mapsOptions()).data
+   const nick = useQuery(myProfileOptions).data?.player?.nick
+   const [mode, setMode] = useState<Mode>(data.mode)
+   const [picked, setPicked] = useState<string[]>(data.picked)
+diff --git a/web/frontend/src/features/public/api/queries.ts b/web/frontend/src/features/public/api/queries.ts
+index 8ea350075..bf62f6776 100644
+--- a/web/frontend/src/features/public/api/queries.ts
++++ b/web/frontend/src/features/public/api/queries.ts
+@@ -66,7 +66,7 @@ export const mixesTotalOptions = queryOptions({
+   staleTime: 10 * MINUTE,
+ })
+ 
+-/** Próximo torneo con inscripción abierta (el que empieza antes). */
++/** Próximo torneo con inscripción abierta (el que empieza antes). La portada pública es de v34 (replanteo 185). */
+ export const nextEventOptions = queryOptions({
+   queryKey: publicKeys.nextEvent,
+   queryFn: async ({ signal }) =>
+@@ -79,6 +79,7 @@ export const nextEventOptions = queryOptions({
+               sort: "starts_on",
+               order: "asc",
+               per: 1,
++              game: "v34",
+             },
+           },
+           signal,
+diff --git a/web/frontend/src/features/ranking/components/RankingFilters.tsx b/web/frontend/src/features/ranking/components/RankingFilters.tsx
+index 2ae82c4ee..1e6ceaeac 100644
+--- a/web/frontend/src/features/ranking/components/RankingFilters.tsx
++++ b/web/frontend/src/features/ranking/components/RankingFilters.tsx
+@@ -1,6 +1,7 @@
+ import { useQuery } from "@tanstack/react-query"
+ import { useState, type ReactNode } from "react"
+ 
++import { useGame } from "@/features/shell/lib/game"
+ import { mapsOptions } from "@/features/maps/api/queries"
+ import { COUNTRIES } from "@/features/profile/lib/schemas"
+ import {
+@@ -94,7 +95,8 @@ function Fields({
+   set: (p: Patch) => void
+   seasonal: boolean
+ }) {
+-  const maps = useQuery(mapsOptions).data ?? []
++  const game = useGame()
++  const maps = useQuery(mapsOptions(game)).data ?? []
+   const names = [...new Set(maps.map((m) => bareMap(m.name)))].sort()
+   return (
+     <>
+diff --git a/web/frontend/src/features/series/api/booking.ts b/web/frontend/src/features/series/api/booking.ts
+index 36074157f..3c7519401 100644
+--- a/web/frontend/src/features/series/api/booking.ts
++++ b/web/frontend/src/features/series/api/booking.ts
+@@ -43,7 +43,8 @@ const send = <T>(path: string, body?: unknown, method = "POST") =>
+ 
+ export const bookingKeys = {
+   booking: (id: string) => ["series", "booking", id] as const,
+-  free: (kind: string) => ["series", "free-servers", kind] as const,
++  free: (kind: string, game: string) =>
++    ["series", "free-servers", kind, game] as const,
+ }
+ 
+ /** Con la reserva abierta se refresca cada 5 s (veto con reloj, fila, espera); si no, cada minuto. */
+@@ -59,13 +60,19 @@ export function bookingOptions(matchId: string) {
+   })
+ }
+ 
+-/** Servidores libres y aptos para un torneo (se piden al abrir el diálogo de "Iniciar"). */
+-export function freeServersOptions(kind: "official" | "pcw" = "official") {
++/**
++ * Servidores libres y aptos para un torneo (se piden al abrir el diálogo de "Iniciar"), del juego de la partida
++ * (replanteo 185): la partida no acepta uno de otro juego.
++ */
++export function freeServersOptions(
++  kind: "official" | "pcw" = "official",
++  game = "v34"
++) {
+   return queryOptions({
+-    queryKey: bookingKeys.free(kind),
++    queryKey: bookingKeys.free(kind, game),
+     queryFn: ({ signal }) =>
+       call<{ items: FreeServer[]; total: number }>(
+-        `/api/v1/servers/free?kind=${kind}&per=100`,
++        `/api/v1/servers/free?kind=${kind}&game=${encodeURIComponent(game)}&per=100`,
+         { signal }
+       ),
+     refetchInterval: 10_000,
+diff --git a/web/frontend/src/features/series/components/ServerPanel.test.tsx b/web/frontend/src/features/series/components/ServerPanel.test.tsx
+index 751605e46..0f4b16fe9 100644
+--- a/web/frontend/src/features/series/components/ServerPanel.test.tsx
++++ b/web/frontend/src/features/series/components/ServerPanel.test.tsx
+@@ -107,18 +107,24 @@ describe("ServerPanel", () => {
+ 
+   it("sin servidores libres lo dice y no deja iniciar", async () => {
+     serve(mb({ can_start: true, can_manage: true }))
++    let game: string | null = null
+     server.use(
+-      http.get(`${API}/api/v1/servers/free`, () =>
+-        HttpResponse.json({ items: [], total: 0 })
+-      )
++      http.get(`${API}/api/v1/servers/free`, ({ request }) => {
++        game = new URL(request.url).searchParams.get("game")
++        return HttpResponse.json({ items: [], total: 0 })
++      })
++    )
++    const { user } = renderWithQuery(
++      <ServerPanel d={{ ...d(), game: "csgo" }} names={names} />
+     )
+-    const { user } = renderWithQuery(<ServerPanel d={d()} names={names} />)
+     await user.click(
+       await screen.findByRole("button", { name: "Iniciar la partida" })
+     )
++    // Solo los servidores del juego de la partida (replanteo 185).
+     expect(
+-      await screen.findByText(/No hay servidores libres/)
++      await screen.findByText(/No hay servidores de CS:GO libres/)
+     ).toBeInTheDocument()
++    expect(game).toBe("csgo")
+     expect(screen.getByRole("button", { name: "Iniciar" })).toBeDisabled()
+   })
+ 
+diff --git a/web/frontend/src/features/series/components/ServerPanel.tsx b/web/frontend/src/features/series/components/ServerPanel.tsx
+index c12c90253..2e945eb82 100644
+--- a/web/frontend/src/features/series/components/ServerPanel.tsx
++++ b/web/frontend/src/features/series/components/ServerPanel.tsx
+@@ -20,6 +20,7 @@ import {
+ } from "@/components/ui/select"
+ import { Spinner } from "@/components/ui/spinner"
+ import { PasswordField } from "@/features/matchmaking/PasswordField"
++import { gameLabel } from "@/features/shell/lib/game"
+ import { useNow } from "@/features/matchmaking/useNow"
+ import {
+   bookingOptions,
+@@ -101,7 +102,7 @@ export function ServerPanel({
+         {open && mb.can_manage && mb.kind === "official" && (
+           <OrganizerActions matchId={d.id} b={b} now={now} names={names} />
+         )}
+-        {mb.can_start && <StartMatch matchId={d.id} />}
++        {mb.can_start && <StartMatch matchId={d.id} game={d.game ?? "v34"} />}
+         {mb.kind === "pcw" && mb.my_side > 0 && (
+           <PcwReady matchId={d.id} mb={mb} />
+         )}
+@@ -404,12 +405,15 @@ function OrganizerActions({
+ 
+ const WAITS = [5, 10, 15, 20]
+ 
+-function StartMatch({ matchId }: { matchId: string }) {
++function StartMatch({ matchId, game }: { matchId: string; game: string }) {
+   const [open, setOpen] = useState(false)
+   const [server, setServer] = useState("")
+   const [wait, setWait] = useState("10")
+   const start = useStartMatch(matchId)
+-  const free = useQuery({ ...freeServersOptions("official"), enabled: open })
++  const free = useQuery({
++    ...freeServersOptions("official", game),
++    enabled: open,
++  })
+   const items = free.data?.items ?? []
+ 
+   return (
+@@ -443,8 +447,8 @@ function StartMatch({ matchId }: { matchId: string }) {
+               <Spinner />
+             ) : items.length === 0 ? (
+               <p className="text-muted-foreground">
+-                No hay servidores libres y aptos para torneos. Espera a que se
+-                libere uno.
++                No hay servidores de {gameLabel(game)} libres y aptos para
++                torneos. Espera a que se libere uno.
+               </p>
+             ) : (
+               <RadioGroup value={server} onValueChange={setServer}>
+diff --git a/web/frontend/src/features/series/pages/SeriesRoom.tsx b/web/frontend/src/features/series/pages/SeriesRoom.tsx
+index 040564e1b..8c54f85ee 100644
+--- a/web/frontend/src/features/series/pages/SeriesRoom.tsx
++++ b/web/frontend/src/features/series/pages/SeriesRoom.tsx
+@@ -16,6 +16,7 @@ import { Button, buttonVariants } from "@/components/ui/button"
+ import { Card } from "@/components/ui/card"
+ import { mapsOptions } from "@/features/maps/api/queries"
+ import { mapImage } from "@/features/maps/lib/catalog"
++import { GAMES, type Game } from "@/features/shell/lib/game"
+ import { RoomStats } from "@/features/mixes/components/MixRoom"
+ import { demoMb } from "@/features/mixes/lib/labels"
+ import { statsRoomFromLines } from "@/features/mixes/lib/room"
+@@ -48,6 +49,10 @@ const STATE: Record<SeriesDetail["status"], string> = {
+   cancelled: "Cancelada",
+ }
+ 
++/** (replanteo 185) El juego de la serie, para el catálogo de mapas. Uno que todavía no está en el menú (CSSO) usa el de v34. */
++const gameOf = (d: { game?: string }): Game =>
++  (GAMES as readonly string[]).includes(d.game ?? "") ? (d.game as Game) : "v34"
++
+ export function SeriesRoom({
+   match: d,
+   me,
+@@ -67,7 +72,7 @@ export function SeriesRoom({
+   /** Arriba a la derecha (reportar a un jugador, replanteo 176). */
+   action?: ReactNode
+ }) {
+-  const catalog = useQuery(mapsOptions).data
++  const catalog = useQuery(mapsOptions(gameOf(d))).data
+   const maps = seriesMaps(d)
+   const withStats = maps.filter((m) => (m.game?.players.length ?? 0) > 0)
+   const picked = withStats.find((m) => m.game?.id === mapSel) ?? null
+@@ -161,7 +166,7 @@ export function SeriesRoom({
+         </div>
+       </div>
+ 
+-      <Clips maps={maps} />
++      <Clips maps={maps} game={gameOf(d)} />
+ 
+       <div className="flex flex-col gap-3">
+         <Heading>Estadísticas</Heading>
+@@ -637,13 +642,13 @@ function LineupCell({
+   )
+ }
+ 
+-function Clips({ maps }: { maps: SeriesMap[] }) {
++function Clips({ maps, game }: { maps: SeriesMap[]; game: Game }) {
+   const ids = maps.flatMap((m) => (m.game ? [m.game.id] : []))
+   const { byGame, pending } = useSeriesClips(ids)
+   const clips = carouselClips(maps, byGame)
+   const waiting = clipsPending(maps)
+   const [open, setOpen] = useState<SeriesClip | null>(null)
+-  const catalog = useQuery(mapsOptions).data
++  const catalog = useQuery(mapsOptions(game)).data
+   if (ids.length === 0 || (pending && clips.length === 0)) return null
+   if (clips.length === 0 && !waiting) return null
+   return (
+diff --git a/web/frontend/src/features/shell/lib/game.ts b/web/frontend/src/features/shell/lib/game.ts
+index 3e3dc04b0..032ec1232 100644
+--- a/web/frontend/src/features/shell/lib/game.ts
++++ b/web/frontend/src/features/shell/lib/game.ts
+@@ -44,6 +44,10 @@ export function setGame(g: Game) {
+ /** Acepta cualquier código: una medalla o una partida puede ser de un juego que todavía no está en el menú (CSSO). */
+ export const gameLabel = (g: string) => GAME_LABEL[g] ?? g
+ 
++/** El juego de una cosa (torneo, equipo, partida) para pedir lo suyo: uno que todavía no está en el menú (CSSO) usa v34. */
++export const asGame = (g: string | null | undefined): Game =>
++  (GAMES as readonly string[]).includes(g ?? "") ? (g as Game) : "v34"
++
+ /** El juego elegido arriba, fuera de un componente (los loaders de las rutas). */
+ export const currentGame = read
+ 
+diff --git a/web/frontend/src/features/teams/api/queries.ts b/web/frontend/src/features/teams/api/queries.ts
+index b85f67359..381c2bad8 100644
+--- a/web/frontend/src/features/teams/api/queries.ts
++++ b/web/frontend/src/features/teams/api/queries.ts
+@@ -112,16 +112,16 @@ export function teamMatchesOptions(id: string) {
+   })
+ }
+ 
+-/** El jugador del roster con mejor rating (null si nadie tiene rating). */
+-export function teamStarOptions(id: string) {
++/** El jugador del roster con mejor rating en el juego del equipo (null si nadie tiene rating). */
++export function teamStarOptions(id: string, game: Game = "v34") {
+   return queryOptions({
+-    queryKey: teamKeys.star(id),
++    queryKey: [...teamKeys.star(id), game] as const,
+     queryFn: async ({ signal }) =>
+       (
+         await unwrap(
+           api.GET("/api/v1/players", {
+             params: {
+-              query: { team: id, sort: "rating", order: "desc", per: 1 },
++              query: { team: id, sort: "rating", order: "desc", per: 1, game },
+             },
+             signal,
+           })
+diff --git a/web/frontend/src/features/teams/components/StarPlayer.tsx b/web/frontend/src/features/teams/components/StarPlayer.tsx
+index 9d78d7607..a216e3eea 100644
+--- a/web/frontend/src/features/teams/components/StarPlayer.tsx
++++ b/web/frontend/src/features/teams/components/StarPlayer.tsx
+@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query"
+ import { Link } from "@tanstack/react-router"
+ import { CrownIcon } from "lucide-react"
+ import { playerDetailOptions } from "@/features/profile/api/queries"
++import type { Game } from "@/features/shell/lib/game"
+ import { formatNumber } from "@/features/public/lib/format"
+ import { PlayerAvatar } from "@/components/brand/PlayerAvatar"
+ import { teamStarOptions } from "../api/queries"
+@@ -9,10 +10,11 @@ import { Eyebrow } from "./ui"
+ 
+ // --- Jugador estrella ----------------------------------------------------
+ 
+-export function StarPlayer({ teamId }: { teamId: string }) {
+-  const star = useQuery(teamStarOptions(teamId)).data
++/** Del juego del equipo (replanteo 185): su ELO, su rating y sus estadísticas. */
++export function StarPlayer({ teamId, game }: { teamId: string; game: Game }) {
++  const star = useQuery(teamStarOptions(teamId, game)).data
+   const detail = useQuery({
+-    ...playerDetailOptions(star?.id ?? ""),
++    ...playerDetailOptions(star?.id ?? "", game),
+     enabled: !!star,
+   }).data
+   if (!star) return null
+diff --git a/web/frontend/src/features/teams/lib/model.test.ts b/web/frontend/src/features/teams/lib/model.test.ts
+index 0c0431fc2..466f2d206 100644
+--- a/web/frontend/src/features/teams/lib/model.test.ts
++++ b/web/frontend/src/features/teams/lib/model.test.ts
+@@ -212,4 +212,9 @@ describe("eligibility", () => {
+     })
+     expect(eligibility([])).toEqual({ apt: null, next: null })
+   })
++  it("un equipo de CS:GO muestra el modo sin el prefijo del juego", () => {
++    expect(
++      eligibility([mode("csgo_2v2", 2, 0), mode("csgo_5v5", 5, 1)])
++    ).toEqual({ apt: "2v2", next: "Falta 1 para 5v5" })
++  })
+ })
+diff --git a/web/frontend/src/features/teams/lib/model.ts b/web/frontend/src/features/teams/lib/model.ts
+index 01ee893ae..2595e2b6d 100644
+--- a/web/frontend/src/features/teams/lib/model.ts
++++ b/web/frontend/src/features/teams/lib/model.ts
+@@ -1,4 +1,5 @@
+ import type { Schemas } from "@/api/client"
++import { modeLabel } from "@/features/events/lib/model"
+ import type { RosterEntry, TeamDetail } from "../types"
+ 
+ // Lógica pura de la vista de equipo (handoff_equipo).
+@@ -246,7 +247,8 @@ export function eligibility(modes: TeamDetail["eligible_modes"]): {
+   apt: string | null
+   next: string | null
+ } {
+-  const apt = modes.filter((m) => m.missing === 0).map((m) => m.code)
++  // Sin el prefijo del juego (replanteo 185): "2v2", no "csgo_2v2".
++  const apt = modes.filter((m) => m.missing === 0).map((m) => modeLabel(m.code))
+   const pending = modes
+     .filter((m) => m.missing > 0)
+     .toSorted(
+@@ -255,7 +257,7 @@ export function eligibility(modes: TeamDetail["eligible_modes"]): {
+   return {
+     apt: apt.length ? apt.join(" · ") : null,
+     next: pending
+-      ? `${pending.missing === 1 ? "Falta 1" : `Faltan ${pending.missing}`} para ${pending.code}`
++      ? `${pending.missing === 1 ? "Falta 1" : `Faltan ${pending.missing}`} para ${modeLabel(pending.code)}`
+       : null,
+   }
+ }
+diff --git a/web/frontend/src/features/teams/pages/CreateTeam.tsx b/web/frontend/src/features/teams/pages/CreateTeam.tsx
+index 35e09f4aa..6ee27a89d 100644
+--- a/web/frontend/src/features/teams/pages/CreateTeam.tsx
++++ b/web/frontend/src/features/teams/pages/CreateTeam.tsx
+@@ -117,10 +117,8 @@ export function CreateTeam({
+             {gameLabel(game)}
+           </span>
+           , el juego elegido arriba: no se cambia después. Se crea al instante y
+-          quedas como líder.{" "}
+-          {game === "v34"
+-            ? "Para inscribirlo en un torneo necesita los jugadores que pide el modo (5 en 5v5)."
+-            : `Todavía no hay torneos de ${gameLabel(game)}.`}
++          quedas como líder. Para inscribirlo en un torneo de {gameLabel(game)}{" "}
++          necesita los jugadores que pide el modo (5 en 5v5).
+         </p>
+         {create.error != null && (
+           <ErrorAlert message={errorMessage(create.error)} />
+diff --git a/web/frontend/src/features/teams/pages/NoTeam.tsx b/web/frontend/src/features/teams/pages/NoTeam.tsx
+index 518ea74b9..2e2488126 100644
+--- a/web/frontend/src/features/teams/pages/NoTeam.tsx
++++ b/web/frontend/src/features/teams/pages/NoTeam.tsx
+@@ -70,7 +70,7 @@ export function NoTeam({
+         <p className="text-base text-pretty text-muted-foreground">
+           {game === "v34"
+             ? "Crea un equipo oficial o acepta una invitación para inscribirte en torneos y sumar puntos en el ranking."
+-            : `Crea un equipo oficial o acepta una invitación. Los equipos son por juego: los de otro no cuentan aquí. Todavía no hay torneos de ${gameLabel(game)}.`}{" "}
++            : `Crea un equipo oficial o acepta una invitación para inscribirte en los torneos de ${gameLabel(game)} y sumar puntos en su ranking. Los equipos son por juego: los de otro no cuentan aquí.`}{" "}
+           Necesitas SteamID vinculado.
+         </p>
+         {/* (replanteo 173) El equipo de draft no es un equipo oficial: el camino a él va acá. */}
+@@ -87,13 +87,11 @@ export function NoTeam({
+           </Button>
+         </div>
+         <ul className="mt-1 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+-          {/* Los torneos todavía son solo de v34. */}
+-          {game === "v34" && (
+-            <li className="flex items-center gap-1.5">
+-              <TrophyIcon className="size-4 text-primary" aria-hidden />
+-              Torneos oficiales
+-            </li>
+-          )}
++          {/* (replanteo 185) Hay torneos en cada juego. */}
++          <li className="flex items-center gap-1.5">
++            <TrophyIcon className="size-4 text-primary" aria-hidden />
++            Torneos oficiales
++          </li>
+           <li className="flex items-center gap-1.5">
+             <ListOrderedIcon className="size-4 text-primary" aria-hidden />
+             Ranking de equipos
+diff --git a/web/frontend/src/features/teams/pages/TeamView.tsx b/web/frontend/src/features/teams/pages/TeamView.tsx
+index 0c5233c89..2c89fb639 100644
+--- a/web/frontend/src/features/teams/pages/TeamView.tsx
++++ b/web/frontend/src/features/teams/pages/TeamView.tsx
+@@ -51,7 +51,7 @@ import {
+   titlesOf,
+   winRate,
+ } from "../lib/model"
+-import { gameLabel } from "@/features/shell/lib/game"
++import { asGame, gameLabel } from "@/features/shell/lib/game"
+ import {
+   championsOptions,
+   myInvitesOptions,
+@@ -222,7 +222,7 @@ export function TeamView({
+       <div className="grid gap-5 lg:grid-cols-2">
+         <TeamRoles members={roster} />
+         <div className="flex min-w-0 flex-col gap-5">
+-          <StarPlayer teamId={team.id} />
++          <StarPlayer teamId={team.id} game={asGame(team.game)} />
+           <RecentForm teamId={team.id} />
+         </div>
+       </div>
