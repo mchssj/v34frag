@@ -2,19 +2,13 @@
 
 Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-12-06** (servidor #4 en Garrys Host).
 
-## El recálculo del ELO en segundo plano (2026-12-13): probado en local, sin desplegar
+## El recálculo del ELO en segundo plano (2026-12-13): desplegado el 2026-12-13
 
-Replanteo `187`, la tarea `cmleague-elo.timer` con el rol `elo_worker`, API, web, manual y changelog 2.9.97, en la rama `feat/recalculo-elo-fondo` (worktree `v34frag-elofondo`), sin commit ([bitácora](bitacora/2026-12-13-recalculo-elo-en-segundo-plano/GUIA_IMPLEMENTACION.md)).
+Replanteo `187`, rol `elo_worker`, API y web `aa0a9f73` y `cmleague-elo.timer` en producción ([bitácora](bitacora/2026-12-13-recalculo-elo-en-segundo-plano/GUIA_IMPLEMENTACION.md)). Falta:
 
-Para desplegar, con el OK de Daniel y sin mixes en curso, en el VPS:
-
-1. Respaldo.
-2. `/etc/cmleague/elo.env` y el rol `elo_worker`.
-3. El `187`.
-4. API y web juntas desde `main`.
-5. Las unidades `cmleague-elo.service` y `.timer`.
-
-El `186` del port de CS:GO entra igual con el `187` aplicado; está probado en los dos órdenes.
+- Ver un pedido real terminar solo (el primer "Fijar en" deshecho o un `!claim` con ELO), con `journalctl -u cmleague-elo`.
+- Publicar el changelog 2.9.97 en Discord.
+- **Port de CS:GO:** el `178` renombra `elo_apply_match` (ya con el cambio del 187) a `elo_apply_match_base`, y el `186` sigue entrando. Antes de desplegar el port, repetir su ciclo sobre una copia de producción con el 187.
 
 ## La dirección de los servidores solo para la sala y el staff (2026-12-06): desplegado el 2026-12-07
 
