@@ -32,8 +32,10 @@ begin
   raise notice '1 ok';
 
   -- 2. Las seis funciones piden en vez de recalcular.
+  -- elo_apply_match_base con el port de CS:GO (178), elo_apply_match sin él.
   for c in select unnest(array[
-      'public.elo_remove_adjustment(bigint)', 'public.claim_with_code(text,text,text,text)', 'public.elo_apply_match_base(uuid)',
+      'public.elo_remove_adjustment(bigint)', 'public.claim_with_code(text,text,text,text)',
+      coalesce(to_regprocedure('public.elo_apply_match_base(uuid)'), 'public.elo_apply_match(uuid)'::regprocedure)::text,
       'public.elo_pcw_link()', 'public.steam_make_primary(text,uuid)',
       'public.elo_set_config(integer,integer,numeric,integer,integer,boolean,integer,integer,numeric,numeric,numeric,numeric,integer,integer)'
     ])::regprocedure fn

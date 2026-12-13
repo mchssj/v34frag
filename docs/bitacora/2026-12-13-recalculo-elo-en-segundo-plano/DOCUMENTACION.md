@@ -29,7 +29,7 @@ sequenceDiagram
 |---|---|---|
 | `elo_remove_adjustment` | Deshacer un "Fijar en", o un ajuste con un cierre o comienzo de temporada (o un "Fijar en" de la misma ficha) después | `deshacer un ajuste` |
 | `claim_with_code` (`!claim`) | Sumar un SteamID que ya tenía ELO o ajustes | `vincular un SteamID con ELO` |
-| `elo_apply_match_base` | Llega un mix jugado antes de un cierre o comienzo de temporada | `mix anterior a un cambio de temporada` |
+| `elo_apply_match` (`elo_apply_match_base` con el port de CS:GO) | Llega un mix jugado antes de un cierre o comienzo de temporada | `mix anterior a un cambio de temporada` |
 | `elo_pcw_link` (trigger) | Un mix se vincula a una PCW o se desvincula | `mix vinculado a una PCW` |
 | `steam_make_primary` | Cambiar el SteamID principal a uno con ELO propio (jugador o admin) | `cambio de SteamID principal` |
 | `elo_set_config(..., true)` | Guardar las reglas y recalcular (solo desde SQL; devuelve `0`) | `reglas del ELO` |
