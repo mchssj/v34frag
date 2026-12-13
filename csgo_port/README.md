@@ -21,6 +21,10 @@ Base (después del 177; si `main` ya usó esos números, se corren al siguiente 
 3. `supabase/180_elo_por_juego.sql`
 4. `supabase/181_anticheat_juegos.sql`
 5. `supabase/182_nombre_stattrak_stickers.sql` y `skins/catalogo_stickers.sql`
+6. `supabase/183_todo_por_juego.sql`
+7. `supabase/184_todo_por_juego_2.sql`
+8. `supabase/185_todo_por_juego_3a.sql`
+9. `supabase/186_todo_por_juego_3b.sql`
 
 Web, launcher y HUD, desde la raíz con `git apply`, en este orden:
 
@@ -39,8 +43,12 @@ Web, launcher y HUD, desde la raíz con `git apply`, en este orden:
 
     Ver `docs/bitacora/2026-12-06-csgo-al-dia/DOCUMENTACION.md`.
 11. `web/arreglos_qa_20261211.patch`: los arreglos de la QA del 2026-12-11. La búsqueda de la tienda por palabras, Jugar sin servidores del juego, el nombre del modo en todos lados (también en Discord y en el launcher), el juego de un servidor en el mismo guardado que lo demás, la tienda en el celular y el manual.
-12. `launcher/game.rs.patch`, `launcher/lib.rs.patch` y copiar `launcher/games.rs` a `launcher/src-tauri/src/`
-13. `agent/agente_0.7.3_juegos.patch`
+12. `web/183_todo_por_juego.patch`: baneos, sanciones y equipos por juego (etapa 1). Va en la misma tanda que el replanteo `183`. Ver [`2026-12-11-todo-por-juego`](../docs/bitacora/2026-12-11-todo-por-juego/).
+13. `web/184_todo_por_juego_2.patch`: partidas, ranking, perfil, temporadas y medallas por juego (etapa 2). Va en la misma tanda que el replanteo `184`. Ver [`2026-12-12-todo-por-juego-etapa-2`](../docs/bitacora/2026-12-12-todo-por-juego-etapa-2/).
+14. `web/185_todo_por_juego_3a.patch`: torneos, draft, PCW, Resultados y mapas por juego (etapa 3a). Va en la misma tanda que el replanteo `185`. Ver [`2026-12-12-todo-por-juego-etapa-3a`](../docs/bitacora/2026-12-12-todo-por-juego-etapa-3a/).
+15. `web/186_todo_por_juego_3b.patch`: ajustes del ELO y del armado, tierlists, clips, nivel junto a los nombres y Administración por juego (etapa 3b). Va en la misma tanda que el replanteo `186`. Ver [`2026-12-12-todo-por-juego-etapa-3b`](../docs/bitacora/2026-12-12-todo-por-juego-etapa-3b/).
+16. `launcher/game.rs.patch`, `launcher/lib.rs.patch` y copiar `launcher/games.rs` a `launcher/src-tauri/src/`
+17. `agent/agente_0.7.3_juegos.patch`
 
 ## Qué hay
 
@@ -309,7 +317,7 @@ Bitácora: [`2026-12-03-csgo-nombre-stattrak-stickers`](../docs/bitacora/2026-12
 ## Falta
 
 1. ~~Recompilar los `.smx`~~: hecho el 2026-12-08 con el `spcomp` 1.12.0.7264 (los 10, sin avisos).
-2. **Aprobación y despliegue:** el visto bueno de Daniel a los replanteos 178 a 182; aplicarlos (ver "Orden para aplicar") y aplicar los parches en las ramas que digan las reglas del matchmaking.
+2. **Aprobación y despliegue:** el visto bueno de Daniel a los replanteos 178 a 186; aplicarlos (ver "Orden para aplicar") y aplicar los parches en las ramas que digan las reglas del matchmaking.
 3. **Un servidor de CS:GO real** (Windows o Linux) en Administración › Servidores, con su juego, GSLT y `csstv_send "1"`; PTaH para los stickers.
 4. **Activar los modos de CS:GO** (`game_modes.active`) cuando haya servidor.
 5. **Anticheat:** compilar y publicar el agente 0.7.3 (64 y 32 bits, con sus hashes en Administración › Anticheat), aplicar el 181 y después pasar el Bridge `1.4.1-juegos` de `disabled/` a `plugins/` en los servidores de CS:GO.
@@ -320,3 +328,4 @@ Bitácora: [`2026-12-03-csgo-nombre-stattrak-stickers`](../docs/bitacora/2026-12
 10. **Reglas de Valve (GSLT):** dar ítems que el jugador no tiene puede costar el token del servidor. Lo aceptaron Kyan (2026-12-03) y Daniel (2026-12-06), con los tokens de una cuenta secundaria.
 11. **Las imágenes en R2:** subir las de `skins/img/` (ver "La tienda con imágenes") y que la web las tome de ahí, en vez de copiarlas a `public/csgo/` en cada despliegue. Hacerlo es publicarlas: falta que Daniel lo decida.
 12. **Los tokens (GSLT)** de una cuenta de Steam secundaria (Daniel, 2026-12-06), uno por servidor y uno de repuesto.
+13. **Videos de los clips de CS:GO:** desde el 186 se guardan sin video (Daniel, 2026-12-12). Para grabarlos hace falta un grabador con CS:GO; mientras tanto, el grabador toma solo los de v34.
