@@ -2,7 +2,7 @@
 
 ## Estado
 
-Implementado y probado en local el 2026-12-13, en la rama `feat/recalculo-elo-fondo` (worktree `v34frag-elofondo`). **Sin commit y sin desplegar.**
+**Desplegado el 2026-12-13** (23:10 a 23:26 UTC): replanteo `187`, rol `elo_worker`, API y web `aa0a9f73` y `cmleague-elo.timer`. Commits `49d8847f` y `13e4d032` en `feat/recalculo-elo-fondo`, con merge a `main`.
 
 ## Archivos
 
@@ -32,9 +32,23 @@ Implementado y probado en local el 2026-12-13, en la rama `feat/recalculo-elo-fo
 | `docs/manual/admin/elo-y-mixes.md`, `jugador/vincular-steamid.md` | La sección "El recálculo del ELO de todos" y la respuesta nueva del `!claim` |
 | `CHANGELOG_DISCORD.txt` | CMLeague 2.9.97 |
 
-## Despliegue (pendiente)
+## Despliegue (hecho el 2026-12-13)
 
-Solo con el OK de Daniel y sin mixes en curso: el recálculo bloquea `player_elo` unos 30 s, y los envíos del plugin esperan o se reintentan. Ningún paso reinicia los servidores de juego.
+Con el OK de Daniel. Había dos partidas de matchmaking en vivo (#1 y #2), pero ninguna sala en aceptar o vetar. Daniel confirmó que no hacía falta esperar: reiniciar la API no toca los servidores de juego, y si un mix termina mientras el ELO está bloqueado, el plugin reintenta el envío. Ningún paso reinicia los servidores de juego.
+
+Lo que se hizo:
+
+1. Respaldo con `cmleague-respaldo.service`, subido a R2 (`cmleague-respaldos/20261213T230950Z/`).
+2. `/etc/cmleague/elo.env`, con la contraseña generada en el VPS (no salió de ahí), y el rol con `elo_worker.sql`.
+3. La prueba en una transacción con `rollback`.
+   - La primera vez falló sin cambiar nada: `elo_apply_match_base(uuid)` no existe en producción (ver "Incidentes").
+   - Con el arreglo dio 5/5: el recálculo tardó 60 s con 586 mixes.
+4. El `187`, con `lock_timeout` de 10 s. `elo_worker` quedó con sus permisos y `anon` sin los suyos.
+5. `desplegar.sh api` y `web` desde `main` (`aa0a9f73`).
+6. Las unidades en `/etc/systemd/system/`, `daemon-reload`, una vuelta a mano (sin pedidos: salió con 0) y `enable --now cmleague-elo.timer`.
+7. `GET /api/v1/admin/elo/recompute` responde 401 sin sesión y está en `openapi.json`.
+
+Los pasos de abajo son la referencia para repetirlo (por ejemplo, en un VPS nuevo).
 
 1. **Respaldo** de la base (`sudo sb respaldo` o el `pg_dump` de siempre).
 2. **El rol.**
@@ -128,6 +142,12 @@ Casi tres cuartos del tiempo se va en `mm_elo_abandoned`, que se llama unas 260 
 - **La inversa no usa respaldo.** Vuelve el texto de cada función en lugar de restaurar una copia, para no deshacer lo que el `186` cambie después.
 
 ## Incidentes durante las pruebas
+
+- **El 187 apuntaba a una función del port de CS:GO.** Mi base local tiene aplicado el port (178 a 186), y el `178` renombra `elo_apply_match(uuid)` a `elo_apply_match_base(uuid)`. El 187 se escribió contra esa base, así que en producción, que no tiene el port, la prueba con `rollback` falló en la primera sentencia, sin cambiar nada.
+  - Las otras cinco funciones estaban igual en producción: cada línea que reemplaza el 187 aparece una sola vez.
+  - El arreglo (`13e4d032`): el 187, su inversa y su prueba usan la que exista (`coalesce(to_regprocedure('…_base(uuid)'), 'elo_apply_match(uuid)')`). Con el port, el `178` renombra la función ya cambiada y el cambio pasa con ella.
+  - Probado en producción con `rollback` (5/5) y en local con el port (5/5, 0 diferencias).
+  - Lección: antes de una prueba en producción, revisar que las funciones que toca el replanteo existan en `main` y no solo en la base local.
 
 - El primer esquema de la web salió de la API de CS:GO, que estaba corriendo en el 8787. Se descartó, se apagaron la API y la web de ese worktree y se regeneró con la de este.
 - Al sumar el aviso del `!claim`, la inversa nueva no reconocía la versión ya aplicada en la base local. Se deshizo con la inversa anterior y se repitió el ciclo completo.
