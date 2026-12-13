@@ -200,7 +200,12 @@ describe("LinkSection · Cuentas de juego", () => {
       within(rows[1]).getByRole("button", { name: "Hacer principal" })
     )
     await vi.waitFor(() =>
-      expect(toast.success).toHaveBeenCalledWith("Cuenta principal actualizada")
+      expect(toast.success).toHaveBeenCalledWith(
+        "Cuenta principal actualizada",
+        expect.objectContaining({
+          description: expect.stringMatching(/uno o dos minutos/),
+        })
+      )
     )
     expect(primary).toHaveBeenCalledWith(B)
 

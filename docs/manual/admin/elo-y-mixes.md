@@ -36,7 +36,25 @@ En **Ajustes manuales** corriges el ELO de uno o varios jugadores:
 3. Escribe el **motivo**. El jugador lo ve en la campana. Por ejemplo: "el mix del 27/10 se cayó con 13–5 a favor".
 4. Toca **Aplicar ajuste**.
 
-En el historial puedes **Deshacer** un ajuste. Deshacer un "ELO final" recalcula el ELO de todos para que quede como si el ajuste no hubiera existido.
+En el historial puedes **Deshacer** un ajuste. Deshacer un "ELO final" recalcula el ELO de todos para que quede como si el ajuste no hubiera existido (también deshacer un cambio si después hubo un cierre o comienzo de temporada, o un "ELO final" del mismo jugador).
+
+## El recálculo del ELO de todos
+
+Algunas cosas necesitan recalcular el ELO de todos desde el primer mix:
+
+- deshacer un ajuste como los de arriba;
+- que un jugador vincule con `!claim` un SteamID que ya tenía ELO, o cambie su SteamID principal a uno con ELO;
+- un mix que llega atrasado, jugado antes de un cierre o comienzo de temporada;
+- vincular un mix a una PCW o desvincularlo.
+
+El recálculo tarda alrededor de medio minuto y **corre en segundo plano**: lo que hiciste queda guardado al instante, y el ELO de todos cambia en uno o dos minutos. Mientras tanto, el ELO de los jugadores no refleja lo que pidió el recálculo: por ejemplo, después de deshacer un "ELO final", el jugador sigue en el valor fijado aunque el ajuste ya no esté en el historial. Si llegan varios pedidos juntos, se hace un solo recálculo.
+
+En **Reglas del ELO** y en **Ajustes manuales** ves cómo va:
+
+- **Recálculo del ELO pedido:** empieza en menos de un minuto. Dice por qué se pidió.
+- **Recalculando el ELO de todos…:** está corriendo.
+- **El recálculo del ELO falló:** el error y el intento (también si se cortó por tardar demasiado). Se reintenta solo cada minuto. Al tercer fallo seguido, a los admins les llega un aviso en la campana. Si sigue fallando, avísale a Daniel.
+- Sin pedidos, una línea con el último: cuándo fue, cuántos mixes y cuánto tardó.
 
 ## Mixes por revisar
 

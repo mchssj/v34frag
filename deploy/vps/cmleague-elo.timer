@@ -1,0 +1,11 @@
+# Cada minuto: si hay un pedido de recálculo del ELO, lo hace (replanteo 187). Persistent: si el VPS estaba apagado,
+# corre apenas arranca. Si una vuelta todavía corre, systemd no lanza otra (y elo_recompute_take() tampoco tomaría).
+[Unit]
+Description=CMLeague: recálculo del ELO cada minuto
+
+[Timer]
+OnCalendar=*:*:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

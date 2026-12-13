@@ -95,6 +95,7 @@ const TYPES: [string, Notification["category"]][] = [
   ["admin_tierlist_report", "admin"],
   ["admin_media_report", "admin"],
   ["admin_demo_failed", "admin"],
+  ["admin_elo_recompute_failed", "admin"],
   ["admin_season_delayed", "admin"],
   ["event_reviewed", "tournament"],
   ["game_reviewed", "tournament"],

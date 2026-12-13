@@ -20,6 +20,7 @@ import {
   PlayerAdjustmentList,
   PlayerAdjustmentQuery,
   UndoBody,
+  EloRecomputeStatus,
 } from '../schemas/elo';
 import { IdParam } from '../schemas/players';
 import { resolvePlayer } from '../services/players';
@@ -108,9 +109,18 @@ const undo = createRoute({
   summary: 'Deshacer un ajuste',
   description:
     'Lo borra y resta su cambio. Si es un "fijar", o después hubo un cierre o comienzo de temporada o un "fijar" de la misma ficha, ' +
-    'recalcula el ELO de todos para que quede como si no hubiera existido. Pide `confirm: "estoy seguro"`.',
+    'pide un recálculo del ELO de todos, que corre en segundo plano en uno o dos minutos (`GET /admin/elo/recompute`), para que ' +
+    'quede como si no hubiera existido. Responde al instante. Pide `confirm: "estoy seguro"`.',
   request: { params: AdjustmentIdParam, body: { required: true, ...json(UndoBody) } },
   responses: { 204: { description: 'Deshecho' }, ...errorResponses(400, 401, 403, 404) },
+});
+const recompute = createRoute({
+  method: 'get', path: '/api/v1/admin/elo/recompute', tags: ['Admin'], security: bearer, middleware: [requireUser, requireAdmin] as const,
+  summary: 'Estado del recálculo del ELO',
+  description:
+    'El recálculo del ELO de todos corre en segundo plano, una vez por minuto si hay un pedido (replanteo 187): lo piden deshacer ' +
+    'ciertos ajustes, vincular un SteamID que ya tenía ELO, un mix atrasado, vincular un mix a una PCW o cambiar el SteamID principal.',
+  responses: { 200: { description: 'Estado', ...json(EloRecomputeStatus) }, ...errorResponses(401, 403) },
 });
 const playerAdjustments = createRoute({
   method: 'get', path: '/api/v1/players/{id}/elo-adjustments', tags: ['Jugadores'], middleware: [optionalUser] as const,
@@ -201,6 +211,7 @@ export const elo = createRouter()
     must(await c.var.sb.rpc('elo_remove_adjustment', { p_id: id }));
     return c.body(null, 204);
   })
+  .openapi(recompute, async (c) => c.json(EloRecomputeStatus.parse(must(await c.var.sb.rpc('elo_recompute_status'))), 200))
   .openapi(playerAdjustments, async (c) => {
     const id = await resolvePlayer(c.var.sb, c.req.valid('param').id);
     const p = c.req.valid('query');

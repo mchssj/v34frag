@@ -297,7 +297,11 @@ function AccountRow({
   async function setPrimary(steamid: string) {
     try {
       await makePrimary.mutateAsync(steamid)
-      toast.success("Cuenta principal actualizada")
+      // (replanteo 187) Si esa cuenta tenía ELO propio, se junta en segundo plano; el jugador no ve el estado.
+      toast.success("Cuenta principal actualizada", {
+        description:
+          "Si esa cuenta tenía ELO propio, se junta con el tuyo en uno o dos minutos.",
+      })
     } catch (e) {
       // Por ejemplo, si ya lo cambió en las últimas 24 horas.
       toast.error(errorMessage(e))

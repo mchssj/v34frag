@@ -2,6 +2,20 @@
 
 Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-12-06** (servidor #4 en Garrys Host).
 
+## El recálculo del ELO en segundo plano (2026-12-13): probado en local, sin desplegar
+
+Replanteo `187`, la tarea `cmleague-elo.timer` con el rol `elo_worker`, API, web, manual y changelog 2.9.97, en la rama `feat/recalculo-elo-fondo` (worktree `v34frag-elofondo`), sin commit ([bitácora](bitacora/2026-12-13-recalculo-elo-en-segundo-plano/GUIA_IMPLEMENTACION.md)).
+
+Para desplegar, con el OK de Daniel y sin mixes en curso, en el VPS:
+
+1. Respaldo.
+2. `/etc/cmleague/elo.env` y el rol `elo_worker`.
+3. El `187`.
+4. API y web juntas desde `main`.
+5. Las unidades `cmleague-elo.service` y `.timer`.
+
+El `186` del port de CS:GO entra igual con el `187` aplicado; está probado en los dos órdenes.
+
 ## La dirección de los servidores solo para la sala y el staff (2026-12-06): desplegado el 2026-12-07
 
 Replanteo 177, API y web en producción (`4a57c1e2`), con los commits en las tres ramas ([bitácora](bitacora/2026-12-06-ip-solo-sala/GUIA_IMPLEMENTACION.md)). Comprobado sin sesión: no sale ninguna IP. Falta verlo con sesión: un jugador en su sala (Conectar) y un streamer (Ver en TV). Aparte, sin decidir: `setmaster disable` para sacar los servidores de "Buscar servidores".

@@ -25,6 +25,7 @@ export const adminServerKeys = {
   eloConfig: ["elo", "config"] as const,
   eloPreview: (v: EloValues) => ["admin", "elo", "preview", v] as const,
   adjustments: (page: number) => ["admin", "elo", "adjustments", page] as const,
+  recompute: ["admin", "elo", "recompute"] as const,
   pendingMixes: ["admin", "servers", "pending-mixes"] as const,
   pendingMix: (id: string) => ["admin", "servers", "pending-mix", id] as const,
   staleMixes: ["admin", "servers", "stale-mixes"] as const,
@@ -301,6 +302,18 @@ export function useAdjustElo() {
     },
   })
 }
+
+/**
+ * (replanteo 187) El recálculo del ELO de todos corre en segundo plano, una vez por minuto si hay un pedido. Mientras está
+ * pedido o corriendo, se vuelve a pedir cada 15 s. Deshacer un ajuste lo refresca (invalida ["admin", "elo"]).
+ */
+export const recomputeOptions = queryOptions({
+  queryKey: adminServerKeys.recompute,
+  queryFn: ({ signal }) =>
+    unwrap(api.GET("/api/v1/admin/elo/recompute", { signal })),
+  refetchInterval: (q) =>
+    q.state.data && q.state.data.state !== "idle" ? 15_000 : false,
+})
 
 export function useUndoAdjustment() {
   const qc = useQueryClient()

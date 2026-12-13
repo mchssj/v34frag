@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { steam2 } from "@/lib/steam"
 import { cn } from "cn"
 import { SearchIcon, XIcon } from "lucide-react"
@@ -30,6 +30,7 @@ import {
   eloConfigOptions,
   playerSearchOptions,
   useAdjustElo,
+  recomputeOptions,
   useUndoAdjustment,
 } from "../api/queries"
 import type { EloAdjustment, PlayerSummary } from "../types"
@@ -384,6 +385,7 @@ function History() {
   const [page, setPage] = useState(1)
   const list = useQuery(adjustmentsOptions(page))
   const undo = useUndoAdjustment()
+  const qc = useQueryClient()
   const [target, setTarget] = useState<EloAdjustment | null>(null)
   const columns = useMemo(() => adjustmentColumns(setTarget), [])
   const table = useServerTable({
@@ -430,8 +432,8 @@ function History() {
               </span>
               <span>
                 {target.kind === "set"
-                  ? "Al deshacer un «fijar» se recalcula el ELO de todos para que quede como si el ajuste no hubiera existido."
-                  : "Se le resta el cambio. Si después hubo un cierre o comienzo de temporada o un «fijar» del mismo jugador, se recalcula el ELO de todos."}
+                  ? "Al deshacer un «fijar» se recalcula el ELO de todos, para que quede como si el ajuste no hubiera existido. El recálculo corre en segundo plano: tarda uno o dos minutos."
+                  : "Se le resta el cambio. Si después hubo un cierre o comienzo de temporada o un «fijar» del mismo jugador, se recalcula el ELO de todos en segundo plano (uno o dos minutos)."}
               </span>
             </>
           )
@@ -444,9 +446,17 @@ function History() {
         onConfirm={() =>
           target &&
           undo.mutate(target.id, {
-            onSuccess: () => {
+            onSuccess: async () => {
               setTarget(null)
-              toast.success("Ajuste deshecho.")
+              // (replanteo 187) Si pidió el recálculo de todos, el ELO cambia en uno o dos minutos.
+              const s = await qc
+                .fetchQuery({ ...recomputeOptions, staleTime: 0 })
+                .catch(() => null)
+              toast.success(
+                s && s.state !== "idle"
+                  ? "Ajuste deshecho. El ELO de todos se recalcula en uno o dos minutos."
+                  : "Ajuste deshecho."
+              )
             },
           })
         }

@@ -1,0 +1,34 @@
+# El recálculo del ELO en segundo plano (replanteo 187, bitácora docs/bitacora/2026-12-13-recalculo-elo-en-segundo-plano).
+# Lo lanza cmleague-elo.timer. Va directo a Postgres con el rol elo_worker (ELO_WORKER_URL en /etc/cmleague/elo.env).
+[Unit]
+Description=CMLeague: recálculo del ELO en segundo plano
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/srv/cmleague/api/current/elo-tick.mjs
+
+[Service]
+Type=oneshot
+User=cmleague
+Group=cmleague
+WorkingDirectory=/srv/cmleague/api/current
+EnvironmentFile=/etc/cmleague/elo.env
+ExecStart=/usr/bin/node --enable-source-maps /srv/cmleague/api/current/elo-tick.mjs
+# El recálculo tarda ~40 s; la base lo corta a los 10 min (statement_timeout de elo_worker).
+TimeoutStartSec=15min
+MemoryMax=256M
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ReadOnlyPaths=/srv/cmleague
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+SystemCallArchitectures=native

@@ -9,7 +9,8 @@
 #   1. Comprueba los archivos y que la API, el worker y los timers estén apagados (si no, escribirían durante la restauración).
 #   2. Base nueva y vacía. La clave de pgsodium (volumen supabase_db-config) se conserva: sin ella no se lee lo guardado en
 #      Vault. En otra máquina, copiarla antes desde la original o desde su respaldo.
-#   3. mm_listener, con la contraseña de MM_LISTEN_URL (/etc/cmleague/api.env): pg_dump no copia los roles.
+#   3. mm_listener, con la contraseña de MM_LISTEN_URL (/etc/cmleague/api.env), y elo_worker, con la de ELO_WORKER_URL
+#      (/etc/cmleague/elo.env): pg_dump no copia los roles.
 #   4. pg_restore --clean y después permisos.sql: sin él, 539 funciones y 132 tablas o vistas de public quedaban con
 #      permisos para anon y authenticated (ver permisos.sql).
 #   5. Los archivos de Storage, ANALYZE y reinicio.
@@ -48,6 +49,19 @@ else
   echo "Sin MM_LISTEN_URL en /etc/cmleague/api.env: se crea sin contraseña (el socket del matchmaking no va a poder escuchar)."
   echo "create role mm_listener login noinherit;" | pg
 fi
+
+# (2026-12-13, replanteo 187) El rol de la tarea del recálculo del ELO, con la contraseña de /etc/cmleague/elo.env.
+echo "== 2b. elo_worker"
+elo_url=$(sed -n 's/^ELO_WORKER_URL=//p' /etc/cmleague/elo.env 2>/dev/null | tr -d '"' || true)
+if [[ -n "$elo_url" ]]; then
+  pw=$(python3 -c 'import sys, urllib.parse as u; print(u.unquote(u.urlsplit(sys.argv[1]).password or ""))' "$elo_url")
+  echo "create role elo_worker login noinherit password :'pw';" | pg -v pw="$pw"
+else
+  echo "Sin ELO_WORKER_URL en /etc/cmleague/elo.env: se crea sin contraseña (el recálculo del ELO no va a poder correr)."
+  echo "create role elo_worker login noinherit;" | pg
+fi
+echo "alter role elo_worker set statement_timeout = '10min'; alter role elo_worker set lock_timeout = '2min';
+alter role elo_worker set idle_in_transaction_session_timeout = '1min'; alter role elo_worker set search_path = public;" | pg
 
 echo "== 3. Datos (pg_restore)"
 set +e

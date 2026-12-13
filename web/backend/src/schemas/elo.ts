@@ -135,3 +135,19 @@ export const AdminAdjustmentList = Envelope(AdminAdjustment).openapi('EloAdminAd
 
 export const AdjustmentIdParam = z.object({ id: z.coerce.number().int().positive().openapi({ param: { name: 'id', in: 'path' } }) });
 export const UndoBody = z.object({ confirm: confirmField('deshacer el ajuste') }).openapi('EloAdjustUndo');
+
+// (replanteo 187) El recálculo del ELO de todos corre en segundo plano (cmleague-elo.timer, cada minuto).
+export const EloRecomputeStatus = z
+  .object({
+    state: z.enum(['idle', 'pending', 'running']).openapi({ description: 'Sin pedidos, pedido (espera la próxima vuelta) o corriendo' }),
+    requested_at: z.string().nullable().openapi({ description: 'Cuándo se pidió el que está abierto' }),
+    started_at: z.string().nullable(),
+    reasons: z.array(z.string()).openapi({ description: 'Por qué se pidió (varios pedidos se juntan)' }),
+    attempts: z.number().int().openapi({ description: 'Cuántas veces falló el que está abierto' }),
+    error: z.string().nullable().openapi({ description: 'El último error del que está abierto' }),
+    error_at: z.string().nullable(),
+    last_finished_at: z.string().nullable().openapi({ description: 'Cuándo terminó el último' }),
+    last_duration_ms: z.number().int().nullable(),
+    last_matches: z.number().int().nullable().openapi({ description: 'Cuántos mixes recalculó el último' }),
+  })
+  .openapi('EloRecomputeStatus');
