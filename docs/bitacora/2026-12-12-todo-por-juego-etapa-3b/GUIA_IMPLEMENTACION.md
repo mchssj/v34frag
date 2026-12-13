@@ -49,10 +49,10 @@ flowchart LR
      - un equipo de v34 rechazado;
      - una destacada por juego;
      - `tierlists_of` y `tierlist_get`.
-  5. Un clip de CS:GO que el grabador no toma.
+  5. Un clip de CS:GO que el grabador no toma y, desde la segunda QA, el aviso de mix interrumpido con el juego.
   6. Administración por juego: servidores, métricas, aceptaciones, demos y su resumen.
   7. Las tierlists de v34 sin cambios (`md5`).
-- **Base local:** el `186` aplicado (`replanteo186_respaldo`, 32 filas). Siguen 34 tierlists (todas de v34), 71 ajustes del ELO y ningún ELO de CS:GO.
+- **Base local:** el `186` aplicado (`replanteo186_respaldo`, 33 filas). Siguen 34 tierlists (todas de v34), 71 ajustes del ELO y ningún ELO de CS:GO.
 
 ### API y web
 
@@ -98,3 +98,36 @@ No se pudo ver con datos lo que depende de partidas de CS:GO, porque la copia no
 8. **"1 ítems"** en las tarjetas de tierlists: ahora "1 ítem".
 
 **El `400` de `GET /cosmetics`:** sale en Quiénes somos por la ficha de prueba `csgo_prueba`, cuyo id (`00000000-…-0c5601`) no es un UUID válido para la API. Viene de los datos de QA y de antes de esta etapa, y no pasa con datos reales.
+
+### Segunda pasada de `qa-csgo` (2026-12-13) y arreglos
+
+El agente confirmó los 8 arreglos de la primera pasada. Esta vez armó en la base local mixes, stats, clips, una demo y un mix interrumpido de CS:GO, y los borró al terminar. Con esos datos, Demos, Mixes por revisar, Métricas, Aceptaciones, Clips, Partidas y el perfil muestran solo lo de CS:GO, y en v34 no aparece nada de eso. La base quedó como al empezar: los mismos conteos de `matches`, `match_player_stats`, `match_clips` y `notifications`, y los mismos `md5`. El reporte está en `docs/qa/reportes/2026-12-13-csgo-etapa-3b-2.md`, del worktree de `main`. Lo que marcó:
+
+1. **Deshacer un "Fijar en" da "El servidor está ocupado" y no se deshace.** Viene de antes del `186` y pasa también en v34: ver "El recálculo del ELO en producción", más abajo. Sin cambios en esta etapa.
+2. **En Administración › Clips de CS:GO, un clip con la demo subida decía "Sin demo"**, caía en el filtro "En cola" y se podía mandar a reprocesar, que fallaba al final. Ahora:
+   - figura como **Sin video**;
+   - el filtro de estado solo ofrece **Sin video** y **Rechazados**, y la API lo cuenta ahí y nunca en "En cola";
+   - no hay **Reprocesar**: el soporte no puede elegir nada y el admin solo puede rechazar.
+3. **Al cambiar de juego, cada lista se pedía dos veces.** Las dos son el mismo pedido y salen del doble montaje de React en modo desarrollo (`StrictMode`), que no pasa en producción. Aparte, Aceptaciones pedía también la lista del juego anterior, porque el selector vuelve a pedir todo lo del matchmaking. Ahora deja afuera lo de Administración, que ya lleva el juego en su clave.
+4. **Al cambiar de juego se pierden los filtros de la pestaña.** Queda así a propósito, porque los filtros eran del otro juego. La documentación y el manual ahora lo dicen.
+5. **El aviso de mix interrumpido de CS:GO no decía el juego.** `tg_notify_match_crashes` lo suma (también a "Se aplicó/descartó el ELO del mix"). La campana lo dice y, al tocarlo, cambia el juego de arriba. Está en el `186` y en la prueba.
+6. **El formulario y el manual decían que el motivo se ve "en su historial de ELO".** Ahora dicen "en la campana y en Ajustes de ELO, en su perfil".
+
+Después de los arreglos:
+
+- **Base:** el ciclo del `186` (inversa, aplicar, prueba, inversa y aplicar) da 7 de 7, el esquema idéntico de ida y vuelta, y 33 definiciones respaldadas.
+- **API:** 807 pruebas.
+- **Web:** `tsc` y ESLint sin errores. Las 954 pruebas pasan con 4 procesos. Con todos los procesos, mientras corrían la API, la web y Docker, falló cada vez una prueba distinta por tiempo (baneos, códigos o inscripciones), y solas pasan.
+- **Navegador:** en CS:GO, el filtro de estado de Clips dice "Todos, Sin video, Rechazados" y no hay **Reprocesar**; en v34, todo sigue igual. Al cambiar de juego en Aceptaciones ya no se pide la lista del juego anterior.
+
+### El recálculo del ELO en producción (solo lectura, 2026-12-13)
+
+Deshacer un "Fijar en" (o un ajuste con un "Fijar en" posterior, o uno hecho antes del inicio de la temporada en curso) llama a `elo_recompute_all()`, que recalcula el ELO de todos.
+
+- En la copia local tarda **39 s** (medido en una transacción con `rollback`).
+- En producción el rol `authenticated` corta a los **8 s** (`statement_timeout=8s`, igual que `authenticator`), y hay más partidas que en la copia: 1311 contra 1272.
+- No se ejecutó en producción, porque bloquea `player_elo` mientras dura, con mixes en curso. Pero por los números, ahí también se cortaría: el admin vería "El servidor está ocupado" y el ajuste no se desharía.
+- Hoy hay un solo "Fijar en" entre los 81 ajustes, y en los registros de la base no aparece ningún corte de esta función. Por eso no se notó.
+- Viene de antes del `186` y vale para v34 también. Arreglarlo es un requerimiento aparte:
+  - correr el recálculo fuera del pedido del admin (en segundo plano, con la API o un timer del VPS), o
+  - hacerlo más rápido.

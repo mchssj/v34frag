@@ -169,6 +169,13 @@ select pg_temp.reemplazar('public.elo_remove_adjustment(bigint)', array[
    where e.steam_id = a.steam_id and a.steam_id ~ ''^(csgo|csso):'' and e.matches = 0
      and not exists (select 1 from elo_adjustments b where b.steam_id = a.steam_id);']]);
 
+-- (QA 2) Los avisos de un mix interrumpido dicen su juego: el admin lo revisa con ese juego elegido arriba.
+select pg_temp.reemplazar('public.tg_notify_match_crashes()', array[
+  ['jsonb_build_object(''match_id'', new.match_id, ''map'', m.map))',
+   'jsonb_build_object(''match_id'', new.match_id, ''map'', m.map, ''game'', m.game))'],
+  ['''applied'', new.decision = ''applied''))',
+   '''applied'', new.decision = ''applied'', ''game'', m.game))']]);
+
 select pg_temp.reemplazar('public.tg_notify_elo_adjustments()', array[
   ['users_of_steam(array[a.steam_id])', 'users_of_steam(array[regexp_replace(a.steam_id, ''^(csgo|csso):'', '''')])'],
   ['''removed'', tg_op = ''DELETE'')',

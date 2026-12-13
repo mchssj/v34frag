@@ -12,8 +12,9 @@ Con el juego elegido arriba (CS:S v34 o CS:GO), lo que quedaba compartido pasa a
 - **Avisos de nivel y de temporada:** `level_changed` y `season_ranked` salen también en CS:GO, con el ELO de ese juego, y dicen "en CS:GO".
 - **Nivel junto a los nombres:** en el muro de comentarios, las visitas al perfil, los comentarios de una tierlist, el autor de una tierlist y Quiénes somos, el nivel es el del juego elegido. Quien no tiene ELO en CS:GO no muestra nivel.
 - **Tierlists:** cada una es de un juego, que se elige al crearla y no cambia. El tope es de 10 por juego y se destaca una en cada juego. La de CS:GO arranca con el ranking de CS:GO y solo acepta equipos de CS:GO. La copia es del juego de la original. La pestaña **Tierlists** del perfil muestra las del juego elegido, y la página de la tierlist muestra su juego.
-- **Clips:** los de CS:GO se guardan, pero no se graba su video (el que graba usa el cliente de v34). No los toma el grabador, no se pueden reprocesar (la API responde "Todavía no se generan videos de los clips de CS:GO") y su video figura como no disponible. Administración › Clips filtra por juego y lo avisa en CS:GO; **Mi perfil › Clips**, también. La pestaña **Clips** del perfil público no sale en CS:GO.
-- **Al cambiar de juego**, las listas con páginas de Administración (ajustes, demos, clips y aceptaciones) vuelven a la primera, y el formulario de ajustes se vacía.
+- **Clips:** los de CS:GO se guardan, pero no se graba su video (el que graba usa el cliente de v34). No los toma el grabador, no se pueden reprocesar (la API responde "Todavía no se generan videos de los clips de CS:GO") y figuran como **Sin video**. Administración › Clips filtra por juego y lo avisa en CS:GO: ahí el estado solo se filtra por **Sin video** y **Rechazados**, no hay **Reprocesar** y el admin puede rechazar; **Mi perfil › Clips**, también. La pestaña **Clips** del perfil público no sale en CS:GO.
+- **Al cambiar de juego**, las listas con páginas de Administración (ajustes, demos, clips y aceptaciones) vuelven a la primera página y sin filtros, y el formulario de ajustes se vacía. Lo de Administración del matchmaking no se vuelve a pedir con el juego anterior.
+- **Avisos de mix interrumpido:** dicen el juego ("Mix interrumpido en de_mirage en CS:GO") y, al tocarlos, cambian el juego de arriba.
 - **Administración › Servidores y ELO:** el resumen de arriba, la lista, las demos (con su resumen), los ajustes y los mixes por revisar son del juego elegido. El estado del worker de demos sigue siendo uno solo.
 - **Administración › Matchmaking:** **Servidores**, **Salas**, **Métricas** y **Aceptaciones** son del juego elegido. **General**, **Mapas** y **Sonidos** siguen siendo comunes.
 
@@ -42,6 +43,7 @@ flowchart TD
 | `elo_adjustments` | El `steam_id` acepta el prefijo del juego (`csgo:7656…`); el check `elo_adjustments_steam_id_check` se amplía |
 | `elo_adjust_players(..., p_game)`, `elo_add_adjustment(..., p_game)` | Ajustan la clave del juego (`elo_key_game`); un juego que no existe da error |
 | `elo_remove_adjustment` | Deshacer el último ajuste de otro juego de alguien sin partidas en ese juego borra su ELO de ese juego (no queda con 1000, ni con nivel ni en el ranking) |
+| `tg_notify_match_crashes` | Los avisos de un mix interrumpido (`admin_mix_review` y `mix_review_resolved`) llevan el juego |
 | `elo_recompute_player_base`, `admin_delete_mix` | Leen los ajustes con la clave del juego del mix |
 | `admin_elo_adjustment_list`, `player_elo_adjustment_list` | Columna `game`; el jugador se busca por el SteamID sin prefijo |
 | `tg_notify_elo_adjustments`, `tg_notify_player_elo` | Los avisos llevan `game`; `level_changed` y `season_ranked` salen en todos los juegos |
@@ -57,7 +59,7 @@ flowchart TD
 | `admin_demo_summary_by_game` | Nueva: el resumen de las demos por juego, con los mismos permisos que `admin_demo_summary` |
 | `mm_admin_lists`, `mm_admin_accept_times(..., p_game)` | Salas, servidores, métricas y aceptaciones del juego |
 
-`replanteo186_respaldo` guarda las 32 definiciones de antes. La inversa se niega si ya hay tierlists, ajustes del armado o ajustes del ELO de CS:GO.
+`replanteo186_respaldo` guarda las 33 definiciones de antes. La inversa se niega si ya hay tierlists, ajustes del armado o ajustes del ELO de CS:GO.
 
 ## API
 

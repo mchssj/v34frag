@@ -146,6 +146,10 @@ begin
   j := clip_render_claim(tok);
   if j is not null then raise exception '5: el renderizador tomó %', j->'match'->>'id'; end if;
   if (select video_status from match_clips where match_id = mid) is not null then raise exception '5: la jugada de CS:GO cambió'; end if;
+  -- (QA 2) El aviso de mix interrumpido dice el juego.
+  insert into match_crashes (match_id, max_rounds, source) values (mid, 24, 'admin');
+  if not exists (select 1 from notifications where type = 'admin_mix_review' and data->>'match_id' = mid::text and data->>'game' = 'csgo') then
+    raise exception '5: el aviso de mix interrumpido no dice el juego'; end if;
   raise notice '5 ok';
 
   -- 6. Administración por juego.

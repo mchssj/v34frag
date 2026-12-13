@@ -1,25 +1,25 @@
 diff --git a/docs/manual/admin/clips.md b/docs/manual/admin/clips.md
-index 46dc533a7..5f18c9d10 100644
+index 46dc533a7..9c11cbc1a 100644
 --- a/docs/manual/admin/clips.md
 +++ b/docs/manual/admin/clips.md
 @@ -6,6 +6,8 @@ orden: 8
  
  Los clips son las jugadas destacadas de cada partida, que se graban solas como video. Se manejan en Administración › [Clips](/admin/clips).
  
-+**Por juego:** la lista muestra los clips del juego elegido arriba. Los de **CS:GO** se guardan, pero **todavía no se generan sus videos** (el que graba usa el cliente de CS:S v34): no se pueden reprocesar, y la página lo avisa con CS:GO elegido. **Para revisar** solo tiene clips de v34 (son los videos regrabados), y las **Reglas** valen para los dos juegos.
++**Por juego:** la lista muestra los clips del juego elegido arriba. Los de **CS:GO** se guardan, pero **todavía no se generan sus videos** (el que graba usa el cliente de CS:S v34): figuran como **Sin video**, no se pueden reprocesar (solo rechazar) y la página lo avisa con CS:GO elegido. Al cambiar de juego, la lista vuelve a la primera página y sin filtros. **Para revisar** solo tiene clips de v34 (son los videos regrabados), y las **Reglas** valen para los dos juegos.
 +
  ## Volver a grabar clips
  
  En la pestaña **Clips** están todas las jugadas que se muestran, de la más nueva a la más vieja. Cada fila dice la jugada, el jugador, la partida, cómo está el video (**Con video**, **Falló**, **Grabándose**, **En cola** o **Sin demo**) y si ya salió en Discord o se volvió a grabar antes.
 diff --git a/docs/manual/admin/elo-y-mixes.md b/docs/manual/admin/elo-y-mixes.md
-index 0fc404186..71e21bfbb 100644
+index 0fc404186..ebbbfae4a 100644
 --- a/docs/manual/admin/elo-y-mixes.md
 +++ b/docs/manual/admin/elo-y-mixes.md
 @@ -6,6 +6,8 @@ orden: 2
  
  Todo esto está en Administración › [Servidores y ELO](/admin/servers).
  
-+**Por juego:** los ajustes manuales, los mixes por revisar, las demos y la lista de servidores son del juego elegido arriba (**CS:S v34** o **CS:GO**). Las **Reglas del ELO** son las mismas para los dos: cada juego tiene su ELO, pero se calcula con estas reglas.
++**Por juego:** los ajustes manuales, los mixes por revisar, las demos y la lista de servidores son del juego elegido arriba (**CS:S v34** o **CS:GO**). Al cambiar de juego, las listas vuelven a la primera página y sin filtros, y el formulario de ajustes se vacía. El aviso de un mix interrumpido dice su juego y, al tocarlo, cambia el juego de arriba. Las **Reglas del ELO** son las mismas para los dos: cada juego tiene su ELO, pero se calcula con estas reglas.
 +
  ## Reglas del ELO
  
@@ -38,7 +38,7 @@ index 0fc404186..71e21bfbb 100644
 -3. Escribe el **motivo**. El jugador lo ve en la campana. Por ejemplo: "el mix del 27/10 se cayó con 13–5 a favor".
 +   - **Sumar o restar:** escribe el **Cambio** (negativo para restar).
 +   - **Fijar en:** el jugador queda en ese valor.
-+3. Escribe el **motivo**. El jugador lo ve en su historial de ELO y en el aviso de la campana (si es de CS:GO, el aviso lo dice). Por ejemplo: "el mix del 27/10 se cayó con 13–5 a favor".
++3. Escribe el **motivo**. El jugador lo ve en el aviso de la campana (si es de CS:GO, el aviso lo dice) y en la tarjeta **Ajustes de ELO** de su perfil. Por ejemplo: "el mix del 27/10 se cayó con 13–5 a favor".
  4. Toca **Aplicar ajuste**.
  
 -En el historial puedes **Deshacer** un ajuste. Deshacer un "ELO final" recalcula el ELO de todos para que quede como si el ajuste no hubiera existido.
@@ -972,7 +972,7 @@ index 369746a75..860fb3080 100644
    const term = searchTerm(p.q);
    if (term) q = q.ilike('search', `%${term}%`);
 diff --git a/web/backend/src/routes/clips.ts b/web/backend/src/routes/clips.ts
-index 243f31250..9763e7b4a 100644
+index 243f31250..fe40e3641 100644
 --- a/web/backend/src/routes/clips.ts
 +++ b/web/backend/src/routes/clips.ts
 @@ -41,7 +41,11 @@ const CONFIG_COLUMNS =
@@ -1047,7 +1047,7 @@ index 243f31250..9763e7b4a 100644
      must(await c.var.sb.rpc('clip_reprocess', { p_clip: id }));
      return c.json(await readClip(c, id), 200);
    })
-@@ -369,6 +389,7 @@ export const clips = createRouter()
+@@ -369,12 +389,15 @@ export const clips = createRouter()
      const rejectedOnly = p.status === 'rejected';
      let q = sb.from(rejectedOnly ? 'match_clip_ranked' : 'match_clip_list').select(LIST_COLUMNS + ', match_id, created_at', { count: 'exact' });
      if (rejectedOnly) q = q.eq('review', 'rejected');
@@ -1055,7 +1055,17 @@ index 243f31250..9763e7b4a 100644
      if (p.type) q = q.eq('type', p.type);
      const term = searchTerm(p.q);
      if (term) q = q.ilike('player_name', `%${term}%`);
-@@ -424,8 +445,13 @@ export const clips = createRouter()
+     if (p.status === 'done' || p.status === 'failed' || p.status === 'processing') q = q.eq('video_status', p.status);
+-    else if (p.status === 'queued') q = q.is('video_status', null).in('demo_status', ['uploaded', 'pending']);
+-    else if (p.status === 'no_demo') q = q.is('video_status', null).or('demo_status.is.null,demo_status.not.in.(uploaded,pending)');
++    // (replanteo 186) Un clip de otro juego no se graba: nunca está en cola, y va con los que no tienen video.
++    else if (p.status === 'queued') q = q.is('video_status', null).in('demo_status', ['uploaded', 'pending']).eq('game', 'v34');
++    else if (p.status === 'no_demo')
++      q = q.is('video_status', null).or('demo_status.is.null,demo_status.not.in.(uploaded,pending),game.neq.v34');
+     type Row = ClipRow & { match_id: string; created_at: string };
+     const { rows, total } = await runList<Row, typeof q>(q, p, { created_at: 'created_at' });
+     const ids = rows.map((r) => r.id!);
+@@ -424,8 +447,13 @@ export const clips = createRouter()
        throw new AppError(400, 'BUSINESS_RULE', `Hasta ${SUPPORT_REPROCESS_MAX} clips por vez (más, solo un admin).`);
      }
      const results: { id: string; ok: boolean; error: string | null }[] = [];
@@ -1998,7 +2008,7 @@ index 9808e3255..c4eb9f09c 100644
        per,
      ] as const,
 diff --git a/web/frontend/src/features/admin/clips/components/ListTab.tsx b/web/frontend/src/features/admin/clips/components/ListTab.tsx
-index 081c24c47..953604c63 100644
+index 081c24c47..28995b036 100644
 --- a/web/frontend/src/features/admin/clips/components/ListTab.tsx
 +++ b/web/frontend/src/features/admin/clips/components/ListTab.tsx
 @@ -37,6 +37,7 @@ import {
@@ -2019,6 +2029,78 @@ index 081c24c47..953604c63 100644
    const reprocess = useReprocessClips()
    const reject = useRejectClips()
    const restore = useRestoreClips()
+@@ -121,10 +123,12 @@ export function ListTab({ reviewer }: { reviewer: boolean }) {
+   const rows = list.data?.items ?? []
+   // Rechazados: se eligen los que se pueden recuperar. Los demás: todo lo que no se está grabando (para
+   // rechazar); reprocesar solo hace los que se pueden y avisa de los otros.
++  // (replanteo 186) En otro juego no se graba: solo se eligen para rechazar (el admin).
++  const renders = game === "v34"
+   const canPick = (r: AdminClip) =>
+     rejectedView
+       ? reviewer && !!r.rejected?.can_restore
+-      : r.clip.video.status !== "processing"
++      : r.clip.video.status !== "processing" && (renders || reviewer)
+   const pickable = rows.filter(canPick)
+   const allOnPage =
+     pickable.length > 0 && pickable.every((r) => picked.has(r.clip.id))
+@@ -243,7 +247,10 @@ export function ListTab({ reviewer }: { reviewer: boolean }) {
+           id: "video",
+           header: "Video",
+           cell: ({ row: { original: r } }) => {
+-            const v = VIDEO[r.clip.video.status] ?? VIDEO.pending!
++            // (replanteo 186) Los de otro juego no se graban: no es que falte la demo.
++            const v = renders
++              ? (VIDEO[r.clip.video.status] ?? VIDEO.pending!)
++              : { label: "Sin video", tone: "neutral" as Tone }
+             const href = videoHref(r.clip)
+             return (
+               <span className="flex items-center gap-2">
+@@ -382,7 +389,13 @@ export function ListTab({ reviewer }: { reviewer: boolean }) {
+           onChange={(v) => filter({ status: v ?? undefined })}
+           options={[
+             { value: undefined, label: "Todos" },
+-            ...STATUS.map((s) => ({ value: s.value, label: s.label })),
++            // (replanteo 186) En otro juego no hay videos: solo "Sin video" y "Rechazados".
++            ...STATUS.filter(
++              (s) => renders || s.value === "no_demo" || s.value === "rejected"
++            ).map((s) => ({
++              value: s.value,
++              label: !renders && s.value === "no_demo" ? "Sin video" : s.label,
++            })),
+           ]}
+         />
+         <Select
+@@ -485,17 +498,19 @@ export function ListTab({ reviewer }: { reviewer: boolean }) {
+               </Button>
+             ) : (
+               <>
+-                <Button
+-                  size="sm"
+-                  disabled={picked.size > max}
+-                  title={
+-                    picked.size > max ? `Hasta ${max} a la vez` : undefined
+-                  }
+-                  onClick={() => setConfirm("reprocess")}
+-                >
+-                  <RotateCcwIcon aria-hidden />
+-                  Reprocesar
+-                </Button>
++                {renders && (
++                  <Button
++                    size="sm"
++                    disabled={picked.size > max}
++                    title={
++                      picked.size > max ? `Hasta ${max} a la vez` : undefined
++                    }
++                    onClick={() => setConfirm("reprocess")}
++                  >
++                    <RotateCcwIcon aria-hidden />
++                    Reprocesar
++                  </Button>
++                )}
+                 {reviewer && (
+                   <Button
+                     size="sm"
 diff --git a/web/frontend/src/features/admin/clips/pages/AdminClipsPage.tsx b/web/frontend/src/features/admin/clips/pages/AdminClipsPage.tsx
 index 614f9e700..45a342f05 100644
 --- a/web/frontend/src/features/admin/clips/pages/AdminClipsPage.tsx
@@ -2360,7 +2442,7 @@ index 49c9996da..4cae502cb 100644
  }
  
 diff --git a/web/frontend/src/features/admin/servers/components/AdjustmentsTab.tsx b/web/frontend/src/features/admin/servers/components/AdjustmentsTab.tsx
-index 6eb381327..df643c027 100644
+index 6eb381327..953785a80 100644
 --- a/web/frontend/src/features/admin/servers/components/AdjustmentsTab.tsx
 +++ b/web/frontend/src/features/admin/servers/components/AdjustmentsTab.tsx
 @@ -35,6 +35,7 @@ import {
@@ -2401,7 +2483,17 @@ index 6eb381327..df643c027 100644
              </span>
            </div>
            <div className="flex flex-col gap-1.5">
-@@ -382,7 +386,8 @@ function adjustmentColumns(
+@@ -253,7 +257,8 @@ function NewAdjustment() {
+                 placeholder="Ej.: el mix del 27/10 se cayó con 13–5 a favor"
+               />
+               <span className="text-xs text-muted-foreground">
+-                Lo ve el jugador en su historial de ELO.
++                Lo ve el jugador en la campana y en Ajustes de ELO, en su
++                perfil.
+               </span>
+             </div>
+           </div>
+@@ -382,7 +387,8 @@ function adjustmentColumns(
  
  function History() {
    const [page, setPage] = useState(1)
@@ -2411,7 +2503,7 @@ index 6eb381327..df643c027 100644
    const undo = useUndoAdjustment()
    const [target, setTarget] = useState<EloAdjustment | null>(null)
    const columns = useMemo(() => adjustmentColumns(setTarget), [])
-@@ -412,7 +417,7 @@ function History() {
+@@ -412,7 +418,7 @@ function History() {
          query={list}
          className="min-w-[720px]"
          loadingClassName="h-48"
@@ -3296,6 +3388,24 @@ index b6c9897df..f993059cb 100644
    return (
      <QueryState q={useQuery(myClipsOptions)}>
        {(data) => (
+diff --git a/web/frontend/src/features/shell/components/Topbar.tsx b/web/frontend/src/features/shell/components/Topbar.tsx
+index ce7655158..026e44758 100644
+--- a/web/frontend/src/features/shell/components/Topbar.tsx
++++ b/web/frontend/src/features/shell/components/Topbar.tsx
+@@ -171,7 +171,12 @@ function GameMenu() {
+             setGame(v as Game)
+             // (replanteo 184) Lo de la cola (el ELO del grupo, mi tarjeta, los amigos y el resumen de Jugar) es del
+             // juego elegido, pero sus claves no lo llevan: se vuelve a pedir.
+-            void queryClient.invalidateQueries({ queryKey: ["mm"] })
++            // (replanteo 186) Las de Administración ya llevan el juego en la clave: no se vuelve a pedir la del
++            // juego anterior.
++            void queryClient.invalidateQueries({
++              queryKey: ["mm"],
++              predicate: (q) => q.queryKey[1] !== "admin",
++            })
+           }}
+         >
+           {GAMES.map((g) => (
 diff --git a/web/frontend/src/features/shell/notifications/components/NotificationsMenu.tsx b/web/frontend/src/features/shell/notifications/components/NotificationsMenu.tsx
 index 669878298..9c70ea7a6 100644
 --- a/web/frontend/src/features/shell/notifications/components/NotificationsMenu.tsx
@@ -3329,10 +3439,10 @@ index 669878298..9c70ea7a6 100644
          to: d.link.to,
          params: d.link.params,
 diff --git a/web/frontend/src/features/shell/notifications/lib/model.test.ts b/web/frontend/src/features/shell/notifications/lib/model.test.ts
-index ff50939b7..17fdfed88 100644
+index ff50939b7..5c65d96c5 100644
 --- a/web/frontend/src/features/shell/notifications/lib/model.test.ts
 +++ b/web/frontend/src/features/shell/notifications/lib/model.test.ts
-@@ -227,6 +227,23 @@ group("notificaciones", () => {
+@@ -227,6 +227,30 @@ group("notificaciones", () => {
      ).toBe("Un admin te ajustó el ELO: −20")
    })
  
@@ -3351,13 +3461,20 @@ index ff50939b7..17fdfed88 100644
 +    expect(
 +      title("level_changed", { from: 5, to: 6, elo: 1210, game: "v34" })
 +    ).toBe("Subiste a nivel 6")
++    expect(
++      title("admin_mix_review", {
++        match_id: "m",
++        map: "de_mirage",
++        game: "csgo",
++      })
++    ).toBe("Mix interrumpido en de_mirage en CS:GO")
 +  })
 +
    it("pendientes, urgentes y pestañas", () => {
      const items = sampleNotifications()
      expect(items.filter(isPending).map((n) => n.type)).toEqual(["team_invite"])
 diff --git a/web/frontend/src/features/shell/notifications/lib/model.ts b/web/frontend/src/features/shell/notifications/lib/model.ts
-index 6861a659e..ddffbe931 100644
+index 6861a659e..8be336039 100644
 --- a/web/frontend/src/features/shell/notifications/lib/model.ts
 +++ b/web/frontend/src/features/shell/notifications/lib/model.ts
 @@ -11,6 +11,7 @@ import type { Schemas } from "@/api/client"
@@ -3389,6 +3506,15 @@ index 6861a659e..ddffbe931 100644
          body: num(d.elo) !== null ? `${num(d.elo)} ELO` : "",
          link: profile,
        }
+@@ -714,7 +720,7 @@ export function describe(n: Notification, me?: string | null): Described {
+     case "mix_review_resolved":
+       return {
+         kind: "elo",
+-        title: `${d.applied ? "Se aplicó" : "Se descartó"} el ELO del mix en ${map}`,
++        title: `${d.applied ? "Se aplicó" : "Se descartó"} el ELO del mix en ${map}${inGame(d)}`,
+         body: "Era un mix interrumpido y lo revisó un admin.",
+         link: matchLink(str(d.match_id)),
+       }
 @@ -742,10 +748,10 @@ export function describe(n: Notification, me?: string | null): Described {
        return {
          kind: "elo",
@@ -3411,6 +3537,15 @@ index 6861a659e..ddffbe931 100644
 +        title: `Ya tienes puesto en ${season}${inGame(d)}`,
          body: `Llegaste a ${num(d.min_matches) ?? "los"} mixes en la temporada.`,
          link: { to: "/ranking" },
+       }
+@@ -1106,7 +1112,7 @@ export function describe(n: Notification, me?: string | null): Described {
+     case "admin_mix_review":
+       return {
+         kind: "admin",
+-        title: `Mix interrumpido en ${map}`,
++        title: `Mix interrumpido en ${map}${inGame(d)}`,
+         body: "Falta decidir el ELO.",
+         link: matchLink(str(d.match_id)),
        }
 diff --git a/web/frontend/src/features/staff/StaffPage.tsx b/web/frontend/src/features/staff/StaffPage.tsx
 index ca619443c..174e470cd 100644
