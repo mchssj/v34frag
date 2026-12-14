@@ -1,0 +1,103 @@
+BEGIN
+SET
+INSERT 0 3
+INSERT 0 0
+INSERT 0 4
+INSERT 0 3
+INSERT 0 2
+{"sub":"00000000-0000-0000-0000-0000000ccc0a"}
+SET
+6
+t|t|t|t|t
+== 1. Sin sesión se ve lo puesto (3 lugares, la AK con 2 stickers y su nombre) y las skins de a páginas
+RESET
+
+SET
+t
+== 2. La ficha sin cuenta: account false
+t
+== 3. C (sin VIP) no copia: "Los presets son para VIP"
+RESET
+{"sub":"00000000-0000-0000-0000-0000000ccc0c"}
+SET
+SAVEPOINT
+ERROR:  Los presets son para VIP
+CONTEXT:  PL/pgSQL function csgo_preset_save(uuid,text) line 5 at RAISE
+ROLLBACK
+== 4. B (VIP) copia el de A: 3 lugares, sin StatTrak; nada lo tiene
+RESET
+{"sub":"00000000-0000-0000-0000-0000000ccc0b"}
+SET
+t
+t
+== 5. Usarlo sin nada comprado: 0 puestos y faltan 5 (cuchillo, 2 skins y 2 stickers) con precio
+t
+== 6. B compra el cuchillo, la AK y un sticker: se ponen 2, faltan 2 (la skin del cuchillo y el otro sticker)
+3
+t
+t
+== 7. Usar el preset no toca las armas que no trae: la AWP de B sigue puesta
+1
+t
+t
+t
+== 8. Guardar lo propio, renombrar, listar por nombre y el tope de 10
+t
+t
+t
+8
+SAVEPOINT
+ERROR:  Ya tienes 10 presets: borra uno para guardar otro
+CONTEXT:  PL/pgSQL function csgo_preset_save(uuid,text) line 25 at RAISE
+ROLLBACK
+ERROR:  El nombre del preset va de 1 a 40 caracteres
+CONTEXT:  PL/pgSQL function csgo_preset_name(text) line 4 at RAISE
+PL/pgSQL function csgo_preset_save(uuid,text) line 6 at assignment
+ROLLBACK
+== 9. A oculta su inventario: anon ve hidden, A lo sigue viendo y B no lo copia
+RESET
+{"sub":"00000000-0000-0000-0000-0000000ccc0a"}
+SET
+t
+t
+RESET
+
+SET
+t
+RESET
+{"sub":"00000000-0000-0000-0000-0000000ccc0b"}
+SET
+
+SAVEPOINT
+ERROR:  Este jugador ocultó su inventario
+CONTEXT:  PL/pgSQL function csgo_preset_save(uuid,text) line 14 at RAISE
+ROLLBACK
+== 10. Sin VIP, A ya no muestra la skin del cuchillo ni la AK (queda el cuchillo); B no ve los presets de otro
+RESET
+DELETE 1
+{"sub":"00000000-0000-0000-0000-0000000ccc0a"}
+SET
+t
+t
+t
+== 11. Errores de entrada y permisos de anon
+SAVEPOINT
+ERROR:  Tipo inválido
+CONTEXT:  PL/pgSQL function player_csgo_inventory(uuid,text,integer,integer) line 4 at RAISE
+ROLLBACK
+ERROR:  Van de 1 a 100 por página
+CONTEXT:  PL/pgSQL function player_csgo_inventory(uuid,text,integer,integer) line 6 at RAISE
+ERROR:  permission denied for function csgo_presets
+ROLLBACK
+RESET
+SET
+ROLLBACK
+RESET
+SET
+ERROR:  permission denied for function csgo_preset_save
+ROLLBACK
+RESET
+SET
+ERROR:  permission denied for function csgo_inventory_public
+ROLLBACK
+ROLLBACK

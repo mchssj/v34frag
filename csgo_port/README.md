@@ -25,6 +25,7 @@ Base (después del 177; si `main` ya usó esos números, se corren al siguiente 
 7. `supabase/184_todo_por_juego_2.sql`
 8. `supabase/185_todo_por_juego_3a.sql`
 9. `supabase/186_todo_por_juego_3b.sql`
+10. `supabase/188_inventario_en_perfil.sql`: el inventario de CS:GO en el perfil y los presets (Daniel, 2026-12-14). Va después del 187 de `main`. Ver [`2026-12-14-csgo-inventario-en-perfil`](../docs/bitacora/2026-12-14-csgo-inventario-en-perfil/).
 
 Web, launcher y HUD, desde la raíz con `git apply`, en este orden:
 
@@ -49,6 +50,7 @@ Web, launcher y HUD, desde la raíz con `git apply`, en este orden:
 15. `web/186_todo_por_juego_3b.patch`: ajustes del ELO y del armado, tierlists, clips, nivel junto a los nombres y Administración por juego (etapa 3b). Va en la misma tanda que el replanteo `186`. Ver [`2026-12-12-todo-por-juego-etapa-3b`](../docs/bitacora/2026-12-12-todo-por-juego-etapa-3b/).
 15b. `web/stickers_por_skin.patch`: los stickers son de cada skin (Daniel, 2026-12-13). Un sticker comprado va en todas tus skins de armas, puestas o no, y "Ajustar" sirve para lo que no tienes puesto. Ver [`2026-12-03-csgo-nombre-stattrak-stickers`](../docs/bitacora/2026-12-03-csgo-nombre-stattrak-stickers/).
 15c. `web/tienda_csgo_paginas.patch`: la tienda de CS:GO de a páginas (Daniel, 2026-12-13). Ver [`2026-12-06-csgo-al-dia`](../docs/bitacora/2026-12-06-csgo-al-dia/GUIA_IMPLEMENTACION.md). **Trae un cambio en `deploy/vps/Caddyfile`** (caché de una semana para `/csgo/*`): al desplegar, copiarlo al VPS y recargar Caddy.
+15d. `web/inventario_en_perfil.patch`: la pestaña **Inventario** del perfil (lo puesto y lo comprado de CS:GO, que el dueño puede ocultar) y los **presets** de los VIP en Inventario (Daniel, 2026-12-14). Va en la misma tanda que el replanteo `188`. Trae `CsgoParts.tsx`, con lo que antes compartía `CsgoPanel.tsx`, y cambia la fecha de términos y privacidad. Ver [`2026-12-14-csgo-inventario-en-perfil`](../docs/bitacora/2026-12-14-csgo-inventario-en-perfil/).
 16. `launcher/game.rs.patch`, `launcher/lib.rs.patch` y copiar `launcher/games.rs` a `launcher/src-tauri/src/`
 17. `agent/agente_0.7.3_juegos.patch`
 
@@ -70,6 +72,8 @@ Web, launcher y HUD, desde la raíz con `git apply`, en este orden:
 | `web/tienda_csgo_vista_previa.patch` | La vista previa de CS:GO y "Probar en la vista previa" (va después de `tienda_csgo_imagenes.patch`). Ver "Vista previa, inventario y sincronización" |
 | `supabase/182_nombre_stattrak_stickers.sql` | Replanteo 182: nombre, StatTrak y stickers (después del 179), con su inversa en `supabase/reversas/`. Después, `skins/catalogo_stickers.sql` (6945 stickers) |
 | `web/182_nombre_stattrak_stickers.patch` | La API y el editor "Ajustar" con nombre, StatTrak y stickers, y la pestaña Stickers (va después de `tienda_csgo_vista_previa.patch`). Ver "Nombre, StatTrak y stickers" |
+| `supabase/188_inventario_en_perfil.sql` | Replanteo 188: el inventario de CS:GO en el perfil (público, se puede ocultar) y los presets de los VIP, con su inversa en `supabase/reversas/` |
+| `web/inventario_en_perfil.patch` | La pestaña Inventario del perfil y los presets en Inventario (va después de `tienda_csgo_paginas.patch`) |
 | `extensions/*/PTaH.ext.2.csgo.*`, `extensions/gamedata/PTaH.games.txt` | PTaH 1.1.4, de su release oficial: la usa `cml_skins` para los stickers (opcional) |
 | Capturas de la tienda | No van en el repo: están en la rama de Kyan (`git show origin/kyan/csgo:csgo_port/capturas/<archivo>`) |
 | `web/179_cuchillos_y_skins.patch` | La API y la pestaña "CS:GO" de la tienda, como parche después del 178 |
