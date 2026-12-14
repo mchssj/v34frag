@@ -17,6 +17,7 @@ Hecho el 2026-12-14 en el worktree `v34frag-csgoport` (rama `feat/csgo-port`), p
 - **Los avisos vienen encendidos aunque Novedades venga apagada.** La tarjeta de preferencias guarda solo la categoría que se toca, así que solo dejan de llegar a quien apagó Novedades a mano. Se actualizó la descripción de Novedades en Preferencias.
 - **La pestaña Juegos muestra solo v34 y CS:GO,** los juegos del menú. CSSO está en `games`, pero todavía no tiene web.
 - **El admin que hace el cambio también recibe el aviso** (`notify(…, p_keep_actor => true)`). Por defecto `notify` deja afuera a quien hace la acción, y Daniel, al probarlo, no lo recibió.
+- **CS:GO arranca deshabilitado y sin aviso** (Daniel, 2026-12-14, al desplegar): el 189 termina con un `update games set enabled = false` directo, sin `admin_set_game_enabled`, porque CS:GO nunca estuvo habilitado y avisar "se deshabilitó" no tendría sentido. Se habilita desde la pestaña Juegos, y eso sí avisa.
 - **`setGame` no elige un juego bloqueado:** así un aviso de CS:GO, al abrirlo, no cambia la web a un juego deshabilitado.
 
 ## Pruebas
@@ -30,7 +31,7 @@ Hecho el 2026-12-14 en el worktree `v34frag-csgoport` (rama `feat/csgo-port`), p
 
 ## Para desplegar (cuando Daniel lo pida)
 
-1. **Base:** `189_juegos_habilitables.sql`, después del 188 (y del resto del port), en una transacción, primero con `rollback`. Todos los juegos quedan habilitados: no avisa a nadie hasta que un admin cambie algo.
+1. **Base:** `189_juegos_habilitables.sql`, después del 188 (y del resto del port), en una transacción, primero con `rollback`. CS:GO queda deshabilitado sin avisar a nadie; v34 y CSSO, habilitados.
 2. **Web y API:** `git apply csgo_port/web/juegos_habilitables.patch`, después de `inventario_en_perfil.patch`. Desplegar desde un árbol limpio.
 3. **Servidores de juego:** no se tocan.
 4. **Changelog:** publicar `CHANGELOG_DISCORD.txt` con su versión.

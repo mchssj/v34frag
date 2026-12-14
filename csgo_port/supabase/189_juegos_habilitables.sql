@@ -1,5 +1,5 @@
 -- Replanteo 189: habilitar y deshabilitar juegos desde Administración (plan docs/bitacora/2026-12-14-juegos-habilitables).
--- Va después del 188. Pedido por Daniel el 2026-12-14.
+-- Va después del 188. Pedido por Daniel el 2026-12-14. CS:GO queda deshabilitado, sin aviso.
 --
 --   games.enabled   Un juego deshabilitado no se elige en la web (salvo un admin) y la base rechaza su matchmaking y su
 --                   tienda (comprar, poner, ajustar, stickers y presets). Lo comprado se conserva. CS:S v34 siempre queda
@@ -151,6 +151,10 @@ select pg_temp.reemplazar('public.csgo_preset_apply(uuid)', array[[
   $a$  if not is_vip(v_uid) then raise exception 'Los presets son para VIP' using errcode = '42501'; end if;$a$,
   $b$  if not is_vip(v_uid) then raise exception 'Los presets son para VIP' using errcode = '42501'; end if;
   if not game_enabled('csgo') then raise exception 'CS:GO está deshabilitado por ahora'; end if; -- (replanteo 189)$b$]]);
+
+-- CS:GO arranca deshabilitado (Daniel, 2026-12-14). Directo y no con admin_set_game_enabled: no se avisa a nadie,
+-- porque nunca estuvo habilitado. Se habilita desde Administración › Servidores y ELO › Juegos (eso sí avisa).
+update public.games set enabled = false where code = 'csgo';
 
 -- =====================================================================================================
 -- 4. Permisos
