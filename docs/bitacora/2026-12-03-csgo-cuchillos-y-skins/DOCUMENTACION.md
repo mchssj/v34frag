@@ -2,6 +2,8 @@
 
 > **Cambio del 2026-12-06 (Daniel):** las skins y los stickers siguen siendo solo VIP, pero se pagan **con puntos**, no con monedas VIP (el replanteo `179` cobra su `vip_price` en puntos). Los replanteos se renumeraron: ver [`2026-12-06-csgo-al-dia`](../2026-12-06-csgo-al-dia/).
 
+> **Rebaja del 2026-12-13 (Daniel):** todos los precios de CS:GO bajaron: lo que costaba más de 2500 puntos, 40 %, y el resto, 30 %, redondeado a 50. El precio VIP de los cuchillos sale del rebajado. Los precios de esta página son los de antes; los de hoy están en `csgo_port/README.md` ("Precios"). Lo aplica `rebaja` en `csgo_port/skins/catalogo.mjs`, y los catálogos SQL ya vienen rebajados.
+
 > Todo vive en `csgo_port/` y **no está aplicado ni desplegado**: falta el visto bueno de Daniel para aplicar los replanteos 178 y 179. El riesgo con Valve lo aceptó Kyan el 2026-12-03 (ver "Riesgo").
 
 ## Qué hace

@@ -14,7 +14,7 @@ insert into game_servers (id, name, token_hash, game) values
   ('00000000-0000-0000-0000-0000000000c1', 'csgo prueba', encode(sha256('tokcsgo'::bytea), 'hex'), 'csgo'),
   ('00000000-0000-0000-0000-0000000000c2', 'v34 prueba', encode(sha256('tokv34'::bytea), 'hex'), 'v34');
 
-\echo == Precios: Lucky 13 150, Crown (Foil) 5000, iBUYPOWER (Holo) Katowice 2014 8000
+\echo == Precios (2026-12-13): Lucky 13 100, Crown (Foil) 3000, iBUYPOWER (Holo) Katowice 2014 4800
 select id, name, rarity, vip_price, vip_only from shop_items where id in ('csgo-sticker-13', 'csgo-sticker-37', 'csgo-sticker-60') order by vip_price;
 
 \echo == A (no VIP) no compra stickers
@@ -43,15 +43,17 @@ select set_my_item_mods('csgo-skin-ak47-801', '100%', true);
 \echo == StatTrak en la Fade del Karambit (no en el Karambit) y en la AWP no
 select set_my_item_mods(:'fade', null, true) is not null;
 
-\echo == Stickers: en la AK (lugares 0 y 2); repetido, 5, en un cuchillo, uno que no tiene o algo que no es un sticker (error)
+\echo == Stickers: en la AK (lugares 0 y 2); el mismo dos veces en una skin (sí, desde el 2026-12-13); 5, en un cuchillo, uno que no tiene o algo que no es un sticker (error)
 select jsonb_path_query(set_my_item_stickers('csgo-skin-ak47-801', array['csgo-sticker-13', '', 'csgo-sticker-37']),
                         '$[*] ? (@.slot == "weapon_ak47").stickers');
-select set_my_item_stickers('csgo-skin-ak47-801', array['csgo-sticker-13', 'csgo-sticker-13']);
+select jsonb_array_length(jsonb_path_query(set_my_item_stickers('csgo-skin-ak47-801', array['csgo-sticker-13', 'csgo-sticker-13']),
+                                            '$[*] ? (@.slot == "weapon_ak47").stickers')) repetido;
+select set_my_item_stickers('csgo-skin-ak47-801', array['csgo-sticker-13', '', 'csgo-sticker-37']) is not null;
 select set_my_item_stickers('csgo-skin-ak47-801', array['csgo-sticker-13', '', '', '', 'csgo-sticker-14']);
 select set_my_item_stickers(:'fade', array['csgo-sticker-14']);
 select set_my_item_stickers('csgo-skin-ak47-801', array['csgo-sticker-60']);
 select set_my_item_stickers('csgo-skin-ak47-801', array['csgo-skin-awp-344']);
-\echo == Lucky 13 pasa de la AK a la AWP (cada sticker comprado va en un solo lugar)
+\echo == Lucky 13 también en la AWP: la AK lo conserva (un sticker comprado va en todas las skins; Daniel, 2026-12-13)
 select set_my_item_stickers('csgo-skin-awp-344', array['csgo-sticker-14', 'csgo-sticker-13']) is not null;
 select i.name arma, st.pos, s.name sticker from game_item_stickers st join shop_items i on i.id = st.item_id join shop_items s on s.id = st.sticker_id order by 1, 2;
 

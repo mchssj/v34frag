@@ -31,6 +31,7 @@ do $$ begin
 end $$;
 
 drop function public.csstv_stattrak(text, text, jsonb);
+drop function public.my_item_mods(text);
 drop function public.set_my_item_stickers(text, text[]);
 drop function public.set_my_item_mods(text, text, boolean);
 drop function public.item_mods_target(uuid, text);

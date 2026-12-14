@@ -2,6 +2,10 @@
 
 > **Cambio del 2026-12-06 (Daniel):** las skins y los stickers siguen siendo solo VIP, pero se pagan **con puntos**, no con monedas VIP (el replanteo `179` cobra su `vip_price` en puntos). Los replanteos se renumeraron: ver [`2026-12-06-csgo-al-dia`](../2026-12-06-csgo-al-dia/).
 
+> **Rebaja del 2026-12-13 (Daniel):** todos los precios de CS:GO bajaron: lo que costaba más de 2500 puntos, 40 %, y el resto, 30 %, redondeado a 50. El precio VIP de los cuchillos sale del rebajado. Los precios de esta página son los de antes; los de hoy están en `csgo_port/README.md` ("Precios"). Lo aplica `rebaja` en `csgo_port/skins/catalogo.mjs`, y los catálogos SQL ya vienen rebajados.
+
+> **Cambio del 2026-12-13 (Daniel): los stickers son de cada skin.** Un sticker se compra una vez y se pone en todas las skins de armas que quieras, también repetido en la misma. Cada skin guarda los suyos, esté puesta o no, y quitar uno es gratis y no lo saca de las demás. "Ajustar" sirve también para una skin o un cuchillo que no tienes puesto (sin el desgaste ni la semilla, que siguen siendo de lo puesto en cada arma). Cambia el replanteo `182` (sin `unique (user_id, sticker_id)`, `set_my_item_stickers` solo toca esa skin, y la función nueva `my_item_mods`) y suma `csgo_port/web/stickers_por_skin.patch` (la ruta `GET /api/v1/shop/csgo/mods`, `placed_on` como lista, la ficha del sticker con "Ponerlo" en cualquier skin tuya y "Ajustar" en la ficha de lo que tienes, y el manual). Lo que dice abajo de "un arma a la vez" quedó viejo.
+
 > Todo vive en `csgo_port/` y **no está aplicado ni desplegado**: va después del replanteo 179, que espera el visto bueno de Daniel.
 
 ## Qué hace

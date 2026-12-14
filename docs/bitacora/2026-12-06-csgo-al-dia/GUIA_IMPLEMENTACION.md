@@ -169,3 +169,21 @@ Sin probar: en la PC no está Rust (`cargo`).
 ## Cómo revertir
 
 Nada está aplicado. Para descartar la rama: `git branch -D feat/csgo-port` (y su worktree). `origin/kyan/csgo` no cambió.
+
+## La tienda de CS:GO de a páginas (2026-12-13)
+
+Pedido por Daniel: que la tienda no cargue al navegador con todas las imágenes de skins y stickers. Va en `csgo_port/web/tienda_csgo_paginas.patch`, después de `stickers_por_skin.patch`.
+
+- **Antes:** "Ver más" iba sumando tarjetas hasta 600 en la misma pantalla y volvía a pedir la lista entera cada vez. El selector de stickers de "Ajustar" traía hasta 600 stickers tuyos con sus imágenes y los filtraba en el navegador. Cada cambio de página volvía a contar las rarezas leyendo los 6945 stickers en la API. Las imágenes de `/csgo/` llegaban con `Cache-Control: no-cache`, y el navegador las volvía a consultar en cada visita.
+- **Ahora:**
+  - `GET /api/v1/shop/csgo` pagina con `page` y `per` (de 1 a 600, 60 por defecto), como los demás listados, y devuelve `page` y `per`.
+  - La tienda y el inventario muestran 60 por página, con **Anterior** y **Siguiente**, y vuelven arriba de la lista al cambiar de página.
+  - La lista de la página siguiente se pide antes; es solo texto, y las imágenes se bajan al abrirla.
+  - En "Ajustar", tus stickers se buscan en la API, de a 36, con su propio paginado.
+  - La elección de skin para un sticker pide solo nombres, sin imágenes.
+  - La API guarda en memoria por 10 minutos los conteos por rareza de lo que no depende de la cuenta y el selector de armas.
+  - En el VPS, `/csgo/*` lleva una semana de caché (`deploy/vps/Caddyfile`).
+- **Lo que pesa:** 60 tarjetas son unos 400 KB de imágenes (de 6 a 7 KB cada una; la más grande, 17 KB), y todas cargan con `loading="lazy"`.
+- **Pruebas:**
+  - API: `shop-csgo-routes.test.ts`, 15, una nueva sobre las páginas y el caché. `pnpm test` pasa 809.
+  - Web: `tsc` y eslint pasan. Las pruebas de la tienda son 60, con una nueva: 60 por página, Siguiente y la página siguiente pedida antes. La suite completa pasa 956.

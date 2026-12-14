@@ -128,6 +128,9 @@ skins.sort((a, b) => a.weapon.localeCompare(b.weapon) || a.name.localeCompare(b.
 //     Night, Night Stripe, Blue Steel, Stained, Rust Coat) 2000; las de camuflaje 1200. Por el cuchillo: S ×1.25, A ×1.1,
 //     B ×1, C ×0.85.
 //   Todo redondeado a 50. Se cambian a mano desde Administración › Tienda.
+//   Rebaja del 2026-12-13 (Daniel): sobre todo lo anterior (cuchillos, skins y stickers), lo que pasa de 2500 baja 40 % y
+//   el resto 30 %, redondeado a 50 (rebaja). El precio VIP de los cuchillos sale del rebajado. Entre 2501 y 2999 no hay
+//   nada, así que el orden se mantiene (2500 queda en 1750 y 3000 en 1800).
 const KNIFE_TIER = {
   weapon_knife_butterfly: 'S', weapon_knife_karambit: 'S', weapon_knife_m9_bayonet: 'S',
   weapon_bayonet: 'A', weapon_knife_widowmaker: 'A', weapon_knife_skeleton: 'A', weapon_knife_stiletto: 'A',
@@ -148,12 +151,13 @@ const PRECIOS = {
   knife_factor: { S: 1.25, A: 1.1, B: 1, C: 0.85 },
 };
 const r50 = (n) => Math.round(n / 50) * 50;
+const rebaja = (n) => r50(n * (n > 2500 ? 0.6 : 0.7));
 const tierOf = (cls) => KNIFE_TIER[cls] ?? 'B';
-const knifePrice = (cls) => PRECIOS.knife[tierOf(cls)];
+const knifePrice = (cls) => rebaja(PRECIOS.knife[tierOf(cls)]);
 const skinPrice = (s) => {
-  if (s.knife) return r50(PRECIOS.finish.find(([, re]) => re.test(s.name))[0] * PRECIOS.knife_factor[tierOf(s.weapon)]);
+  if (s.knife) return rebaja(r50(PRECIOS.finish.find(([, re]) => re.test(s.name))[0] * PRECIOS.knife_factor[tierOf(s.weapon)]));
   const base = PRECIOS.skin[s.rarity] ?? PRECIOS.skin.common;
-  return r50(base * (PRECIOS.top_weapons.has(s.weapon) ? PRECIOS.top_factor : 1));
+  return rebaja(r50(base * (PRECIOS.top_weapons.has(s.weapon) ? PRECIOS.top_factor : 1)));
 };
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const idKnife = (c) => `csgo-cuchillo-${slug(c.replace(/^weapon_(knife_)?/, ''))}`;
@@ -182,7 +186,7 @@ for (const blk of all(ig.sticker_kits)) for (const [id, k] of Object.entries(blk
   const rar = STICKER_PRICE[k.item_rarity] ? k.item_rarity : 'rare';
   const special = STICKER_SPECIAL.find(([, re]) => re.test(k.name));
   stickers.push({ id: `csgo-sticker-${id}`, sticker_kit: Number(id), name: name.slice(0, 60), rarity: rar,
-                  tournament: !!k.tournament_event_id, image: img, vip_price: special ? special[0] : STICKER_PRICE[rar] });
+                  tournament: !!k.tournament_event_id, image: img, vip_price: rebaja(special ? special[0] : STICKER_PRICE[rar]) });
 }
 stickers.sort((a, b) => a.sticker_kit - b.sticker_kit);
 

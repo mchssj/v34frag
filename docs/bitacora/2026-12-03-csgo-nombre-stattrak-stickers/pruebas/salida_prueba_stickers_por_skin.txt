@@ -1,0 +1,70 @@
+BEGIN
+SET
+INSERT 0 1
+INSERT 0 0
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+                   set_config                   
+------------------------------------------------
+ {"sub":"00000000-0000-0000-0000-0000000bbb01"}
+(1 row)
+
+SET
+ compras 
+---------
+       3
+(1 row)
+
+ puesta_la_ak 
+--------------
+ t
+(1 row)
+
+== 1. Lucky 13 dos veces en la AK (puesta) y en la AWP (no puesta)
+ en_la_ak 
+----------
+ 2
+(1 row)
+
+ ?column? 
+----------
+ t
+(1 row)
+
+ ok_1 
+------
+ t
+(1 row)
+
+== 2. my_item_mods trae la AWP (no puesta) con su sticker en el lugar 1
+ ok_2 
+------
+ t
+(1 row)
+
+== 3. Quitarlo de la AWP no lo saca de la AK
+ ?column? 
+----------
+ t
+(1 row)
+
+ ok_3 
+------
+ t
+(1 row)
+
+== 4. Siguen los límites: 5 lugares y un sticker sin comprar dan error
+SAVEPOINT
+ERROR:  Una skin lleva hasta 4 stickers
+CONTEXT:  PL/pgSQL function set_my_item_stickers(text,text[]) line 9 at RAISE
+ROLLBACK
+ERROR:  Primero compra el sticker «Crown (Foil)» en la tienda (siendo VIP)
+CONTEXT:  PL/pgSQL function set_my_item_stickers(text,text[]) line 16 at RAISE
+ROLLBACK
+== 5. anon no llama a my_item_mods
+RESET
+SET
+ERROR:  permission denied for function my_item_mods
+ROLLBACK
+ROLLBACK

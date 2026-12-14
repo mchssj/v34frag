@@ -4,6 +4,14 @@
 
 Probado el 2026-12-03 y el 2026-12-04 en una copia local de la base, con bots en un servidor de CS:GO local (con PTaH) y en una copia de `web/`. **Sin aplicar ni desplegar:** va después del 179, que espera el visto bueno de Daniel.
 
+### Stickers por skin (2026-12-13)
+
+Pedido por Daniel al probar la tienda en la web local: los stickers iban por arma (solo en la skin puesta, y cada uno comprado en un solo lugar). Decidió que un sticker se compra una vez y va en todas las skins que quieras.
+
+- **Base:** cambió el `182` en el lugar (no está aplicado en producción). En la base local (que ya lo tenía) se aplicó solo la diferencia: quitar la restricción `game_item_stickers_user_id_sticker_id_key`, reemplazar `set_my_item_stickers` y crear `my_item_mods`. Prueba: `pruebas/prueba_stickers_por_skin.sql` (con `begin` y `rollback`), salida en `pruebas/salida_prueba_stickers_por_skin.txt`: los 5 grupos bien. También se actualizó `prueba_182.sql` (repetir un sticker en una skin ya no da error; Lucky 13 queda en la AK y en la AWP).
+- **Web:** `csgo_port/web/stickers_por_skin.patch`, después de `186_todo_por_juego_3b.patch`. API `tsc` y `shop-csgo-routes.test.ts` (14), web `tsc`, eslint, prettier y las pruebas de la tienda (59, con una nueva: ajustar una skin que no tienes puesta y repetir un sticker).
+- **Plugin:** sin cambios. `csstv_loadout` ya mandaba los stickers de la skin puesta, y ahora cada skin tiene los suyos.
+
 ## Archivos
 
 | Archivo | Cambio |

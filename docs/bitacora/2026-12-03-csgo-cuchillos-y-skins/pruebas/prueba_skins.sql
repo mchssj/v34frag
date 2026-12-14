@@ -6,15 +6,15 @@ insert into players (id, nick, steam_id, user_id) values
   ('00000000-0000-0000-0000-0000000000a1', 'jugadorA', '76561197960275730', '00000000-0000-0000-0000-00000000aaaa'),
   ('00000000-0000-0000-0000-0000000000b1', 'jugadorB', '76561197960275732', '00000000-0000-0000-0000-00000000bbbb');
 insert into point_grants (user_id, currency, amount, reason) values
-  ('00000000-0000-0000-0000-00000000aaaa', 'points', 6500, 'prueba'),
-  ('00000000-0000-0000-0000-00000000bbbb', 'points', 6000, 'prueba'),
+  ('00000000-0000-0000-0000-00000000aaaa', 'points', 4100, 'prueba'),
+  ('00000000-0000-0000-0000-00000000bbbb', 'points', 7000, 'prueba'),
   ('00000000-0000-0000-0000-00000000bbbb', 'vip', 7000, 'prueba');
 insert into vip_memberships (user_id, source) values ('00000000-0000-0000-0000-00000000bbbb', 'manual');
 insert into game_servers (id, name, token_hash, game) values
   ('00000000-0000-0000-0000-0000000000c1', 'csgo prueba', encode(sha256('tokcsgo'::bytea), 'hex'), 'csgo'),
   ('00000000-0000-0000-0000-0000000000c2', 'v34 prueba', encode(sha256('tokv34'::bytea), 'hex'), 'v34');
 
-\echo == A (no VIP) compra el Karambit: 6000 puntos (le quedan 500)
+\echo == A (no VIP) compra el Karambit: 3600 puntos (le quedan 500; precios del 2026-12-13)
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000aaaa"}', false);
 select shop_buy('csgo-cuchillo-karambit');
 \echo == A intenta comprar una skin (VIP): error
@@ -26,7 +26,7 @@ select set_my_loadout('csgo', 'weapon_ak47', 'csgo-cuchillo-karambit');
 \echo == A intenta equipar un cuchillo que no compró: error
 select set_my_loadout('csgo', 'knife', 'csgo-cuchillo-butterfly');
 
-\echo == B (VIP) compra el Butterfly: 4800 puntos (VIP, 20% menos); el AK Asiimov (6000 monedas) y el Fade de Butterfly (4400: no le alcanza)
+\echo == B (VIP) compra el Butterfly: 2900 puntos (VIP, 20% menos); el AK Asiimov (3600 puntos) y el Fade de Butterfly (2650: no le alcanza, le quedan 500)
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000bbbb"}', false);
 select shop_buy('csgo-cuchillo-butterfly');
 select shop_buy('csgo-skin-ak47-801');

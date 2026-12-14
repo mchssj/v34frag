@@ -134,3 +134,14 @@ Hecho con `pruebas/c179.sh`: la copia, más el 178, el 179 y el catálogo.
    - devolver los puntos o monedas (`admin_points_grant`);
    - quitar los artículos (`admin_item_revoke`) y borrarlos de `user_items`;
    - vaciar `game_loadouts`.
+
+## Rebaja de precios (2026-12-13)
+
+Daniel pidió bajar los precios, que seguían siendo altos: lo que costaba más de 2500, 40 %; el resto, 30 %; redondeado a 50, también los más baratos (la skin de 250 queda en 200 y los stickers de 150 y 400, en 100 y 300). El precio VIP de los cuchillos (20 % menos) sale del rebajado.
+
+- **Cómo se hizo:** `catalogo.mjs` suma `rebaja` sobre el precio final de cada cosa. Los archivos del juego no estaban en esta PC, así que `catalogo_csgo.sql`, `catalogo_stickers.sql` y `catalogo_csgo.json` se rebajaron con la misma fórmula, fila por fila. Solo cambian los precios (comprobado con el diff), y dan lo mismo que el generador.
+- **Base local:** se actualizaron los 8587 precios de CS:GO, solo donde seguían siendo los del catálogo de antes; no había ninguno cambiado a mano. En una base donde el catálogo ya está cargado, `catalogo_*.sql` no cambia nada (`on conflict do nothing`): hay que actualizar los precios aparte. En producción todavía no hay nada de CS:GO.
+- **Pruebas:**
+  - `prueba_skins.sql`: los puntos de inicio y los textos van con los precios nuevos. A empieza con 4100 y B con 7000.
+  - `prueba_182.sql`: cambió el texto de los precios.
+  - Las dos se corrieron sobre la base local dentro de una transacción que se deshizo. Las compras dan los precios nuevos: Karambit 3600, Butterfly VIP 2900, AK Asiimov 3600 y Lucky 13 100. La Fade de Butterfly (2650) queda fuera de alcance, como espera la prueba.

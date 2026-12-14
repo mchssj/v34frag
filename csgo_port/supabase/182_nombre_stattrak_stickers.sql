@@ -6,8 +6,10 @@
 --   StatTrak: en tus cuchillos y skins, encendido o apagado. Cuenta tus kills con esa arma en los servidores de CS:GO
 --             (las manda cml_skins al terminar cada ronda). Apagado, el contador no se borra: deja de contar. Gratis.
 --   stickers: hasta 4 en cada skin de arma (no en los cuchillos), en sus lugares 0 a 3. Se compran uno por uno con puntos,
---             siendo VIP (kind weapon_sticker, solo VIP como las skins; el 179 cobra su vip_price en puntos). Cada sticker comprado va en un lugar a la vez: ponerlo
---             en otra arma lo saca de la anterior. El catálogo va aparte (csgo_port/skins/catalogo_stickers.sql).
+--             siendo VIP (kind weapon_sticker, solo VIP como las skins; el 179 cobra su vip_price en puntos). Un sticker se
+--             compra una vez y se pone en todas las skins que quieras, también varias veces en la misma; cada skin guarda
+--             los suyos, esté puesta o no, y quitarlo no cuesta nada (Daniel, 2026-12-13). El catálogo va aparte
+--             (csgo_port/skins/catalogo_stickers.sql).
 --
 -- Lo que no se puede usar hoy (sin VIP) no se aplica en el servidor, igual que las skins.
 -- Respaldo en replanteo182_funciones para la inversa (reversas/182_nombre_stattrak_stickers.sql).
@@ -86,11 +88,10 @@ create table public.game_item_stickers (
   item_id    text not null references public.shop_items(id) on delete cascade,
   pos        smallint not null check (pos between 0 and 3),
   sticker_id text not null references public.shop_items(id) on delete cascade,
-  primary key (user_id, item_id, pos),
-  unique (user_id, sticker_id)
+  primary key (user_id, item_id, pos)
 );
 comment on table public.game_item_stickers is
-  'Los stickers de una skin de arma de la cuenta, en sus lugares 0 a 3. Cada sticker comprado va en un solo lugar. Replanteo 182';
+  'Los stickers de una skin de arma de la cuenta, en sus lugares 0 a 3. Un sticker comprado va en todas las skins que quieras. Replanteo 182';
 
 alter table public.game_item_mods enable row level security;
 alter table public.game_item_stickers enable row level security;
@@ -130,8 +131,8 @@ begin
   return my_loadout('csgo');
 end $$;
 
--- Los stickers de una skin de arma: p_stickers[1..4] son los lugares 0 a 3 (null o '' deja el lugar vacío). Un sticker
--- que estaba en otra arma pasa a esta.
+-- Los stickers de una skin de arma tuya, puesta o no: p_stickers[1..4] son los lugares 0 a 3 (null o '' deja el lugar
+-- vacío). Un sticker comprado se puede repetir en la misma skin y en otras: las demás skins no cambian.
 create function public.set_my_item_stickers(p_item text, p_stickers text[])
   returns jsonb language plpgsql security definer set search_path = public as $$
 declare v_uid uuid := auth.uid(); i shop_items; s shop_items; k int; v_ids text[];
@@ -141,11 +142,8 @@ begin
   if i.kind <> 'skin' or i.weapon ~ '^weapon_(knife|bayonet)' then
     raise exception 'Los stickers van en las skins de las armas, no en los cuchillos';
   end if;
-  if coalesce(array_length(p_stickers, 1), 0) > 4 then raise exception 'Un arma lleva hasta 4 stickers'; end if;
+  if coalesce(array_length(p_stickers, 1), 0) > 4 then raise exception 'Una skin lleva hasta 4 stickers'; end if;
   v_ids := array(select nullif(x, '') from unnest(coalesce(p_stickers, '{}')) x);
-  if (select count(x) <> count(distinct x) from unnest(v_ids) x) then
-    raise exception 'Cada sticker que compras va en un solo lugar';
-  end if;
   for k in 1 .. coalesce(array_length(v_ids, 1), 0) loop
     continue when v_ids[k] is null;
     select * into s from shop_items where id = v_ids[k];
@@ -154,11 +152,27 @@ begin
       raise exception 'Primero compra el sticker «%» en la tienda (siendo VIP)', s.name using errcode = '42501';
     end if;
   end loop;
-  delete from game_item_stickers where user_id = v_uid and (item_id = p_item or sticker_id = any(v_ids));
+  delete from game_item_stickers where user_id = v_uid and item_id = p_item;
   insert into game_item_stickers (user_id, item_id, pos, sticker_id)
   select v_uid, p_item, g.n - 1, v_ids[g.n] from generate_subscripts(v_ids, 1) g(n) where v_ids[g.n] is not null;
   return my_loadout('csgo');
 end $$;
+
+-- Nombre, StatTrak y stickers de todos tus cuchillos y skins de un juego que tengan algo, estén puestos o no: para
+-- "Ajustar" una skin que no tienes puesta (Daniel, 2026-12-13).
+create function public.my_item_mods(p_game text) returns jsonb
+  language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'item_id', x.item_id, 'name_tag', m.name_tag, 'stattrak', coalesce(m.stattrak, false), 'kills', coalesce(m.kills, 0),
+           'stickers', coalesce((select jsonb_agg(jsonb_build_object('pos', st.pos, 'id', st.sticker_id, 'name', si.name,
+                                                                     'sticker_kit', si.sticker_kit, 'rarity', si.rarity) order by st.pos)
+                                   from game_item_stickers st join shop_items si on si.id = st.sticker_id
+                                  where st.user_id = auth.uid() and st.item_id = x.item_id), '[]'::jsonb))
+           order by x.item_id), '[]'::jsonb)
+    from (select item_id from game_item_mods where user_id = auth.uid()
+          union select item_id from game_item_stickers where user_id = auth.uid()) x
+    join shop_items i on i.id = x.item_id and i.game = p_game
+    left join game_item_mods m on m.user_id = auth.uid() and m.item_id = x.item_id $$;
 
 -- =====================================================================================================
 -- 3. Lo que ve la web y lo que recibe el servidor
@@ -255,10 +269,12 @@ end $$;
 revoke all on function public.item_mods_target(uuid, text) from public, anon, authenticated;
 revoke all on function public.set_my_item_mods(text, text, boolean) from public, anon;
 revoke all on function public.set_my_item_stickers(text, text[]) from public, anon;
+revoke all on function public.my_item_mods(text) from public, anon;
 revoke all on function public.csstv_stattrak(text, text, jsonb) from public;
 grant execute on function public.item_mods_target(uuid, text) to service_role;
 grant execute on function public.set_my_item_mods(text, text, boolean) to authenticated, service_role;
 grant execute on function public.set_my_item_stickers(text, text[]) to authenticated, service_role;
+grant execute on function public.my_item_mods(text) to authenticated, service_role;
 -- El servidor llama con la clave anon y su token, como csstv_loadout.
 grant execute on function public.csstv_stattrak(text, text, jsonb) to anon, authenticated, service_role;
 

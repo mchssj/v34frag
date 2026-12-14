@@ -47,6 +47,8 @@ Web, launcher y HUD, desde la raíz con `git apply`, en este orden:
 13. `web/184_todo_por_juego_2.patch`: partidas, ranking, perfil, temporadas y medallas por juego (etapa 2). Va en la misma tanda que el replanteo `184`. Ver [`2026-12-12-todo-por-juego-etapa-2`](../docs/bitacora/2026-12-12-todo-por-juego-etapa-2/).
 14. `web/185_todo_por_juego_3a.patch`: torneos, draft, PCW, Resultados y mapas por juego (etapa 3a). Va en la misma tanda que el replanteo `185`. Ver [`2026-12-12-todo-por-juego-etapa-3a`](../docs/bitacora/2026-12-12-todo-por-juego-etapa-3a/).
 15. `web/186_todo_por_juego_3b.patch`: ajustes del ELO y del armado, tierlists, clips, nivel junto a los nombres y Administración por juego (etapa 3b). Va en la misma tanda que el replanteo `186`. Ver [`2026-12-12-todo-por-juego-etapa-3b`](../docs/bitacora/2026-12-12-todo-por-juego-etapa-3b/).
+15b. `web/stickers_por_skin.patch`: los stickers son de cada skin (Daniel, 2026-12-13). Un sticker comprado va en todas tus skins de armas, puestas o no, y "Ajustar" sirve para lo que no tienes puesto. Ver [`2026-12-03-csgo-nombre-stattrak-stickers`](../docs/bitacora/2026-12-03-csgo-nombre-stattrak-stickers/).
+15c. `web/tienda_csgo_paginas.patch`: la tienda de CS:GO de a páginas (Daniel, 2026-12-13). Ver [`2026-12-06-csgo-al-dia`](../docs/bitacora/2026-12-06-csgo-al-dia/GUIA_IMPLEMENTACION.md). **Trae un cambio en `deploy/vps/Caddyfile`** (caché de una semana para `/csgo/*`): al desplegar, copiarlo al VPS y recargar Caddy.
 16. `launcher/game.rs.patch`, `launcher/lib.rs.patch` y copiar `launcher/games.rs` a `launcher/src-tauri/src/`
 17. `agent/agente_0.7.3_juegos.patch`
 
@@ -241,26 +243,28 @@ La pestaña CS:GO de la tienda, rehecha (`web/tienda_csgo_imagenes.patch`, captu
 
 ### Precios
 
-Se generan en `skins/catalogo.mjs` (bloque PRECIOS). Un mix da unos 25 puntos. **Desde el 2026-12-06 todo se paga con puntos** (Daniel): las skins y los stickers siguen siendo solo VIP, pero su `vip_price` se cobra en puntos (replanteo 179):
+Se generan en `skins/catalogo.mjs` (bloque PRECIOS y `rebaja`). Un mix da unos 25 puntos. **Desde el 2026-12-06 todo se paga con puntos** (Daniel): las skins y los stickers siguen siendo solo VIP, pero su `vip_price` se cobra en puntos (replanteo 179).
+
+**Rebaja del 2026-12-13 (Daniel):** sobre los precios de antes, lo que costaba más de 2500 bajó 40 % y el resto 30 %, redondeado a 50. El precio VIP de los cuchillos (20 % menos) sale del rebajado. Entre 2501 y 2999 no había nada, así que el orden se mantiene: lo de 2500 queda en 1750 y lo de 3000 en 1800.
 
 | Qué | Precio | Mixes aprox. |
 |---|---|---|
-| Cuchillo S (Butterfly, Karambit, M9 Bayonet) | 6000 puntos (4800 VIP) | 240 (192 VIP) |
-| Cuchillo A (Bayonet, Talon, Skeleton, Stiletto) | 4500 (3600) | 180 |
-| Cuchillo B (el resto) | 3500 (2800) | 140 |
-| Cuchillo C (Gut, Navaja, Shadow Daggers) | 2500 (2000) | 100 |
-| Skin por rareza: Consumo / Industrial / Militar / Restringida / Clasificada / Encubierta / Contrabando | 250 / 500 / 1000 / 1750 / 3000 / 5000 / 8000 puntos, solo VIP | 10 a 320 |
-| Armas top (AK-47, AWP, M4A4, M4A1-S, Deagle, USP-S, Glock-18) | +20 % | |
-| Skin de cuchillo: gemas / Fade, Doppler y similares / intermedias / el resto | 6000 / 3500 / 2000 / 1200, por la categoría (S ×1,25, A ×1,1, C ×0,85) | |
+| Cuchillo S (Butterfly, Karambit, M9 Bayonet) | 3600 puntos (2900 VIP) | 144 (116 VIP) |
+| Cuchillo A (Bayonet, Talon, Skeleton, Stiletto) | 2700 (2150) | 108 |
+| Cuchillo B (el resto) | 2100 (1700) | 84 |
+| Cuchillo C (Gut, Navaja, Shadow Daggers) | 1750 (1400) | 70 |
+| Skin por rareza: Consumo / Industrial / Militar / Restringida / Clasificada / Encubierta / Contrabando | 200 / 350 / 700 / 1250 / 1800 / 3000 / 5750 (la M4A4 Howl, única) puntos, solo VIP | 8 a 230 |
+| Armas top (AK-47, AWP, M4A4, M4A1-S, Deagle, USP-S, Glock-18) | +20 % antes de la rebaja: 400 / 850 / 1450 / 2150 / 3600 | |
+| Skin de cuchillo: gemas / Fade, Doppler y similares / intermedias / el resto | De 700 a 4500. En un cuchillo B: 3600 / 2100 / 1400 / 850 (S: 4500 / 2650 / 1750 / 1050) | |
 
-Ejemplos: Butterfly Fade 4400, Karambit Doppler (Fase 2) 4400, Butterfly Doppler (Rubí) 7500, AK-47 Asiimov 6000, AWP Dragon Lore 6000, M4A4 Howl 9600, P90 Sand Spray 250.
+Ejemplos: Butterfly Fade 2650, Butterfly Doppler (Rubí) 4500, AK-47 Asiimov 3600, AWP Dragon Lore 3600, M4A4 Howl 5750, P90 Sand Spray 200.
 
 ## Cuchillos y skins (replanteo 179)
 
 Bitácora: [`2026-12-03-csgo-cuchillos-y-skins`](../docs/bitacora/2026-12-03-csgo-cuchillos-y-skins/). Unido a la tienda de puntos que ya existe, no un plugin de terceros:
 
-- **Cuchillos:** para todos, con puntos, por categoría (de 2500 a 6000; 20 % menos siendo VIP). Ver "Precios".
-- **Skins:** solo VIP, una por una, con puntos (de 250 a 8000 por rareza; las de cuchillo, por acabado, de 1000 a 7500). Si se termina el VIP, quedan en el inventario pero no se ven.
+- **Cuchillos:** para todos, con puntos, por categoría (de 1750 a 3600; 20 % menos siendo VIP). Ver "Precios".
+- **Skins:** solo VIP, una por una, con puntos (de 200 a 5750 por rareza; las de cuchillo, por acabado, de 700 a 4500). Si se termina el VIP, quedan en el inventario pero no se ven.
 - **Dónde se eligen:** en la tienda de la web (pestaña "CS:GO") y en el juego, con `!knife` y `!ws`. Se guarda en la base y vale en todos los servidores de CS:GO.
 
 **Reglas de Valve:** dar ítems que el jugador no tiene va contra las reglas de servidores de Valve y puede costar el token del servidor (GSLT). Kyan decidió seguir igual el 2026-12-03, como la mayoría de los servidores con plugins de skins. Si bloquean un token, se saca `cml_skins.smx` y se pone otro.
@@ -291,7 +295,7 @@ Al entrar, el plugin pide `csstv_loadout` (cuchillo, skins y lo que tiene la cue
 Bitácora: [`2026-12-03-csgo-nombre-stattrak-stickers`](../docs/bitacora/2026-12-03-csgo-nombre-stattrak-stickers/). Como en CS:GO, va por artículo: cada cuchillo o skin tuya tiene su nombre, su StatTrak y sus stickers.
 
 - **Nombre** (hasta 20 caracteres, sin `" \ < > % ;`) y **StatTrak**: gratis, en los cuchillos y las skins que tienes. El StatTrak cuenta las kills de verdad (con tu arma, contra el otro equipo, fuera del calentamiento); si lo apagas, el contador se guarda.
-- **Stickers:** solo VIP, con puntos, uno por uno (`kind 'weapon_sticker'`, 6945 del juego: los de equipos y torneos y los autógrafos de jugadores, sin grafitis). Hasta 4 por skin de arma (no en cuchillos); cada sticker comprado va en un arma a la vez. Precios por rareza: Alta calidad 150, Notable 400, Exótico 1000, Extraordinario 2500; Crown (Foil) 5000; Howling Dawn y las holo de Katowice 2014 3000, y las de iBUYPOWER, Titan, Reason, Dignitas, LGB y Vox Eminor 8000.
+- **Stickers:** solo VIP, con puntos, uno por uno (`kind 'weapon_sticker'`, 6945 del juego: los de equipos y torneos y los autógrafos de jugadores, sin grafitis). Hasta 4 por skin de arma (no en cuchillos). Un sticker comprado va en todas las skins que quieras, puestas o no, y también repetido (Daniel, 2026-12-13). Precios por rareza (desde la rebaja del 2026-12-13): Alta calidad 100, Notable 300, Exótico 700, Extraordinario 1750; Crown (Foil) 3000; Howling Dawn y las holo de Katowice 2014 1800, y las de iBUYPOWER, Titan, Reason, Dignitas, LGB y Vox Eminor 4800.
 - **Sincronización con la web:** lo que cambias en la web llega al servidor en la ronda siguiente (cml_skins 1.1.0). Al revés, la página vuelve a pedir lo puesto cada 15 s y al volver a la pestaña: lo que eliges con `!knife` o `!ws` y las kills del StatTrak aparecen solos.
 
 ### En el servidor
