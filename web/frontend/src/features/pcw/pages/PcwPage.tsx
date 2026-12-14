@@ -181,6 +181,7 @@ export function PcwPage({
           <Button
             size="sm"
             className="h-8 max-sm:flex-1"
+            disabled={!!demo.myPostElsewhere}
             onClick={() => startPublish(emptyForm())}
           >
             {isVip ? <PlusIcon /> : <CrownIcon />}
@@ -188,6 +189,16 @@ export function PcwPage({
           </Button>
         </div>
       </div>
+
+      {demo.myPostElsewhere && (
+        <Alert>
+          <AlertDescription>
+            Tienes una PCW abierta en {demo.myPostElsewhere}. Elige{" "}
+            {demo.myPostElsewhere} arriba para verla; mientras siga abierta, no
+            puedes publicar otra.
+          </AlertDescription>
+        </Alert>
+      )}
 
       {demo.banned && (
         <Alert variant="warning">

@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
+import { GAMES, gameLabel, useGame, type Game } from "@/features/shell/lib/game"
 import { cn } from "cn"
 import { pinsConfig } from "@/features/pins/config"
 import { PinsFields } from "@/features/pins/PinsFields"
@@ -111,6 +112,7 @@ export type KindChoice = "both" | "historic-only" | "normal-only"
  * un admin o moderador; moderador: un admin).
  */
 export function EventForm({
+  game: eventGame,
   initial,
   finished = false,
   locked = false,
@@ -124,6 +126,8 @@ export function EventForm({
   onSubmit,
   onCancel,
 }: {
+  /** (replanteo 185) Al editar, el juego del torneo; al crear, el elegido arriba. */
+  game?: string
   initial?: Partial<EventFormValues>
   /** El torneo ya terminó: cambiar los pines los recalcula (replanteo 123). */
   finished?: boolean
@@ -140,10 +144,16 @@ export function EventForm({
   onCancel?: () => void
 }) {
   const id = useId()
-  const modes = useQuery(gameModesOptions).data ?? []
-  const maps = useQuery(poolMapsOptions).data ?? []
+  const chosen = useGame()
+  const game: Game = (GAMES as readonly string[]).includes(eventGame ?? "")
+    ? (eventGame as Game)
+    : chosen
+  const modes = useQuery(gameModesOptions(game)).data ?? []
+  const maps = useQuery(poolMapsOptions(game)).data ?? []
   const [name, setName] = useState(initial?.name ?? "")
-  const [mode, setMode] = useState(initial?.game_mode ?? "5v5")
+  const [mode, setMode] = useState(
+    initial?.game_mode ?? (game === "v34" ? "5v5" : `${game}_5v5`)
+  )
   const [subs, setSubs] = useState(initial?.subs_max ?? 1)
   const [startsOn, setStartsOn] = useState(initial?.starts_on ?? "")
   const [endsOn, setEndsOn] = useState(initial?.ends_on ?? "")
@@ -180,6 +190,14 @@ export function EventForm({
   )
   // null = el pool por defecto del catálogo.
   const [pool, setPool] = useState<string[] | null>(initial?.map_pool ?? null)
+  // Si cambian el juego de arriba con el formulario abierto, el modo pasa al 5 vs 5 del juego nuevo y el pool vuelve al
+  // de por defecto (los mapas son de cada juego).
+  const [modesOf, setModesOf] = useState(game)
+  if (modesOf !== game && !eventGame) {
+    setModesOf(game)
+    setMode(game === "v34" ? "5v5" : `${game}_5v5`)
+    setPool(null)
+  }
   const [historic, setHistoric] = useState(
     initial?.historic ?? kinds === "historic-only"
   )
@@ -357,15 +375,15 @@ export function EventForm({
         </Labeled>
         <Labeled
           id={`${id}-mode`}
-          label="Modo de juego"
-          info="Cuántos juegan por lado (5 vs 5, 2 vs 2…). Define cuántos titulares inscribe cada equipo."
+          label={`Modo de juego (${gameLabel(game)})`}
+          info={`Cuántos juegan por lado (5 vs 5, 2 vs 2…). Define cuántos titulares inscribe cada equipo. El torneo es de ${gameLabel(game)}: solo se inscriben equipos de ese juego y se juega con sus mapas. Para uno de otro juego, cámbialo en la barra de arriba antes de crearlo.`}
         >
           <Select value={mode} onValueChange={setMode} disabled={locked}>
             <SelectTrigger id={`${id}-mode`} className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {(modes.length ? modes : [{ code: "5v5", name: "5 vs 5" }]).map(
+              {(modes.length ? modes : [{ code: mode, name: mode }]).map(
                 (m) => (
                   <SelectItem key={m.code} value={m.code}>
                     {m.name}
@@ -576,6 +594,7 @@ export function EventForm({
       </Card>
       {kinds && !historic && canDraft && (
         <DraftFields
+          game={game}
           value={draft}
           onChange={(v) => {
             setDraft(v)
@@ -1422,11 +1441,13 @@ const DRAFT_DEFAULTS: DraftValues = {
 
 /** Cómo se arman los equipos: inscripción de equipos (lo de siempre) o draft de capitanes. */
 function DraftFields({
+  game,
   value,
   onChange,
   subs,
   onSubs,
 }: {
+  game: Game
   value: DraftValues | null
   onChange: (v: DraftValues | null) => void
   /** `subs_max` del torneo: con draft, cuántos suplentes elige cada capitán. */
@@ -1435,7 +1456,7 @@ function DraftFields({
 }) {
   const id = useId()
   // Aptos de hoy y el máximo recomendado (aptos ÷ 8: no todos se anotan).
-  const reco = useQuery(draftEligibleOptions).data
+  const reco = useQuery(draftEligibleOptions(game)).data
   const set = (patch: Partial<DraftValues>) =>
     value && onChange({ ...value, ...patch })
   return (

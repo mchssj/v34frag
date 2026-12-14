@@ -22,6 +22,7 @@ import {
 import { MY_ROLE_LABEL, type MyRole } from "../lib/model"
 import { crestText } from "@/components/brand/TeamCrest"
 import { Eyebrow } from "./ui"
+import { gameLabel, useGame } from "@/features/shell/lib/game"
 import { useSetPrimaryTeam } from "../api/queries"
 import { TeamCrest } from "@/components/brand/TeamCrest"
 
@@ -51,11 +52,14 @@ export function TeamSwitcher({
   /** Crear otro equipo: solo si todavía puede ser capitán de uno más (`team_config.max_led`). */
   onCreate?: () => void
 }) {
+  const game = useGame()
   const current = teams.find((t) => t.id === currentId) ?? teams[0]
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <Eyebrow className="text-muted-foreground">Mis equipos</Eyebrow>
+      <Eyebrow className="text-muted-foreground">
+        Mis equipos de {gameLabel(game)}
+      </Eyebrow>
       {teams.length <= 3 ? (
         <Segmented
           size="lg"
@@ -111,7 +115,7 @@ export function TeamSwitcher({
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-[290px]">
             <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-              Tus equipos · {teams.length}
+              Tus equipos de {gameLabel(game)} · {teams.length}
             </DropdownMenuLabel>
             {teams.map((t) => (
               <DropdownMenuItem
@@ -169,6 +173,7 @@ export function TeamSwitcher({
  */
 function PrimaryStar({ team }: { team: MyTeam }) {
   const setPrimary = useSetPrimaryTeam()
+  const game = useGame()
   if (team.is_primary)
     return (
       <span className="inline-flex h-8 items-center gap-1.5 text-sm font-medium text-primary">
@@ -182,10 +187,16 @@ function PrimaryStar({ team }: { team: MyTeam }) {
       size="sm"
       disabled={setPrimary.isPending}
       onClick={() =>
-        setPrimary.mutate(team.id, {
-          onSuccess: () => toast.success(`${team.name} es tu equipo principal`),
-          onError: (e) => toast.error(errorMessage(e)),
-        })
+        setPrimary.mutate(
+          { id: team.id, game },
+          {
+            onSuccess: () =>
+              toast.success(
+                `${team.name} es tu equipo principal de ${gameLabel(game)}`
+              ),
+            onError: (e) => toast.error(errorMessage(e)),
+          }
+        )
       }
     >
       <StarIcon aria-hidden />

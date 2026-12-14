@@ -87,6 +87,8 @@ const TYPES: [string, Notification["category"]][] = [
   ["custom_removed", "account"],
   ["event_new", "news"],
   ["season_started", "news"],
+  ["game_enabled", "news"],
+  ["game_disabled", "news"],
   ["admin_steam_request", "admin"],
   ["admin_team_request", "admin"],
   ["admin_mix_review", "admin"],
@@ -113,6 +115,24 @@ const match = {
 }
 
 group("notificaciones", () => {
+  // (replanteo 189)
+  it("juego habilitado lleva a Jugar; deshabilitado, sin link", () => {
+    const on = describe(
+      base({
+        type: "game_enabled",
+        category: "news",
+        data: { game: "csgo", name: "CS:GO" },
+      })
+    )
+    expect(on.title).toBe("Ya se puede jugar CS:GO")
+    expect(on.link).toEqual({ to: "/play" })
+    const off = describe(
+      base({ type: "game_disabled", category: "news", data: { game: "csgo" } })
+    )
+    expect(off.title).toBe("Se deshabilitó CS:GO por ahora")
+    expect(off.link).toBeUndefined()
+  })
+
   it("cada tipo tiene un texto propio, sin huecos, aun con data vacía", () => {
     for (const [type, category] of TYPES) {
       const d = describe(base({ type, category }))
@@ -226,6 +246,30 @@ group("notificaciones", () => {
         })
       ).title
     ).toBe("Un admin te ajustó el ELO: −20")
+  })
+
+  it("los avisos de ELO de otro juego dicen cuál (replanteo 186)", () => {
+    const title = (type: string, data: Record<string, unknown>) =>
+      describe(base({ type, category: "elo", data })).title
+    expect(
+      title("elo_adjusted", { delta: 30, reason: "x", game: "csgo" })
+    ).toBe("Un admin te ajustó el ELO en CS:GO: +30")
+    expect(
+      title("elo_adjusted", { set_elo: 1500, reason: "x", game: "csgo" })
+    ).toBe("Un admin fijó tu ELO en CS:GO en 1500")
+    expect(
+      title("level_changed", { from: 5, to: 6, elo: 1210, game: "csgo" })
+    ).toBe("Subiste a nivel 6 en CS:GO")
+    expect(
+      title("level_changed", { from: 5, to: 6, elo: 1210, game: "v34" })
+    ).toBe("Subiste a nivel 6")
+    expect(
+      title("admin_mix_review", {
+        match_id: "m",
+        map: "de_mirage",
+        game: "csgo",
+      })
+    ).toBe("Mix interrumpido en de_mirage en CS:GO")
   })
 
   it("pendientes, urgentes y pestañas", () => {

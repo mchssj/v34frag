@@ -16,6 +16,7 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { mapsOptions } from "@/features/maps/api/queries"
 import { mapImage } from "@/features/maps/lib/catalog"
+import { GAMES, type Game } from "@/features/shell/lib/game"
 import { RoomStats } from "@/features/mixes/components/MixRoom"
 import { demoMb } from "@/features/mixes/lib/labels"
 import { statsRoomFromLines } from "@/features/mixes/lib/room"
@@ -48,6 +49,10 @@ const STATE: Record<SeriesDetail["status"], string> = {
   cancelled: "Cancelada",
 }
 
+/** (replanteo 185) El juego de la serie, para el catálogo de mapas. Uno que todavía no está en el menú (CSSO) usa el de v34. */
+const gameOf = (d: { game?: string }): Game =>
+  (GAMES as readonly string[]).includes(d.game ?? "") ? (d.game as Game) : "v34"
+
 export function SeriesRoom({
   match: d,
   me,
@@ -67,7 +72,7 @@ export function SeriesRoom({
   /** Arriba a la derecha (reportar a un jugador, replanteo 176). */
   action?: ReactNode
 }) {
-  const catalog = useQuery(mapsOptions).data
+  const catalog = useQuery(mapsOptions(gameOf(d))).data
   const maps = seriesMaps(d)
   const withStats = maps.filter((m) => (m.game?.players.length ?? 0) > 0)
   const picked = withStats.find((m) => m.game?.id === mapSel) ?? null
@@ -161,7 +166,7 @@ export function SeriesRoom({
         </div>
       </div>
 
-      <Clips maps={maps} />
+      <Clips maps={maps} game={gameOf(d)} />
 
       <div className="flex flex-col gap-3">
         <Heading>Estadísticas</Heading>
@@ -637,13 +642,13 @@ function LineupCell({
   )
 }
 
-function Clips({ maps }: { maps: SeriesMap[] }) {
+function Clips({ maps, game }: { maps: SeriesMap[]; game: Game }) {
   const ids = maps.flatMap((m) => (m.game ? [m.game.id] : []))
   const { byGame, pending } = useSeriesClips(ids)
   const clips = carouselClips(maps, byGame)
   const waiting = clipsPending(maps)
   const [open, setOpen] = useState<SeriesClip | null>(null)
-  const catalog = useQuery(mapsOptions).data
+  const catalog = useQuery(mapsOptions(game)).data
   if (ids.length === 0 || (pending && clips.length === 0)) return null
   if (clips.length === 0 && !waiting) return null
   return (

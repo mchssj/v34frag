@@ -1,6 +1,7 @@
 // Avisos de reemplazo del matchmaking en Discord (plan docs/bitacora/2026-11-04-mm-reemplazos, replanteo 75). Los publica el
 // worker del matchmaking en cada vuelta: mm_replace_pending() dice qué mensaje publicar o editar y mm_replace_mark() guarda
 // cómo quedó. Mismo webhook y mismo rol que el aviso de la cola (Daniel, 2026-11-05). El aviso no lleva nombres de jugadores.
+import { modeName } from '../lib/game-mode';
 
 export type ReplaceShown = 'open' | 'found' | 'closed';
 
@@ -25,7 +26,7 @@ function matchLine(n: ReplaceNotice) {
   const clean = (s: string) => s.replace(/[@#:<]/g, '').slice(0, 40).replace(/[\\*_~`|>]/g, '\\$&');
   const map = n.map ? ` en ${clean(n.map)}` : '';
   const score = n.score ? ` (${n.score.a}-${n.score.b})` : '';
-  return `${clean(n.mode)}${map}${score}`;
+  return `${modeName(n.mode.replace(/\W/g, ''))}${map}${score}`;
 }
 
 /** El link de la página del reemplazo en la web. */

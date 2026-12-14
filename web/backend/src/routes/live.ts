@@ -99,6 +99,7 @@ export const live = createRouter()
     const p = c.req.valid('query');
     let q = c.var.sb.from('live_match_list').select(LIVE_LIST, { count: 'exact' });
     if (p.server) q = q.eq('server_id', p.server);
+    if (p.game) q = q.eq('game', p.game);
     if (p.player) q = q.contains('player_ids', [p.player]);
     if (p.map) q = q.ilike('map', `%${searchTerm(p.map) ?? ''}%`);
     if (p.stale !== undefined) q = q.eq('stale', p.stale);
@@ -130,7 +131,7 @@ export const live = createRouter()
     const aliases = new Map(fichas.map((x) => [x.id, x.nick]));
     const primary = new Map(fichas.map((x) => [x.id, x.steam_id]));
     const steamOf = (r: LivePlayerRow) => (r.player_id ? primary.get(r.player_id) : r.steam_id);
-    const elos = await eloBySteam(sb, rows.map(steamOf));
+    const elos = await eloBySteam(sb, rows.map(steamOf), l.game);
     const players: z.infer<typeof LivePlayerLine>[] = rows
       .map((r) => ({
         player_id: r.player_id,

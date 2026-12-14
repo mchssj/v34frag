@@ -1,4 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
+import { modeLabel } from "@/features/events/lib/model"
+import { gameLabel } from "@/features/shell/lib/game"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { BackButton } from "@/components/brand/BackButton"
 import { toast } from "sonner"
@@ -171,7 +173,7 @@ export function AdminEventPage({
       <BackLink />
       <AdminHeader
         title={event.name}
-        subtitle={`${event.historic ? "Histórico · " : ""}${TEMPLATE_LABEL[event.template]} · ${event.game_mode} · ${
+        subtitle={`${event.historic ? "Histórico · " : ""}${TEMPLATE_LABEL[event.template]} · ${gameLabel(event.game)} ${modeLabel(event.game_mode)} · ${
           // Mientras el draft no cerró, los equipos no existen: cuentan los anotados.
           draft.data && draft.data.status !== "closed"
             ? `${draft.data.signed_up} anotados al draft`

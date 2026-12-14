@@ -1,12 +1,14 @@
 import { z } from '@hono/zod-openapi';
 import { boolParam, Envelope, listQuery } from '../lib/list';
 import { TeamRef } from './players';
+import { Game, gameFilter } from './servers';
 
 export const RosterRole = z.enum(['player', 'sub', 'coach']).openapi({ description: '`player` (activo), `sub` (suplente) o `coach`' });
 
 export const TeamListQuery = listQuery(['name', 'members'], { sort: 'name', order: 'asc' }).extend({
   kind: z.enum(['official', 'pcw']).default('official').openapi({ description: '`official` (por defecto) o `pcw`' }),
   q: z.string().max(60).optional().openapi({ description: 'Busca en el nombre y la sigla, sin distinguir mayúsculas ni tildes' }),
+  game: gameFilter(),
   has_space: boolParam('`true`: equipos oficiales con lugar (menos miembros que el máximo que fija el admin)'),
   looking_for: z
     .string()
@@ -23,6 +25,7 @@ const PlayerRef = z
 export const TeamSummary = z
   .object({
     id: z.uuid(),
+    game: Game,
     name: z.string(),
     tag: z.string().nullable(),
     kind: z.enum(['official', 'pcw', 'draft']).openapi({ description: '`draft`: un equipo armado en un draft de capitanes (replanteo 175)' }),
@@ -207,11 +210,12 @@ export const TeamEventList = Envelope(TeamEvent).openapi('TeamEventList');
 export const MyTeam = z
   .object({
     id: z.uuid(),
+    game: Game,
     name: z.string(),
     tag: z.string().nullable(),
     logo_url: z.string().nullable(),
     my_role: z.enum(['leader', 'player', 'sub', 'coach']).openapi({ description: '`leader` si es el capitán; si no, su estado en el roster' }),
-    is_primary: z.boolean().openapi({ description: 'Su equipo principal: el que marcó o, si no marcó ninguno, el más antiguo. Siempre es el primero de la lista' }),
+    is_primary: z.boolean().openapi({ description: 'Su equipo principal en ese juego: el que marcó o, si no marcó ninguno, el más antiguo. Es el primero de los de su juego' }),
   })
   .openapi('MyTeam');
 
@@ -234,6 +238,7 @@ export const MyDraftTeamList = Envelope(MyDraftTeam).openapi('MyDraftTeamList');
 export const PrimaryTeamBody = z
   .object({
     team_id: z.uuid().nullable().openapi({ description: 'Un equipo oficial en el que está. `null` vuelve al más antiguo' }),
+    game: Game.default('v34').openapi({ description: 'Solo con `team_id: null`: de qué juego se quita (replanteo 183)' }),
   })
   .openapi('PrimaryTeamBody');
 
@@ -264,6 +269,7 @@ export const TeamCreateBody = z
       .max(6)
       .transform((v) => v.toUpperCase())
       .openapi({ example: 'TIT', description: 'Sigla (se guarda en mayúsculas)' }),
+    game: Game.default('v34').openapi({ description: 'El juego del equipo: no se cambia después (replanteo 183)' }),
   })
   .openapi('TeamCreateBody');
 
@@ -281,6 +287,7 @@ export const TeamRequest = z
 // ---------- ranking ----------
 
 export const RankingQuery = listQuery(['points', 'won', 'played', 'name'], { sort: 'points', order: 'desc' }).extend({
+  game: Game.default('v34').openapi({ description: 'Las posiciones son por juego (replanteo 183)' }),
   pcw: z
     .enum(['0', '1'])
     .default('0')

@@ -6,6 +6,7 @@ import { MapPoolPicker } from "./MapPoolPicker"
 import type { MapEntry } from "../types"
 
 const map = (name: string, position: number, veto = true): MapEntry => ({
+  game: "v34",
   name,
   versions: [name],
   active: true,

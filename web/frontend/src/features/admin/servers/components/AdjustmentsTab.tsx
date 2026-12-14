@@ -36,6 +36,7 @@ import {
 import type { EloAdjustment, PlayerSummary } from "../types"
 import { adjustValueError, adjustedElo } from "../lib/adjustments"
 import type { Mode } from "../lib/adjustments"
+import { gameLabel, useGame } from "@/features/shell/lib/game"
 
 const MAX_PLAYERS = 10
 
@@ -53,7 +54,8 @@ function NewAdjustment() {
   const config = useQuery(eloConfigOptions)
   const [q, setQ] = useState("")
   const debounced = useDebouncedValue(q.trim(), 250)
-  const search = useQuery(playerSearchOptions(debounced))
+  const game = useGame()
+  const search = useQuery(playerSearchOptions(debounced, game))
   const [picked, setPicked] = useState<PlayerSummary[]>([])
   const [mode, setMode] = useState<Mode>("delta")
   const [value, setValue] = useState("20")
@@ -74,6 +76,7 @@ function NewAdjustment() {
       {
         player_ids: picked.map((p) => p.id),
         reason: reason.trim(),
+        game,
         ...(mode === "delta" ? { delta: v } : { set_elo: v }),
       },
       {
@@ -108,8 +111,9 @@ function NewAdjustment() {
           <div className="flex flex-col gap-1">
             <h2 className="text-[17px] font-bold">Nuevo ajuste</h2>
             <span className="text-[13px] leading-relaxed text-muted-foreground">
-              Para un mix caído, un abandono o un error. Cuenta desde ahora: no
-              toca partidas ni stats.
+              Ajusta el ELO de {gameLabel(game)}, el juego elegido arriba. Para
+              un mix caído, un abandono o un error. Cuenta desde ahora: no toca
+              partidas ni stats.
             </span>
           </div>
           <div className="flex flex-col gap-1.5">
@@ -254,7 +258,8 @@ function NewAdjustment() {
                 placeholder="Ej.: el mix del 27/10 se cayó con 13–5 a favor"
               />
               <span className="text-xs text-muted-foreground">
-                Lo ve el jugador en su historial de ELO.
+                Lo ve el jugador en la campana y en Ajustes de ELO, en su
+                perfil.
               </span>
             </div>
           </div>
@@ -383,7 +388,8 @@ function adjustmentColumns(
 
 function History() {
   const [page, setPage] = useState(1)
-  const list = useQuery(adjustmentsOptions(page))
+  const game = useGame()
+  const list = useQuery(adjustmentsOptions(game, page))
   const undo = useUndoAdjustment()
   const qc = useQueryClient()
   const [target, setTarget] = useState<EloAdjustment | null>(null)
@@ -414,7 +420,7 @@ function History() {
         query={list}
         className="min-w-[720px]"
         loadingClassName="h-48"
-        empty="Todavía no hay ajustes manuales."
+        empty={`Todavía no hay ajustes manuales del ELO de ${gameLabel(game)}.`}
       />
       <ConfirmDialog
         open={target !== null}

@@ -44,3 +44,5 @@ dist-ssr
 # Pruebas exploratorias de los subagentes de QA (docs/qa/PROTOCOLO.md)
 /e2e/_*.tmp.spec.ts
 /e2e/qa/capturas/
+# Imágenes de la tienda de CS:GO: salen de los archivos del juego (csgo_port/skins/imagenes.mjs) y se copian al desplegar
+public/csgo/

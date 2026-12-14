@@ -8,24 +8,29 @@ import {
 import { api, unwrap, type Schemas } from "@/api/client"
 import { MIXES_REFRESH_MS } from "@/features/mixes/api/queries"
 import { shellKeys } from "@/features/shell/api/keys"
+import type { Game } from "@/features/shell/lib/game"
 import { toMatchesQuery, type MatchesSearch } from "../lib/search"
 import type { MatchItem } from "../types"
 type MatchPage = Omit<Schemas["MatchList"], "items"> & { items: MatchItem[] }
 
 const LISTS = ["matches", "list"] as const
 export const matchKeys = {
-  list: (s: MatchesSearch, vip = false) =>
-    [...LISTS, toMatchesQuery(s, vip)] as const,
+  list: (s: MatchesSearch, vip = false, game: Game = "v34") =>
+    [...LISTS, game, toMatchesQuery(s, vip)] as const,
 }
 
-/** `vip`: sin VIP, los filtros avanzados de la URL no se mandan. */
-export function matchesListOptions(search: MatchesSearch, vip = false) {
+/** `vip`: sin VIP, los filtros avanzados de la URL no se mandan. `game`: las del juego elegido arriba (replanteo 184). */
+export function matchesListOptions(
+  search: MatchesSearch,
+  vip = false,
+  game: Game = "v34"
+) {
   return queryOptions({
-    queryKey: matchKeys.list(search, vip),
+    queryKey: matchKeys.list(search, vip, game),
     queryFn: ({ signal }): Promise<MatchPage> =>
       unwrap(
         api.GET("/api/v1/matches", {
-          params: { query: toMatchesQuery(search, vip) },
+          params: { query: { ...toMatchesQuery(search, vip), game } },
           signal,
         })
       ),

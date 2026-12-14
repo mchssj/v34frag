@@ -1,3 +1,4 @@
+import { teamsOf, useGame } from "../lib/game"
 import { useNavigate } from "@tanstack/react-router"
 import {
   ChartNoAxesColumnIcon,
@@ -87,6 +88,7 @@ export function CommandMenu({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
+  const game = useGame()
   const [query, setQuery] = useState("")
   const [leaving, setLeaving] = useState(false)
   const navigate = useNavigate()
@@ -234,8 +236,10 @@ export function CommandMenu({
                     }
                     label={p.alias}
                     hint={
-                      p.teams.length
-                        ? p.teams.map((t) => t.tag ?? t.name).join(" · ")
+                      teamsOf(p.teams, game).length
+                        ? teamsOf(p.teams, game)
+                            .map((t) => t.tag ?? t.name)
+                            .join(" · ")
                         : p.elo !== null
                           ? `ELO ${p.elo}`
                           : undefined

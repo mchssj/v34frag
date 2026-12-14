@@ -106,13 +106,17 @@ export function boText(e: Pick<EventSummary, "bo" | "bo_final">) {
 }
 
 /** "5v5 · 5 activos + hasta 2 suplentes". */
+/** (replanteo 185) El modo sin el prefijo del juego: `csgo_5v5` es "5v5" (el juego se muestra aparte). */
+export const modeLabel = (mode: string) => mode.replace(/^[a-z]+_(?=\d)/, "")
+
 export function modeText(
   e: Pick<EventSummary, "game_mode" | "players_per_team" | "subs_max">
 ) {
   const active = `${e.players_per_team} ${e.players_per_team === 1 ? "activo" : "activos"}`
-  if (e.subs_max === 0) return `${e.game_mode} · ${active}, sin suplentes`
+  if (e.subs_max === 0)
+    return `${modeLabel(e.game_mode)} · ${active}, sin suplentes`
   const subs = `${e.subs_max} ${e.subs_max === 1 ? "suplente" : "suplentes"}`
-  return `${e.game_mode} · ${active} + hasta ${subs}`
+  return `${modeLabel(e.game_mode)} · ${active} + hasta ${subs}`
 }
 
 /** Si las inscripciones ya cerraron (sin fecha de cierre, siguen abiertas hasta el fixture). */

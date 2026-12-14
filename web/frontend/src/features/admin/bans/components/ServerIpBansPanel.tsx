@@ -20,11 +20,13 @@ import {
   useAddLooseBanIp,
   useLiftBanIp,
 } from "../api/queries"
+import { gameLabel, scopeLabel, useGame } from "@/features/shell/lib/game"
+import { AllGamesCheck } from "./AllGamesCheck"
 import { BannedIp } from "./BanIpsSection"
 import { RangeExceptionsList, useRangeExceptions } from "./RangeExceptions"
 
 // Los baneos por IP sin ficha (replanteos 151 y 152): los !banip de los servidores y los que se ponen desde acá. Valen
-// en los tres servidores y en la web, con las mismas excepciones. Desde la web, hasta 30 días o permanente (replanteo 153).
+// en los servidores y la web de un juego, o de todos (replanteo 183), con las mismas excepciones. Desde la web, hasta 30 días o permanente (replanteo 153).
 
 const DURATIONS = [
   { minutes: 60, label: "1 hora" },
@@ -35,7 +37,8 @@ const DURATIONS = [
 ] as const
 
 export function ServerIpBansPanel() {
-  const query = useQuery(looseBanIpsOptions())
+  const game = useGame()
+  const query = useQuery(looseBanIpsOptions(game))
   const lift = useLiftBanIp()
   const [open, setOpen] = useState(false)
 
@@ -44,9 +47,9 @@ export function ServerIpBansPanel() {
       <div className="flex flex-wrap items-start gap-3">
         <p className="flex-1 text-[13px] leading-relaxed text-muted-foreground">
           IPs y rangos baneados sin ficha: desde la web o con{" "}
-          <code>!banip</code> en un servidor. Valen en los tres servidores y en
-          la web (cola, aceptar y crear cuentas). Los de una ficha están en el
-          detalle de su baneo.
+          <code>!banip</code> en un servidor. Valen en los servidores y en la
+          cola de {gameLabel(game)} (o de todos los juegos, si lo dice), y no
+          dejan crear cuentas. Los de una ficha están en el detalle de su baneo.
         </p>
         {!open && (
           <Button variant="destructive" onClick={() => setOpen(true)}>
@@ -69,6 +72,7 @@ export function ServerIpBansPanel() {
                   ip={ip}
                   playerId={null}
                   detail={[
+                    ip.game === null && scopeLabel(null),
                     ip.reason && `Motivo: ${ip.reason}`,
                     ip.created_by_name && `por ${ip.created_by_name}`,
                     ip.server_name ? `en ${ip.server_name}` : "desde la web",
@@ -100,6 +104,8 @@ function LooseBanForm({ onClose }: { onClose: () => void }) {
   const [reason, setReason] = useState("")
   const [minutes, setMinutes] = useState<number>(1440)
   const [preview, setPreview] = useState("")
+  const game = useGame()
+  const [allGames, setAllGames] = useState(false)
   const exc = useRangeExceptions(preview, null)
   const add = useAddLooseBanIp()
 
@@ -109,6 +115,7 @@ function LooseBanForm({ onClose }: { onClose: () => void }) {
         ip: preview,
         reason: reason.trim(),
         minutes,
+        game: allGames ? null : game,
         except_players: exc.except_players,
         except_users: exc.except_users,
       },
@@ -187,6 +194,13 @@ function LooseBanForm({ onClose }: { onClose: () => void }) {
               Hasta que alguien lo levante.
             </span>
           )}
+        </div>
+        <div className="sm:col-span-3">
+          <AllGamesCheck
+            game={game}
+            checked={allGames}
+            onChange={setAllGames}
+          />
         </div>
         <span className="flex gap-2 sm:col-span-3">
           <Button type="submit" variant="outline" disabled={!typed.trim()}>

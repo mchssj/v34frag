@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import { api, unwrap } from "@/api/client"
+import type { Game } from "@/features/shell/lib/game"
 
 const MINUTE = 60_000
 
@@ -9,30 +10,32 @@ export const publicKeys = {
   featuredLive: ["public", "featured-live"] as const,
   mixesTotal: ["public", "mixes-total"] as const,
   nextEvent: ["public", "next-event"] as const,
-  topPlayers: ["public", "top-players"] as const,
+  topPlayers: (game: Game) => ["public", "top-players", game] as const,
 }
 
 /**
  * Partidas en vivo: una página de 1 trae el total y la destacada. Una sola consulta para la
  * landing, el badge del sidebar y la NowBar (cada uno toma su parte con `select`).
  */
-export const liveMatchesOptions = queryOptions({
-  queryKey: publicKeys.live,
-  queryFn: ({ signal }) =>
-    unwrap(
-      api.GET("/api/v1/matches", {
-        params: { query: { status: "live", per: 1 } },
-        signal,
-      })
-    ),
-  staleTime: MINUTE,
-  refetchInterval: MINUTE,
-})
+export const liveMatchesOptions = (game: Game) =>
+  queryOptions({
+    queryKey: [...publicKeys.live, game] as const,
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET("/api/v1/matches", {
+          params: { query: { status: "live", per: 1, game } },
+          signal,
+        })
+      ),
+    staleTime: MINUTE,
+    refetchInterval: MINUTE,
+  })
 
-export const liveCountOptions = queryOptions({
-  ...liveMatchesOptions,
-  select: (page) => page.total,
-})
+export const liveCountOptions = (game: Game) =>
+  queryOptions({
+    ...liveMatchesOptions(game),
+    select: (page) => page.total,
+  })
 
 /** Partida oficial en vivo para la tarjeta del login (null si no hay). */
 export const featuredLiveOptions = queryOptions({
@@ -63,7 +66,7 @@ export const mixesTotalOptions = queryOptions({
   staleTime: 10 * MINUTE,
 })
 
-/** Próximo torneo con inscripción abierta (el que empieza antes). */
+/** Próximo torneo con inscripción abierta (el que empieza antes). La portada pública es de v34 (replanteo 185). */
 export const nextEventOptions = queryOptions({
   queryKey: publicKeys.nextEvent,
   queryFn: async ({ signal }) =>
@@ -76,6 +79,7 @@ export const nextEventOptions = queryOptions({
               sort: "starts_on",
               order: "asc",
               per: 1,
+              game: "v34",
             },
           },
           signal,
@@ -85,19 +89,21 @@ export const nextEventOptions = queryOptions({
   staleTime: 5 * MINUTE,
 })
 
-export const topPlayersOptions = queryOptions({
-  queryKey: publicKeys.topPlayers,
-  queryFn: async ({ signal }) =>
-    (
-      await unwrap(
-        api.GET("/api/v1/players", {
-          params: { query: { sort: "elo", order: "desc", per: 5 } },
-          signal,
-        })
-      )
-    ).items,
-  staleTime: 5 * MINUTE,
-})
+/** Top 5 por ELO del juego (replanteo 184). La portada pública, de v34. */
+export const topPlayersOptions = (game: Game = "v34") =>
+  queryOptions({
+    queryKey: publicKeys.topPlayers(game),
+    queryFn: async ({ signal }) =>
+      (
+        await unwrap(
+          api.GET("/api/v1/players", {
+            params: { query: { sort: "elo", order: "desc", per: 5, game } },
+            signal,
+          })
+        )
+      ).items.filter((p) => p.elo !== null), // sin ELO en ese juego, no entra al top
+    staleTime: 5 * MINUTE,
+  })
 
 /**
  * Estado de los servidores (A2S desde el backend). Lo comparten el pill del hero, la sección

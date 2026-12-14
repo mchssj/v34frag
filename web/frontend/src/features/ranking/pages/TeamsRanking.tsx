@@ -22,6 +22,7 @@ import { TeamCrest } from "@/components/brand/TeamCrest"
 import { RankingPagination } from "./PlayersRanking"
 import { teamPodiumOptions, teamRankingOptions } from "../api/queries"
 import type { RankingTeam } from "../types"
+import { gameLabel, useGame } from "@/features/shell/lib/game"
 import { SearchBox } from "@/components/brand/SearchBox"
 import { Card } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
@@ -38,9 +39,10 @@ export function TeamsRanking({
   search: TeamRankingSearch
   onChange: (patch: Patch) => void
 }) {
+  const game = useGame()
   const pcw = !!search.pcw
-  const podium = useQuery(teamPodiumOptions(pcw))
-  const list = useQuery(teamRankingOptions(search))
+  const podium = useQuery(teamPodiumOptions(pcw, game))
+  const list = useQuery(teamRankingOptions(search, game))
   const mine = useMine()
   const navigate = useNavigate()
   const ppw = list.data?.points_per_win
@@ -100,14 +102,20 @@ export function TeamsRanking({
             Contar también PCW
           </label>
           <span className="ml-auto text-xs text-muted-foreground">
-            {list.data ? `${list.data.total} equipos oficiales` : ""}
+            {list.data
+              ? `${list.data.total} equipos oficiales de ${gameLabel(game)}`
+              : ""}
           </span>
         </div>
         <DataTable
           table={table}
           query={list}
           className="min-w-[780px] text-sm"
-          empty="No hay equipos con ese nombre."
+          empty={
+            search.q
+              ? "No hay equipos con ese nombre."
+              : `Todavía no hay equipos de ${gameLabel(game)} con partidas.`
+          }
           rowLink={(r) => ({
             label: r.team.name,
             me: mine.teamIds.has(r.team.id),

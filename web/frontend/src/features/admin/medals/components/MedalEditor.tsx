@@ -18,6 +18,7 @@ import {
   templateOf,
 } from "@/features/medals/templates"
 import { AdminHeader, Chip } from "../../components/ui"
+import { gameLabel, useGame } from "@/features/shell/lib/game"
 import {
   useActivateMedal,
   useCreateMedal,
@@ -56,6 +57,9 @@ export function MedalEditor({
     def ? fromDefinition(def) : fromTemplate("victorias")
   )
   const [retro, setRetro] = useState(true)
+  // (replanteo 184) Una nueva es del juego elegido arriba; una que existe, del suyo.
+  const top = useGame()
+  const game = def ? (def.game ?? "v34") : top
   const [category, setCategory] = useState<string>(
     () => templateOf(d.template)?.category ?? "Trayectoria"
   )
@@ -91,6 +95,7 @@ export function MedalEditor({
             target: d.target,
             ...(avg ? { min_matches: d.minMatches } : {}),
             ...common,
+            game,
           })
         ).id
       } else {
@@ -140,7 +145,7 @@ export function MedalEditor({
         subtitle={
           locked
             ? "Esta medalla ya se otorga: se cambian el dibujo y el título. Para otra condición u otro objetivo, archívala y crea otra."
-            : "Elige una plantilla, ponle un objetivo y ajusta lo que la plantilla deja editar."
+            : `Elige una plantilla, ponle un objetivo y ajusta lo que la plantilla deja editar. Cuenta las partidas de ${gameLabel(game)}; las de temporada las da el cierre de cada juego.`
         }
         action={
           <div className="flex flex-wrap items-center gap-2">
@@ -546,6 +551,7 @@ export function MedalEditor({
                             template: d.template,
                             target: d.target,
                             ...(avg ? { min_matches: d.minMatches } : {}),
+                            game,
                           },
                           {
                             onSuccess: (r) =>

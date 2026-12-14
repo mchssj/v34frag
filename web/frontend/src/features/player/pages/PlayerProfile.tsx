@@ -1,3 +1,4 @@
+import { teamsOf, useGame } from "@/features/shell/lib/game"
 import { SiDiscord, SiFaceit, SiSteam } from "@icons-pack/react-simple-icons"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
@@ -77,7 +78,8 @@ type Props = {
 }
 
 export function PlayerProfile({ nick, search, onChange }: Props) {
-  const q = useQuery(playerOptions(nick))
+  const game = useGame()
+  const q = useQuery(playerOptions(nick, game))
 
   if (q.isPending)
     return (
@@ -155,7 +157,8 @@ export function PlayerProfile({ nick, search, onChange }: Props) {
 
 /** Solo admins: el recap de la temporada en curso, calculado al momento (bitácora 2026-11-20-recap-en-vivo-admin). */
 function LiveRecapButton({ nick }: { nick: string }) {
-  const current = useQuery(currentSeasonOptions).data
+  const game = useGame()
+  const current = useQuery(currentSeasonOptions(game)).data
   if (!current) return null
   return (
     <Button asChild size="sm" variant="outline" className="h-8 text-[13px]">
@@ -190,7 +193,8 @@ function PlayerHeader({ p }: { p: PlayerDetail }) {
       ? (d.country as (typeof COUNTRIES)[number])
       : null
   const photo = p.photo_url ?? d?.avatar_url ?? null
-  const [first, ...rest] = p.teams
+  // Los equipos, del juego elegido arriba (replanteo 183).
+  const [first, ...rest] = teamsOf(p.teams, useGame())
   // (replanteo 113) Lo equipado en la tienda: portada, tema, marco, efecto de nombre y stickers.
   const cos = p.cosmetics
 
@@ -619,7 +623,7 @@ function EloCard({
   range: 10 | 20 | 30
   onRange: (r: 10 | 20 | 30) => void
 }) {
-  const q = useQuery(eloHistoryOptions(nick, range))
+  const q = useQuery(eloHistoryOptions(nick, range, useGame()))
   const owner = useMine().playerId === playerId
   return (
     <Card variant="outline" className="flex min-w-0 flex-col gap-2.5 px-5 py-4">

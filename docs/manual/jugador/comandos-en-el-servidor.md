@@ -55,4 +55,13 @@ Para pedirle un arma a un compañero no hay comando: se hace con la **R** y la *
 
 > **Ojo:** usa `!calladmin` para trampas, insultos o un problema que necesita a alguien ya. Para pedir una revisión después de la partida, usa el botón **Reportar** de la sala (ver [Baneos y sanciones](/help/jugador/baneos-y-sanciones)).
 
+## En los servidores de CS:GO
+
+| Comando | Qué hace |
+|---|---|
+| `!knife` | Elige tu cuchillo entre los que tienes, o vuelve al de siempre |
+| `!ws` | Elige la skin de cada arma entre las que tienes |
+
+Los cuchillos y las skins se compran en la tienda. Ver [Jugar en CS:GO](/help/jugador/jugar-en-csgo).
+
 Los comandos del deathmatch, el retake y el 2v2 están en [Deathmatch, retake y 2v2](/help/jugador/otros-modos).

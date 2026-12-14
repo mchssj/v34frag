@@ -258,16 +258,20 @@ const SECTIONS: LegalSection[] = [
           cuándo y el motivo.
         </li>
         <li>
-          Un baneo vale en todos los servidores de CMLeague y en el matchmaking,
-          se ponga en la web o en un servidor. Si estás jugando, el servidor te
-          echa.
+          Un baneo vale en todos los servidores y en el matchmaking del juego
+          donde te lo ponen (Counter-Strike: Source v34 o CS:GO), se ponga en la
+          web o en un servidor. El staff también puede ponerlo en todos los
+          juegos, y los del anticheat valen en todos. Si estás jugando, el
+          servidor te echa. Las sanciones del matchmaking también son de cada
+          juego.
         </li>
         <li>
           Un baneo también puede alcanzar a tu conexión: una IP o un rango de
-          IPs, por un tiempo o de forma permanente. Desde ahí nadie puede entrar
-          a los servidores, buscar partida, aceptar una ni crear una cuenta,
-          aunque use otra cuenta. Si compartes conexión con alguien baneado y
-          crees que te alcanzó por error, escríbenos por Discord.
+          IPs, por un tiempo o de forma permanente, en un juego o en todos.
+          Desde ahí nadie puede entrar a esos servidores, buscar partida,
+          aceptar una ni crear una cuenta, aunque use otra cuenta. Si compartes
+          conexión con alguien baneado y crees que te alcanzó por error,
+          escríbenos por Discord.
         </li>
         <li>
           Un baneo no te saca de la inscripción de un torneo con draft de
@@ -336,7 +340,7 @@ const SECTIONS: LegalSection[] = [
           a publicar en la web <Wip />. Podemos cambiar esas reglas, recalcular
           el ELO de todos, borrar un mix (por ejemplo, si hubo trampa o se cayó
           el servidor) o ajustar el ELO a mano. Las temporadas pueden reiniciar
-          el ranking.
+          el ranking de cada juego: cada uno cierra con su propia tabla.
         </li>
         <li>
           El ELO, los puntos, los niveles y el ranking no tienen valor económico
@@ -473,10 +477,10 @@ const SECTIONS: LegalSection[] = [
           soporte, los moderadores y los admins pueden borrar los que no
           cumplan. Los me gusta y no me gusta también se ven, como números, sin
           decir quién votó. No se aceptan comentarios con palabras de nuestra
-          lista de palabras bloqueadas. Con un baneo activo no puedes comentar
-          ni votar perfiles, y tampoco en el perfil de alguien que te bloqueó.
-          Cualquiera puede denunciar un comentario: lo revisa alguien de soporte
-          o un moderador.
+          lista de palabras bloqueadas. Con un baneo activo, en cualquier juego,
+          no puedes comentar ni votar perfiles, y tampoco en el perfil de
+          alguien que te bloqueó. Cualquiera puede denunciar un comentario: lo
+          revisa alguien de soporte o un moderador.
         </li>
         <li>
           Las tierlists que armas son públicas, salen con tu nick y son tu
@@ -680,6 +684,29 @@ const SECTIONS: LegalSection[] = [
             motivo de sanción y de perder lo ganado: un administrador puede
             restarte puntos o quitarte un artículo, con el motivo, y lo que
             pagaste por él no se devuelve.
+          </li>
+          <li>
+            Los cuchillos, las skins y los stickers de CS:GO de la Tienda son
+            cosméticos de CMLeague: se ven solo en nuestros servidores de CS:GO,
+            no son artículos de Steam y no pasan a tu inventario de Steam. No se
+            venden ni se cambian fuera de la liga. Si dejamos de poder
+            mostrarlos en el juego, no se devuelve lo que pagaste.
+          </li>
+          <li>
+            Siendo VIP, puedes guardar hasta 10 presets de CS:GO: lo que tiene
+            puesto otro jugador que no ocultó su inventario, o lo tuyo. Copiar
+            un preset no te da los artículos: al usarlo se pone lo que tienes y
+            lo demás se compra aparte, al precio de la Tienda. Si se te termina
+            el VIP, tus presets quedan guardados y los puedes borrar, pero no
+            usar.
+          </li>
+          <li>
+            Un administrador puede deshabilitar CS:GO por un tiempo. Mientras
+            tanto no se puede buscar partida en CS:GO ni comprar, poner o
+            ajustar sus cosméticos, ni usar presets. Lo que compraste se
+            conserva y vuelve cuando se habilita; deshabilitarlo no da derecho a
+            una devolución. Las partidas que ya empezaron siguen hasta el final.
+            Te avisamos en la campana cuando se habilita o se deshabilita.
           </li>
           <li>
             Puedes subir una <strong>portada</strong> para tu perfil, gratis. Si

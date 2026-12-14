@@ -18,10 +18,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { fmtClock } from "../labels"
+import { fmtClock, modeFullLabel } from "../labels"
 import { adminStatsOptions } from "../queries"
 import { useMmSource } from "../source"
 import type { MmStatsDay } from "../types"
+import { gameLabel, useGame } from "@/features/shell/lib/game"
 
 // Administración › Matchmaking › Métricas (plan, decisión "Métricas"): `mm_stats_daily` sumado por
 // modo para el período elegido.
@@ -74,7 +75,8 @@ export function summarize(days: MmStatsDay[]): ModeSummary[] {
 export function StatsPanel() {
   const source = useMmSource()
   const [days, setDays] = useState(7)
-  const { data } = useQuery(adminStatsOptions(source, days))
+  const game = useGame()
+  const { data } = useQuery(adminStatsOptions(source, days, game))
   const summary = data && summarize(data)
 
   return (
@@ -100,7 +102,12 @@ export function StatsPanel() {
           ))}
         </div>
         {!summary && <Skeleton className="h-40 w-full" />}
-        {summary && (
+        {summary?.length === 0 && (
+          <p className="py-6 text-center text-sm text-muted-foreground">
+            No hubo salas de {gameLabel(game)} en los últimos {days} días.
+          </p>
+        )}
+        {summary && summary.length > 0 && (
           <div className="grid gap-4 lg:grid-cols-2">
             {summary.map((m) => (
               <ModeCard key={m.mode} m={m} />
@@ -117,7 +124,7 @@ function ModeCard({ m }: { m: ModeSummary }) {
   const rate = m.lobbies ? Math.round((cancelledTotal / m.lobbies) * 100) : 0
   return (
     <div className="flex flex-col gap-3 rounded-xl border p-4">
-      <h3 className="font-mono font-semibold">{m.mode}</h3>
+      <h3 className="font-mono font-semibold">{modeFullLabel(m.mode)}</h3>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label="Salas armadas" value={m.lobbies} />
         <Stat label="Jugadas" value={m.played} />

@@ -99,6 +99,7 @@ function db(rows: ServerRow[], live: { server_id: string }[] = [], counts: { ope
       if (!url.includes('listed=eq.true')) return new Response('falta el filtro listed', { status: 599 });
       return Response.json(rows.map((r) => ({ mode: null, region: null, ...r })));
     }
+    if (url.includes('/rest/v1/game_servers?')) return Response.json(rows.map((r) => ({ id: r.id, game: r.id === B ? 'csgo' : 'v34' })));
     if (url.includes('/rest/v1/rpc/mm_public_counts')) return Response.json(counts);
     if (url.includes('/rest/v1/live_match_list')) {
       if (!url.includes('stale=eq.false')) return new Response('falta el filtro stale', { status: 599 });
@@ -137,11 +138,11 @@ describe('GET /api/v1/servers/status', () => {
     const body = await json(res);
     expect(body.servers[0].ping_ms).toEqual(expect.any(Number));
     expect(body.servers).toEqual([
-      { id: A, name: 'v34frag #1', mode: 'mix', region: 'Argentina', online: true, ping_ms: body.servers[0].ping_ms,
+      { id: A, name: 'v34frag #1', mode: 'mix', game: 'v34', region: 'Argentina', online: true, ping_ms: body.servers[0].ping_ms,
         map: 'de_dust2', players: 10, max_players: 12, bots: 1, live_matches: 2 },
-      { id: B, name: 'RBK', mode: null, region: null, online: false, ping_ms: null,
+      { id: B, name: 'RBK', mode: null, game: 'csgo', region: null, online: false, ping_ms: null,
         map: null, players: null, max_players: null, bots: null, live_matches: 1 },
-      { id: C, name: 'Sin dirección', mode: null, region: null, online: false, ping_ms: null,
+      { id: C, name: 'Sin dirección', mode: null, game: 'v34', region: null, online: false, ping_ms: null,
         map: null, players: null, max_players: null, bots: null, live_matches: 0 },
     ]);
     expect(body.totals).toEqual({ servers: 3, online: 1, players: 10, live_matches: 3, in_queue: 4 });

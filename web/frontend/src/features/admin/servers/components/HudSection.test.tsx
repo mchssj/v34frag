@@ -30,6 +30,7 @@ const CFG =
 const srv = (hud: Partial<AdminServer["hud"]> = {}): AdminServer => ({
   id: "11111111-1111-4111-8111-111111111111",
   name: "flow",
+  game: "v34",
   internal_name: null,
   listed: true,
   active: true,

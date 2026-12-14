@@ -6,6 +6,8 @@ orden: 2
 
 Solo el capitán inscribe al equipo. Los demás integrantes ven "La inscripción la gestiona el líder".
 
+Cada torneo es de un juego (lo dice junto al nombre: **CS:S v34** o **CS:GO**) y solo acepta equipos de ese juego. Al inscribir, la web te ofrece solo tus equipos de ese juego.
+
 ## Inscribir
 
 1. Entra a [Torneos](/events) y abre el torneo.

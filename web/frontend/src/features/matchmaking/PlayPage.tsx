@@ -15,6 +15,7 @@ import {
 import { useEffect, useRef, useState } from "react"
 
 import { errorMessage } from "@/api/errors"
+import { gameLabel, useGame } from "@/features/shell/lib/game"
 import { LiveDot } from "@/components/brand/LiveDot"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -33,7 +34,13 @@ import {
 import { ChatDock } from "./ChatDock"
 import { GroupSlots } from "./GroupSlots"
 import { InviteDialog } from "./InviteDialog"
-import { fmtClock, fmtDateTime, secondsLeft } from "./labels"
+import {
+  fmtClock,
+  fmtDateTime,
+  modeFullLabel,
+  secondsLeft,
+  stateOfGame,
+} from "./labels"
 import { noticePartyDisbanded } from "./PartyMenu"
 import { ANY_REGION, PlayBar } from "./PlayBar"
 import { PlayFeed } from "./PlayFeed"
@@ -91,10 +98,13 @@ export function PlayPage() {
     }
   })
   const {
-    data: state,
+    data: full,
     isPending,
     error,
   } = useQuery(mmStateOptions(source, socketUp, useQueryClient()))
+  // Las sanciones, la exclusión y por qué no puede entrar, del juego elegido arriba (replanteo 183).
+  const game = useGame()
+  const state = full && stateOfGame(full, game)
   const accept = useMmAction(source, "accept")
   const decline = useMmAction(source, "decline")
   useInviteSound(state?.invites)
@@ -136,8 +146,8 @@ export function PlayPage() {
               <BanIcon />
               <AlertTitle>Estás excluido del matchmaking</AlertTitle>
               <AlertDescription>
-                {state.ban.reason}. Puedes volver a jugar el{" "}
-                {fmtDateTime(state.ban.until)}.
+                {state.ban.reason.replace(/\.+$/, "")}. Puedes volver a jugar el{" "}
+                {fmtDateTime(state.ban.until).replace(/\.+$/, "")}.
               </AlertDescription>
             </Alert>
           )}
@@ -261,12 +271,16 @@ function GroupView({ state, socketUp }: { state: MmState; socketUp: boolean }) {
     !!source.sendPartyChat
   const [picked, setPicked] = useState<string | null>(null)
   const [region, setRegion] = useState(ANY_REGION)
-  // En cola manda el modo de la cola; si el elegido se apagó, el primero habilitado.
+  // Los modos del juego elegido arriba (csgo_port). En cola manda el modo de la cola; si el elegido se apagó, el
+  // primero habilitado de ese juego.
+  const game = useGame()
+  const gameModes = state.modes.filter((m) => (m.game ?? "v34") === game)
+  const noModes = !state.queue && gameModes.length === 0
   const mode =
     state.queue?.mode ??
-    (state.modes.some((m) => m.mode === picked)
+    (gameModes.some((m) => m.mode === picked)
       ? picked!
-      : (state.modes[0]?.mode ?? "5v5"))
+      : (gameModes[0]?.mode ?? state.modes[0]?.mode ?? "5v5"))
   const teamSize =
     state.modes.find((m) => m.mode === mode)?.players_per_team ?? 5
 
@@ -323,7 +337,7 @@ function GroupView({ state, socketUp }: { state: MmState; socketUp: boolean }) {
           <h2 className="text-sm font-semibold">
             Tu equipo{" "}
             <span className="font-mono text-xs font-normal text-muted-foreground">
-              {mode}
+              {modeFullLabel(mode)}
             </span>
           </h2>
           <div className="flex-1">
@@ -331,13 +345,20 @@ function GroupView({ state, socketUp }: { state: MmState; socketUp: boolean }) {
           </div>
         </section>
         <div className="border-t p-4 lg:border-t-0 lg:border-l">
-          <PlayBar
-            state={state}
-            mode={mode}
-            onMode={setPicked}
-            region={region}
-            onRegion={setRegion}
-          />
+          {noModes ? (
+            <p className="text-sm text-muted-foreground">
+              Todavía no hay partidas de {gameLabel(game)}. Elige otro juego
+              arriba, junto al buscador.
+            </p>
+          ) : (
+            <PlayBar
+              state={state}
+              mode={mode}
+              onMode={setPicked}
+              region={region}
+              onRegion={setRegion}
+            />
+          )}
         </div>
       </Card>
       <PlayFeed state={state} />

@@ -48,6 +48,11 @@ export type PcwFeatures = {
 export type PcwModel = {
   posts: PcwPost[]
   myPost: PcwPost | null
+  /**
+   * El juego de mi anuncio abierto, si es de otro juego que el elegido arriba (replanteo 185): la API admite uno solo
+   * entre todos los juegos, así que no se publica otro. null si no tengo o es de este.
+   */
+  myPostElsewhere?: string | null
   matches: PcwMatch[]
   results: PcwResult[]
   servers: PcwServer[]

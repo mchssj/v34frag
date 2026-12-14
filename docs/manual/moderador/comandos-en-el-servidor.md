@@ -30,7 +30,7 @@ orden: 5
 | `!banlist [texto]` | Muestra en tu consola (tecla `º` o `~`) los baneos activos de CMLeague: SteamID o IP, hasta cuándo, nombre y motivo, los más nuevos primero. Con un texto, filtra por SteamID, IP, nombre o motivo (`!banlist cheater`) |
 | `!desbloquear [número]` | Sin número, la lista de los jugadores bloqueados 1 minuto por el anticheat por reconectar rápido (muchos `retry`), en los tres servidores. Con el número, lo levanta y puede entrar enseguida. Detalle en [Desbloquear a quien hizo muchos retry](/help/soporte/bloqueos-por-reconexion) |
 
-El `!ban` del juego lo echa en el acto, vale en los tres servidores y en el matchmaking, y aparece en la lista de baneos de la web, con tu nombre y el servidor. Lo mismo al revés: a quien banean desde la web, el servidor lo echa (en 5 minutos como mucho) y no lo deja volver a entrar. No puedes banear para siempre (`0` minutos): el servidor te lo rechaza. Tampoco puedes desbanear ni banear por IP. Para banear a alguien que ya no está en el servidor, o por más tiempo, usa la web (ver [Banear a un jugador](/help/moderador/banear-jugador)).
+El `!ban` del juego lo echa en el acto, vale en todos los servidores de ese juego y en su matchmaking (un `!ban` en CS:S v34 no vale en CS:GO, y al revés; para banear en los dos, usa la web), y aparece en la lista de baneos de la web, con tu nombre y el servidor. Lo mismo al revés: a quien banean desde la web, el servidor lo echa (en 5 minutos como mucho) y no lo deja volver a entrar. No puedes banear para siempre (`0` minutos): el servidor te lo rechaza. Tampoco puedes desbanear ni banear por IP. Para banear a alguien que ya no está en el servidor, o por más tiempo, usa la web (ver [Banear a un jugador](/help/moderador/banear-jugador)).
 
 ## Chat y voz
 

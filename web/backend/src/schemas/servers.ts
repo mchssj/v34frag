@@ -29,6 +29,16 @@ export const SERVER_MODES = ['mix', 'competitive', 'public', 'deathmatch', 'reta
 export const ServerMode = z.enum(SERVER_MODES).openapi({
   description: '`mix`, `competitive` (torneos y PCW), `public`, `deathmatch`, `retakes` o `practice`',
 });
+/** Juegos (replanteo 178, csgo_port): el servidor solo toma salas y resultados de su juego. */
+export const GAMES = ['v34', 'csso', 'csgo'] as const;
+export const Game = z.enum(GAMES).openapi({ description: '`v34` (CS:S v34), `csso` (CS:S Offensive) o `csgo` (CS:GO)' });
+export type GameCode = (typeof GAMES)[number];
+/** Filtro de un listado por juego (replanteo 183). */
+export const gameFilter = (description = 'Solo los de este juego. Sin esto, los de todos') => Game.optional().openapi({ description });
+/** El juego de lo que es de un jugador: estadísticas, ELO, temporadas, medallas (replanteo 184). Sin mandarlo, v34. */
+export const gameParam = (description = 'El juego (replanteo 184). Sin esto, CS:S v34') => Game.optional().openapi({ description });
+/** El juego de algo que puede valer en todos (un baneo). */
+export const GameOrAll = Game.nullable().openapi({ description: 'El juego donde vale. `null`: en todos' });
 const Region = z.string().trim().min(2, 'Entre 2 y 30 caracteres').max(30, 'Entre 2 y 30 caracteres');
 const TvPort = z.number().int().min(1, 'Un puerto entre 1 y 65535').max(65535, 'Un puerto entre 1 y 65535');
 const InternalName = z.string().trim().min(2, 'Entre 2 y 60 caracteres').max(60, 'Entre 2 y 60 caracteres');
@@ -47,7 +57,11 @@ const fields = {
 };
 
 export const ServerCreate = z
-  .object({ name: Name.openapi({ description: 'Nombre público (el que ve todo el mundo). Único, sin distinguir mayúsculas' }), ...fields })
+  .object({
+    name: Name.openapi({ description: 'Nombre público (el que ve todo el mundo). Único, sin distinguir mayúsculas' }),
+    ...fields,
+    game: Game.optional().openapi({ description: 'Juego del servidor (por defecto, `v34`)' }),
+  })
   .openapi('AdminServerCreate');
 
 export const ServerPatch = z
@@ -56,6 +70,9 @@ export const ServerPatch = z
     ...fields,
     active: z.boolean().optional().openapi({ description: '`false` revoca (el token deja de funcionar), `true` reactiva' }),
     mm_enabled: z.boolean().optional().openapi({ description: 'Si el matchmaking puede usar este servidor' }),
+    game: Game.optional().openapi({
+      description: 'Juego del servidor. No se puede cambiar si ya tiene partidas de otro juego (`400`) o una sala abierta (`409`)',
+    }),
   })
   .refine((o) => Object.values(o).some((v) => v !== undefined), { message: 'No hay nada para actualizar.' })
   .openapi('AdminServerPatch');
@@ -81,6 +98,7 @@ export const AdminServer = z
     connect_address: z.string().nullable(),
     panel_server_id: z.string().nullable(),
     mode: ServerMode.nullable(),
+    game: Game,
     region: z.string().nullable(),
     tv_port: z.number().int().nullable().openapi({ description: 'Puerto de SourceTV' }),
     matches: z.number().int().openapi({ description: 'Partidas jugadas o asignadas en el servidor' }),
@@ -109,5 +127,6 @@ export const AdminServerQuery = listQuery(['name', 'created_at', 'last_seen_at',
   online: boolParam('En línea (validó la licencia en los últimos 35 minutos)'),
   has_panel: boolParam('Con id del panel cargado'),
   mode: ServerMode.optional(),
+  game: Game.optional(),
 });
 export const AdminServerList = Envelope(AdminServer).openapi('AdminServerList');

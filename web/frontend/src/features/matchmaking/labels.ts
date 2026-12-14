@@ -4,6 +4,7 @@ import type {
   LobbyStatus,
   MmPasswordEntry,
   MmPlayer,
+  MmState,
   ReportReason,
 } from "./types"
 
@@ -106,3 +107,33 @@ export function mapLabel(name: string) {
 /** Si una región es un país con bandera (las regiones son texto libre). */
 export const isCountry = (r: string | null): r is Country =>
   !!r && (COUNTRIES as readonly string[]).includes(r)
+
+// Varios juegos (replanteo 178, csgo_port): los modos de CSSO y CS:GO llevan el juego delante ("csgo_5v5").
+export const GAME_LABEL: Record<string, string> = {
+  v34: "CS:S v34",
+  csso: "CS:S Offensive",
+  csgo: "CS:GO",
+}
+
+/** El juego de un modo: "csgo_5v5" → "csgo". Los de v34 no llevan el juego delante. */
+export const gameOfMode = (mode: string): "v34" | "csso" | "csgo" => {
+  const g = mode.split("_")[0]
+  return g === "csgo" || g === "csso" ? g : "v34"
+}
+
+/** El estado con lo que frena a quien mira en ese juego (replanteo 183): la exclusión, la sanción y por qué no puede entrar. */
+export const stateOfGame = (s: MmState, game: string): MmState => {
+  const g = s.by_game?.[game]
+  return g
+    ? { ...s, ban: g.ban, penalty: g.penalty, block_reason: g.block_reason }
+    : s
+}
+
+/** El modo sin el juego delante: "csgo_5v5" → "5v5". */
+export const modeLabel = (mode: string) => mode.replace(/^[a-z0-9]+_/, "")
+
+/** El modo con su juego, para listas con modos de varios juegos: "csgo_5v5" → "CS:GO 5v5". */
+export const modeFullLabel = (mode: string) => {
+  const g = mode.includes("_") ? GAME_LABEL[mode.split("_")[0]] : undefined
+  return g ? `${g} ${modeLabel(mode)}` : mode
+}

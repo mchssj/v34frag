@@ -5,6 +5,7 @@ import { ChevronRightIcon } from "lucide-react"
 import { type KeyboardEvent } from "react"
 import { WatchTvButton } from "@/features/mixes/components/parts"
 import { liveMixesOptions } from "@/features/mixes/api/queries"
+import { useGame } from "@/features/shell/lib/game"
 import type { MixItem } from "@/features/mixes/types"
 import { KindBadge } from "@/components/brand/KindBadge"
 
@@ -12,7 +13,7 @@ import { KindBadge } from "@/components/brand/KindBadge"
 
 /** Los mixes en juego: una fila completa por mix, con las columnas de la tabla. */
 export function LiveBlock() {
-  const live = useQuery(liveMixesOptions).data
+  const live = useQuery(liveMixesOptions(useGame())).data
   const navigate = useNavigate()
   if (!live?.length) return null
   return (

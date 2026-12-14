@@ -4,7 +4,7 @@ resumen: Una imagen o un PDF con tus números de los mixes, para subir a tus red
 orden: 22
 ---
 
-Entra a **Mi perfil** › [Tarjeta](/profile/card), o toca **Exportar stats** en tu perfil público. Necesitas tu [SteamID vinculado](/help/jugador/vincular-steamid).
+Entra a **Mi perfil** › [Tarjeta](/profile/card), o toca **Exportar stats** en tu perfil público. Necesitas tu [SteamID vinculado](/help/jugador/vincular-steamid). Los números son los del juego elegido arriba.
 
 1. Elige el **formato**: Cuadrado, Historia (vertical) u Horizontal. La Historia y la Horizontal muestran además la curva de tu ELO, y la Historia, tus mapas más jugados.
 2. Elige el **período**: la temporada, los últimos 30 días o el histórico. Cuentan los mixes, también los del matchmaking.

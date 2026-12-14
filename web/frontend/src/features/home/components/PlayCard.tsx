@@ -7,7 +7,8 @@ import type { ReactNode } from "react"
 import { buttonVariants } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { fmtClock } from "@/features/matchmaking/labels"
+import { fmtClock, stateOfGame } from "@/features/matchmaking/labels"
+import { useGame } from "@/features/shell/lib/game"
 import { useNow } from "@/features/matchmaking/useNow"
 import { useMmState } from "../lib/useMmState"
 
@@ -16,7 +17,9 @@ const CLOSED = new Set(["finished", "cancelled"])
 
 /** Tarjeta "Jugar": refleja el estado del matchmaking y lleva a /play. */
 export function PlayCard() {
-  const { state } = useMmState()
+  const mm = useMmState()
+  const game = useGame()
+  const state = mm.state && stateOfGame(mm.state, game)
   const inQueue = !!state?.queue
   const now = useNow(inQueue || !!state?.penalty)
 

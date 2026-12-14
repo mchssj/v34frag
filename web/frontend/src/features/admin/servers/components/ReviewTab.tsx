@@ -20,14 +20,16 @@ import {
 } from "../api/queries"
 import { leadingSide } from "../lib/review"
 import type { MatchSummary } from "../lib/review"
+import { useGame } from "@/features/shell/lib/game"
 
 type LiveMix = Schemas["LiveMixSummary"]
 
 const score = (a: number | null, b: number | null) => `${a ?? 0}–${b ?? 0}`
 
 export function ReviewTab() {
-  const pending = useQuery(pendingMixesOptions)
-  const stale = useQuery(staleMixesOptions)
+  const game = useGame()
+  const pending = useQuery(pendingMixesOptions(game))
+  const stale = useQuery(staleMixesOptions(game))
 
   return (
     <div className="flex flex-col gap-6">

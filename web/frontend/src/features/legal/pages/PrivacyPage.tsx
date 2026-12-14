@@ -245,6 +245,10 @@ const SECTIONS: LegalSection[] = [
             headshots, rating, ELO, jugadas destacadas y resultados.
           </li>
           <li>
+            El juego de cada partida (CS:S v34 o CS:GO). Tu ELO de cada juego se
+            calcula aparte.
+          </li>
+          <li>
             La grabación de la partida (demo de SourceTV), que muestra todo lo
             que pasa en el juego, incluidos el chat escrito y el de voz.
           </li>
@@ -322,6 +326,27 @@ const SECTIONS: LegalSection[] = [
             puntos o monedas VIP que te sume o reste un administrador, con el
             motivo. Los puntos que ganas jugando no se guardan aparte: se
             calculan de tus partidas.
+          </li>
+          <li>
+            En CS:GO, los cuchillos, las skins y los stickers que tienes
+            puestos, con su desgaste, su semilla, el nombre que les pongas y el
+            contador de StatTrak, que suma tus bajas con esa arma. Los ven en el
+            juego todos los que juegan contigo. Las skins y los stickers VIP
+            solo se ven mientras eres VIP.
+          </li>
+          <li>
+            En CS:GO, tu inventario (lo que tienes puesto y todo lo que
+            compraste: cuchillos, skins y stickers, con su nombre, su StatTrak y
+            sus stickers) se ve en tu perfil, para cualquiera, también sin
+            sesión, y quien es VIP puede copiar lo que tienes puesto como
+            preset. Lo puedes ocultar en tu perfil, en la pestaña Inventario con
+            CS:GO elegido arriba: oculto, solo lo ves tú y nadie lo copia.
+          </li>
+          <li>
+            Los presets de CS:GO que guardas siendo VIP: su nombre, lo que
+            guardan (cuchillo, skins, desgaste, semilla, stickers y nombre) y de
+            qué jugador los copiaste. Solo los ves tú; quien te copió no ve tus
+            presets ni sabe que lo copiaste, y tú tampoco lo sabes de otros.
           </li>
           <li>
             Los avatares y los fondos de miniperfil que subes: el archivo,
@@ -430,13 +455,14 @@ const SECTIONS: LegalSection[] = [
         </p>
         <p>
           Al terminar cada temporada publicamos el recap de cada jugador que
-          jugó al menos un mix (sus cifras de la temporada comparadas con el
-          promedio de todos, su curva de ELO, sus mapas, su mejor partida, sus
-          compañeros más frecuentes y sus mejores clips) y las estadísticas de
-          la web y del matchmaking de la temporada, sin datos de cada jugador.
-          Salen de partidas que ya son públicas. Mientras la temporada sigue en
-          curso, solo los admins ven esos datos. La imagen y el PDF del recap se
-          arman en tu navegador y no se suben a ningún lado.
+          jugó al menos un mix, uno por cada juego en el que jugó (sus cifras de
+          la temporada comparadas con el promedio de todos, su curva de ELO, sus
+          mapas, su mejor partida, sus compañeros más frecuentes y sus mejores
+          clips) y las estadísticas de la web y del matchmaking de la temporada
+          de cada juego, sin datos de cada jugador. Salen de partidas que ya son
+          públicas. Mientras la temporada sigue en curso, solo los admins ven
+          esos datos. La imagen y el PDF del recap se arman en tu navegador y no
+          se suben a ningún lado.
         </p>
         <p>
           Las visitas a tu perfil las ves solo tú: cuántos jugadores lo
@@ -555,14 +581,15 @@ const SECTIONS: LegalSection[] = [
           </li>
           <li>
             Mientras está abierta, cada 10 a 30 segundos envía un aviso de que
-            sigue abierta, con su versión y su huella, si el juego está abierto,
-            si se abrió con el anticheat de ClientMod (EAC), los puertos de red
-            del juego y unos identificadores del hardware de tu PC. Esos
-            identificadores se guardan solo como una huella cifrada que no
-            permite recuperarlos, y sirven para que una PC baneada no pueda
-            volver con otra cuenta. Si detecta abierto un programa de trampa ya
-            conocido por la liga, esa huella y la IP de la conexión se usan para
-            banear automáticamente la PC y la IP.
+            sigue abierta, con su versión y su huella, qué juego está abierto
+            (ClientMod, CS:GO o CS Source Offensive), si se abrió con el
+            anticheat de ClientMod (EAC), los puertos de red del juego y unos
+            identificadores del hardware de tu PC. Esos identificadores se
+            guardan solo como una huella cifrada que no permite recuperarlos, y
+            sirven para que una PC baneada no pueda volver con otra cuenta. Si
+            detecta abierto un programa de trampa ya conocido por la liga, esa
+            huella y la IP de la conexión se usan para banear automáticamente la
+            PC y la IP.
           </li>
           <li>
             <strong>La evidencia la junta solo con una sesión abierta</strong>,

@@ -35,6 +35,8 @@ import { bookings } from './routes/bookings';
 import { vip } from './routes/vip';
 import { vipExtras } from './routes/vip-extras';
 import { shop } from './routes/shop';
+import { shopCsgo } from './routes/shop-csgo';
+import { games } from './routes/games';
 import { codes } from './routes/codes';
 import { hud } from './routes/hud';
 import { elo } from './routes/elo';
@@ -134,6 +136,8 @@ export function createApp(options: AppOptions = {}) {
   app.route('/', bans);
   app.route('/', vip);
   app.route('/', shop);
+  app.route('/', shopCsgo);
+  app.route('/', games); // (replanteo 189) juegos habilitables
   app.route('/', codes);
   app.route('/', custom); // (replanteo 113) avatar y fondo propios y denuncias de imágenes del perfil
   app.route('/', mm);

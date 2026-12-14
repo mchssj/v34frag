@@ -240,7 +240,7 @@ describe('rutas', () => {
       ],
     });
     expect(JSON.parse(calls.find((x) => x.url.includes('/rpc/'))!.body!)).toEqual({
-      p_players: [USER, ADMIN2], p_delta: null, p_set_elo: 1500, p_reason: 'corrección',
+      p_players: [USER, ADMIN2], p_delta: null, p_set_elo: 1500, p_reason: 'corrección', p_game: 'v34',
     });
   });
 
@@ -249,20 +249,20 @@ describe('rutas', () => {
       url.pathname.endsWith('/admin_elo_adjustment_list')
         ? Response.json([
             { id: 1, player_id: USER, nick: 'Alfa', steam_id: '76561198000000001', delta: 480, set_elo: 1500, reason: 'r', applied_at: 'x',
-              created_by: ADMIN2, created_by_alias: 'Daniel' },
+              created_by: ADMIN2, created_by_alias: 'Daniel', game: 'csgo' },
             { id: 2, player_id: null, nick: null, steam_id: null, delta: 20, set_elo: null, reason: null, applied_at: 'y', created_by: null,
-              created_by_alias: null },
+              created_by_alias: null, game: 'v34' },
           ])
         : undefined,
     );
-    const body = await json(await call('GET', `/api/v1/admin/elo/adjustments?q=Álfa&player=${USER}&from=2026-10-01`));
+    const body = await json(await call('GET', `/api/v1/admin/elo/adjustments?q=Álfa&player=${USER}&from=2026-10-01&game=csgo`));
     expect(body.items).toEqual([
-      { id: 1, kind: 'set', delta: 480, set_elo: 1500, reason: 'r', applied_at: 'x', player: { id: USER, alias: 'Alfa' },
+      { id: 1, kind: 'set', delta: 480, set_elo: 1500, reason: 'r', applied_at: 'x', game: 'csgo', player: { id: USER, alias: 'Alfa' },
         steam_id: '76561198000000001', created_by: { id: ADMIN2, alias: 'Daniel' } },
-      { id: 2, kind: 'delta', delta: 20, set_elo: null, reason: '', applied_at: 'y', player: null, steam_id: '', created_by: null },
+      { id: 2, kind: 'delta', delta: 20, set_elo: null, reason: '', applied_at: 'y', game: 'v34', player: null, steam_id: '', created_by: null },
     ]);
     const c = calls.find((x) => x.url.includes('/admin_elo_adjustment_list'))!;
-    for (const part of ['search=ilike.%alfa%', `player_id=eq.${USER}`, 'applied_at=gte.2026-10-01', 'order=applied_at.desc.nullslast,id.asc'])
+    for (const part of ['search=ilike.%alfa%', `player_id=eq.${USER}`, 'applied_at=gte.2026-10-01', 'game=eq.csgo', 'order=applied_at.desc.nullslast,id.asc'])
       expect(c.url).toContain(part);
   });
 
@@ -302,13 +302,13 @@ describe('rutas', () => {
   it('ajustes de un jugador: públicos', async () => {
     postgrest('user', (url) =>
       url.pathname.endsWith('/player_elo_adjustment_list')
-        ? Response.json([{ id: 3, delta: -20, set_elo: null, reason: 'abandono', applied_at: 'z' }])
+        ? Response.json([{ id: 3, delta: -20, set_elo: null, reason: 'abandono', applied_at: 'z', game: 'csgo' }])
         : url.pathname.endsWith('/players')
           ? Response.json({ id: USER })
           : undefined,
     );
     const res = await call('GET', `/api/v1/players/${USER}/elo-adjustments`, undefined, false);
     expect(res.status).toBe(200);
-    expect((await json(res)).items).toEqual([{ id: 3, kind: 'delta', delta: -20, set_elo: null, reason: 'abandono', applied_at: 'z' }]);
+    expect((await json(res)).items).toEqual([{ id: 3, kind: 'delta', delta: -20, set_elo: null, reason: 'abandono', applied_at: 'z', game: 'csgo' }]);
   });
 });

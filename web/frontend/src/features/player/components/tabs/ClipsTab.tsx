@@ -27,7 +27,7 @@ export function Clips({
   alias: string
 }) {
   const items = useQuery(featuredClipsOptions(playerId)).data ?? []
-  const maps = useQuery(mapsOptions).data
+  const maps = useQuery(mapsOptions()).data
   const [current, setCurrent] = useState<string | null>(null)
   const it = items.find((x) => x.clip.id === current) ?? items[0]
   if (!it)

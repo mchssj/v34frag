@@ -33,6 +33,7 @@ export const adminConnBlocks = createRouter()
     let q = c.var.sb.rpc('admin_conn_blocks' as never, {} as never, { count: 'exact' }).select(COLUMNS);
     if (p.status !== 'all') q = q.eq('status', p.status);
     if (p.server) q = q.eq('server_id', p.server);
+    if (p.game) q = q.eq('game', p.game);
     const term = searchTerm(p.q);
     if (term) q = q.ilike('search', `%${term}%`);
     type Row = z.infer<typeof ConnBlockList>['items'][number];

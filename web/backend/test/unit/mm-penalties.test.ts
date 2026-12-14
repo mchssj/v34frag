@@ -70,7 +70,17 @@ describe('POST /api/v1/admin/mm/penalties/{id}/lift', () => {
     const res = await lift('  Se cayó Steam  ');
     expect(res.status).toBe(200);
     expect(await json(res)).toEqual({ ok: true });
-    expect(JSON.parse(calls.find((c) => c.url.includes('/rpc/mm_admin_lift_penalty'))!.body!)).toEqual({ p_user: TARGET, p_reason: 'Se cayó Steam' });
+    expect(JSON.parse(calls.find((c) => c.url.includes('/rpc/mm_admin_lift_penalty'))!.body!)).toEqual({ p_user: TARGET, p_reason: 'Se cayó Steam', p_game: 'v34' });
+  });
+
+  it('por juego: la lista filtra y se levanta la de ese juego (replanteo 183)', async () => {
+    const calls = stub();
+    await makeApp().request('/api/v1/admin/mm/penalties?game=csgo', { headers: await auth() }, testEnv());
+    expect(calls.find((c) => c.url.includes('/rpc/mm_admin_lists'))!.body).toContain('"p_game":"csgo"');
+    const body = JSON.stringify({ reason: 'Se cayó Steam', game: 'csgo' });
+    await makeApp().request(`/api/v1/admin/mm/penalties/${TARGET}/lift`, { method: 'POST', headers: await auth(), body }, testEnv());
+    expect(calls.find((c) => c.url.includes('/rpc/mm_admin_lift_penalty'))!.body).toContain('"p_game":"csgo"');
+    expect((await makeApp().request('/api/v1/admin/mm/penalties?game=cs2', { headers: await auth() }, testEnv())).status).toBe(400);
   });
 
   it('sin motivo o con uno corto: 400 y no llega a la base', async () => {

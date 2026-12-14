@@ -10,7 +10,7 @@ Los jugadores reportan a alguien con quien jugaron:
 - Desde la sala del matchmaking, con la bandera al lado de cada jugador, hasta 24 horas después.
 - Desde un mensaje del chat del grupo de Jugar.
 
-Cada reporte lleva un motivo (AFK, tóxico, sospecha de trampa, abandono u otro) y una nota opcional. Llegan a Administración › [Baneos](/admin/bans?status=players), pestaña **Jugadores**. El número de la pestaña dice cuántos hay pendientes. Los ven y los resuelven los moderadores y los admins; el soporte no.
+Cada reporte lleva un motivo (AFK, tóxico, sospecha de trampa, abandono u otro) y una nota opcional. Llegan a Administración › [Baneos](/admin/bans?status=players), pestaña **Jugadores**. Los reportes son del juego de la partida: la pestaña muestra los del juego elegido arriba, y una exclusión vale solo en ese juego. El número de la pestaña dice cuántos hay pendientes. Los ven y los resuelven los moderadores y los admins; el soporte no.
 
 ## El aviso
 

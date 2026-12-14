@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { CrownIcon } from "lucide-react"
 import { playerDetailOptions } from "@/features/profile/api/queries"
+import type { Game } from "@/features/shell/lib/game"
 import { formatNumber } from "@/features/public/lib/format"
 import { PlayerAvatar } from "@/components/brand/PlayerAvatar"
 import { teamStarOptions } from "../api/queries"
@@ -9,10 +10,11 @@ import { Eyebrow } from "./ui"
 
 // --- Jugador estrella ----------------------------------------------------
 
-export function StarPlayer({ teamId }: { teamId: string }) {
-  const star = useQuery(teamStarOptions(teamId)).data
+/** Del juego del equipo (replanteo 185): su ELO, su rating y sus estadísticas. */
+export function StarPlayer({ teamId, game }: { teamId: string; game: Game }) {
+  const star = useQuery(teamStarOptions(teamId, game)).data
   const detail = useQuery({
-    ...playerDetailOptions(star?.id ?? ""),
+    ...playerDetailOptions(star?.id ?? "", game),
     enabled: !!star,
   }).data
   if (!star) return null

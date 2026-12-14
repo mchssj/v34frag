@@ -43,7 +43,8 @@ const send = <T>(path: string, body?: unknown, method = "POST") =>
 
 export const bookingKeys = {
   booking: (id: string) => ["series", "booking", id] as const,
-  free: (kind: string) => ["series", "free-servers", kind] as const,
+  free: (kind: string, game: string) =>
+    ["series", "free-servers", kind, game] as const,
 }
 
 /** Con la reserva abierta se refresca cada 5 s (veto con reloj, fila, espera); si no, cada minuto. */
@@ -59,13 +60,19 @@ export function bookingOptions(matchId: string) {
   })
 }
 
-/** Servidores libres y aptos para un torneo (se piden al abrir el diálogo de "Iniciar"). */
-export function freeServersOptions(kind: "official" | "pcw" = "official") {
+/**
+ * Servidores libres y aptos para un torneo (se piden al abrir el diálogo de "Iniciar"), del juego de la partida
+ * (replanteo 185): la partida no acepta uno de otro juego.
+ */
+export function freeServersOptions(
+  kind: "official" | "pcw" = "official",
+  game = "v34"
+) {
   return queryOptions({
-    queryKey: bookingKeys.free(kind),
+    queryKey: bookingKeys.free(kind, game),
     queryFn: ({ signal }) =>
       call<{ items: FreeServer[]; total: number }>(
-        `/api/v1/servers/free?kind=${kind}&per=100`,
+        `/api/v1/servers/free?kind=${kind}&game=${encodeURIComponent(game)}&per=100`,
         { signal }
       ),
     refetchInterval: 10_000,

@@ -14,7 +14,7 @@ function setup() {
   const demo = createDemoSource({ random: () => 0.5 })
   const view = renderWithQuery(
     <MmSourceContext value={demo.source}>
-      <SanctionsPanel />
+      <SanctionsPanel game="v34" />
     </MmSourceContext>
   )
   return { ...demo, ...view }
@@ -37,13 +37,13 @@ describe("Baneos › Matchmaking", () => {
     await user.click(confirm)
 
     expect(await screen.findByText("Nadie sancionado.")).toBeInTheDocument()
-    expect(await source.adminPenalties()).toEqual([])
+    expect(await source.adminPenalties("v34")).toEqual([])
   })
 
   it("una exclusión puesta desde un reporte se puede levantar", async () => {
     const { user, source, queryClient } = setup()
     expect(await screen.findByText("Nadie excluido.")).toBeInTheDocument()
-    const report = (await source.adminReports())[0]!
+    const report = (await source.adminReports("v34"))[0]!
     await source.resolveReport(report.id, "ban", 3)
     await queryClient.invalidateQueries()
 
@@ -58,9 +58,9 @@ describe("Baneos › Matchmaking", () => {
     controls.skip()
     await source.decline()
     const mine = async () =>
-      (await source.adminPenalties()).find((p) => p.user_id === "me")
+      (await source.adminPenalties("v34")).find((p) => p.user_id === "me")
     expect((await mine())?.reason).toBe("Rechazaste una partida")
-    await source.liftPenalty("me", "Prueba")
+    await source.liftPenalty("me", "Prueba", "v34")
     expect(await mine()).toBeUndefined()
     expect((await source.state()).penalty).toBeNull()
   })

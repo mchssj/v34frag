@@ -26,6 +26,7 @@ import { cn } from "cn"
 
 import { STATUS_LABEL } from "../lib/model"
 import { Eyebrow, GridBackdrop } from "../components/ui"
+import { gameLabel, scopeLabel, useGame } from "@/features/shell/lib/game"
 import { TeamCrest } from "@/components/brand/TeamCrest"
 import { DraftTeams } from "../components/DraftTeams"
 
@@ -45,6 +46,7 @@ export function NoTeam({
   onCreate: () => void
   onFind: () => void
 }) {
+  const game = useGame()
   const invites = useQuery(myInvitesOptions).data
   const received = (invites ?? []).filter((i) => i.kind === "invite")
   const request = useQuery(myTeamRequestOptions).data
@@ -59,16 +61,20 @@ export function NoTeam({
     >
       <GridBackdrop />
       <div className="relative mx-auto flex max-w-[560px] flex-col items-center gap-4 text-center">
-        <Eyebrow className="text-primary">Aún no tienes equipo</Eyebrow>
+        <Eyebrow className="text-primary">
+          Aún no tienes equipo de {gameLabel(game)}
+        </Eyebrow>
         <h1 className="text-[clamp(32px,5vw,52px)] leading-[1.05] font-bold tracking-[-1.8px] text-balance">
           Arma tu quinteto y entra a competir.
         </h1>
         <p className="text-base text-pretty text-muted-foreground">
-          Crea un equipo oficial o acepta una invitación para inscribirte en
-          torneos y sumar puntos en el ranking. Necesitas SteamID vinculado.
+          {game === "v34"
+            ? "Crea un equipo oficial o acepta una invitación para inscribirte en torneos y sumar puntos en el ranking."
+            : `Crea un equipo oficial o acepta una invitación para inscribirte en los torneos de ${gameLabel(game)} y sumar puntos en su ranking. Los equipos son por juego: los de otro no cuentan aquí.`}{" "}
+          Necesitas SteamID vinculado.
         </p>
         {/* (replanteo 173) El equipo de draft no es un equipo oficial: el camino a él va acá. */}
-        <DraftTeams className="w-full" />
+        {game === "v34" && <DraftTeams className="w-full" />}
         {request?.status === "rejected" && <RequestCard request={request} />}
         <div className="mt-2 flex flex-wrap justify-center gap-2.5">
           <Button size="xl" onClick={onCreate}>
@@ -81,6 +87,7 @@ export function NoTeam({
           </Button>
         </div>
         <ul className="mt-1 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+          {/* (replanteo 185) Hay torneos en cada juego. */}
           <li className="flex items-center gap-1.5">
             <TrophyIcon className="size-4 text-primary" aria-hidden />
             Torneos oficiales
@@ -151,6 +158,7 @@ function InviteCard({ invite }: { invite: TeamInvite }) {
           <span className="flex min-w-0 flex-col">
             <span className="truncate font-semibold">{invite.team.name}</span>
             <span className="text-xs text-muted-foreground">
+              {invite.team.game && `${scopeLabel(invite.team.game)} · `}
               {invite.invited_by
                 ? `${invite.invited_by.alias} te invita como ${STATUS_LABEL[invite.role].toLowerCase()}`
                 : `Te invitan como ${STATUS_LABEL[invite.role].toLowerCase()}`}

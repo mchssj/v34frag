@@ -26,6 +26,7 @@ import { TierBoard } from "../components/TierBoard"
 import { TierlistComments } from "../components/TierlistComments"
 import { TierlistEditor } from "../components/TierlistEditor"
 import { downloadTierlist } from "../lib/export"
+import { gameLabel } from "@/features/shell/lib/game"
 
 export function TierlistPage({
   id,
@@ -98,6 +99,7 @@ export function TierlistPage({
           <Badge variant="soft">
             {t.kind === "players" ? "Jugadores" : "Equipos"}
           </Badge>
+          <Badge variant="soft">{gameLabel(t.game)}</Badge>
           {t.featured && (
             <Badge variant="soft">
               <StarIcon aria-hidden className="fill-current" />

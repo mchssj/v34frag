@@ -23,6 +23,7 @@ import {
 import { cancelReasonLabel, fmtDay, fmtTime } from "@/features/mixes/lib/labels"
 import { CancelChip, DemoStatus } from "@/features/mixes/components/parts"
 import { matchesListOptions } from "../api/queries"
+import { gameLabel, useGame } from "@/features/shell/lib/game"
 import type { MatchItem, MatchSummary } from "../types"
 import {
   DEFAULT_PER,
@@ -167,8 +168,9 @@ export function MatchesTable({
   onChange: (patch: Patch) => void
 }) {
   const { vip, ready } = useVip()
+  const game = useGame()
   const list = useQuery({
-    ...matchesListOptions(search, vip),
+    ...matchesListOptions(search, vip, game),
     // Con filtros avanzados en la URL se espera a saber si es VIP, para no buscar dos veces.
     enabled: ready || matchChips(search).length === 0,
   })
@@ -239,6 +241,7 @@ function NoMatches({
   onChange: (patch: Patch) => void
 }) {
   const chips = vip ? matchChips(search) : []
+  const game = useGame()
   if (search.fav && !search.q && !search.map && !chips.length)
     return (
       <EmptyState icon={StarIcon} title="Todavía no tienes favoritas">
@@ -293,6 +296,16 @@ function NoMatches({
       >
         Los partidos aparecen acá cuando se juegan. Los programados se ven en
         cada torneo.
+      </EmptyState>
+    )
+  if (game !== "v34")
+    return (
+      <EmptyState
+        icon={SwordsIcon}
+        title={`Todavía no hay partidas de ${gameLabel(game)}`}
+      >
+        Aparecen aquí cuando se juega un mix en un servidor de {gameLabel(game)}
+        .
       </EmptyState>
     )
   return (

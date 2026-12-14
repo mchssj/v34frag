@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
+import { asGame } from "@/features/shell/lib/game"
 import { cn } from "cn"
 import {
   ArrowLeftRightIcon,
@@ -65,6 +66,9 @@ const toLocalInput = (iso: string | null | undefined) => {
 }
 
 /** Gestionar una partida del torneo: horario, servidor y cada mapa (mix vinculado o resultado a mano). */
+/** El juego del torneo (replanteo 185): sus servidores y sus mapas. */
+const gameOfEvent = (event: EventDetail) => asGame(event.game)
+
 export function MatchSheet({
   event,
   match,
@@ -155,7 +159,7 @@ function Schedule({
   match: EventMatch
   detail: Detail
 }) {
-  const servers = useQuery(serversOptions)
+  const servers = useQuery(serversOptions(gameOfEvent(event)))
   const save = useScheduleMatch(event.id)
   const [when, setWhen] = useState(toLocalInput(match.starts_at))
   const [server, setServer] = useState(detail.server?.id ?? "none")
@@ -279,8 +283,8 @@ function Maps({
   >(null)
   const [woDate, setWoDate] = useState(event.starts_on ?? "")
   const candidates = useQuery(gameCandidatesOptions(match.id, filters))
-  const servers = useQuery(serversOptions)
-  const pool = useQuery(poolMapsOptions).data ?? []
+  const servers = useQuery(serversOptions(gameOfEvent(event)))
+  const pool = useQuery(poolMapsOptions(gameOfEvent(event))).data ?? []
   const mapNames =
     event.map_pool ?? pool.filter((m) => m.veto_default).map((m) => m.name)
   const saved = draftsOf(detail)

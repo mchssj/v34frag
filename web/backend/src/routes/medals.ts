@@ -10,6 +10,9 @@ import { bearer, errorResponses, json } from '../schemas/common';
 import {
   MedalActivate,
   MedalActivated,
+  MedalCopied,
+  MedalCopyBody,
+  MedalGameQuery,
   MedalDefinition,
   MedalDefinitionCreate,
   MedalDefinitionList,
@@ -20,6 +23,7 @@ import {
   MedalProgressList,
 } from '../schemas/medals';
 import { IdParam } from '../schemas/players';
+import { Game } from '../schemas/servers';
 import {
   DEF_FIELDS,
   defaultKey,
@@ -38,17 +42,22 @@ import { resolvePlayer } from '../services/players';
 type C = Context<AppEnv>;
 type Def = z.infer<typeof MedalDefinition>;
 
+/** La clave de una medalla de otro juego lleva su código al final (60 caracteres como mucho), como en medal_copy_game. */
+const gameKey = (key: string, game: string) => (game === 'v34' ? key : `${key.slice(0, 59 - game.length)}_${game}`);
+
 const toDef = (r: DefRow, holders: number): Def => ({
-  ...(r as unknown as Omit<Def, 'holders' | 'design' | 'target'>),
+  ...(r as unknown as Omit<Def, 'holders' | 'design' | 'target' | 'game'>),
+  game: (r.game ?? null) as Def['game'],
   target: Number(r.target),
   holders,
   design: designOf(r, r.template === 'podio' ? Number(r.target) : null, 1),
 });
 
-async function readDefs(c: C, only?: { id?: string; active?: boolean }): Promise<Def[]> {
+async function readDefs(c: C, only?: { id?: string; active?: boolean; game?: string }): Promise<Def[]> {
   let q = c.var.sb.from('medal_definitions').select(DEF_FIELDS).order('series', { nullsFirst: false }).order('series_order').order('key');
   if (only?.id) q = q.eq('id', only.id);
   if (only?.active) q = q.eq('status', 'active');
+  if (only?.game) q = q.or(`game.eq.${only.game},game.is.null`);
   const rows = mustHave(await q) as unknown as DefRow[];
   const counts = rows.length
     ? mustHave(await c.var.sb.from('medal_holders').select('definition_id, holders').in('definition_id', rows.map((r) => r.id)))
@@ -90,11 +99,13 @@ const publicList = createRoute({
   method: 'get', path: '/api/v1/medals/definitions', tags: ['Medallas'], middleware: [optionalUser] as const,
   summary: 'Medallas activas',
   description: 'Las medallas que se pueden ganar hoy, con su dibujo y cuántos la tienen. Sin sesión.',
+  request: { query: MedalGameQuery },
   responses: { 200: { description: 'Medallas', ...json(MedalDefinitionList) }, ...errorResponses(401) },
 });
 
 const AdminMedalQuery = listQuery(['series', 'title', 'status'], { sort: 'series', order: 'asc' }, 200).extend({
   status: z.enum(['draft', 'active', 'archived']).optional().openapi({ description: '`draft`, `active` o `archived`' }),
+  ...MedalGameQuery.shape,
 });
 
 const adminList = createRoute({
@@ -157,23 +168,34 @@ const preview = createRoute({
   responses: { 200: { description: 'Cantidad', ...json(MedalPreview) }, ...errorResponses(400, 401, 403) },
 });
 
+const copy = createRoute({
+  method: 'post', path: '/api/v1/admin/medals/copy', tags: ['Medallas'], security: bearer, middleware: [requireUser, requireAdmin] as const,
+  summary: 'Copiar las medallas de logros de un juego a otro',
+  description:
+    'Copia las de logros (no las de temporada ni las archivadas) como borradores del otro juego, con su código al final de la clave. ' +
+    'Las que ya estaban copiadas no se repiten. El admin las revisa (armas y mapas cambian) y las activa (replanteo 184).',
+  request: { body: { required: true, ...json(MedalCopyBody) } },
+  responses: { 200: { description: 'Copiadas', ...json(MedalCopied) }, ...errorResponses(400, 401, 403) },
+});
+
 const progress = createRoute({
   method: 'get', path: '/api/v1/players/{id}/medals/progress', tags: ['Jugadores'], middleware: [optionalUser] as const,
   summary: 'Progreso en las medallas',
   description:
     'Cada medalla activa del motor con lo que lleva el jugador y si ya la ganó. El progreso solo lo ven el dueño de la ficha y el admin: ' +
     'los demás (y sin sesión) ven solo las ganadas (`hidden`). Acepta el id o el nick. Las de temporada y las manuales están en `/players/{id}/medals`.',
-  request: { params: IdParam },
+  request: { params: IdParam, query: z.object({ game: Game.optional().openapi({ description: 'Las medallas de este juego (replanteo 184). Sin esto, las de CS:S v34' }) }) },
   responses: { 200: { description: 'Progreso', ...json(MedalProgressList) }, ...errorResponses(401, 404) },
 });
 
 export const medals = createRouter()
-  .openapi(publicList, async (c) => c.json({ items: await readDefs(c, { active: true }) }, 200))
+  .openapi(publicList, async (c) => c.json({ items: await readDefs(c, { active: true, game: c.req.valid('query').game }) }, 200))
   .openapi(adminList, async (c) => {
     c.header('Cache-Control', 'no-store');
     const p = c.req.valid('query');
     let q = c.var.sb.from('medal_definitions').select(DEF_FIELDS, { count: 'exact' });
     if (p.status) q = q.eq('status', p.status);
+    if (p.game) q = q.or(`game.eq.${p.game},game.is.null`);
     const { rows, total } = await runList<DefRow, typeof q>(
       q, p, { series: ['series', 'series_order', 'key'], title: ['title', 'key'], status: ['status', 'series', 'series_order'] }, 'id',
     );
@@ -189,7 +211,7 @@ export const medals = createRouter()
     checkTarget(t, b.target);
     const n = must(
       await c.var.sb.rpc('medal_preview' as never, {
-        p_metric: t.metric, p_aggregation: t.aggregation, p_filters: filtersOf(t, b.min_matches), p_target: b.target,
+        p_metric: t.metric, p_aggregation: t.aggregation, p_filters: filtersOf(t, b.min_matches), p_target: b.target, p_game: b.game ?? 'v34',
       } as never),
     ) as number | null;
     return c.json({ players: n ?? null }, 200);
@@ -200,8 +222,10 @@ export const medals = createRouter()
     // (replanteo 127) Campeón y finalista de torneo ya no son medallas: los trofeos de torneo son pines (123).
     if (t.aggregation === 'event_result') throw new AppError(400, 'BUSINESS_RULE', 'Los trofeos de torneo no son medallas: son pines y los da cada torneo.');
     checkTarget(t, b.target);
+    // (replanteo 184) Las de otro juego llevan su código en la clave, como las que copia medal_copy_game.
     const row = {
-      key: defaultKey(t, b.target),
+      key: gameKey(defaultKey(t, b.target), t.aggregation === 'season_rank' ? 'v34' : (b.game ?? 'v34')),
+      game: b.game ?? 'v34',
       template: t.id,
       scope: t.scope,
       title: b.title ?? defaultTitle(t, b.target),
@@ -240,7 +264,7 @@ export const medals = createRouter()
     }
     if (draft && b.target !== undefined) {
       upd.target = target;
-      upd.key = defaultKey(t, target);
+      upd.key = gameKey(defaultKey(t, target), cur.game ?? 'v34');
       if (b.title === undefined && cur.title === defaultTitle(t, cur.target)) upd.title = defaultTitle(t, target);
     }
     if (draft && b.min_matches !== undefined) upd.filters = filtersOf(t, b.min_matches, cur.filters);
@@ -268,12 +292,18 @@ export const medals = createRouter()
     must(await c.var.sb.rpc('medal_archive' as never, { p_id: id } as never));
     return c.json(await readDef(c, id), 200);
   })
+  .openapi(copy, async (c) => {
+    const b = c.req.valid('json');
+    const n = must(await c.var.sb.rpc('medal_copy_game' as never, { p_from: b.from, p_to: b.to } as never)) as number | null;
+    return c.json({ copied: n ?? 0 }, 200);
+  })
   .openapi(progress, async (c) => {
     const sb = c.var.sb;
     const id = await resolvePlayer(sb, c.req.valid('param').id);
+    const game = c.req.valid('query').game ?? 'v34';
     const [player, defs, values, earned, since] = await Promise.all([
       sb.from('players').select('user_id').eq('id', id).maybeSingle().then(must),
-      sb.from('medal_definitions').select(DEF_FIELDS).eq('status', 'active').then(mustHave),
+      sb.from('medal_definitions').select(DEF_FIELDS).eq('status', 'active').eq('game', game).then(mustHave),
       sb.rpc('medal_progress' as never, { p_player: id } as never).then(mustHave),
       sb.from('player_medals').select('definition_id, created_at').eq('player_id', id).eq('source', 'auto').then(mustHave),
       sb.rpc('medal_stats_since' as never).then(must),

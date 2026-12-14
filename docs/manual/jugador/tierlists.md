@@ -12,7 +12,15 @@ Una tierlist es tu ranking de jugadores o de equipos, ordenado en filas (tiers) 
 2. Toca **Nueva tierlist**, ponle un nombre (hasta 40 caracteres) y elige **Jugadores** o **Equipos**. El tipo no se cambia después.
 3. Toca **Crear**. Se abre el editor con los tiers S, A, B, C y D y, en **Sin clasificar**, los 30 primeros jugadores del ranking (o los 10 primeros equipos) para que arranques. Los que no quieras, quítalos con los tres puntos.
 
-Puedes tener hasta 10 tierlists. Necesitas tu ficha de jugador (tu SteamID vinculado).
+Puedes tener hasta 10 tierlists en cada juego. Necesitas tu ficha de jugador (tu SteamID vinculado).
+
+## Cada juego tiene sus tierlists
+
+La tierlist es del juego que tienes elegido arriba (**CS:S v34** o **CS:GO**) cuando la creas, y no se cambia después. La pestaña **Tierlists** de un perfil muestra las del juego elegido, y la tierlist lleva su juego junto al nombre.
+
+- Una de CS:GO arranca con el ranking de CS:GO y solo acepta equipos de CS:GO. Los jugadores son los mismos en los dos juegos.
+- Puedes destacar una en cada juego.
+- Al copiar la de otro, la copia es del mismo juego que la original.
 
 ## Agregar y ordenar
 

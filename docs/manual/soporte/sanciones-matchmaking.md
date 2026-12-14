@@ -8,6 +8,8 @@ El matchmaking sanciona solo a quien no acepta una partida, la rechaza, no se co
 
 Estas sanciones no son baneos de los servidores: no sacan del juego, solo de la cola.
 
+Cada juego lleva las suyas: la pestaña muestra las del juego elegido arriba, junto al buscador. Si no encuentras la de un jugador, prueba con el otro juego.
+
 ## Ver las sanciones vigentes
 
 1. Entra a Administración › **Baneos** y abre la pestaña **Matchmaking**.

@@ -16,7 +16,7 @@ En tu propio perfil público, en la pestaña **Resumen**, la tarjeta **Visitas a
 ## Sin VIP y con VIP
 
 - **Sin VIP** ves el número y una grilla de siluetas. Sus colores son al azar: no dicen nada de quién te visitó.
-- **Con VIP** ves quiénes son: su avatar, su nick, su nivel y cuándo entraron. Toca uno para ir a su perfil, o **Ver todas las visitas** para la lista completa.
+- **Con VIP** ves quiénes son: su avatar, su nick, su nivel (el del juego elegido arriba) y cuándo entraron. Toca uno para ir a su perfil, o **Ver todas las visitas** para la lista completa.
 
 Para saber cómo ser VIP, toca **Ser VIP** en la tarjeta: te lleva al Discord para hablar con un administrador.
 

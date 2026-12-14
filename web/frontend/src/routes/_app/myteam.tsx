@@ -12,6 +12,7 @@ import {
   TeamSwitcher,
   type MyTeam,
 } from "@/features/teams/components/TeamSwitcher"
+import { teamsOf, useGame } from "@/features/shell/lib/game"
 import { TeamView } from "@/features/teams/pages/TeamView"
 import { DraftTeams } from "@/features/teams/components/DraftTeams"
 
@@ -29,13 +30,14 @@ export const Route = createFileRoute("/_app/myteam")({
 function MyTeamPage() {
   const { team: chosen, view } = Route.useSearch()
   const navigate = useNavigate({ from: Route.fullPath })
+  const game = useGame()
   const mine = useQuery(myTeamsOptions).data
-  // Puede crear otro mientras sea capitán de menos equipos que el tope del admin (max_led).
+  // Puede crear otro mientras sea capitán de menos equipos de ese juego que el tope del admin (max_led).
   const lead = useQuery(myProfileOptions).data?.team_lead
-  const canCreate = !!lead && lead.led < lead.max
+  const canCreate = !!lead && (lead.led[game] ?? 0) < lead.max
 
-  // En el orden de la API: el principal primero (replanteo 124), y sin ?team abre ese.
-  const myTeams: MyTeam[] = (mine ?? []).map((t) => ({
+  // Los del juego elegido arriba (replanteo 183), en el orden de la API: el principal primero, y sin ?team abre ese.
+  const myTeams: MyTeam[] = teamsOf(mine, game).map((t) => ({
     id: t.id,
     name: t.name,
     tag: t.tag,
@@ -69,7 +71,7 @@ function MyTeamPage() {
   const current = myTeams.find((t) => t.id === chosen) ?? myTeams[0]
   return (
     <>
-      <DraftTeams className="mb-4" />
+      {game === "v34" && <DraftTeams className="mb-4" />}
       <TeamView
         key={current.id}
         teamId={current.id}

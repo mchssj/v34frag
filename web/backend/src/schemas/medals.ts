@@ -1,4 +1,5 @@
 import { z } from '@hono/zod-openapi';
+import { Game, gameFilter } from './servers';
 import { Envelope } from '../lib/list';
 
 // Medallas configurables (replanteo 79, plan docs/bitacora/2026-11-04-medallas-configurables). Las plantillas (el SVG de
@@ -54,6 +55,7 @@ export const MedalDefinition = z
     created_at: z.string(),
     holders: z.number().int().openapi({ description: 'Cuántos jugadores la tienen' }),
     design: MedalDesign,
+    game: Game.nullable().openapi({ description: 'El juego de la medalla (replanteo 184): cuenta solo sus partidas. null en las de temporada, que da el cierre de cada juego' }),
   })
   .openapi('MedalDefinition');
 export const MedalDefinitionList = z.object({ items: z.array(MedalDefinition) }).openapi('MedalDefinitionList');
@@ -69,6 +71,7 @@ export const MedalDefinitionCreate = z
     description: z.string().trim().min(1).max(200).nullable().optional(),
     min_matches: z.number().int().min(1).max(1000).optional().openapi({ description: 'Solo las de promedio (% HS, KDA, ADR): mínimo de mixes' }),
     design: DesignInput.default({}),
+    game: Game.optional().openapi({ description: 'El juego cuyas partidas cuenta (replanteo 184). Sin esto, CS:S v34. Las de temporada no llevan juego' }),
   })
   .openapi('MedalDefinitionCreate');
 
@@ -94,8 +97,22 @@ export const MedalPreviewBody = z
     template: z.string().min(2).max(40),
     target: z.number().positive().max(1_000_000),
     min_matches: z.number().int().min(1).max(1000).optional(),
+    game: Game.optional().openapi({ description: 'Cuenta las partidas de este juego (replanteo 184). Sin esto, CS:S v34' }),
   })
   .openapi('MedalPreviewBody');
+export const MedalCopyBody = z
+  .object({
+    from: Game.openapi({ description: 'El juego de donde se copian' }),
+    to: Game.openapi({ description: 'El juego al que se copian, como borradores' }),
+  })
+  .refine((b) => b.from !== b.to, { message: 'Elige dos juegos distintos', path: ['to'] })
+  .openapi('MedalCopyBody');
+export const MedalCopied = z
+  .object({ copied: z.number().int().openapi({ description: 'Cuántas copió (las que ya estaban copiadas no se repiten)' }) })
+  .openapi('MedalCopied');
+export const MedalGameQuery = z.object({
+  game: gameFilter('Las de este juego y las de temporada (replanteo 184). Sin esto, todas'),
+});
 export const MedalPreview = z
   .object({ players: z.number().int().nullable().openapi({ description: 'Quiénes la recibirían hoy; null en las de temporada y las manuales' }) })
   .openapi('MedalPreview');

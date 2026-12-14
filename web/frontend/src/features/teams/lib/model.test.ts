@@ -212,4 +212,9 @@ describe("eligibility", () => {
     })
     expect(eligibility([])).toEqual({ apt: null, next: null })
   })
+  it("un equipo de CS:GO muestra el modo sin el prefijo del juego", () => {
+    expect(
+      eligibility([mode("csgo_2v2", 2, 0), mode("csgo_5v5", 5, 1)])
+    ).toEqual({ apt: "2v2", next: "Falta 1 para 5v5" })
+  })
 })

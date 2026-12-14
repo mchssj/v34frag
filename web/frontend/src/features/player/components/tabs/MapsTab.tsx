@@ -1,3 +1,4 @@
+import { useGame } from "@/features/shell/lib/game"
 import { useQuery } from "@tanstack/react-query"
 import { cn } from "cn"
 import { MapIcon } from "lucide-react"
@@ -12,11 +13,13 @@ import { mapStatsOptions } from "../../api/queries"
 // ---------- Mapas ----------
 
 export function Maps({ nick }: { nick: string }) {
-  const q = useQuery(mapStatsOptions(nick))
-  const catalog = useQuery(mapsOptions).data
+  const game = useGame()
+  const q = useQuery(mapStatsOptions(nick, game))
+  const catalog = useQuery(mapsOptions(game)).data
   return (
     <QueryState q={q}>
       {(items) => {
+        // (replanteo 185) El catálogo de mapas del juego elegido: cada juego tiene el suyo.
         const cards = mapCards(catalog, items)
         if (!cards.length)
           return (
@@ -138,8 +141,9 @@ export function BestMapsCard({
   nick: string
   onAll: () => void
 }) {
-  const q = useQuery(mapStatsOptions(nick))
-  const catalog = useQuery(mapsOptions).data
+  const game = useGame()
+  const q = useQuery(mapStatsOptions(nick, game))
+  const catalog = useQuery(mapsOptions(game)).data
   return (
     <Card variant="outline" className="flex flex-col gap-3 p-4">
       <div className="flex items-center text-sm font-semibold">

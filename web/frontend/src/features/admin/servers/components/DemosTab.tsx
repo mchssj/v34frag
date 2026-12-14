@@ -35,6 +35,7 @@ import {
   workersOptions,
 } from "../api/queries"
 import type { AdminDemo, DemoStatus, DemoWorker } from "../types"
+import { useGame } from "@/features/shell/lib/game"
 
 const STATUS: Record<DemoStatus, { label: string; tone: Tone }> = {
   pending: { label: "Pendiente", tone: "neutral" },
@@ -52,10 +53,11 @@ const KIND: Record<string, string> = {
 const HOUR = 3_600_000
 
 export function DemosTab() {
-  const summary = useQuery(demoSummaryOptions)
+  const game = useGame()
+  const summary = useQuery(demoSummaryOptions(game))
   const [status, setStatus] = useState<DemoStatus | undefined>(undefined)
   const [page, setPage] = useState(1)
-  const list = useQuery(demosOptions(status, page))
+  const list = useQuery(demosOptions(game, status, page))
   const retry = useRetryDemo()
   // El botón "Reintentar" depende de la mutación en curso: las columnas se arman en cada render.
   const table = useServerTable({

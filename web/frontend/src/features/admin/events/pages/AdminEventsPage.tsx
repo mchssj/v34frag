@@ -1,4 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
+import { modeLabel } from "@/features/events/lib/model"
+import { gameLabel, useGame } from "@/features/shell/lib/game"
 import { useNavigate } from "@tanstack/react-router"
 import { cn } from "cn"
 import { HistoryIcon, PlusIcon } from "lucide-react"
@@ -93,7 +95,7 @@ const COLUMNS: DataColumn<EventSummary>[] = [
     id: "mode",
     header: "Modo",
     cell: ({ row: { original: e } }) => (
-      <span className="font-mono text-xs">{e.game_mode}</span>
+      <span className="font-mono text-xs">{modeLabel(e.game_mode)}</span>
     ),
   },
   {
@@ -192,6 +194,7 @@ export function AdminEventsPage({
 }) {
   const me = useMe().data
   const navigate = useNavigate()
+  const game = useGame()
   const organizer = me?.role === "organizer" ? me.id : undefined
   // El moderador no crea torneos normales, pero sí sube históricos.
   const canCreate = !!me && canCreateEvent(me.role)
@@ -206,6 +209,7 @@ export function AdminEventsPage({
       status: search.status,
       q: search.q,
       organizer,
+      game,
       page,
       approval:
         mark === "pending"
@@ -224,6 +228,7 @@ export function AdminEventsPage({
     // Al moderador no le cuentan los que aprueba solo un admin (replanteo 84).
     ...adminEventsOptions({
       approval: "pending",
+      game,
       page: 1,
       admin_review: me?.role === "moderator" ? false : undefined,
     }),
@@ -249,11 +254,11 @@ export function AdminEventsPage({
   return (
     <section className="flex flex-col gap-5">
       <AdminHeader
-        title="Torneos"
+        title={`Torneos de ${gameLabel(game)}`}
         subtitle={
           organizer
-            ? "Tus torneos: inscripciones, siembra, fixture, horarios y resultados."
-            : "Todos los torneos: inscripciones, siembra, fixture, horarios y resultados. La columna «Qué falta» dice el siguiente paso de cada uno."
+            ? `Tus torneos de ${gameLabel(game)}: inscripciones, siembra, fixture, horarios y resultados. Los de otro juego, cambiándolo en la barra de arriba.`
+            : `Todos los torneos de ${gameLabel(game)}: inscripciones, siembra, fixture, horarios y resultados. La columna «Qué falta» dice el siguiente paso de cada uno. Los de otro juego, cambiándolo en la barra de arriba.`
         }
         action={
           (canCreate || canHistoric) && (
@@ -364,7 +369,7 @@ export function AdminEventsPage({
         empty={
           search.status || search.q || mark
             ? "Ningún torneo con esos filtros."
-            : "Todavía no hay torneos."
+            : `Todavía no hay torneos de ${gameLabel(game)}.`
         }
         selection={{
           isSelected: () => false,

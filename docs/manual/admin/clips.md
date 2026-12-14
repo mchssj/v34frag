@@ -6,6 +6,8 @@ orden: 8
 
 Los clips son las jugadas destacadas de cada partida, que se graban solas como video. Se manejan en Administración › [Clips](/admin/clips).
 
+**Por juego:** la lista muestra los clips del juego elegido arriba. Los de **CS:GO** se guardan, pero **todavía no se generan sus videos** (el que graba usa el cliente de CS:S v34): figuran como **Sin video**, no se pueden reprocesar (solo rechazar) y la página lo avisa con CS:GO elegido. Al cambiar de juego, la lista vuelve a la primera página y sin filtros. **Para revisar** solo tiene clips de v34 (son los videos regrabados), y las **Reglas** valen para los dos juegos.
+
 ## Volver a grabar clips
 
 En la pestaña **Clips** están todas las jugadas que se muestran, de la más nueva a la más vieja. Cada fila dice la jugada, el jugador, la partida, cómo está el video (**Con video**, **Falló**, **Grabándose**, **En cola** o **Sin demo**) y si ya salió en Discord o se volvió a grabar antes.

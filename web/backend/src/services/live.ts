@@ -4,16 +4,18 @@ import { fromPostgrest } from '../lib/errors';
 import type { Config } from '../env';
 import { serviceClient, type Db } from '../lib/supabase';
 import type { LiveGameRef, LiveMixSummary, TvRef } from '../schemas/live';
+import type { GameCode } from '../schemas/servers';
 
 // Columnas de la vista live_match_list (replanteo 16) que arman un LiveMixSummary.
 export const LIVE_LIST =
   'uid, server_id, server_name, seq, map, score1, score2, rounds_played, max_rounds, started_at, updated_at, stale, ' +
-  'side1_name, side2_name, parent_match_id, parent_side1';
+  'side1_name, side2_name, parent_match_id, parent_side1, game';
 
 export type LiveRow = {
   uid: string; server_id: string; server_name: string | null; seq: number; map: string | null; score1: number | null; score2: number | null;
   rounds_played: number | null; max_rounds: number | null; started_at: string | null; updated_at: string; stale: boolean | null;
   side1_name: string | null; side2_name: string | null; parent_match_id: string | null; parent_side1: number | null;
+  /** (replanteo 184) */ game?: string | null;
 };
 
 type Tv = z.infer<typeof TvRef>;
@@ -56,6 +58,7 @@ export const toLiveSummary = (l: LiveRow, tv: Tv | null = null): z.infer<typeof 
   stale: !!l.stale,
   parent_match_id: l.parent_match_id,
   tv,
+  game: (l.game ?? 'v34') as GameCode,
 });
 
 /** Juego en curso visto desde su partida de torneo o PCW: parent_side1 = 2 da vuelta el marcador. */
@@ -90,12 +93,14 @@ export function liveRounds(raw: unknown) {
  * ELO actual de cada SteamID (`player_elo`), en una sola consulta. Para una línea con ficha va el SteamID
  * principal de la ficha; sin ficha, el de la línea. Bots y NOSTEAM no tienen fila: quedan sin ELO.
  */
-export async function eloBySteam(sb: Db, steamIds: (string | null | undefined)[]): Promise<Map<string, number>> {
+export async function eloBySteam(sb: Db, steamIds: (string | null | undefined)[], game: string | null = 'v34'): Promise<Map<string, number>> {
   const ids = [...new Set(steamIds.filter((x): x is string => !!x))];
   if (!ids.length) return new Map();
-  const { data, error } = await sb.from('player_elo').select('steam_id, elo').in('steam_id', ids);
+  // (replanteo 185) El ELO de otro juego tiene la clave `<juego>:<steam>` (elo_key_game); el mapa queda por SteamID.
+  const prefix = !game || game === 'v34' ? '' : `${game}:`;
+  const { data, error } = await sb.from('player_elo').select('steam_id, elo').in('steam_id', ids.map((x) => prefix + x));
   if (error) throw fromPostgrest(error);
-  return new Map((data ?? []).map((r) => [r.steam_id, r.elo]));
+  return new Map((data ?? []).map((r) => [r.steam_id.slice(prefix.length), r.elo]));
 }
 
 /** `elo` y `level` de una línea de jugador a partir de `eloBySteam`. */

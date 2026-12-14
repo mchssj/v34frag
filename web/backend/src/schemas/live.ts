@@ -1,6 +1,7 @@
 import { z } from '@hono/zod-openapi';
 import { boolParam, dateParam, Envelope, listQuery } from '../lib/list';
 import { confirmField, ReviewStatus } from './common';
+import { Game, gameFilter } from './servers';
 
 const num = z.number().nullable();
 
@@ -12,6 +13,7 @@ export const LiveMixQuery = listQuery(['updated_at', 'started_at'], { sort: 'upd
   map: z.string().max(40).optional().openapi({ description: 'Mapa (contiene)' }),
   stale: boolParam('`true`: sin fotos hace más de 10 minutos (el servidor pudo caerse y no volver); `false`: el resto'),
   q: z.string().max(60).optional().openapi({ description: 'Busca en bandos, jugadores, mapa y servidor' }),
+  game: gameFilter('Solo los de este juego (replanteo 184). Sin esto, los de todos'),
 });
 
 export const UidParam = z.object({
@@ -44,6 +46,7 @@ export const LiveMixSummary = z
     stale: z.boolean().openapi({ description: 'Sin fotos hace más de 10 minutos: un admin lo puede cerrar como interrumpido' }),
     parent_match_id: z.uuid().nullable().openapi({ description: 'Vinculado con !match: la partida de torneo o PCW abierta' }),
     tv: TvRef.nullable(),
+    game: Game.openapi({ description: 'El juego del servidor (replanteo 184)' }),
   })
   .openapi('LiveMixSummary');
 
@@ -110,6 +113,7 @@ export const MixListQuery = listQuery(['started_at', 'rounds'], { sort: 'started
   hide_cancelled: boolParam('`true`: sin los cancelados'),
   from: dateParam('Empezados desde'),
   to: dateParam('Empezados hasta'),
+  game: gameFilter('Solo los de este juego (replanteo 184). Sin esto, los de todos'),
 });
 
 export const MixMvp = z
@@ -146,6 +150,7 @@ export const MixItem = z
       description: 'Solo en un mix interrumpido por una caída: `pending` (falta que un admin decida el ELO), `applied` o `discarded`. null en el resto y en vivo',
     }),
     tv: TvRef.nullable().openapi({ description: 'Solo en vivo' }),
+    game: Game.openapi({ description: 'El juego del mix (replanteo 184)' }),
   })
   .openapi('MixItem');
 
@@ -162,6 +167,8 @@ export const MixStats = z
     window_days: z.number().int(),
   })
   .openapi('MixStats');
+
+export const MixStatsQuery = z.object({ game: gameFilter('Los números de este juego (replanteo 184). Sin esto, de todos') });
 
 export const DeleteMixBody = z
   .object({

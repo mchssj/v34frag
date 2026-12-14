@@ -1,3 +1,4 @@
+import { gameParam } from '../schemas/servers';
 import { createRoute, z } from '@hono/zod-openapi';
 import type { Context } from 'hono';
 import { currentUser, optionalUser, requireUser } from '../lib/auth';
@@ -20,7 +21,8 @@ type C = Context<AppEnv>;
 const rpc = async (c: C, fn: string, args: Record<string, unknown> = {}) =>
   must(await c.var.sb.rpc(fn as never, args as never)) as unknown;
 
-const Id = z.uuid();
+// Cualquier uuid que acepte Postgres: z.uuid() exige la versión del RFC y una ficha vieja daba 500 al armar la respuesta.
+const Id = z.guid();
 const IdParam = z.object({ id: Id.openapi({ param: { name: 'id', in: 'path' } }) });
 const num = z.number().nullable();
 const int = z.number().int();
@@ -70,7 +72,7 @@ const card = createRoute({
   description:
     'Las stats de mixes del período. No pide VIP: son datos públicos y la imagen se dibuja en el navegador (sin VIP, con marca de agua). ' +
     'Sin ficha vinculada, 400 `PLAYER_NOT_LINKED`.',
-  request: { query: z.object({ period: z.enum(CARD_PERIODS).default('season') }) },
+  request: { query: z.object({ period: z.enum(CARD_PERIODS).default('season'), game: gameParam('Las stats de este juego (replanteo 184). Sin esto, CS:S v34') }) },
   responses: { 200: { description: 'Stats', ...json(PlayerCard) }, ...errorResponses(400, 401) },
 });
 
@@ -156,7 +158,12 @@ const breakdown = createRoute({
   method: 'get', path: '/api/v1/me/elo/breakdown', tags: ['Mi perfil'], security: bearer, middleware: [requireUser] as const,
   summary: 'Desglose de mi ELO',
   description: 'Mis mixes con ELO, del más nuevo al más viejo. Con VIP, cada paso de la cuenta; sin VIP, solo el cambio. Sin ficha, la lista viene vacía.',
-  request: { query: z.object({ page: z.coerce.number().int().min(1).default(1), per: z.coerce.number().int().min(1).max(50).default(20) }) },
+  request: {
+    query: z.object({
+      page: z.coerce.number().int().min(1).default(1), per: z.coerce.number().int().min(1).max(50).default(20),
+      game: gameParam('El juego de los mixes (replanteo 184). Sin esto, CS:S v34'),
+    }),
+  },
   responses: { 200: { description: 'Desglose', ...json(EloBreakdown) }, ...errorResponses(400, 401) },
 });
 
@@ -170,7 +177,7 @@ export const vipExtras = createRouter()
     return c.body(null, 204);
   })
   .openapi(card, async (c) => {
-    const { period } = c.req.valid('query');
+    const { period, game } = c.req.valid('query');
     const sb = c.var.sb;
     const [me, season] = await Promise.all([
       sb.from('players').select('id').eq('user_id', currentUser(c)!.id).maybeSingle().then(must),
@@ -179,7 +186,7 @@ export const vipExtras = createRouter()
     if (!me) throw new AppError(400, 'PLAYER_NOT_LINKED', 'Vincula tu SteamID para tener tu tarjeta.');
     const from =
       period === '30d' ? new Date(Date.now() - 30 * 86_400_000).toISOString() : period === 'season' ? (season?.starts_at ?? null) : null;
-    const data = (await rpc(c, 'player_card', { p_player: me.id, p_from: from })) as Record<string, unknown> | null;
+    const data = (await rpc(c, 'player_card', { p_player: me.id, p_from: from, p_game: game ?? 'v34' })) as Record<string, unknown> | null;
     if (!data) throw new AppError(404, 'NOT_FOUND', 'No existe ese jugador.');
     return c.json(PlayerCard.parse({ ...data, season: season?.number ?? null }), 200);
   })
@@ -200,7 +207,7 @@ export const vipExtras = createRouter()
     return c.body(null, 204);
   })
   .openapi(breakdown, async (c) => {
-    const { page, per } = c.req.valid('query');
-    const data = (await rpc(c, 'my_elo_breakdown', { p_limit: per, p_offset: (page - 1) * per })) as Record<string, unknown>;
+    const { page, per, game } = c.req.valid('query');
+    const data = (await rpc(c, 'my_elo_breakdown', { p_limit: per, p_offset: (page - 1) * per, p_game: game ?? 'v34' })) as Record<string, unknown>;
     return c.json(EloBreakdown.parse({ ...data, page, per }), 200);
   });

@@ -7,6 +7,7 @@ import { AdminHeader, AdminTabs, StatTile } from "../../components/ui"
 import { AdjustmentsTab } from "../components/AdjustmentsTab"
 import { DemosTab } from "../components/DemosTab"
 import { EloRulesTab } from "../components/EloRulesTab"
+import { GamesTab } from "../components/GamesTab"
 import {
   demoSummaryOptions,
   pendingMixesOptions,
@@ -16,6 +17,7 @@ import {
 import { ReviewTab } from "../components/ReviewTab"
 import { ServersTab } from "../components/ServersTab"
 import { RecomputeStatus } from "../components/RecomputeStatus"
+import { useGame } from "@/features/shell/lib/game"
 
 export const SERVER_TABS = [
   "servers",
@@ -23,6 +25,7 @@ export const SERVER_TABS = [
   "elo",
   "adjustments",
   "review",
+  "games",
 ] as const
 export type ServerTab = (typeof SERVER_TABS)[number]
 
@@ -33,10 +36,11 @@ export function AdminServersPage({
   tab: ServerTab
   onTab: (t: ServerTab) => void
 }) {
-  const servers = useQuery(serversOptions)
-  const demos = useQuery(demoSummaryOptions)
-  const pending = useQuery(pendingMixesOptions)
-  const stale = useQuery(staleMixesOptions)
+  const game = useGame()
+  const servers = useQuery(serversOptions(game))
+  const demos = useQuery(demoSummaryOptions(game))
+  const pending = useQuery(pendingMixesOptions(game))
+  const stale = useQuery(staleMixesOptions(game))
   const [creating, setCreating] = useState(false)
 
   const active = (servers.data?.items ?? []).filter((s) => s.active)
@@ -123,6 +127,7 @@ export function AdminServersPage({
           { key: "elo", label: "Reglas del ELO" },
           { key: "adjustments", label: "Ajustes manuales" },
           { key: "review", label: "Mixes por revisar", badge: reviewN },
+          { key: "games", label: "Juegos" },
         ]}
       />
 
@@ -132,12 +137,13 @@ export function AdminServersPage({
           onCreatingDone={() => setCreating(false)}
         />
       )}
-      {tab === "demos" && <DemosTab />}
+      {tab === "demos" && <DemosTab key={game} />}
       {/* (replanteo 187) El recálculo del ELO de todos corre en segundo plano. */}
       {(tab === "elo" || tab === "adjustments") && <RecomputeStatus />}
       {tab === "elo" && <EloRulesTab />}
-      {tab === "adjustments" && <AdjustmentsTab />}
+      {tab === "adjustments" && <AdjustmentsTab key={game} />}
       {tab === "review" && <ReviewTab />}
+      {tab === "games" && <GamesTab />}
     </section>
   )
 }

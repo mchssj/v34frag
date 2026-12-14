@@ -4,7 +4,7 @@ import { PlayIcon, WifiOffIcon } from "lucide-react"
 
 import { buttonVariants } from "@/components/ui/button"
 import { launchOnClick } from "@/lib/launcher"
-import { fmtClock, steamConnectUrl } from "./labels"
+import { fmtClock, gameOfMode, steamConnectUrl } from "./labels"
 import { mmStateOptions, useMmSocket } from "./queries"
 import { useMmSource } from "./source"
 import { useNow } from "./useNow"
@@ -38,7 +38,11 @@ export function ReconnectBanner() {
       </div>
       <a
         href={steamConnectUrl(lobby.server.address, lobby.server.password)}
-        onClick={launchOnClick(lobby.server.address, lobby.server.password)}
+        onClick={launchOnClick(
+          lobby.server.address,
+          lobby.server.password,
+          gameOfMode(lobby.mode)
+        )}
         className={cn(buttonVariants({ size: "md" }))}
       >
         <PlayIcon aria-hidden />

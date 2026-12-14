@@ -1,3 +1,4 @@
+import { useGame } from "@/features/shell/lib/game"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { cn } from "cn"
@@ -54,9 +55,10 @@ export function LevelCard() {
 }
 
 function LevelBody({ nick }: { nick: string }) {
-  const player = useQuery(playerOptions(nick))
-  const history = useQuery(eloHistoryOptions(nick, HISTORY))
-  const recent = useQuery(recentMatchesOptions(nick))
+  const game = useGame()
+  const player = useQuery(playerOptions(nick, game))
+  const history = useQuery(eloHistoryOptions(nick, HISTORY, game))
+  const recent = useQuery(recentMatchesOptions(nick, game))
   const p = player.data
 
   return (

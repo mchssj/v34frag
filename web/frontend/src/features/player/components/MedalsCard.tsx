@@ -1,3 +1,4 @@
+import { useGame } from "@/features/shell/lib/game"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { cn } from "cn"
 import { CheckIcon } from "lucide-react"
@@ -46,17 +47,21 @@ export function featuredMedalsOptions(nick: string) {
   }
 }
 
-/** Los logros del Resumen, en orden: los elegidos o, en automático, los de más veces y los más recientes. */
+/**
+ * Los logros del Resumen, en orden: los elegidos o, en automático, los de más veces y los más recientes.
+ * Los elegidos son de un juego (replanteo 184): si ninguno es del juego que se mira, van los automáticos.
+ */
 function pickShown(
   items: Summary[],
   featured: { mode: string; items: Key[] } | undefined
 ) {
   if (featured?.mode === "manual") {
     const byKey = new Map(items.map((m) => [keyOf(m), m]))
-    return featured.items.flatMap((k) => {
+    const chosen = featured.items.flatMap((k) => {
       const m = byKey.get(keyOf(k))
       return m ? [m] : []
     })
+    if (chosen.length > 0 || featured.items.length === 0) return chosen
   }
   return [...items]
     .sort(
@@ -74,7 +79,7 @@ export function MedalsCard({
   nick: string
   onAll: () => void
 }) {
-  const medals = useQuery(medalsOptions(nick))
+  const medals = useQuery(medalsOptions(nick, useGame()))
   const featured = useQuery(featuredMedalsOptions(nick)).data
   return (
     <Card variant="outline" className="flex flex-col gap-3 p-4">
@@ -118,7 +123,7 @@ export function MedalsCard({
 
 /** En la pestaña Logros, solo para el dueño: cómo se eligen los del Resumen. */
 export function MedalsChooser({ nick }: { nick: string }) {
-  const medals = useQuery(medalsOptions(nick))
+  const medals = useQuery(medalsOptions(nick, useGame()))
   const featured = useQuery(featuredMedalsOptions(nick))
   const [open, setOpen] = useState(false)
   if (!medals.data?.length || !featured.data) return null

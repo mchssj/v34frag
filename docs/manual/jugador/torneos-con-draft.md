@@ -8,7 +8,7 @@ En un torneo con draft no se inscriben equipos: se anotan jugadores, y los capit
 
 ## Quién puede jugar
 
-Los jugadores del ranking de la temporada que tienen cuenta en la web y no tienen un baneo vigente. Si estás en el ranking, te llega el aviso "¿Juegas *torneo*?". Si entras al ranking mientras la inscripción está abierta, la invitación te llega en unos minutos.
+Los jugadores del ranking de la temporada **del juego del torneo** (CS:S v34 o CS:GO) que tienen cuenta en la web y no tienen un baneo vigente en ese juego. El puntaje usa tu ELO y tus mixes de ese juego, y los equipos que se arman son de ese juego. Si estás en el ranking, te llega el aviso "¿Juegas *torneo*?". Si entras al ranking mientras la inscripción está abierta, la invitación te llega en unos minutos.
 
 ## Anotarte
 

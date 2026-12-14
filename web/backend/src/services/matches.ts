@@ -1,3 +1,4 @@
+import type { GameCode } from '../schemas/servers';
 import type { z } from '@hono/zod-openapi';
 import type { Config } from '../env';
 import type { MatchSummary, MixReview, VetoState } from '../schemas/matches';
@@ -9,7 +10,7 @@ import { stageLabel, type StageInfo } from './stages';
 export const MATCH_LIST =
   'id, kind, status, event_id, event_name, stage, phase, grp, round, pos, bye, best_of, map, starts_at, played_at, score1, score2, winner_side, ' +
   'side1_name, side2_name, team1_id, team1_name, team1_tag, team2_id, team2_name, team2_tag, end_reason, demo_status, parent_match_id, last_round, ' +
-  'cancel_reason, review, review_max_rounds, team1_logo_url, team2_logo_url';
+  'cancel_reason, review, review_max_rounds, team1_logo_url, team2_logo_url, game';
 
 export type MatchRow = StageInfo & {
   id: string; kind: string; status: string; event_id: string | null; event_name: string | null; pos: number | null; bye: boolean;
@@ -19,6 +20,7 @@ export type MatchRow = StageInfo & {
   demo_status: string; parent_match_id: string | null; last_round: number | null;
   cancel_reason: string | null; review: string | null; review_max_rounds: number | null;
   team1_logo_url: string | null; team2_logo_url: string | null;
+  /** (replanteo 184) */ game?: string | null;
 };
 
 const team = (id: string | null, name: string | null, tag: string | null, logo_url: string | null) =>
@@ -45,6 +47,7 @@ export function toSummary(m: MatchRow): z.infer<typeof MatchSummary> {
     review: m.review as 'pending' | 'applied' | 'discarded' | null,
     demo_status: m.demo_status,
     parent_match_id: m.parent_match_id,
+    game: (m.game ?? 'v34') as GameCode,
   };
 }
 

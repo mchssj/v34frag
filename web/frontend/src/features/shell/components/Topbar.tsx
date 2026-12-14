@@ -1,5 +1,7 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link, useRouterState } from "@tanstack/react-router"
-import { SearchIcon } from "lucide-react"
+import { cn } from "cn"
+import { ChevronDownIcon, SearchIcon } from "lucide-react"
 import { Fragment } from "react"
 
 import { THEME_MODES } from "@/components/brand/ThemeSwitch"
@@ -24,6 +26,9 @@ import { Kbd } from "@/components/ui/kbd"
 import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { SearchingPill } from "@/features/matchmaking/MatchAlerts"
+import { useMe } from "@/auth/queries"
+import { gamesOptions, useGameGuard } from "../api/games"
+import { GAMES, gameLabel, setGame, useGame, type Game } from "../lib/game"
 import { breadcrumbsFor } from "../lib/nav"
 import { NotificationsMenu } from "../notifications/components/NotificationsMenu"
 import { useCrumbData } from "../api/queries"
@@ -42,6 +47,7 @@ export function Topbar({ onSearch }: { onSearch: () => void }) {
         className="mx-1 h-4 data-vertical:self-center"
       />
       <Breadcrumbs />
+      <GameMenu />
       <Button
         variant="outline"
         onClick={onSearch}
@@ -101,6 +107,104 @@ function Breadcrumbs() {
         })}
       </BreadcrumbList>
     </Breadcrumb>
+  )
+}
+
+// Insignias propias de cada juego: no se usan gráficos de Valve (ver components/icons/game.tsx).
+const GAME_MARK: Record<Game, { text: string; color: string }> = {
+  v34: { text: "v34", color: "#d9822b" },
+  csgo: { text: "GO", color: "#3b82d6" },
+}
+
+export function GameMark({
+  game,
+  className,
+}: {
+  game: Game
+  className?: string
+}) {
+  const m = GAME_MARK[game]
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden
+      className={cn("size-5 shrink-0", className)}
+    >
+      <rect width="24" height="24" rx="6" fill={m.color} />
+      <text
+        x="12"
+        y="16"
+        textAnchor="middle"
+        fontSize={m.text.length > 2 ? 9 : 11}
+        fontWeight="700"
+        fill="#fff"
+        fontFamily="ui-sans-serif, system-ui, sans-serif"
+      >
+        {m.text}
+      </text>
+    </svg>
+  )
+}
+
+/** El juego de la liga (csgo_port): Jugar, Partidas, Ranking, los perfiles y la Tienda son los del elegido (replanteo 184). */
+function GameMenu() {
+  const game = useGame()
+  const queryClient = useQueryClient()
+  // (replanteo 189) Un juego deshabilitado sale apagado; un admin lo puede elegir para prepararlo.
+  useGameGuard()
+  const games = useQuery(gamesOptions).data?.items
+  const off = (g: string) => !!games?.some((s) => s.code === g && !s.enabled)
+  const admin = useMe().data?.role === "admin"
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="outline"
+          className="h-8 shrink-0 gap-2 px-2 font-medium"
+          aria-label={`Juego: ${gameLabel(game)}`}
+        >
+          <GameMark game={game} />
+          <span className="hidden sm:inline">{gameLabel(game)}</span>
+          <ChevronDownIcon
+            aria-hidden
+            className="size-3.5 text-muted-foreground"
+          />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-48">
+        <DropdownMenuRadioGroup
+          value={game}
+          onValueChange={(v) => {
+            setGame(v as Game)
+            // (replanteo 184) Lo de la cola (el ELO del grupo, mi tarjeta, los amigos y el resumen de Jugar) es del
+            // juego elegido, pero sus claves no lo llevan: se vuelve a pedir.
+            // (replanteo 186) Las de Administración ya llevan el juego en la clave: no se vuelve a pedir la del
+            // juego anterior.
+            void queryClient.invalidateQueries({
+              queryKey: ["mm"],
+              predicate: (q) => q.queryKey[1] !== "admin",
+            })
+          }}
+        >
+          {GAMES.map((g) => (
+            <DropdownMenuRadioItem
+              key={g}
+              value={g}
+              className="gap-2"
+              disabled={off(g) && !admin}
+            >
+              <GameMark game={g} />
+              {gameLabel(g)}
+              {off(g) && (
+                <span className="ml-auto text-[11px] text-muted-foreground">
+                  Deshabilitado
+                </span>
+              )}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
 

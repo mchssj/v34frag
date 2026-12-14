@@ -8,7 +8,7 @@ import { createRouter } from '../lib/router';
 import type { AppEnv } from '../lib/types';
 import { IdParam } from '../schemas/admin';
 import { bearer, errorResponses, json } from '../schemas/common';
-import { AdminServer, AdminServerList, AdminServerQuery, type SERVER_MODES, ServerCreate, ServerPatch, ServerToken } from '../schemas/servers';
+import { AdminServer, AdminServerList, AdminServerQuery, type GAMES, type SERVER_MODES, ServerCreate, ServerPatch, ServerToken } from '../schemas/servers';
 import { hudHost, toServerHud } from '../services/hud';
 
 // Admin de servidores de juego: alta, token, licencia, IP permitida, revocar, borrar, dirección, id del panel, modo y
@@ -18,7 +18,7 @@ import { hudHost, toServerHud } from '../services/hud';
 
 type C = Context<AppEnv>;
 const COLUMNS =
-  'id, name, active, license_state, license_expires_at, allowed_ip, online, last_seen_at, last_ip, plugin_version, connect_address, panel_server_id, mode, region, tv_port, matches, last_match_at, created_at, hud_port, hud_enabled, hud_key, hud_seen_at, hud_streaming, internal_name, listed';
+  'id, name, active, license_state, license_expires_at, allowed_ip, online, last_seen_at, last_ip, plugin_version, connect_address, panel_server_id, mode, region, tv_port, matches, last_match_at, created_at, hud_port, hud_enabled, hud_key, hud_seen_at, hud_streaming, internal_name, listed, game';
 
 /** Nombre corto para `server/build_licenciado.sh`: minúsculas, sin tildes, letras, números y guiones. */
 export function shortName(name: string): string {
@@ -112,6 +112,7 @@ export const adminServers = createRouter()
     if (p.online !== undefined) q = q.eq('online', p.online);
     if (p.has_panel !== undefined) q = q.eq('has_panel', p.has_panel);
     if (p.mode) q = q.eq('mode', p.mode);
+    if (p.game) q = q.eq('game', p.game);
     type Row = Awaited<ReturnType<typeof getServer>>;
     const { rows, total } = await runList<Row, typeof q>(q, p, {});
     return c.json(envelope(rows.map((r) => toServer(c, r)), total, p), 200);
@@ -133,10 +134,16 @@ export const adminServers = createRouter()
       }),
     )[0];
     if (!row) throw new AppError(500, 'INTERNAL', 'Supabase no devolvió el servidor.');
-    // (replanteo 83) admin_create_server no los recibe: van en un segundo paso, con la misma RLS del admin.
-    if (b.internal_name != null || b.listed !== undefined) {
-      const extra = { internal_name: b.internal_name ?? null, ...(b.listed === undefined ? {} : { listed: b.listed }) };
+    // (replanteos 83 y 178) admin_create_server no los recibe: van en un segundo paso, con la misma RLS del admin. Si falla, el
+    // servidor se borra: no queda a medias ni en v34 sin aviso (QA 2026-12-10 y 2026-12-11).
+    const extra = {
+      ...(b.internal_name == null ? {} : { internal_name: b.internal_name }),
+      ...(b.listed === undefined ? {} : { listed: b.listed }),
+      ...(b.game && b.game !== 'v34' ? { game: b.game } : {}),
+    };
+    if (Object.keys(extra).length) {
       const res = await c.var.sb.from('game_servers').update(extra).eq('id', row.id).select('id');
+      if (res.error) await c.var.sb.from('game_servers').delete().eq('id', row.id);
       sameName(() => must(res));
     }
     return c.json(tokenResponse(c, row.id, b.name, row.token), 201);
@@ -145,9 +152,15 @@ export const adminServers = createRouter()
     const { id } = c.req.valid('param');
     const b = c.req.valid('json');
     const set = Object.fromEntries(Object.entries(b).filter(([, v]) => v !== undefined)) as typeof b;
+    // Todo en un solo update, también el juego (replanteo 178): si algo se rechaza (un nombre repetido, o el juego, que lo revisa
+    // el trigger game_servers_game), no queda nada guardado a medias (QA 2026-12-11).
     const res = await c.var.sb.from('game_servers').update(set as never).eq('id', id).select('id');
-    const rows = sameName(() => must(res));
-    if (!rows?.length) throw notFound('ese servidor');
+    if (set.game !== undefined) {
+      if (res.error?.code === '23514' && res.error.message.includes('otro juego'))
+        throw new AppError(400, 'BUSINESS_RULE', 'El servidor ya tiene partidas de otro juego: crea uno nuevo.');
+      if (res.error?.code === '55006') throw new AppError(409, 'SERVER_BUSY', 'El servidor tiene una sala abierta: espera a que termine.');
+    }
+    if (!sameName(() => must(res))?.length) throw notFound('ese servidor');
     return c.json(toServer(c, await getServer(c, id)), 200);
   })
   .openapi(rotate, async (c) => {
@@ -180,6 +193,7 @@ export function toServer(c: C, s: ServerRow) {
     connect_address: s.connect_address ?? null,
     panel_server_id: s.panel_server_id ?? null,
     mode: (s.mode ?? null) as (typeof SERVER_MODES)[number] | null,
+    game: (s.game ?? 'v34') as (typeof GAMES)[number],
     region: s.region ?? null,
     tv_port: s.tv_port ?? null,
     matches: s.matches ?? 0,

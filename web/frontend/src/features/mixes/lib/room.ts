@@ -1,4 +1,5 @@
 import { adr, hsPercent, nickOf } from "./labels"
+import { gameLabel } from "@/features/shell/lib/game"
 import type { LiveMixDetail } from "../types"
 
 // Modelo común de la sala del mix: la terminada o cancelada sale de GET /matches/{id} y la en
@@ -88,11 +89,19 @@ type Line = {
   clutches?: Partial<Record<"1" | "2" | "3" | "4" | "5", number>> | null
 }
 
+/** El servidor, con el juego adelante si no es v34 ("CS:GO · CM League CS:GO #1"). */
+const withGame = (server: string | null, game: string | undefined) =>
+  !game || game === "v34"
+    ? server
+    : [gameLabel(game), server].filter(Boolean).join(" · ")
+
 /** Lo que usa la sala de GET /matches/{id} (tipo estructural: el generado no se puede asignar tal cual). */
 export type MatchInput = {
   status: string
   map: string | null
   server: { name: string | null } | null
+  /** (replanteo 184) El juego: el de otro juego lo dice junto al servidor. */
+  game?: string
   played_at: string | null
   starts_at: string | null
   side1: { name: string | null; score: number | null }
@@ -199,7 +208,7 @@ export function roomFromMatch(m: MatchInput, me: string | null): Room {
   return {
     status,
     map: m.map,
-    server: m.server?.name ?? null,
+    server: withGame(m.server?.name ?? null, m.game),
     at: m.played_at ?? m.starts_at,
     round: null,
     stale: false,
@@ -229,7 +238,7 @@ export function roomFromLive(l: LiveMixDetail, me: string | null): Room {
   return {
     status: "live",
     map: l.map,
-    server: l.server.name,
+    server: withGame(l.server.name, l.game),
     at: l.started_at,
     round: l.rounds_played + 1,
     stale: l.stale,

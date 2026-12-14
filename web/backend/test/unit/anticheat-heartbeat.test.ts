@@ -55,3 +55,34 @@ describe('POST /api/v1/anticheat/heartbeat firmado', () => {
     expect((await beat()).status).toBe(403);
   });
 });
+
+// Agente 0.7.3 (replanteo 181, csgo_port): el latido dice si están abiertos CS:GO o CSSO, y la API se lo pasa a la base tal cual.
+describe('POST /api/v1/anticheat/heartbeat con CS:GO o CSSO', () => {
+  it('pasa game.csgo y game.csso a ac_heartbeat', async () => {
+    const bodies: Record<string, unknown>[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const req = input instanceof Request ? input : new Request(String(input), init);
+        if (new URL(req.url).pathname.endsWith('/rpc/ac_heartbeat')) {
+          bodies.push((await req.json()) as Record<string, unknown>);
+          return Response.json({ ok: true });
+        }
+        return new Response('no simulado', { status: 599 });
+      }),
+    );
+    const game = { clientmod: false, hl2: false, eac: false, csgo: true, csso: false, ports: [27005] };
+    const res = await makeApp().request(
+      '/api/v1/anticheat/heartbeat',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Agent-Token': 'acc' },
+        body: JSON.stringify({ agent_version: '0.7.3', game }),
+      },
+      testEnv({ AC_API_SECRET: SECRET }),
+    );
+    expect(res.status).toBe(200);
+    expect(bodies).toHaveLength(1);
+    expect(bodies[0]!.p_game).toEqual(game);
+  });
+});

@@ -4,10 +4,12 @@ import { requireAdmin, requireModerator, requireSupport, requireUser } from '../
 import { must, mustHave, notFound } from '../lib/db';
 import { RATE_RULES, rateLimit } from '../lib/ratelimit';
 import { AppError, logError } from '../lib/errors';
+import { modeName } from '../lib/game-mode';
 import { createRouter } from '../lib/router';
 import type { AppEnv } from '../lib/types';
 import { BANNER_MAX_BYTES, readAudio, storageError, SOUND_MAX_BYTES, type ImageShape } from '../lib/uploads';
 import { bearer, errorResponses, json } from '../schemas/common';
+import { Game, gameFilter, GAMES, type GameCode } from '../schemas/servers';
 import { demoUrl } from '../services/matches';
 import { removePhoto, savePhoto, dropPhoto } from '../services/photos';
 import { LIST_COLUMNS, toVideo, type ClipRow } from './clips';
@@ -48,9 +50,27 @@ async function withGame(c: C, game: GameRef) {
   }));
 }
 
+/**
+ * (replanteo 184) El juego elegido en la web (`?game=`, en todas las rutas de /mm): el ELO del grupo, de las invitaciones,
+ * de mi tarjeta y de mis amigos es el de ese juego. Sin esto, o con uno que no existe, v34.
+ */
+const mmGame = (c: C): GameCode => {
+  const g = c.req.query('game');
+  return (GAMES as readonly string[]).includes(g ?? '') ? (g as GameCode) : 'v34';
+};
+/** mm_my_state es mm_my_profile() || mm_my_live(true): en otro juego se piden las dos con el juego y se juntan igual. */
+const myState = (c: C) => {
+  const game = mmGame(c);
+  if (game === 'v34') return c.var.sb.rpc('mm_my_state' as never);
+  return Promise.all([
+    c.var.sb.rpc('mm_my_profile' as never, { p_game: game } as never),
+    c.var.sb.rpc('mm_my_live' as never, { p_full: true, p_game: game } as never),
+  ]).then(([p, l]) => ({ data: p.error || l.error ? null : { ...(p.data as object), ...(l.data as object) }, error: p.error ?? l.error }));
+};
+
 const state = async (c: C) => {
   // vpn_blocked (replanteo 165): la conexión está frenada por VPN, para que Jugar lo muestre sin tener que probar.
-  const [st, vpn] = await Promise.all([c.var.sb.rpc('mm_my_state' as never), c.var.sb.rpc('request_vpn_blocked' as never)]);
+  const [st, vpn] = await Promise.all([myState(c), c.var.sb.rpc('request_vpn_blocked' as never)]);
   const s = mustHave(st) as { lobby?: { match?: GameRef | null } | null };
   if (vpn.error) logError(c, new Error(`request_vpn_blocked: ${vpn.error.code} ${vpn.error.message}`));
   const game = s.lobby?.match;
@@ -90,7 +110,7 @@ const vpnLogged = (what: 'queue' | 'party' | 'accept', handler: (c: C) => Promis
 
 /** El estado liviano (mm_my_live): la cola, la sala, el grupo y los contadores. */
 const liveState = async (c: C) =>
-  c.json({ ...((await rpc(c, 'mm_my_live')) as unknown as object), server_now: new Date().toISOString() } as never, 200);
+  c.json({ ...((await rpc(c, 'mm_my_live', mmGame(c) === 'v34' ? {} : { p_game: mmGame(c) })) as unknown as object), server_now: new Date().toISOString() } as never, 200);
 
 /**
  * Una acción del jugador: llama a la función y devuelve el estado. Las de la cola, la sala y el grupo devuelven solo el
@@ -101,8 +121,11 @@ const action = (fn: string, args: (c: C) => Record<string, unknown> = () => ({})
   await rpc(c, fn, args(c));
   return part === 'live' ? liveState(c) : state(c);
 };
-const lists = (what: string, arg?: (c: C) => string | undefined) => async (c: C) =>
-  c.json((await rpc(c, 'mm_admin_lists', { p_what: what, p_arg: arg?.(c) })) as never, 200);
+const lists = (what: string, arg?: (c: C) => string | undefined, game?: (c: C) => string | undefined) => async (c: C) =>
+  c.json((await rpc(c, 'mm_admin_lists', { p_what: what, p_arg: arg?.(c), ...(game ? { p_game: game(c) ?? null } : {}) })) as never, 200);
+// (replanteo 183) Los reportes, las exclusiones y las sanciones son de un juego. Sin `game`, los de todos.
+const GameQuery = z.object({ game: gameFilter() });
+const gameOf = (c: C) => (c.req as unknown as { valid(t: 'query'): { game?: string } }).valid('query').game;
 
 const Join = z.object({ mode: z.string().max(10), region: z.string().max(60).nullish() }).openapi('MmJoin');
 const Report = z.object({ lobby_id: Id, player_id: Id, reason: z.enum(['afk', 'toxic', 'cheat', 'abandon', 'other']), note: z.string().max(500).optional() }).openapi('MmReport');
@@ -117,7 +140,9 @@ const AutoAccept = z.object({ enabled: z.boolean() }).openapi('MmAutoAccept');
 const Preveto = z.object({ mode: z.string().max(10), map: z.string().min(1).max(64).nullable() }).openapi('MmPreveto');
 const BlockSuper = z.object({ enabled: z.boolean() }).openapi('MmBlockSuper');
 const Resolve = z.object({ action: z.enum(['dismiss', 'warn', 'mm_ban', 'ban', 'server_ban']), days: z.number().int().positive().max(3650).optional() }).openapi('MmResolve');
-const Lift = z.object({ reason: z.string().trim().min(3).max(300) }).openapi('MmPenaltyLift');
+const Lift = z
+  .object({ reason: z.string().trim().min(3).max(300), game: Game.optional().openapi({ description: 'El juego de la sanción (por defecto, `v34`; replanteo 183)' }) })
+ .openapi('MmPenaltyLift');
 const Maps = z.object({ maps: z.array(z.string().max(64)).min(2).max(50) }).openapi('MmMaps');
 const Config = z.record(z.string(), z.unknown()).openapi('MmConfigPatch');
 
@@ -143,7 +168,7 @@ const form = (c: C) => (c.req as unknown as { valid(t: 'form'): { file: File; na
 /** "@player Hay gente en la queue, ¡mándate!" y abajo "5v5: 7 buscando · avisó Kyan". El alias va sin markdown ni menciones. */
 export function queuePingText(p: { alias: string; queue: Record<string, number> }, role?: string) {
   const who = p.alias.replace(/[\\*_~`|>@#:<]/g, '').slice(0, 32).trim() || 'Alguien';
-  const modes = Object.entries(p.queue).filter(([, n]) => n > 0).map(([m, n]) => `${m}: ${n} buscando`);
+  const modes = Object.entries(p.queue).filter(([, n]) => n > 0).map(([m, n]) => `${modeName(m)}: ${n} buscando`);
   return `${role ? `<@&${role}> ` : ''}Hay gente en la queue, ¡mándate!\n${[...modes, `avisó ${who}`].join(' · ')}`;
 }
 
@@ -163,7 +188,7 @@ add(route('get', '/api/v1/mm/state/live', { summary: 'Estado liviano: cola, sala
 add(route('get', '/api/v1/mm/last-lobby', { summary: 'Mi última sala terminada (sin estadísticas)' }), async (c) =>
   c.json(((await rpc(c, 'mm_my_last_lobby')) ?? null) as never, 200));
 add(route('get', '/api/v1/mm/profile',{ summary: 'Lo que casi no cambia: mi ficha, últimas partidas, amigos, sonidos y sanciones' }), async (c) =>
-  c.json({ ...((await rpc(c, 'mm_my_profile')) as unknown as object), server_now: new Date().toISOString() } as never, 200));
+  c.json({ ...((await rpc(c, 'mm_my_profile', mmGame(c) === 'v34' ? {} : { p_game: mmGame(c) })) as unknown as object), server_now: new Date().toISOString() } as never, 200));
 add(route('get', '/api/v1/mm/lobbies/{id}/match', { summary: 'La partida de una sala que jugué, con las estadísticas y los clips', request: { params: IdParam } }), async (c) => {
   const game = (await rpc(c, 'mm_lobby_match', { p_lobby: param(c) })) as unknown as GameRef | null;
   if (game?.game_id) await withGame(c, game);
@@ -184,6 +209,18 @@ add(route('delete', '/api/v1/mm/queue', { summary: 'Salir de la cola' }), action
 
 // Aviso de la cola en Discord (replanteo 57). La base decide si se puede (en la cola, uno cada 15 min; el staff siempre) y
 // la API publica. allowed_mentions limita la mención al rol: un alias no puede mencionar a nadie.
+// (replanteo 178, csgo_port) El ranking de CSSO o CS:GO: el ELO de cada juego va aparte (claves "csgo:…" en player_elo).
+add(route('get', '/api/v1/mm/ranking/{game}', {
+  summary: 'Ranking de ELO de otro juego (csso o csgo)',
+  request: {
+    params: z.object({ game: z.enum(['csso', 'csgo']) }),
+    query: z.object({ limit: z.coerce.number().int().min(1).max(500).optional(), offset: z.coerce.number().int().min(0).optional() }),
+  },
+}), async (c) => {
+  const { game } = c.req.param() as { game: string };
+  const q = c.req.query();
+  return c.json((await rpc(c, 'game_ranking', { p_game: game, p_limit: q.limit ? Number(q.limit) : 100, p_offset: q.offset ? Number(q.offset) : 0 })) as never, 200);
+});
 add(route('get', '/api/v1/mm/queue/ping', { summary: 'Si puedo avisar en Discord que hay gente en la cola' }), async (c) =>
   c.json((await rpc(c, 'mm_queue_ping_status')) as never, 200));
 add(route('post', '/api/v1/mm/queue/ping', { summary: 'Avisar en Discord (#avisos) que hay gente en la cola' }), async (c) => {
@@ -218,7 +255,7 @@ add(route('post', '/api/v1/mm/lobby/accept', { summary: 'Aceptar la partida' }),
 add(route('post', '/api/v1/mm/lobby/decline', { summary: 'Rechazar la partida' }), action('mm_decline', undefined, 'live'));
 
 add(route('post', '/api/v1/mm/party/invites', { summary: 'Invitar al grupo', request: jsonBody(PlayerBody) }),
-  vpnLogged('party', action('mm_party_invite', (c) => ({ p_player: body<{ player_id: string }>(c).player_id }), 'live')));
+  vpnLogged('party', action('mm_party_invite', (c) => ({ p_player: body<{ player_id: string }>(c).player_id, p_game: mmGame(c) }), 'live')));
 add(route('post', '/api/v1/mm/party/invites/{id}/accept', { summary: 'Aceptar una invitación', request: { params: IdParam } }),
   vpnLogged('party', action('mm_party_respond', (c) => ({ p_invite: param(c), p_accept: true }), 'live')));
 add(route('post', '/api/v1/mm/party/invites/{id}/decline', { summary: 'Rechazar una invitación', request: { params: IdParam } }),
@@ -306,7 +343,8 @@ add(route('delete', '/api/v1/mm/sounds/mine', { summary: 'Borrar mi sonido' }), 
 add(route('get', '/api/v1/admin/mm/config', { summary: 'Configuración', guard: requireAdmin }), async (c) => c.json((await rpc(c, 'mm_admin_config')) as never, 200));
 add(route('patch', '/api/v1/admin/mm/config', { summary: 'Cambiar la configuración', guard: requireAdmin, request: jsonBody(Config) }),
   async (c) => c.json((await rpc(c, 'mm_set_config', { p: body<unknown>(c) })) as never, 200));
-add(route('get', '/api/v1/admin/mm/lobbies', { summary: 'Salas activas', guard: requireAdmin }), lists('lobbies'));
+// (replanteo 186) Salas, servidores y métricas, del juego elegido. Sin `game`, los de todos.
+add(route('get', '/api/v1/admin/mm/lobbies', { summary: 'Salas activas', guard: requireAdmin, request: { query: GameQuery } }), lists('lobbies', undefined, gameOf));
 // (replanteo 116) "Ver sala": la sala completa, como la ve un jugador, con el servidor y sin lo del que mira como jugador.
 add(route('get', '/api/v1/admin/mm/lobbies/{id}', { summary: 'Una sala completa (Ver sala)', guard: requireAdmin, request: { params: IdParam } }), async (c) => {
   const room = (await rpc(c, 'mm_admin_lobby', { p_lobby: param(c) })) as unknown as { match?: GameRef | null } | null;
@@ -318,7 +356,7 @@ add(route('post', '/api/v1/admin/mm/lobbies/{id}/cancel', { summary: 'Cancelar u
   await rpc(c, 'mm_admin_cancel', { p_lobby: param(c) });
   return c.json({ ok: true } as never, 200);
 });
-add(route('get', '/api/v1/admin/mm/servers', { summary: 'Servidores y contraseña vigente', guard: requireAdmin }), lists('servers'));
+add(route('get', '/api/v1/admin/mm/servers', { summary: 'Servidores y contraseña vigente', guard: requireAdmin, request: { query: GameQuery } }), lists('servers', undefined, gameOf));
 add(route('get', '/api/v1/admin/mm/servers/{id}/passwords', { summary: 'Historial de contraseñas', guard: requireAdmin, request: { params: IdParam } }), lists('passwords', param));
 add(route('post', '/api/v1/admin/mm/servers/{id}/password', { summary: 'Rotar la contraseña', guard: requireAdmin, request: { params: IdParam } }),
   async (c) => c.json((await rpc(c, 'mm_admin_rotate_password', { p_server: param(c) })) as never, 200));
@@ -330,26 +368,27 @@ add(route('put', '/api/v1/admin/mm/maps/{mode}', { summary: 'Cambiar los mapas d
   return lists('maps', modeOf)(c);
 });
 // Reportes de jugadores: moderadores y admins (Daniel, 2026-12-05; replanteo 176). Antes, solo admin (replanteo 68).
-add(route('get', '/api/v1/admin/mm/reports', { summary: 'Reportes', guard: requireModerator }), lists('reports'));
+add(route('get', '/api/v1/admin/mm/reports', { summary: 'Reportes', guard: requireModerator, request: { query: GameQuery } }), lists('reports', undefined, gameOf));
 add(route('post', '/api/v1/admin/mm/reports/{id}/resolve', { summary: 'Resolver un reporte', guard: requireModerator, request: { params: IdParam, ...jsonBody(Resolve) } }), async (c) => {
   const b = body<{ action: string; days?: number }>(c);
   await rpc(c, 'mm_admin_resolve_report', { p_report: param(c), p_action: b.action === 'ban' ? 'mm_ban' : b.action, p_days: b.days ?? null });
   return c.json({ ok: true } as never, 200);
 });
-add(route('get', '/api/v1/admin/mm/bans', { summary: 'Exclusiones vigentes', guard: requireModerator }), lists('bans'));
-add(route('delete', '/api/v1/admin/mm/bans/{id}', { summary: 'Levantar una exclusión', guard: requireAdmin, request: { params: IdParam } }), async (c) => {
-  await rpc(c, 'mm_admin_unban', { p_user: param(c) });
+add(route('get', '/api/v1/admin/mm/bans', { summary: 'Exclusiones vigentes', guard: requireModerator, request: { query: GameQuery } }), lists('bans', undefined, gameOf));
+add(route('delete', '/api/v1/admin/mm/bans/{id}', { summary: 'Levantar una exclusión (sin `game`, las de todos los juegos)', guard: requireAdmin, request: { params: IdParam, query: GameQuery } }), async (c) => {
+  await rpc(c, 'mm_admin_unban', { p_user: param(c), p_game: gameOf(c) ?? null });
   return c.json({ ok: true } as never, 200);
 });
 // Sanciones automáticas de la cola (replanteo 61). Levantar corta la espera y baja un nivel de la escalera.
 // También el soporte (replanteo 117); las exclusiones, no.
-add(route('get', '/api/v1/admin/mm/penalties', { summary: 'Sanciones de la cola vigentes', guard: requireSupport }), lists('penalties'));
+add(route('get', '/api/v1/admin/mm/penalties', { summary: 'Sanciones de la cola vigentes', guard: requireSupport, request: { query: GameQuery } }), lists('penalties', undefined, gameOf));
 add(route('post', '/api/v1/admin/mm/penalties/{id}/lift', { summary: 'Levantar una sanción de la cola', guard: requireSupport, request: { params: IdParam, ...jsonBody(Lift) } }), async (c) => {
-  await rpc(c, 'mm_admin_lift_penalty', { p_user: param(c), p_reason: body<{ reason: string }>(c).reason });
+  const b = body<{ reason: string; game?: string }>(c);
+  await rpc(c, 'mm_admin_lift_penalty', { p_user: param(c), p_reason: b.reason, p_game: b.game ?? 'v34' });
   return c.json({ ok: true } as never, 200);
 });
-add(route('get', '/api/v1/admin/mm/stats', { summary: 'Métricas', guard: requireAdmin, request: { query: z.object({ days: z.coerce.number().int().min(1).max(90).default(7) }) } }),
-  lists('stats', (c) => String((c.req as unknown as { valid(t: 'query'): { days: number } }).valid('query').days)));
+add(route('get', '/api/v1/admin/mm/stats', { summary: 'Métricas', guard: requireAdmin, request: { query: GameQuery.extend({ days: z.coerce.number().int().min(1).max(90).default(7) }) } }),
+  lists('stats', (c) => String((c.req as unknown as { valid(t: 'query'): { days: number } }).valid('query').days), gameOf));
 add(route('get', '/api/v1/admin/mm/sounds', { summary: 'Sonidos del catálogo', guard: requireAdmin }), async (c) => c.json({ items: await rpc(c, 'mm_admin_sounds') } as never, 200));
 add(route('post', '/api/v1/admin/mm/sounds', { summary: 'Subir un sonido', guard: requireAdmin, request: { body: multipart(AudioForm.extend({ name: z.string().trim().min(1).max(40) })) } }), async (c) => {
   const { file, name } = form(c);

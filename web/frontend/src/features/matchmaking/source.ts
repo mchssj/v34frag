@@ -1,4 +1,5 @@
 import { createContext, useContext } from "react"
+import { currentGame } from "@/features/shell/lib/game"
 
 import { authFetch } from "@/auth/authFetch"
 import { errorFromResponse, networkError } from "@/api/errors"
@@ -21,6 +22,7 @@ import type {
   MmChatMessage,
   MmEvent,
   MmFeed,
+  MmGame,
   MmLobby,
   MmMatch,
   MmPartyChatMessage,
@@ -113,7 +115,8 @@ export type MmSource = {
   kickFromParty(playerId: string): Promise<MmState>
   /** Solo el líder: le pasa el liderazgo a otro del grupo. */
   promoteInParty(playerId: string): Promise<MmState>
-  adminServers(signal?: AbortSignal): Promise<MmAdminServer[]>
+  /** (replanteo 186) Sin juego, los de todos. */
+  adminServers(game?: MmGame, signal?: AbortSignal): Promise<MmAdminServer[]>
   passwordHistory(
     serverId: string,
     signal?: AbortSignal
@@ -127,25 +130,29 @@ export type MmSource = {
   adminMaps(mode: string, signal?: AbortSignal): Promise<MmAdminMap[]>
   /** Los mapas del veto de ese modo, en orden. */
   saveMaps(mode: string, names: string[]): Promise<MmAdminMap[]>
-  adminReports(signal?: AbortSignal): Promise<MmAdminReport[]>
+  adminReports(game: MmGame, signal?: AbortSignal): Promise<MmAdminReport[]>
   resolveReport(
     reportId: string,
     action: "dismiss" | "warn" | "ban",
     days?: number
   ): Promise<void>
-  adminBans(signal?: AbortSignal): Promise<MmAdminBan[]>
-  unban(userId: string): Promise<void>
-  adminPenalties(signal?: AbortSignal): Promise<MmAdminPenalty[]>
+  adminBans(game: MmGame, signal?: AbortSignal): Promise<MmAdminBan[]>
+  unban(userId: string, game: MmGame): Promise<void>
+  adminPenalties(game: MmGame, signal?: AbortSignal): Promise<MmAdminPenalty[]>
   /** Corta la espera y baja un nivel de la escalera (replanteo 61). */
-  liftPenalty(userId: string, reason: string): Promise<void>
-  adminStats(days: number, signal?: AbortSignal): Promise<MmStatsDay[]>
+  liftPenalty(userId: string, reason: string, game: MmGame): Promise<void>
+  adminStats(
+    days: number,
+    game?: MmGame,
+    signal?: AbortSignal
+  ): Promise<MmStatsDay[]>
   /** Aceptaciones (replanteo 169): por jugador, paginado, filtrado y ordenado en la base. */
   adminAcceptTimes(
     f: MmAcceptFilter,
     signal?: AbortSignal
   ): Promise<{ items: MmAcceptTime[]; total: number }>
   setServerEnabled(serverId: string, enabled: boolean): Promise<MmAdminServer>
-  adminLobbies(signal?: AbortSignal): Promise<MmAdminLobby[]>
+  adminLobbies(game?: MmGame, signal?: AbortSignal): Promise<MmAdminLobby[]>
   /** Ver sala (replanteo 116): la sala completa, como la ve un jugador, con el servidor. */
   adminLobby(lobbyId: string, signal?: AbortSignal): Promise<MmLobby>
   cancelLobby(lobbyId: string): Promise<void>
@@ -164,7 +171,7 @@ async function call<T>(
   let res: Response
   const started = Date.now()
   try {
-    res = await authFetch(`${env.apiUrl}${path}`, init)
+    res = await authFetch(`${env.apiUrl}${withGame(path)}`, init)
   } catch (e) {
     if (e instanceof DOMException && e.name === "AbortError") throw e
     throw networkError()
@@ -174,6 +181,15 @@ async function call<T>(
   if (body && typeof body === "object" && "server_now" in body)
     syncServerClock(body.server_now, Date.now() - started)
   return body as T
+}
+
+/**
+ * (replanteo 184) Las rutas de la cola llevan el juego elegido arriba: el ELO del grupo, de las invitaciones, de mi
+ * tarjeta y de mis amigos es el de ese juego. La API lo lee de `?game=` en todas las de /mm.
+ */
+function withGame(path: string) {
+  if (!path.startsWith("/api/v1/mm/") || /[?&]game=/.test(path)) return path
+  return `${path}${path.includes("?") ? "&" : "?"}game=${currentGame()}`
 }
 
 const post = <T>(path: string) => call<T>(path, { method: "POST" })
@@ -202,15 +218,20 @@ export function createApiSource(openSocket: MmSocketFactory): MmSource {
     state: (signal) => call("/api/v1/mm/state", { signal }),
     // Rutas que ya existen. Cada una puede fallar sola (sin sesión no hay "mis partidas").
     feed: async (signal) => {
+      const game = currentGame()
       const get = <T>(path: string) =>
         call<{ items: T[] }>(path, { signal })
           .then((r) => r.items)
           .catch(() => [] as T[])
       const [live, mine, top, maps] = await Promise.all([
-        get<Schemas["LiveMixSummary"]>("/api/v1/mixes/live?per=4"),
-        get<Schemas["PlayerMatch"]>("/api/v1/me/matches?per=5"),
-        get<Schemas["RankingPlayer"]>("/api/v1/ranking/players?per=5"),
-        get<MapEntry>("/api/v1/maps?include_inactive=true&per=100"),
+        get<Schemas["LiveMixSummary"]>(`/api/v1/mixes/live?per=4&game=${game}`),
+        get<Schemas["PlayerMatch"]>(`/api/v1/me/matches?per=5&game=${game}`),
+        get<Schemas["RankingPlayer"]>(
+          `/api/v1/ranking/players?per=5&game=${game}`
+        ),
+        get<MapEntry>(
+          `/api/v1/maps?include_inactive=true&per=100&game=${game}`
+        ),
       ])
       return {
         // La jugada de la semana todavía no tiene ruta.
@@ -402,7 +423,10 @@ export function createApiSource(openSocket: MmSocketFactory): MmSource {
       }),
     promoteInParty: (player_id) =>
       send("/api/v1/mm/party/leader", { player_id }),
-    adminServers: (signal) => call("/api/v1/admin/mm/servers", { signal }),
+    adminServers: (game, signal) =>
+      call(`/api/v1/admin/mm/servers${game ? `?game=${game}` : ""}`, {
+        signal,
+      }),
     passwordHistory: (id, signal) =>
       call(`/api/v1/admin/mm/servers/${encodeURIComponent(id)}/passwords`, {
         signal,
@@ -419,24 +443,33 @@ export function createApiSource(openSocket: MmSocketFactory): MmSource {
         { maps },
         "PUT"
       ),
-    adminReports: (signal) => call("/api/v1/admin/mm/reports", { signal }),
+    adminReports: (game, signal) =>
+      call(`/api/v1/admin/mm/reports?game=${game}`, { signal }),
     resolveReport: (id, action, days) =>
       send(`/api/v1/admin/mm/reports/${encodeURIComponent(id)}/resolve`, {
         action,
         days,
       }),
-    adminBans: (signal) => call("/api/v1/admin/mm/bans", { signal }),
-    unban: (user) =>
-      call(`/api/v1/admin/mm/bans/${encodeURIComponent(user)}`, {
+    adminBans: (game, signal) =>
+      call(`/api/v1/admin/mm/bans?game=${game}`, { signal }),
+    unban: (user, game) =>
+      call(`/api/v1/admin/mm/bans/${encodeURIComponent(user)}?game=${game}`, {
         method: "DELETE",
       }),
-    adminPenalties: (signal) => call("/api/v1/admin/mm/penalties", { signal }),
-    liftPenalty: (user, reason) =>
+    adminPenalties: (game, signal) =>
+      call(`/api/v1/admin/mm/penalties?game=${game}`, { signal }),
+    liftPenalty: (user, reason, game) =>
       send(`/api/v1/admin/mm/penalties/${encodeURIComponent(user)}/lift`, {
         reason,
+        game,
       }),
-    adminStats: (days, signal) =>
-      call(`/api/v1/admin/mm/stats?days=${days}`, { signal }),
+    adminStats: (days, game, signal) =>
+      call(
+        `/api/v1/admin/mm/stats?days=${days}${game ? `&game=${game}` : ""}`,
+        {
+          signal,
+        }
+      ),
     adminAcceptTimes: (f, signal) => {
       const q = new URLSearchParams({
         days: String(f.days),
@@ -447,6 +480,7 @@ export function createApiSource(openSocket: MmSocketFactory): MmSource {
       })
       if (f.signals !== undefined) q.set("signals", String(f.signals))
       if (f.q) q.set("q", f.q)
+      if (f.game) q.set("game", f.game)
       return call(`/api/v1/admin/mm/accept-times?${q}`, { signal })
     },
     setServerEnabled: (id, mm_enabled) =>
@@ -456,7 +490,10 @@ export function createApiSource(openSocket: MmSocketFactory): MmSource {
         { mm_enabled },
         "PATCH"
       ),
-    adminLobbies: (signal) => call("/api/v1/admin/mm/lobbies", { signal }),
+    adminLobbies: (game, signal) =>
+      call(`/api/v1/admin/mm/lobbies${game ? `?game=${game}` : ""}`, {
+        signal,
+      }),
     adminLobby: (id, signal) =>
       call<MmLobby>(`/api/v1/admin/mm/lobbies/${encodeURIComponent(id)}`, {
         signal,

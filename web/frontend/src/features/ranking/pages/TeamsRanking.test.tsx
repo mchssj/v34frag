@@ -1,7 +1,8 @@
-import { screen } from "@testing-library/react"
+import { act, screen } from "@testing-library/react"
 import { http, HttpResponse } from "msw"
 import { describe, expect, it, vi } from "vitest"
 
+import { setGame } from "@/features/shell/lib/game"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { renderWithQuery } from "@/test/render"
 import { API, page, profile, server, setupApi } from "../test/fixtures"
@@ -62,5 +63,35 @@ describe("Ranking → Equipos", () => {
     ).toBeInTheDocument()
     expect(screen.getByText("Hace 30 días: 3.º")).toBeInTheDocument()
     expect(screen.getByText("Sin partidas hace 30 días")).toBeInTheDocument()
+  })
+
+  // (replanteo 183) Cada juego tiene sus equipos: la tabla es la del elegido arriba y cambia con él.
+  it("pide los del juego elegido y cambia al cambiarlo", async () => {
+    server.use(
+      http.get(`${API}/api/v1/me/profile`, () => HttpResponse.json(profile)),
+      http.get(`${API}/api/v1/ranking/teams`, ({ request }) =>
+        HttpResponse.json({
+          ...page(
+            new URL(request.url).searchParams.get("game") === "csgo"
+              ? []
+              : [team("Brava", "t2")]
+          ),
+          pcw: false,
+          points_per_win: { official: 30, pcw: 5 },
+        })
+      )
+    )
+    renderWithQuery(
+      <TooltipProvider>
+        <TeamsRanking search={{}} onChange={vi.fn()} />
+      </TooltipProvider>
+    )
+    expect((await screen.findAllByText("Brava")).length).toBeGreaterThan(0)
+    act(() => setGame("csgo"))
+    expect(
+      await screen.findByText("Todavía no hay equipos de CS:GO con partidas.")
+    ).toBeInTheDocument()
+    expect(screen.queryByText("Brava")).not.toBeInTheDocument()
+    act(() => setGame("v34"))
   })
 })

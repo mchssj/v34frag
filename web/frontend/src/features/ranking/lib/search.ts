@@ -34,6 +34,14 @@ export const playerRankingSearchSchema = z.object({
 })
 export type PlayerRankingSearch = z.infer<typeof playerRankingSearchSchema>
 
+/** Lo que no es un filtro: temporada, orden y página. */
+const NOT_FILTERS = new Set(["season", "sort", "order", "page", "per"])
+/** Si la búsqueda tiene algún filtro puesto (para el mensaje de la tabla vacía). */
+export const hasRankingFilters = (s: PlayerRankingSearch) =>
+  Object.entries(s).some(
+    ([k, v]) => !NOT_FILTERS.has(k) && v !== undefined && v !== ""
+  )
+
 export const teamRankingSearchSchema = z.object({
   q,
   pcw: z.boolean().optional().catch(undefined),

@@ -30,6 +30,7 @@ import {
   type MmAcceptSignal,
   type MmAcceptSort,
 } from "../types"
+import { useGame } from "@/features/shell/lib/game"
 
 // Administración › Matchmaking › Aceptaciones (replanteo 169, bitácora 2026-11-29-aceptar-a-mano): cuánto tarda cada
 // jugador en tocar Aceptar, para ver quién usa una extensión o un programa que acepta solo. Una persona tarda distinto
@@ -86,7 +87,8 @@ export function AcceptTimesPanel() {
   })
   const set = (patch: Partial<MmAcceptFilter>) =>
     setF((x) => ({ ...x, page: 1, ...patch }))
-  const list = useQuery(adminAcceptTimesOptions(source, f))
+  const game = useGame()
+  const list = useQuery(adminAcceptTimesOptions(source, { ...f, game }))
   const pages = list.data
     ? Math.max(1, Math.ceil(list.data.total / MM_ACCEPTS_PER))
     : 1

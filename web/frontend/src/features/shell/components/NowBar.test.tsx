@@ -74,6 +74,7 @@ const mix: MixItem = {
   review: null,
   cancel_reason: null,
   tv: { host: "190.104.34.3", port: 27065 },
+  game: "v34",
 }
 
 const official: MatchSummary = {
@@ -94,6 +95,7 @@ const official: MatchSummary = {
   review: null,
   demo_status: "none",
   parent_match_id: null,
+  game: "v34",
 }
 
 function answer(matches: MatchSummary[], mixes: MixItem[]) {

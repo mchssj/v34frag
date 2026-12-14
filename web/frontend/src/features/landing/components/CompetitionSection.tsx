@@ -156,7 +156,7 @@ function NextTournament() {
 }
 
 function TopPlayers() {
-  const { data: players, isPending, isError } = useQuery(topPlayersOptions)
+  const { data: players, isPending, isError } = useQuery(topPlayersOptions())
 
   return (
     <Card

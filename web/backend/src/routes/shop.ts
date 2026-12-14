@@ -102,7 +102,7 @@ const buy = createRoute({
   method: 'post', path: '/api/v1/shop/items/{id}/buy', tags, security: bearer, middleware: [requireUser] as const,
   summary: 'Comprar',
   description:
-    'Con puntos lo de todos; lo VIP, con monedas VIP y siendo VIP. Sin saldo, ya lo tienes, no se vende, el premio VIP o sin ficha ' +
+    'Con puntos lo de todos; lo VIP, con monedas VIP y siendo VIP (las skins y los stickers de CS:GO, siendo VIP y con puntos). Sin saldo, ya lo tienes, no se vende, el premio VIP o sin ficha ' +
     'vinculada: `BUSINESS_RULE` con el motivo.',
   request: { params: ItemParam },
   responses: { 200: { description: 'Compra hecha', ...json(BuyResult) }, ...errorResponses(400, 401) },
@@ -260,7 +260,7 @@ async function readEquipped(c: C, uid: string) {
 }
 
 /** Lo que tiene la cuenta, si es VIP hoy y qué tiene puesto. */
-async function mine(c: C, uid: string) {
+export async function mine(c: C, uid: string) {
   const [owned, vip, eq, cfg] = await Promise.all([
     c.var.sb.from('user_items').select('item_id, expires_at, source').eq('user_id', uid).then(mustHave),
     vipStatusOf(c.var.sb, [uid]).then((m) => !!m.get(uid)?.active),
@@ -321,8 +321,9 @@ const toUserItem = (r: UserItemRow) => ({
   expires_at: r.expires_at,
 });
 const userItemsQuery = (c: C, uid: string, kind?: string) => {
-  const embed = kind ? 'shop_items!inner(id, kind, name, file, css_class, animated, vip_only)' : 'shop_items(id, kind, name, file, css_class, animated, vip_only)';
-  let q = c.var.sb.from('user_items').select(`item_id, source, currency, price_paid, note, acquired_at, expires_at, ${embed}`, { count: 'exact' }).eq('user_id', uid);
+  // Sin los cuchillos y las skins de CS:GO (replanteo 179): no son cosméticos de la web y se ven en su pestaña.
+  const embed = 'shop_items!inner(id, kind, name, file, css_class, animated, vip_only)';
+  let q = c.var.sb.from('user_items').select(`item_id, source, currency, price_paid, note, acquired_at, expires_at, ${embed}`, { count: 'exact' }).eq('user_id', uid).is('shop_items.game', null);
   if (kind) q = q.eq('shop_items.kind', kind);
   return q;
 };
@@ -353,7 +354,8 @@ export const shop = createRouter()
     if (p.owned !== undefined && !u) throw new AppError(401, 'UNAUTHORIZED', 'Inicia sesión para ver lo que tienes.');
     const me = u ? await mine(c, u.id) : null;
 
-    let q = c.var.sb.from('shop_catalog').select(CATALOG, { count: 'exact' });
+    // Los cuchillos y las skins de CS:GO tienen su propia ruta (shop-csgo.ts, replanteo 179).
+    let q = c.var.sb.from('shop_catalog').select(CATALOG, { count: 'exact' }).is('game', null);
     if (p.kind) q = q.eq('kind', p.kind);
     if (p.collection) q = q.eq('collection', p.collection);
     if (p.vip !== undefined) q = q.eq('vip_only', p.vip);
@@ -433,7 +435,7 @@ export const shop = createRouter()
   // ---------- admin ----------
   .openapi(adminItems, async (c) => {
     const p = c.req.valid('query');
-    let q = c.var.sb.from('shop_items').select(ADMIN_ITEM, { count: 'exact' });
+    let q = c.var.sb.from('shop_items').select(ADMIN_ITEM, { count: 'exact' }).is('game', null);
     if (p.kind) q = q.eq('kind', p.kind);
     if (p.collection) q = q.eq('collection', p.collection);
     if (p.vip !== undefined) q = q.eq('vip_only', p.vip);

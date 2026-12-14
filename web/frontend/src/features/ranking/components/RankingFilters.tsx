@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { useState, type ReactNode } from "react"
 
+import { useGame } from "@/features/shell/lib/game"
 import { mapsOptions } from "@/features/maps/api/queries"
 import { COUNTRIES } from "@/features/profile/lib/schemas"
 import {
@@ -94,7 +95,8 @@ function Fields({
   set: (p: Patch) => void
   seasonal: boolean
 }) {
-  const maps = useQuery(mapsOptions).data ?? []
+  const game = useGame()
+  const maps = useQuery(mapsOptions(game)).data ?? []
   const names = [...new Set(maps.map((m) => bareMap(m.name)))].sort()
   return (
     <>

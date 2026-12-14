@@ -6,6 +6,8 @@ orden: 15
 
 El widget es un recuadro que muestras en OBS (o en Streamlabs) encima del juego: tu foto de perfil, tu nivel, tu ELO, cuánto te falta para el siguiente nivel, las stats que elijas y tus últimos resultados. Se actualiza solo cada minuto.
 
+Muestra lo del juego elegido arriba cuando copias la URL: si juegas en los dos, copia una URL con **CS:S v34** elegido y otra con **CS:GO**.
+
 Lo puede usar cualquier jugador, no hace falta ser streamer de la liga. Muestra lo mismo que ya se ve en tu perfil público.
 
 ## Antes de empezar

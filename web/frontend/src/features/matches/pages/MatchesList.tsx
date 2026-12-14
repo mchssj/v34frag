@@ -6,6 +6,7 @@ import type { Patch } from "../components/MatchFilters"
 import { LiveBlock } from "../components/LiveBlock"
 import { MatchesTable } from "../components/MatchesTable"
 import { Card } from "@/components/ui/card"
+import { gameLabel, useGame } from "@/features/shell/lib/game"
 
 export function MatchesList({
   search,
@@ -16,14 +17,15 @@ export function MatchesList({
   onChange: (patch: Patch) => void
 }) {
   const showLive = !search.kind || search.kind === "mix"
+  const game = useGame()
   return (
     <section className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-[-0.4px]">Partidas</h1>
         <p className="max-w-[72ch] text-sm text-pretty text-muted-foreground">
-          Mixes, PCW y partidos de torneo jugados en el servidor. Cada mix
-          actualiza el ELO de quienes jugaron; quien juega sin cuenta aparece
-          como invitado con su nombre del juego.
+          {`Mixes, PCW y partidos de torneo de ${gameLabel(game)} jugados en nuestros servidores.`}{" "}
+          Cada mix actualiza el ELO de quienes jugaron; quien juega sin cuenta
+          aparece como invitado con su nombre del juego.
         </p>
       </div>
       <MixKpis />

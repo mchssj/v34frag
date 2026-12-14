@@ -23,6 +23,7 @@ import {
 } from '../schemas/admin';
 import { bearer, errorResponses, json } from '../schemas/common';
 import { Created, TeamConfig } from '../schemas/teams';
+import type { GameCode } from '../schemas/servers';
 import { checkBlocked } from './admin-players';
 
 type C = Context<AppEnv>;
@@ -146,11 +147,11 @@ const putRanking = createRoute({
 
 export const adminTeams = createRouter()
   .openapi(createTeam, async (c) => {
-    const { name, tag, captain_player_id, force } = c.req.valid('json');
+    const { name, tag, game, captain_player_id, force } = c.req.valid('json');
     await checkBlocked(c, [name, tag], force, 'name');
     const captain = captain_player_id ? await userOf(c, captain_player_id) : null;
     const team = mustHave(
-      await c.var.sb.from('teams').insert({ name, tag, kind: 'official', owner_id: captain, captain_id: captain }).select('id').single(),
+      await c.var.sb.from('teams').insert({ name, tag, game, kind: 'official', owner_id: captain, captain_id: captain }).select('id').single(),
     );
     if (captain_player_id) {
       const added = await c.var.sb.from('team_members').insert({ team_id: team.id, player_id: captain_player_id, joined_at: new Date().toISOString() });
@@ -166,9 +167,10 @@ export const adminTeams = createRouter()
     const p = c.req.valid('query');
     let q = c.var.sb
       .from('admin_team_list')
-      .select('id, name, tag, logo_url, founded_at, captain_player_id, captain_alias, members, players, events_active, blocked, last_change_at, kind, name_reports_open', { count: 'exact' });
+      .select('id, game, name, tag, logo_url, founded_at, captain_player_id, captain_alias, members, players, events_active, blocked, last_change_at, kind, name_reports_open', { count: 'exact' });
     const term = searchTerm(p.q);
     if (term) q = q.ilike('search', `%${term}%`);
+    if (p.game) q = q.eq('game', p.game);
     if (p.filter === 'blocked') q = q.eq('blocked', true);
     if (p.filter === 'incomplete') q = q.lt('players', 5);
     if (p.filter === 'no_leader') q = q.is('captain_player_id', null);
@@ -178,7 +180,7 @@ export const adminTeams = createRouter()
     // Los equipos de draft, solo con su filtro o con un nombre reportado: si no, llenan la lista de los oficiales.
     else if (p.filter !== 'reported') q = q.eq('kind', 'official');
     type Row = {
-      id: string; name: string; tag: string | null; logo_url: string | null; founded_at: string | null; captain_player_id: string | null;
+      id: string; game: GameCode; name: string; tag: string | null; logo_url: string | null; founded_at: string | null; captain_player_id: string | null;
       captain_alias: string | null; members: number; players: number; events_active: number; blocked: boolean; last_change_at: string | null;
       kind: 'official' | 'draft'; name_reports_open: number;
     };
@@ -186,7 +188,7 @@ export const adminTeams = createRouter()
     return c.json(
       envelope(
         rows.map((r) => ({
-          id: r.id, name: r.name, tag: r.tag, logo_url: r.logo_url, founded_at: r.founded_at,
+          id: r.id, game: r.game, name: r.name, tag: r.tag, logo_url: r.logo_url, founded_at: r.founded_at,
           captain: r.captain_player_id ? { player_id: r.captain_player_id, alias: r.captain_alias ?? '' } : null,
           members: r.members, players: r.players, events_active: r.events_active, blocked: r.blocked, last_change_at: r.last_change_at,
           kind: r.kind, name_reports_open: r.name_reports_open,

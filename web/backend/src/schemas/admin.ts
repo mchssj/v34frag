@@ -1,5 +1,6 @@
 import { z } from '@hono/zod-openapi';
 import { boolParam, Envelope, listQuery } from '../lib/list';
+import { Game, gameFilter, GameOrAll } from './servers';
 import { VipStatus } from './vip';
 
 const optText = (max: number) =>
@@ -123,6 +124,7 @@ export const AdminTeamCreate = z
   .object({
     name: z.string().trim().min(2).max(40),
     tag: z.string().trim().min(1).max(6).transform((v) => v.toUpperCase()),
+    game: Game.default('v34').openapi({ description: 'El juego del equipo: no se cambia después (replanteo 183)' }),
     captain_player_id: z.uuid().optional().openapi({ description: 'Jugador con cuenta: queda como dueño, capitán y primer miembro' }),
     force,
   })
@@ -156,6 +158,7 @@ export const PhotoRemoveBody = z
 
 export const AdminTeamQuery = listQuery(['name', 'last_change', 'members'], { sort: 'name', order: 'asc' }).extend({
   q: z.string().max(60).optional().openapi({ description: 'Busca en el nombre, la sigla y los jugadores del plantel' }),
+  game: gameFilter(),
   filter: z.enum(['blocked', 'incomplete', 'no_leader', 'in_event', 'reported', 'draft']).optional().openapi({
     description:
       '`blocked`: nombre o sigla con una palabra bloqueada; `incomplete`: menos de 5 jugadores o suplentes; `no_leader`: sin líder; ' +
@@ -167,6 +170,7 @@ export const AdminTeamQuery = listQuery(['name', 'last_change', 'members'], { so
 export const AdminTeamRow = z
   .object({
     id: z.uuid(),
+    game: Game,
     name: z.string(),
     tag: z.string().nullable(),
     logo_url: z.string().nullable(),
@@ -358,6 +362,7 @@ export const BanIpQuery = listQuery(['created_at'], { sort: 'created_at', order:
 export const LooseBanIp = z
   .object({
     id: z.uuid(),
+    game: GameOrAll,
     ip: z.string(),
     reason: z.string().nullable(),
     expires_at: z.string().nullable().openapi({ description: 'null = permanente' }),
@@ -368,13 +373,16 @@ export const LooseBanIp = z
     exceptions: z.array(z.object({ id: z.uuid(), player_id: z.uuid().nullable(), user_id: z.uuid().nullable(), alias: z.string().nullable() })),
   })
   .openapi('LooseBanIp');
-export const LooseBanIpQuery = listQuery(['created_at'], { sort: 'created_at', order: 'desc' });
+export const LooseBanIpQuery = listQuery(['created_at'], { sort: 'created_at', order: 'desc' }).extend({
+  game: gameFilter('Solo las que valen en este juego: las suyas y las de todos los juegos (replanteo 183)'),
+});
 export const LooseBanIpList = Envelope(LooseBanIp).openapi('LooseBanIpList');
 // Banear una IP o rango sin ficha desde la web (replanteo 152): como mucho 30 días.
 export const LooseBanIpBody = z
   .object({
     ip: z.string().trim().min(3).max(60).openapi({ description: 'IP o rango (hasta /16 en IPv4 o /32 en IPv6)' }),
     reason: z.string().trim().min(1).max(200),
+    game: Game.nullable().optional().openapi({ description: 'Dónde vale (replanteo 183). `null`: en todos los juegos. Sin el campo, `v34`' }),
     minutes: z.number().int().min(0).max(43200).openapi({ description: 'Duración: de 1 minuto a 30 días (43 200); 0 = permanente (replanteo 153)' }),
     except_players: z.array(z.uuid()).max(100).optional().openapi({ description: 'Fichas exceptuadas' }),
     except_users: z.array(z.uuid()).max(100).optional().openapi({ description: 'Cuentas sin ficha exceptuadas' }),
@@ -428,6 +436,7 @@ export const ConnBlock = z
 export const ConnBlockQuery = listQuery(['blocked_at', 'expires_at'], { sort: 'blocked_at', order: 'desc' }).extend({
   status: z.enum([...CONN_BLOCK_STATUS, 'all']).default('active').openapi({ description: '`active` (por defecto), `lifted`, `expired` o `all`' }),
   server: z.uuid().optional().openapi({ description: 'Solo los de este servidor' }),
+  game: gameFilter('Solo los de los servidores de este juego (replanteo 183)'),
   q: z.string().trim().max(60).optional().openapi({ description: 'Nick, IP o SteamID64' }),
 });
 export const ConnBlockList = Envelope(ConnBlock).openapi('ConnBlockList');
@@ -455,5 +464,6 @@ export const AcceptTimeQuery = listQuery(['median_ms', 'min_ms', 'spread_ms', 'a
   days: z.coerce.number().int().refine((d) => [7, 30, 90].includes(d), 'Solo 7, 30 o 90').default(30).openapi({ description: 'Período: 7, 30 (por defecto) o 90 días' }),
   signals: boolParam('Solo los que tienen alguna señal'),
   q: z.string().trim().max(60).optional().openapi({ description: 'Nick o SteamID64' }),
+  game: gameFilter('Solo las salas de este juego (replanteo 186). Sin esto, las de todos'),
 });
 export const AcceptTimeList = Envelope(AcceptTime).openapi('AcceptTimeList');

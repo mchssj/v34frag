@@ -38,15 +38,16 @@ const rows = (data: unknown[]) => Response.json(data);
 const one = (data: unknown | null) => Response.json(data === null ? [] : [data]);
 
 // Perfil base: cuenta, detalles, jugador y equipo por membresía, 3 partidas.
-function profileWorld(over: { player?: unknown | null; memberOf?: string[]; joined?: Record<string, string>; teams?: unknown[]; prefs?: unknown; vip?: unknown[]; streamer?: unknown[] } = {}): Handler {
+function profileWorld(over: { player?: unknown | null; memberOf?: string[]; joined?: Record<string, string>; teams?: unknown[]; prefs?: unknown; vip?: unknown[]; streamer?: unknown[]; primaries?: unknown[] } = {}): Handler {
   return (url, method) => {
     const p = url.pathname;
     if (p.endsWith('/profiles')) return one({ role: 'user', tag: 'Yo' });
     if (p.endsWith('/profile_details') && method === 'GET') return one({ joined_at: '2026-01-02T00:00:00Z', avatar_url: null, discord: 'd' });
     if (p.endsWith('/profile_details') && method === 'POST') return new Response(null, { status: 201 });
     if (p.endsWith('/players')) return one(over.player === undefined ? { id: PLAYER, nick: 'Jug', photo_url: null, steam_id: null } : over.player);
+    if (p.endsWith('/player_primary_teams')) return rows(over.primaries ?? []);
     if (p.endsWith('/team_members')) return Response.json((over.memberOf ?? [TEAM]).map((team_id) => ({ team_id, joined_at: over.joined?.[team_id] ?? null })));
-    if (p.endsWith('/teams')) return Response.json(over.teams ?? [{ id: TEAM, name: 'Equipo', tag: 'EQ', captain_id: null }]);
+    if (p.endsWith('/teams')) return Response.json(over.teams ?? [{ id: TEAM, name: 'Equipo', tag: 'EQ', game: 'v34', captain_id: null }]);
     if (p.endsWith('/team_config')) return one({ max_led: 2 });
     if (p.endsWith('/player_matches')) return new Response(null, { status: 200, headers: { 'content-range': '*/3' } });
     if (p.endsWith('/rpc/set_my_tag')) return new Response(null, { status: 204 });
@@ -122,12 +123,12 @@ describe('GET /api/v1/me/profile', () => {
     const OTHER = '99999999-9999-4999-8999-999999999999';
     postgrest(profileWorld({
       memberOf: [TEAM, OTHER],
-      teams: [{ id: OTHER, name: 'Alfa', tag: 'A', captain_id: USER }, { id: TEAM, name: 'Equipo', tag: 'EQ', captain_id: null }],
+      teams: [{ id: OTHER, name: 'Alfa', tag: 'A', game: 'v34', captain_id: USER }, { id: TEAM, name: 'Equipo', tag: 'EQ', game: 'v34', captain_id: null }],
     }));
     const p = await json(await call('GET', '/api/v1/me/profile'));
     expect(p.teams).toEqual([
-      { id: OTHER, name: 'Alfa', tag: 'A', is_captain: true, is_member: true, is_primary: true },
-      { id: TEAM, name: 'Equipo', tag: 'EQ', is_captain: false, is_member: true, is_primary: false },
+      { id: OTHER, game: 'v34', name: 'Alfa', tag: 'A', is_captain: true, is_member: true, is_primary: true },
+      { id: TEAM, game: 'v34', name: 'Equipo', tag: 'EQ', is_captain: false, is_member: true, is_primary: false },
     ]);
   });
 
@@ -140,9 +141,9 @@ describe('GET /api/v1/me/profile', () => {
         memberOf: [TEAM, OTHER],
         joined: { [TEAM]: '2026-03-01T00:00:00Z', [OTHER]: '2026-01-01T00:00:00Z' },
         teams: [
-          { id: CAPI, name: 'Aaa', tag: null, captain_id: USER },
-          { id: OTHER, name: 'Alfa', tag: 'A', captain_id: null },
-          { id: TEAM, name: 'Equipo', tag: 'EQ', captain_id: null },
+          { id: CAPI, name: 'Aaa', tag: null, game: 'v34', captain_id: USER },
+          { id: OTHER, name: 'Alfa', tag: 'A', game: 'v34', captain_id: null },
+          { id: TEAM, name: 'Equipo', tag: 'EQ', game: 'v34', captain_id: null },
         ],
       });
     postgrest(world(null));
@@ -155,12 +156,33 @@ describe('GET /api/v1/me/profile', () => {
   });
 
   it('team_lead: cuántos capitanea y el tope del admin', async () => {
-    postgrest(profileWorld({ teams: [{ id: TEAM, name: 'Equipo', tag: 'EQ', captain_id: USER }] }));
-    expect((await json(await call('GET', '/api/v1/me/profile'))).team_lead).toEqual({ led: 1, max: 2 });
+    postgrest(profileWorld({ teams: [{ id: TEAM, name: 'Equipo', tag: 'EQ', game: 'v34', captain_id: USER }] }));
+    expect((await json(await call('GET', '/api/v1/me/profile'))).team_lead).toEqual({ led: { v34: 1 }, max: 2 });
+  });
+
+  it('equipos de dos juegos: cada uno con su principal y su tope de capitanías (replanteo 183)', async () => {
+    const ids = [1, 2, 3].map((n) => `99999999-9999-4999-8999-99999999999${n}`);
+    postgrest(profileWorld({
+      player: { id: PLAYER, nick: 'Jug', photo_url: null, steam_id: null, bio: null, primary_team_id: TEAM },
+      memberOf: [TEAM, ...ids],
+      joined: { [TEAM]: '2026-03-01T00:00:00Z', [ids[0]!]: '2026-01-01T00:00:00Z', [ids[1]!]: '2026-01-01T00:00:00Z', [ids[2]!]: '2026-02-01T00:00:00Z' },
+      primaries: [{ game: 'csgo', team_id: ids[2] }],
+      teams: [
+        { id: ids[1], name: 'Go viejo', tag: 'A', game: 'csgo', captain_id: USER },
+        { id: ids[2], name: 'Go marcado', tag: 'B', game: 'csgo', captain_id: USER },
+        { id: ids[0], name: 'V34 viejo', tag: 'C', game: 'v34', captain_id: null },
+        { id: TEAM, name: 'Equipo', tag: 'EQ', game: 'v34', captain_id: USER },
+      ],
+    }));
+    const p = await json(await call('GET', '/api/v1/me/profile'));
+    expect(p.teams.map((t: { name: string; game: string; is_primary: boolean }) => [t.name, t.game, t.is_primary])).toEqual([
+      ['Equipo', 'v34', true], ['V34 viejo', 'v34', false], ['Go marcado', 'csgo', true], ['Go viejo', 'csgo', false],
+    ]);
+    expect(p.team_lead).toEqual({ led: { v34: 1, csgo: 2 }, max: 2 });
   });
 
   it('sin jugador vinculado: solo equipos que capitanea o creó, y 0 partidas sin consultarlas', async () => {
-    const calls = postgrest(profileWorld({ player: null, teams: [{ id: TEAM, name: 'Capi', tag: null, captain_id: USER }] }));
+    const calls = postgrest(profileWorld({ player: null, teams: [{ id: TEAM, name: 'Capi', tag: null, game: 'v34', captain_id: USER }] }));
     const p = await json(await call('GET', '/api/v1/me/profile'));
     expect(p).toMatchObject({ teams: [{ id: TEAM, name: 'Capi', tag: null, is_captain: true, is_member: false }], matches_played: 0 });
     expect(calls.find((c) => c.url.includes('/rest/v1/teams'))!.url).toContain(`or=(captain_id.eq.${USER},owner_id.eq.${USER})`);

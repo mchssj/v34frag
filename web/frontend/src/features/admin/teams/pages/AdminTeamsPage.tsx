@@ -18,6 +18,7 @@ import {
   PickHint,
   SplitLayout,
 } from "../../components/ui"
+import { gameLabel, useGame } from "@/features/shell/lib/game"
 import { ago } from "../../lib/format"
 import {
   ADMIN_TEAMS_PER,
@@ -122,6 +123,7 @@ export function AdminTeamsPage({
   onSearch: (patch: Partial<AdminTeamsSearch>) => void
 }) {
   const isAdmin = useMe().data?.role === "admin"
+  const game = useGame()
   const tab =
     search.tab === "config" && !isAdmin
       ? "moderate"
@@ -129,7 +131,7 @@ export function AdminTeamsPage({
   return (
     <section className="flex flex-col gap-5">
       <AdminHeader
-        title="Equipos"
+        title={`Equipos de ${gameLabel(game)}`}
         subtitle={
           isAdmin
             ? "Corregir equipos a mano y las reglas de todos. Cada cambio del staff le avisa al líder y queda en el historial."
@@ -168,9 +170,14 @@ function Moderate({
   onSearch: (patch: Partial<AdminTeamsSearch>) => void
   isAdmin: boolean
 }) {
+  const game = useGame()
   const page = search.page ?? 1
+  // Los reportes de nombre todavía son solo de v34 (etapa 3b): en otro juego, ese filtro no vale. Torneos y draft son de
+  // cada juego desde el replanteo 185.
+  const activeFilter =
+    game !== "v34" && search.filter === "reported" ? undefined : search.filter
   const list = useQuery(
-    adminTeamsOptions({ filter: search.filter, q: search.q, page })
+    adminTeamsOptions({ game, filter: activeFilter, q: search.q, page })
   )
   const table = useServerTable({
     columns: COLUMNS,
@@ -187,7 +194,8 @@ function Moderate({
 
   return (
     <div className="flex flex-col gap-4">
-      {search.filter === "reported" && (
+      {/* Solo se reportan los nombres de los equipos de draft, que son de v34. */}
+      {search.filter === "reported" && game === "v34" && (
         <NameReportsCard
           onPick={(t) => onSearch({ team: t.id, q: t.name, page: undefined })}
         />
@@ -195,16 +203,19 @@ function Moderate({
       <div className="flex flex-wrap items-center gap-3">
         <FilterChips
           label="Filtrar equipos"
-          value={search.filter}
+          value={activeFilter}
           onChange={(v) => filter({ filter: v })}
           options={[
             { value: undefined, label: "Oficiales" },
             { value: "blocked", label: "Palabra bloqueada" },
             { value: "incomplete", label: "Incompletos" },
             { value: "no_leader", label: "Sin líder" },
-            { value: "in_event", label: "En un torneo" },
-            { value: "reported", label: "Nombre reportado" },
-            { value: "draft", label: "De draft" },
+            { value: "in_event" as const, label: "En un torneo" },
+            // Los reportes de nombre todavía son solo de v34.
+            ...(game === "v34"
+              ? [{ value: "reported" as const, label: "Nombre reportado" }]
+              : []),
+            { value: "draft" as const, label: "De draft" },
           ]}
         />
         <div className="w-full sm:ml-auto sm:w-72">
@@ -224,7 +235,7 @@ function Moderate({
             table={table}
             query={list}
             className="min-w-[680px]"
-            empty="Ningún equipo con esos filtros."
+            empty={`Ningún equipo de ${gameLabel(game)} con esos filtros.`}
             selection={{
               isSelected: (t) => t.id === search.team,
               onSelect: (t) => onSearch({ team: t.id }),

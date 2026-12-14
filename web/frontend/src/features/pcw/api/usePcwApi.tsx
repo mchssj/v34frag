@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { format, parseISO } from "date-fns"
 
 import { mapsOptions } from "@/features/maps/api/queries"
+import { gameLabel, useGame } from "@/features/shell/lib/game"
 import { mapImage as catalogImage } from "@/features/maps/lib/catalog"
 import type { SideChoice } from "../components/SidePicker"
 import { contextPlayers, toMatch, toPost, toResult, toSide } from "../lib/adapt"
@@ -44,14 +45,15 @@ function sideBody(c: SideChoice, teamId: string | null) {
 }
 
 export function usePcwApi(onVipRequired: () => void): PcwModel {
-  const ctx = useQuery(pcwContextOptions)
-  const posts = useQuery(pcwPostsOptions)
+  const game = useGame()
+  const ctx = useQuery(pcwContextOptions(game))
+  const posts = useQuery(pcwPostsOptions(game))
   const myPost = useQuery(myPcwPostOptions)
-  const matches = useQuery(myPcwMatchesOptions)
-  const results = useQuery(pcwResultsOptions)
+  const matches = useQuery(myPcwMatchesOptions(game))
+  const results = useQuery(pcwResultsOptions(game))
   const formats = useQuery(pcwFormatsOptions)
-  const servers = useQuery(pcwServersOptions)
-  const maps = useQuery(mapsOptions)
+  const servers = useQuery(pcwServersOptions(game))
+  const maps = useQuery(mapsOptions(game))
 
   const publish = usePublishPcw()
   const cancelPost = useCancelPcwPost()
@@ -94,9 +96,14 @@ export function usePcwApi(onVipRequired: () => void): PcwModel {
     ])
   )
 
+  // Mi anuncio, si es del juego elegido; si es de otro, solo se avisa (uno abierto entre todos los juegos).
+  const mine = myPost.data
+  const mineHere = !!mine && (mine.game ?? "v34") === game
+
   return {
     posts: postList,
-    myPost: myPost.data ? toPost(myPost.data) : null,
+    myPost: mine && mineHere ? toPost(mine) : null,
+    myPostElsewhere: mine && !mineHere ? gameLabel(mine.game ?? "v34") : null,
     matches: matchList,
     results: (results.data ?? []).map(toResult),
     servers: (servers.data ?? []).map((s) => ({ name: s.name, free: true })),
@@ -126,6 +133,7 @@ export function usePcwApi(onVipRequired: () => void): PcwModel {
         starts_at: i.starts_at ?? undefined,
         note: i.note.trim() || undefined,
         map_pool: i.map_pool,
+        game,
         ...sideBody(i, team?.id ?? null),
       }),
     removeMyPost: () =>

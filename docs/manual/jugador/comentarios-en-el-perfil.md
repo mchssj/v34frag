@@ -19,7 +19,7 @@ Tienes un voto por perfil. No puedes votar el tuyo, y necesitas sesión iniciada
 1. Abre la pestaña **Comentarios** del perfil.
 2. Escribe hasta 280 caracteres y toca **Comentar** (o Ctrl + Enter).
 
-- El comentario sale con tu nick, tu nivel y tu sello de verificado, si tienes.
+- El comentario sale con tu nick, tu nivel y tu sello de verificado, si tienes. El nivel es el del juego elegido arriba: en CS:GO no sale si todavía no jugaste.
 - Entre un comentario y otro tienes que esperar 30 segundos, y puedes dejar hasta 30 por día.
 - No pasan los comentarios con palabras de la lista de palabras bloqueadas. Te avisamos cuál es.
 - Puedes borrar los tuyos con la papelera. También puedes comentar en tu propio perfil, por ejemplo para responder.

@@ -5,6 +5,7 @@ import {
 } from "@tanstack/react-query"
 
 import { api, unwrap, type Schemas } from "@/api/client"
+import type { Game } from "@/features/shell/lib/game"
 import { authKeys, missingSession } from "@/auth/queries"
 import { tokenStore, toSession } from "@/auth/tokenStore"
 
@@ -49,12 +50,15 @@ export function useUploadAvatar() {
 }
 
 /** Ficha del jugador (nivel, privacidad…). La comparten el pie del sidebar y Mi perfil. */
-export function playerDetailOptions(id: string) {
+export function playerDetailOptions(id: string, game: Game = "v34") {
   return queryOptions({
-    queryKey: ["player", id] as const,
+    queryKey: ["player", id, game] as const,
     queryFn: ({ signal }) =>
       unwrap(
-        api.GET("/api/v1/players/{id}", { params: { path: { id } }, signal })
+        api.GET("/api/v1/players/{id}", {
+          params: { path: { id }, query: { game } },
+          signal,
+        })
       ),
     staleTime: 5 * 60_000,
   })

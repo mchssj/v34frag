@@ -3,6 +3,7 @@ import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query"
 import { api, unwrap } from "@/api/client"
 import type { AuthUser } from "@/auth/queries"
 import { canAccessAdminSection, canReviewClips } from "@/auth/permissions"
+import { teamsOf, useGame } from "../lib/game"
 import { activeBanCountOptions } from "@/features/admin/bans/api/queries"
 import { clipReviewCountOptions } from "@/features/admin/clips/api/queries"
 import {
@@ -46,9 +47,10 @@ export function useBadgeCounts(
 ): Partial<Record<BadgeKey, number>> {
   // Partidas oficiales y PCW (/matches) más mixes y matchmaking (/mixes, la misma consulta
   // que el bloque "En vivo" de Partidas).
-  const liveMatches = useQuery(liveCountOptions).data
+  const game = useGame()
+  const liveMatches = useQuery(liveCountOptions(game)).data
   const liveMixes = useQuery({
-    ...liveMixesOptions,
+    ...liveMixesOptions(game),
     select: (items) => items.length,
   }).data
   const live =
@@ -57,7 +59,7 @@ export function useBadgeCounts(
       : (liveMatches ?? 0) + (liveMixes ?? 0)
   const pcw = useQuery(pcwOpenOptions).data
   const adminBans = useQuery({
-    ...activeBanCountOptions,
+    ...activeBanCountOptions(game),
     enabled: canAccessAdminSection(user.role, "bans"),
   }).data
   const adminClips = useQuery({
@@ -68,16 +70,19 @@ export function useBadgeCounts(
   return { live, pcw, adminBans, adminClips }
 }
 
-/** Lo que muestra el pie del sidebar: equipo (el principal; si no está en ninguno, el que capitanea) y nivel del jugador vinculado. */
+/** Lo que muestra el pie del sidebar: equipo del juego elegido (el principal; si no está en ninguno, el que capitanea) y nivel del jugador vinculado. */
 export function useShellIdentity() {
   const profile = useQuery(myProfileOptions).data
   const playerId = profile?.player?.id
+  const game = useGame()
+  // (replanteo 184) El nivel del juego elegido.
   const level = useQuery({
-    ...playerDetailOptions(playerId ?? ""),
+    ...playerDetailOptions(playerId ?? "", game),
     select: (p) => p.level,
     enabled: !!playerId,
   }).data
-  const team = profile?.teams.find((t) => t.is_primary) ?? profile?.teams[0]
+  const teams = teamsOf(profile?.teams, game)
+  const team = teams.find((t) => t.is_primary) ?? teams[0]
   return { team, level: level ?? null }
 }
 
@@ -89,6 +94,7 @@ export const SEARCH_PER = 5
  * una búsqueda nueva quedan los resultados de la anterior; si una falla, las otras siguen.
  */
 export function useGlobalSearch(q: string) {
+  const game = useGame()
   const enabled = q.length >= 2
   const common = {
     enabled,
@@ -113,12 +119,13 @@ export function useGlobalSearch(q: string) {
   })
   const teams = useQuery({
     ...common,
-    queryKey: shellKeys.search("teams", q),
+    // Los equipos, del juego elegido arriba (replanteo 183).
+    queryKey: [...shellKeys.search("teams", q), game],
     queryFn: async ({ signal }) =>
       (
         await unwrap(
           api.GET("/api/v1/teams", {
-            params: { query: { q, per: SEARCH_PER } },
+            params: { query: { q, per: SEARCH_PER, game } },
             signal,
           })
         )
@@ -174,11 +181,15 @@ export function pickFeaturedMix(items: MixItem[]) {
  */
 export function useFeaturedLive(): FeaturedLive | null {
   // Mismas consultas que el badge "en vivo" del sidebar: no se piden dos veces.
+  const game = useGame()
   const featured = useQuery({
-    ...liveMatchesOptions,
+    ...liveMatchesOptions(game),
     select: (page) => page.items[0] ?? null,
   }).data
-  const mix = useQuery({ ...liveMixesOptions, select: pickFeaturedMix }).data
+  const mix = useQuery({
+    ...liveMixesOptions(game),
+    select: pickFeaturedMix,
+  }).data
   const detail = useQuery({
     ...matchDetailOptions(featured?.id ?? ""),
     enabled: !!featured,

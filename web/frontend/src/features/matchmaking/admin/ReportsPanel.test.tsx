@@ -24,13 +24,13 @@ describe("Reportes de jugadores", () => {
     const { user } = renderWithQuery(
       <TooltipProvider>
         <MmSourceContext value={demo.source}>
-          <ReportsPanel />
+          <ReportsPanel game="v34" />
         </MmSourceContext>
       </TooltipProvider>
     )
     await user.click(await screen.findByRole("button", { name: "Excluir 3 d" }))
     await vi.waitFor(async () =>
-      expect((await demo.source.adminBans())[0]?.nick).toBe("gordo")
+      expect((await demo.source.adminBans("v34"))[0]?.nick).toBe("gordo")
     )
     expect(
       screen.getByRole("link", { name: "Baneos › Matchmaking" })

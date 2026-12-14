@@ -1,3 +1,4 @@
+import { useGame } from "@/features/shell/lib/game"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { cn } from "cn"
@@ -21,8 +22,9 @@ export function Achievements({
   nick: string
   owner?: boolean
 }) {
-  const list = useQuery(medalListOptions(nick))
-  const progress = useQuery(medalProgressOptions(nick))
+  const game = useGame()
+  const list = useQuery(medalListOptions(nick, game))
+  const progress = useQuery(medalProgressOptions(nick, game))
 
   if (list.isError || progress.isError)
     return (

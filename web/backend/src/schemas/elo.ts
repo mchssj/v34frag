@@ -1,6 +1,7 @@
 import { z } from '@hono/zod-openapi';
 import { dateParam, Envelope, listQuery } from '../lib/list';
 import { confirmField } from './common';
+import { Game, gameFilter, gameParam } from './servers';
 
 // Configuración del ELO y vista previa (plan docs/bitacora/2026-10-16-api-elo-config) y ajustes manuales.
 // Los rangos son los de elo_set_config. Desde el replanteo 100 (docs/bitacora/2026-11-09-elo-por-partida): el multiplicador
@@ -85,6 +86,7 @@ export const AdjustBody = z
     set_elo: z.number().int().min(0, 'Entre 0 y 10000').max(10000, 'Entre 0 y 10000').optional()
       .openapi({ description: 'Fijar el ELO en este valor (con el piso de la configuración)' }),
     reason: z.string().trim().min(1, 'El motivo es obligatorio').max(200).openapi({ description: 'Lo ve el jugador en su perfil' }),
+    game: gameParam('El juego del ELO que se ajusta (replanteo 186). Sin esto, CS:S v34'),
   })
   .superRefine((v, ctx) => {
     if ((v.delta === undefined) === (v.set_elo === undefined))
@@ -112,9 +114,12 @@ const adjustmentFields = {
   set_elo: z.number().int().nullable(),
   reason: z.string(),
   applied_at: z.string(),
+  game: Game.openapi({ description: 'El juego del ELO ajustado (replanteo 186)' }),
 };
 export const PlayerAdjustment = z.object(adjustmentFields).openapi('EloPlayerAdjustment');
-export const PlayerAdjustmentQuery = listQuery(['applied_at'], { sort: 'applied_at', order: 'desc' });
+export const PlayerAdjustmentQuery = listQuery(['applied_at'], { sort: 'applied_at', order: 'desc' }).extend({
+  game: gameFilter('Solo los del ELO de este juego (replanteo 186). Sin esto, los de todos'),
+});
 export const PlayerAdjustmentList = Envelope(PlayerAdjustment).openapi('EloPlayerAdjustmentList');
 
 export const AdminAdjustment = z
@@ -130,6 +135,7 @@ export const AdminAdjustmentQuery = listQuery(['applied_at', 'delta'], { sort: '
   q: z.string().max(60).optional().openapi({ description: 'Busca en el alias, el motivo y el SteamID' }),
   from: dateParam('Hechos desde'),
   to: dateParam('Hechos hasta'),
+  game: gameFilter('Solo los del ELO de este juego (replanteo 186). Sin esto, los de todos'),
 });
 export const AdminAdjustmentList = Envelope(AdminAdjustment).openapi('EloAdminAdjustmentList');
 

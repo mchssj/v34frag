@@ -13,6 +13,7 @@ import { Card } from "@/components/ui/card"
 import { COMMUNITY } from "@/config/site"
 import { VipDialog } from "@/features/vip/VipDialog"
 import { moderationCount, moderationTeam, type ModRole } from "./moderation"
+import { useGame, type Game } from "@/features/shell/lib/game"
 
 // La página del Equipo (replanteo 87, bitácora 2026-11-07-pagina-equipo): los admins, los moderadores (con el soporte,
 // replanteo 117) y un
@@ -21,11 +22,14 @@ import { moderationCount, moderationTeam, type ModRole } from "./moderation"
 type Staff = Schemas["Staff"]
 type Member = Staff["admins"][number]
 
-export const staffOptions = queryOptions({
-  queryKey: ["staff"],
-  queryFn: () => unwrap(api.GET("/api/v1/staff")),
-  staleTime: 5 * 60_000,
-})
+/** El nivel de cada uno, del juego elegido arriba (replanteo 186). */
+export const staffOptions = (game: Game) =>
+  queryOptions({
+    queryKey: ["staff", game],
+    queryFn: () =>
+      unwrap(api.GET("/api/v1/staff", { params: { query: { game } } })),
+    staleTime: 5 * 60_000,
+  })
 
 const monthYear = new Intl.DateTimeFormat("es", {
   month: "short",
@@ -145,7 +149,8 @@ function VipChip({ m }: { m: Staff["vips"][number] }) {
 }
 
 export function StaffPage() {
-  const q = useQuery(staffOptions)
+  const game = useGame()
+  const q = useQuery(staffOptions(game))
   const [vipOpen, setVipOpen] = useState(false)
   return (
     <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-12 py-4">

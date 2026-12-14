@@ -445,6 +445,7 @@ export function ConfigTab({ event }: { event: EventDetail }) {
         <Skeleton className="h-96 rounded-xl" />
       ) : (
         <EventForm
+          game={event.game}
           finished={event.status === "finished"}
           initial={{
             pins: pins.data?.custom ?? null,

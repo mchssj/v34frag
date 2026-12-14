@@ -1,4 +1,5 @@
 import type { Schemas } from "@/api/client"
+import type { Game } from "@/features/shell/lib/game"
 
 // Tipos del módulo (los de la API y los propios).
 
@@ -26,6 +27,7 @@ export type EloAdjustment = Schemas["EloAdminAdjustment"]
 
 export type PlayerSummary = Schemas["PlayerSummary"]
 
+/** El juego del ELO que se ajusta (replanteo 186); sin él, v34. */
 export type AdjustInput =
-  | { player_ids: string[]; delta: number; reason: string }
-  | { player_ids: string[]; set_elo: number; reason: string }
+  | { player_ids: string[]; delta: number; reason: string; game?: Game }
+  | { player_ids: string[]; set_elo: number; reason: string; game?: Game }

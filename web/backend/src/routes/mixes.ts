@@ -5,7 +5,8 @@ import { AppError } from '../lib/errors';
 import { envelope, runList } from '../lib/list';
 import { createRouter } from '../lib/router';
 import { errorResponses, json } from '../schemas/common';
-import { type MixItem, MixList, MixListQuery, MixStats } from '../schemas/live';
+import { type MixItem, MixList, MixListQuery, MixStats, MixStatsQuery } from '../schemas/live';
+import type { GameCode } from '../schemas/servers';
 import type { ReviewStatus } from '../schemas/common';
 import { toTv } from '../services/live';
 
@@ -15,7 +16,7 @@ import { toTv } from '../services/live';
 const MIX_LIST =
   'match_id, live_uid, status, map, server_id, server_name, score1, score2, winner_side, side1_name, side2_name, rounds_played, ' +
   'current_round, max_rounds, started_at, ended_at, cancel_reason, demo_status, stale, mvp_player_id, mvp_alias, mvp_game_nick, ' +
-  'mvp_elo, mvp_rating, tv_host, tv_port';
+  'mvp_elo, mvp_rating, tv_host, tv_port, game';
 
 type Review = z.infer<typeof ReviewStatus>;
 
@@ -25,6 +26,7 @@ type MixRow = {
   rounds_played: number | null; current_round: number | null; max_rounds: number | null; started_at: string | null; ended_at: string | null;
   cancel_reason: string | null; demo_status: string | null; stale: boolean | null; mvp_player_id: string | null; mvp_alias: string | null;
   mvp_game_nick: string | null; mvp_elo: number | null; mvp_rating: number | null; tv_host: string | null; tv_port: number | null;
+  /** (replanteo 184) */ game?: string | null;
 };
 
 /** `review`: estado de la revisión del ELO si es un mix interrumpido (sale de `match_list`). */
@@ -58,6 +60,7 @@ export function toMixItem(r: MixRow, review: Review | null = null): z.infer<type
     demo_status: r.demo_status ?? 'none',
     cancel_reason: r.cancel_reason,
     review: r.match_id ? review : null,
+    game: (r.game ?? 'v34') as GameCode,
     tv: r.status === 'live' ? toTv(r.tv_host, r.tv_port) : null,
   };
 }
@@ -77,6 +80,7 @@ const stats = createRoute({
   method: 'get', path: '/api/v1/mixes/stats', tags: ['Mixes'], middleware: [optionalUser] as const,
   summary: 'Números de los mixes',
   description: 'En vivo ahora, jugadores distintos, mapa más jugado y promedio de rondas de los últimos 30 días. Sin sesión.',
+  request: { query: MixStatsQuery },
   responses: { 200: { description: 'Números', ...json(MixStats) }, ...errorResponses(401) },
 });
 
@@ -95,6 +99,7 @@ export const mixes = createRouter()
     if (p.status) q = q.eq('status', p.status);
     if (p.hide_cancelled) q = q.neq('status', 'cancelled');
     if (p.server) q = q.eq('server_id', p.server);
+    if (p.game) q = q.eq('game', p.game);
     if (p.map) q = q.ilike('map', `%${searchTerm(p.map) ?? ''}%`);
     if (p.from) q = q.gte('at', p.from);
     if (p.to) q = q.lte('at', p.to);
@@ -109,7 +114,11 @@ export const mixes = createRouter()
     return c.json(envelope(rows.map((r) => toMixItem(r, r.match_id ? (reviews.get(r.match_id) ?? null) : null)), total, p), 200);
   })
   .openapi(stats, async (c) => {
-    const s = must(await c.var.sb.from('mix_stats').select('live_now, players_recent, top_map, avg_rounds, window_days').single());
+    const { game } = c.req.valid('query');
+    const cols = 'live_now, players_recent, top_map, avg_rounds, window_days';
+    const s = game
+      ? must(await c.var.sb.from('mix_stats_by_game').select(cols).eq('game', game).single())
+      : must(await c.var.sb.from('mix_stats').select(cols).single());
     return c.json(
       {
         live_now: s?.live_now ?? 0,

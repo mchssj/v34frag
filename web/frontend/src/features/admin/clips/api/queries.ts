@@ -7,6 +7,7 @@ import {
 
 import { api, unwrap } from "@/api/client"
 import type { AdminClipStatus, ClipConfigPatch, ClipType } from "../types"
+import type { Game } from "@/features/shell/lib/game"
 
 export const clipKeys = {
   config: ["admin", "clips", "config"] as const,
@@ -95,6 +96,8 @@ export type ClipListFilters = {
   status?: AdminClipStatus
   type?: ClipType
   q?: string
+  /** (replanteo 186) Solo los de las partidas de este juego. */
+  game?: Game
 }
 
 export function clipListOptions(f: ClipListFilters, page: number, per: number) {
@@ -104,6 +107,7 @@ export function clipListOptions(f: ClipListFilters, page: number, per: number) {
       f.status ?? "",
       f.type ?? "",
       f.q ?? "",
+      f.game ?? "",
       page,
       per,
     ] as const,

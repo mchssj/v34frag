@@ -5,11 +5,12 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { mixStatsOptions } from "@/features/mixes/api/queries"
+import { useGame } from "@/features/shell/lib/game"
 
 // ---------- KPIs (los de Mixes) ----------
 
 export function MixKpis() {
-  const { data } = useQuery(mixStatsOptions)
+  const { data } = useQuery(mixStatsOptions(useGame()))
   const tiles = [
     {
       label: `Jugadores en los últimos ${data?.window_days ?? 30} días`,

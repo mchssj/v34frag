@@ -16,10 +16,12 @@ import {
   versionError,
   type DraftMap,
 } from "../lib/catalog"
+import type { Game } from "@/features/shell/lib/game"
 import { useDeleteMapImage, useUploadMapImage } from "../api/queries"
 
 /** Detalle de un mapa: foto (se guarda al momento), versiones y retirar (van al borrador). */
 export function MapPanel({
+  game,
   map,
   draft,
   image,
@@ -27,6 +29,7 @@ export function MapPanel({
   onChange,
   onClose,
 }: {
+  game: Game
   map: DraftMap
   draft: DraftMap[]
   image: string | null
@@ -57,7 +60,7 @@ export function MapPanel({
     setFileErr(err)
     if (err) return
     upload.mutate(
-      { name: map.name, file: f },
+      { name: map.name, file: f, game },
       { onSuccess: () => toast.success(`Foto de ${map.name} guardada.`) }
     )
   }
@@ -253,12 +256,15 @@ export function MapPanel({
         pending={remove.isPending}
         error={remove.error}
         onConfirm={() =>
-          remove.mutate(map.name, {
-            onSuccess: () => {
-              setRemoving(false)
-              toast.success("Foto quitada.")
-            },
-          })
+          remove.mutate(
+            { name: map.name, game },
+            {
+              onSuccess: () => {
+                setRemoving(false)
+                toast.success("Foto quitada.")
+              },
+            }
+          )
         }
       />
     </>

@@ -109,6 +109,7 @@ describe("roomFromLive", () => {
     stale: true,
     parent_match_id: null,
     tv: { host: "1.2.3.4", port: 27020 },
+    game: "v34",
     seq: 16,
     rounds: [],
     players: [

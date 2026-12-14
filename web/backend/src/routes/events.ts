@@ -42,7 +42,9 @@ import {
   TieBody,
   EventDraftStatus,
   type EventSummary,
+  GameModeQuery,
 } from '../schemas/events';
+import type { GameCode } from '../schemas/servers';
 import { Created } from '../schemas/teams';
 import { historicTeams, markHistoricSides, MATCH_LIST, toSummary, type MatchRow } from '../services/matches';
 import { dropPhoto, removePhoto, savePhoto } from '../services/photos';
@@ -53,14 +55,14 @@ const LIST =
   'id, name, template, status, starts_on, ends_on, prize, max_teams, organizer_id, organizer_alias, champion_id, champion_name, champion_tag, ' +
   'champion_logo_url, teams, game_mode, players_per_team, subs_max, bo, bo_final, progress_played, progress_total, current_match_id, banner_url, ' +
   'registration_closes_at, finished_at, historic, testing, approval, approval_note, pending_games, admin_review, prize_amount, prize_currency, ' +
-  'prize_currency_other, team_source, draft_status, draft_signed_up, draft_teams, draft_max_teams';
+  'prize_currency_other, team_source, draft_status, draft_signed_up, draft_teams, draft_max_teams, game';
 const EXTRA = 'id, rules, min_teams, config, tie_pending, drawn_at, drawn_by, map_pool, team_source';
 const done = { 204: { description: 'Hecho' } } as const;
 
 type EventRow = {
   id: string; name: string; template: string; status: string; starts_on: string | null; ends_on: string | null; prize: string | null;
   max_teams: number | null; organizer_id: string | null; organizer_alias: string | null; champion_id: string | null;
-  champion_name: string | null; champion_tag: string | null; champion_logo_url: string | null; teams: number; game_mode: string;
+  champion_name: string | null; champion_tag: string | null; champion_logo_url: string | null; teams: number; game_mode: string; game?: string | null;
   players_per_team: number | null; subs_max: number; bo: number | null; bo_final: number | null; progress_played: number | null;
   progress_total: number | null; current_match_id: string | null; banner_url: string | null; registration_closes_at: string | null;
   finished_at: string | null; historic: boolean; testing: boolean; approval: string; approval_note: string | null; pending_games: number;
@@ -91,6 +93,7 @@ const summary = (e: EventRow, stage: string | null = null, hist?: Set<string>): 
     : null,
   organizer: e.organizer_id ? { user_id: e.organizer_id, alias: e.organizer_alias } : null,
   game_mode: e.game_mode,
+  game: (e.game ?? 'v34') as GameCode,
   players_per_team: e.players_per_team ?? 5,
   subs_max: e.subs_max ?? 0,
   bo: bo(e.bo),
@@ -336,7 +339,8 @@ const deleteBanner = createRoute({
 
 const gameModes = createRoute({
   method: 'get', path: '/api/v1/game-modes', tags: ['Torneos'], middleware: [optionalUser] as const,
-  summary: 'Modos de juego', description: 'Los habilitados para crear torneos, del más chico al más grande. Sin sesión.',
+  summary: 'Modos de juego', description: 'Los habilitados para crear torneos, del más chico al más grande. Con `game`, los de ese juego. Sin sesión.',
+  request: { query: GameModeQuery },
   responses: { 200: { description: 'Modos', ...json(z.array(GameMode)) }, ...errorResponses(401) },
 });
 
@@ -413,7 +417,8 @@ const pendingGames = createRoute({
   responses: { 200: { description: 'Mixes por aprobar', ...json(PendingGameList) }, ...errorResponses(400, 401, 403) },
 });
 
-const GAME_MODE = 'code, name, players_per_team, active';
+const GAME_MODE = 'code, name, players_per_team, active, game';
+type GameModeRow = z.infer<typeof GameMode>;
 
 export const events = createRouter()
   .openapi(list, async (c) => {
@@ -423,6 +428,7 @@ export const events = createRouter()
     if (p.template) q = q.eq('template', p.template);
     if (p.organizer) q = q.eq('organizer_id', p.organizer);
     if (p.game_mode) q = q.eq('game_mode', p.game_mode);
+    if (p.game) q = q.eq('game', p.game);
     if (p.from) q = q.gte('starts_on', p.from.slice(0, 10));
     if (p.to) q = q.lte('starts_on', p.to.slice(0, 10));
     if (p.historic !== undefined) q = q.eq('historic', p.historic);
@@ -650,7 +656,9 @@ export const events = createRouter()
     const p = c.req.valid('query');
     if (!must(await c.var.sb.rpc('can_manage_event', { p_event: id }))) throw new AppError(403, 'FORBIDDEN', 'Solo quien gestiona el torneo.');
     type Row = { team_id: string; name: string; tag: string | null; kind: string; logo_url: string | null };
-    const rows = mustHave(await c.var.sb.rpc('historic_team_similar', { p_name: p.q })) as Row[];
+    // (replanteo 185) Solo equipos del juego del torneo.
+    const ev = must(await c.var.sb.from('events').select('game').eq('id', id).maybeSingle());
+    const rows = mustHave(await c.var.sb.rpc('historic_team_similar', { p_name: p.q, p_game: ev?.game ?? 'v34' })) as Row[];
     const sorted = [...rows].sort((a, b) => a.name.localeCompare(b.name) * (p.order === 'desc' ? -1 : 1));
     const items = sorted.slice((p.page - 1) * p.per, p.page * p.per).map((r) => ({
       id: r.team_id, name: r.name, tag: r.tag, logo_url: r.logo_url, kind: r.kind === 'historic' ? ('historic' as const) : ('official' as const),
@@ -763,15 +771,18 @@ export const events = createRouter()
     return c.body(null, 204);
   })
   .openapi(gameModes, async (c) => {
-    return c.json(mustHave(await c.var.sb.from('game_modes').select(GAME_MODE).eq('active', true).order('sort')), 200);
+    const { game } = c.req.valid('query');
+    let q = c.var.sb.from('game_modes').select(GAME_MODE).eq('active', true);
+    if (game) q = q.eq('game', game);
+    return c.json(mustHave(await q.order('sort')) as GameModeRow[], 200);
   })
   .openapi(adminGameModes, async (c) => {
-    return c.json(mustHave(await c.var.sb.from('game_modes').select(GAME_MODE).order('sort')), 200);
+    return c.json(mustHave(await c.var.sb.from('game_modes').select(GAME_MODE).order('sort')) as GameModeRow[], 200);
   })
   .openapi(putGameMode, async (c) => {
     const { code, active } = c.req.valid('json');
     must(await c.var.sb.rpc('set_game_mode_active', { p_code: code, p_active: active }));
-    return c.json(mustHave(await c.var.sb.from('game_modes').select(GAME_MODE).order('sort')), 200);
+    return c.json(mustHave(await c.var.sb.from('game_modes').select(GAME_MODE).order('sort')) as GameModeRow[], 200);
   })
   .openapi(ties, async (c) => {
     const { grp, order } = c.req.valid('json');

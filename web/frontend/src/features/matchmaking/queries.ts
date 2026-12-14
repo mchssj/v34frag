@@ -13,6 +13,7 @@ import type { MmSource } from "./source"
 import type {
   MmAcceptFilter,
   MmEvent,
+  MmGame,
   MmLobby,
   MmPlayer,
   MmState,
@@ -36,7 +37,7 @@ export const mmKeys = {
   lastLobby: (id: string, rev: string) =>
     ["mm", "last-lobby", id, rev] as const,
   partyChat: ["mm", "party-chat"] as const,
-  adminServers: ["mm", "admin", "servers"] as const,
+  adminServers: (game: MmGame) => ["mm", "admin", "servers", game] as const,
   passwords: (id: string) => ["mm", "admin", "passwords", id] as const,
 }
 
@@ -139,10 +140,10 @@ export function mmStateOptions(
   })
 }
 
-export function adminServersOptions(source: MmSource) {
+export function adminServersOptions(source: MmSource, game: MmGame) {
   return queryOptions({
-    queryKey: mmKeys.adminServers,
-    queryFn: ({ signal }) => source.adminServers(signal),
+    queryKey: mmKeys.adminServers(game),
+    queryFn: ({ signal }) => source.adminServers(game, signal),
   })
 }
 
@@ -522,31 +523,36 @@ export function adminMapsOptions(source: MmSource, mode: string) {
   })
 }
 
-export function adminReportsOptions(source: MmSource) {
+// (replanteo 183) Los reportes, las exclusiones y las sanciones son de un juego.
+export function adminReportsOptions(source: MmSource, game: MmGame) {
   return queryOptions({
-    queryKey: ["mm", "admin", "reports"] as const,
-    queryFn: ({ signal }) => source.adminReports(signal),
+    queryKey: ["mm", "admin", "reports", game] as const,
+    queryFn: ({ signal }) => source.adminReports(game, signal),
   })
 }
 
-export function adminBansOptions(source: MmSource) {
+export function adminBansOptions(source: MmSource, game: MmGame) {
   return queryOptions({
-    queryKey: ["mm", "admin", "bans"] as const,
-    queryFn: ({ signal }) => source.adminBans(signal),
+    queryKey: ["mm", "admin", "bans", game] as const,
+    queryFn: ({ signal }) => source.adminBans(game, signal),
   })
 }
 
-export function adminPenaltiesOptions(source: MmSource) {
+export function adminPenaltiesOptions(source: MmSource, game: MmGame) {
   return queryOptions({
-    queryKey: ["mm", "admin", "penalties"] as const,
-    queryFn: ({ signal }) => source.adminPenalties(signal),
+    queryKey: ["mm", "admin", "penalties", game] as const,
+    queryFn: ({ signal }) => source.adminPenalties(game, signal),
   })
 }
 
-export function adminStatsOptions(source: MmSource, days: number) {
+export function adminStatsOptions(
+  source: MmSource,
+  days: number,
+  game: MmGame
+) {
   return queryOptions({
-    queryKey: ["mm", "admin", "stats", days] as const,
-    queryFn: ({ signal }) => source.adminStats(days, signal),
+    queryKey: ["mm", "admin", "stats", days, game] as const,
+    queryFn: ({ signal }) => source.adminStats(days, game, signal),
   })
 }
 
@@ -558,10 +564,10 @@ export function adminAcceptTimesOptions(source: MmSource, f: MmAcceptFilter) {
   })
 }
 
-export function adminLobbiesOptions(source: MmSource) {
+export function adminLobbiesOptions(source: MmSource, game: MmGame) {
   return queryOptions({
-    queryKey: ["mm", "admin", "lobbies"] as const,
-    queryFn: ({ signal }) => source.adminLobbies(signal),
+    queryKey: ["mm", "admin", "lobbies", game] as const,
+    queryFn: ({ signal }) => source.adminLobbies(game, signal),
   })
 }
 

@@ -5,6 +5,7 @@ import { envelope, runList } from '../lib/list';
 import { createRouter } from '../lib/router';
 import type { Db } from '../lib/supabase';
 import { bearer, errorResponses, json } from '../schemas/common';
+import type { GameCode } from '../schemas/servers';
 import {
   EloHistoryList,
   EloHistoryQuery,
@@ -15,6 +16,7 @@ import {
   MedalList,
   MedalQuery,
   PlayerDetail,
+  PlayerGameQuery,
   PlayerList,
   PlayerListQuery,
   PlayerMapStatsList,
@@ -29,7 +31,7 @@ import {
   WidgetData,
   WidgetQuery,
 } from '../schemas/players';
-import { activeBan } from '../services/bans';
+import { activeBans } from '../services/bans';
 import { vipPlayers } from '../services/vip';
 import { cosmeticsLight, cosmeticsRows, type Light, toFull } from '../services/shop';
 import { resolvePlayer, verifiedIds, verifiedPlayers } from '../services/players';
@@ -98,7 +100,7 @@ const detail = createRoute({
     'o si quien consulta es admin. Los SteamID (`steam_id`, `steam_ids`) solo los ven el dueño y los admins. `{id}` acepta el id o el nick. ' +
     'Stats por mapa, medallas, historial y partidas van en sus listados.',
   middleware: [optionalUser] as const,
-  request: { params: IdParam },
+  request: { params: IdParam, query: PlayerGameQuery },
   responses: { 200: { description: 'Ficha', ...json(PlayerDetail) }, ...errorResponses(400, 401, 404) },
 });
 
@@ -207,6 +209,7 @@ const widget = createRoute({
 /** Partidas terminadas de una ficha, con sus stats (lo comparten la ficha y Mi perfil). */
 async function playerMatches(sb: Db, playerId: string, p: z.infer<typeof PlayerMatchQuery>) {
   let q = sb.from('player_matches').select(MATCH_FIELDS, { count: 'exact' }).eq('player_id', playerId);
+  if (p.game) q = q.eq('game', p.game);
   if (p.kind) q = q.eq('kind', p.kind);
   if (p.result === 'won') q = q.eq('won', true);
   if (p.result === 'lost') q = q.eq('won', false);
@@ -239,7 +242,10 @@ async function playerMatches(sb: Db, playerId: string, p: z.infer<typeof PlayerM
 export const players = createRouter()
   .openapi(list, async (c) => {
     const p = c.req.valid('query');
-    let q = c.var.sb.from('player_overview').select(OVERVIEW, { count: 'exact' });
+    // (replanteo 184) Con un juego, su ELO, sus estadísticas y sus equipos.
+    let q = p.game
+      ? c.var.sb.from('player_overview_by_game').select(OVERVIEW, { count: 'exact' }).eq('game', p.game)
+      : c.var.sb.from('player_overview').select(OVERVIEW, { count: 'exact' });
     const term = searchTerm(p.q);
     if (term) q = q.ilike('search', `%${term}%`);
     if (p.team) q = q.contains('teams', JSON.stringify([{ id: p.team }]));
@@ -263,8 +269,9 @@ export const players = createRouter()
   .openapi(detail, async (c) => {
     const sb = c.var.sb;
     const id = await resolvePlayer(sb, c.req.valid('param').id);
+    const game = c.req.valid('query').game ?? 'v34';
     const [overview, player] = await Promise.all([
-      sb.from('player_overview').select(OVERVIEW).eq('id', id).maybeSingle().then(must),
+      sb.from('player_overview_by_game').select(OVERVIEW).eq('id', id).eq('game', game).maybeSingle().then(must),
       sb.from('players').select('user_id, steam_id, bio, achievements, team_history, privacy, verified, verified_note').eq('id', id).maybeSingle().then(must),
     ]);
     const steams = player ? mustHave(await sb.from('player_steam_all').select('steam_id, is_primary').eq('player_id', id)) : [];
@@ -272,11 +279,11 @@ export const players = createRouter()
     // Los SteamID nunca salen en el perfil público: solo para el dueño y los admins.
     const user = currentUser(c);
     const seesSteam = !!user && (user.id === player.user_id || (await isAdmin(c)));
-    const [stats, clutchRows, detailsRow, ban, vip, cosmeticRows] = await Promise.all([
-      sb.from('player_stats').select('maps, rounds, kills, deaths, assists, damage, rating, kd, hs, adr, wins, losses, k2, k3, k4, k5, first_kills, first_deaths, plants, defuses').eq('player_id', id).maybeSingle().then(must),
-      sb.from('player_clutches').select('vs, won').eq('player_id', id).then(mustHave),
+    const [stats, clutchRows, detailsRow, bans, vip, cosmeticRows] = await Promise.all([
+      sb.from('player_stats_by_game').select('maps, rounds, kills, deaths, assists, damage, rating, kd, hs, adr, wins, losses, k2, k3, k4, k5, first_kills, first_deaths, plants, defuses').eq('player_id', id).eq('game', game).maybeSingle().then(must),
+      sb.from('player_clutches_by_game').select('vs, won').eq('player_id', id).eq('game', game).then(mustHave),
       player.user_id ? sb.from('profile_details').select(`${DETAILS}, cover_url`).eq('user_id', player.user_id).maybeSingle().then(must) : Promise.resolve(null),
-      activeBan(sb, { player: id }),
+      activeBans(sb, { player: id }),
       vipPlayers(sb, [id]),
       cosmeticsRows(sb, [id]),
     ]);
@@ -304,7 +311,8 @@ export const players = createRouter()
         stats: stats ? { ...stats, clutches: clutchesOf(clutchRows) } : null,
         details,
         private: !!player.user_id && !detailsRow,
-        ban,
+        ban: bans[0] ?? null,
+        bans,
       },
       200,
     );
@@ -323,7 +331,11 @@ export const players = createRouter()
   .openapi(mapStats, async (c) => {
     const id = await resolvePlayer(c.var.sb, c.req.valid('param').id);
     const p = c.req.valid('query');
-    let q = c.var.sb.from('player_map_stats').select('map_name, maps, rating, kd, adr, wins, losses', { count: 'exact' }).eq('player_id', id);
+    let q = c.var.sb
+      .from('player_map_stats_by_game')
+      .select('map_name, maps, rating, kd, adr, wins, losses', { count: 'exact' })
+      .eq('player_id', id)
+      .eq('game', p.game ?? 'v34');
     if (p.map) q = q.ilike('map_name', `%${searchTerm(p.map) ?? ''}%`);
     type Row = { map_name: string | null; maps: number | null; rating: number | null; kd: number | null; adr: number | null; wins: number | null; losses: number | null };
     const { rows, total } = await runList<Row, typeof q>(q, p, {}, 'map_name');
@@ -336,6 +348,7 @@ export const players = createRouter()
       .from('player_medals')
       .select('id, title, created_at, rank, source, definition_id, season:seasons(id, number, name), event:events(id, name)', { count: 'exact' })
       .eq('player_id', id)
+      .eq('game', p.game ?? 'v34')
       .not('definition_id', 'is', null);
     type Row = { id: string; title: string; created_at: string; rank: number | null; source: string; definition_id: string | null;
                  season: { id: string; number: number; name: string } | null; event: { id: string; name: string } | null };
@@ -364,19 +377,20 @@ export const players = createRouter()
     const p = c.req.valid('query');
     let q = c.var.sb
       .from('team_members_view')
-      .select('team_id, team_name, team_tag, team_logo_url, role, is_captain, joined_at, left_at', { count: 'exact' })
+      .select('team_id, team_name, team_tag, team_logo_url, team_game, role, is_captain, joined_at, left_at', { count: 'exact' })
       .eq('player_id', id)
       .eq('team_kind', 'official');
     if (p.active !== undefined) q = q.eq('active', p.active);
+    if (p.game) q = q.eq('team_game', p.game);
     type Row = {
-      team_id: string; team_name: string; team_tag: string | null; team_logo_url: string | null; role: string; is_captain: boolean | null;
+      team_id: string; team_name: string; team_tag: string | null; team_logo_url: string | null; team_game: GameCode; role: string; is_captain: boolean | null;
       joined_at: string | null; left_at: string | null;
     };
     const { rows, total } = await runList<Row, typeof q>(q, p, { name: 'team_name' }, 'team_id');
     return c.json(
       envelope(
         rows.map((r) => ({
-          team: { id: r.team_id, name: r.team_name, tag: r.team_tag, logo_url: r.team_logo_url },
+          team: { id: r.team_id, name: r.team_name, tag: r.team_tag, logo_url: r.team_logo_url, game: r.team_game },
           role: r.role,
           is_captain: r.is_captain ?? false,
           joined_at: r.joined_at,
@@ -394,16 +408,17 @@ export const players = createRouter()
     const q = c.var.sb
       .from('player_elo_history')
       .select('match_id, map, at, elo_before, elo_after, elo_delta', { count: 'exact' })
-      .eq('player_id', id);
+      .eq('player_id', id)
+      .eq('game', p.game ?? 'v34');
     type Row = { match_id: string | null; map: string | null; at: string | null; elo_before: number | null; elo_after: number | null; elo_delta: number | null };
     const { rows, total } = await runList<Row, typeof q>(q, p, {}, 'match_id');
     return c.json(envelope(rows.map((r) => ({ ...r, match_id: r.match_id!, elo_after: r.elo_after ?? 0 })), total, p), 200);
   })
   .openapi(widget, async (c) => {
-    const { period, since } = c.req.valid('query');
+    const { period, since, game } = c.req.valid('query');
     const id = await resolvePlayer(c.var.sb, c.req.valid('param').id);
     // Sin período, la base usa el que guardó el dueño (replanteo 112). null a propósito: los tipos generados no lo admiten.
-    const data = must(await c.var.sb.rpc('widget_player', { p_player: id, p_period: (period ?? null) as string, ...(since ? { p_since: since } : {}) }));
+    const data = must(await c.var.sb.rpc('widget_player', { p_player: id, p_period: (period ?? null) as string, ...(since ? { p_since: since } : {}), ...(game ? { p_game: game } : {}) }));
     if (!data) throw notFound('ese jugador');
     c.header('Cache-Control', 'public, max-age=30');
     return c.json(WidgetData.parse(data), 200);
@@ -445,7 +460,7 @@ export const players = createRouter()
     const p = c.req.valid('query');
     // Son pocas por jugador: se agrupan (título y definición), ordenan y paginan acá.
     const rows = mustHave(
-      await c.var.sb.from('player_medals').select('title, created_at, rank, definition_id, season:seasons(number)').eq('player_id', id).not('definition_id', 'is', null),
+      await c.var.sb.from('player_medals').select('title, created_at, rank, definition_id, season:seasons(number)').eq('player_id', id).eq('game', p.game ?? 'v34').not('definition_id', 'is', null),
     ) as { title: string; created_at: string; rank: number | null; definition_id: string; season: { number: number } | null }[];
     const defs = await loadDefinitions(c.var.sb, rows.map((r) => r.definition_id));
     const groups = new Map<string, { title: string; count: number; last_at: string; design: ReturnType<typeof designOf>; definition_id: string; rank: number | null }>();

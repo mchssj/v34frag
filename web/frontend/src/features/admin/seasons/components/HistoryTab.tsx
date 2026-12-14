@@ -4,12 +4,17 @@ import { Link } from "@tanstack/react-router"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { seasonsOptions } from "@/features/ranking/api/queries"
+import { gameLabel, useGame } from "@/features/shell/lib/game"
 import { fmtDate } from "../../lib/format"
 import { EmptyState, QueryError } from "../../components/ui"
 
-/** Las temporadas cerradas, de la más nueva a la más vieja, con las reglas que tuvieron. */
+/**
+ * Las temporadas cerradas, de la más nueva a la más vieja, con las reglas que tuvieron.
+ * El campeón, las medallas y el ranking final son los del juego elegido arriba (replanteo 184).
+ */
 export function HistoryTab() {
-  const seasons = useQuery(seasonsOptions)
+  const game = useGame()
+  const seasons = useQuery(seasonsOptions(game))
   if (seasons.isError)
     return (
       <QueryError
@@ -40,7 +45,9 @@ export function HistoryTab() {
               </span>
             </span>
             <span className="flex flex-col gap-0.5">
-              <span className="text-xs text-muted-foreground">Campeón</span>
+              <span className="text-xs text-muted-foreground">
+                {game === "v34" ? "Campeón" : `Campeón de ${gameLabel(game)}`}
+              </span>
               <span className="font-semibold">
                 {s.champion ? s.champion.alias : "—"}
               </span>

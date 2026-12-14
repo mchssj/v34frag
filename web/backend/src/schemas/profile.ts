@@ -2,6 +2,7 @@ import { z } from '@hono/zod-openapi';
 import { AuthUser, Tag } from './auth';
 import { NotificationPrefs, NotificationPrefsPatch } from './notifications';
 import { MyStreamer } from './hud';
+import { Game } from './servers';
 import { VipStatus } from './vip';
 
 // Las mismas listas y reglas que el formulario "Mi perfil" de index.html.
@@ -129,25 +130,26 @@ export const MyProfile = z
       .array(
         z.object({
           id: z.uuid(),
+          game: Game,
           name: z.string(),
           tag: z.string().nullable(),
           is_captain: z.boolean(),
           is_member: z.boolean().openapi({ description: 'false si solo es dueño o capitán sin estar en el plantel' }),
-          is_primary: z.boolean().openapi({ description: 'Su equipo principal (el que marcó o, si no, el más antiguo): va primero. Se marca con `PUT /api/v1/me/teams/primary`' }),
+          is_primary: z.boolean().openapi({ description: 'Su equipo principal en ese juego (el que marcó o, si no, el más antiguo): va primero entre los de su juego. Se marca con `PUT /api/v1/me/teams/primary`' }),
         }),
       )
       .openapi({
         description:
-          'Equipos oficiales donde juega hoy el jugador vinculado, o que capitanea o creó (puede ser más de uno). Primero el principal, ' +
+          'Equipos oficiales donde juega hoy el jugador vinculado, o que capitanea o creó (puede ser más de uno), agrupados por juego. Primero el principal, ' +
           'después los demás por fecha de ingreso y al final, por nombre, los que capitanea o creó sin estar en el plantel',
       }),
     matches_played: z.number().int().openapi({ description: 'Partidas terminadas que jugó en el servidor (mixes, PCW y torneos)' }),
     team_lead: z
       .object({
-        led: z.number().int().openapi({ description: 'Equipos oficiales activos de los que es capitán' }),
-        max: z.number().int().openapi({ description: 'De cuántos puede ser capitán (`team_config.max_led`, lo fija el admin)' }),
+        led: z.record(z.string(), z.number().int()).openapi({ description: 'Equipos oficiales activos de los que es capitán, por juego (replanteo 183). Un juego que falta es 0' }),
+        max: z.number().int().openapi({ description: 'De cuántos puede ser capitán en cada juego (`team_config.max_led`, lo fija el admin)' }),
       })
-      .openapi({ description: 'Si `led < max`, puede crear otro equipo (el admin no tiene tope)' }),
+      .openapi({ description: 'Si `led[juego] < max`, puede crear otro equipo en ese juego (el admin no tiene tope)' }),
     preferences: Preferences.openapi({ description: 'Preferencias de la cuenta: siempre con todas sus claves (`null` si no eligió)' }),
     vip: VipStatus.nullable().openapi({ description: '`null` si nunca fue VIP' }),
     streamer: MyStreamer.nullable().openapi({ description: 'La marca de streamer del HUD, o `null` si no la tiene (link en `POST /me/hud-link`)' }),

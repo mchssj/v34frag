@@ -6,6 +6,8 @@ orden: 5
 
 El ELO mide tu nivel según los mixes que juegas. Todos empiezan con **1000**. Con él se arman las partidas del matchmaking y se ordena el ranking.
 
+**Cada juego tiene su ELO.** El de CS:S v34 y el de CS:GO van aparte, igual que tus estadísticas, tu historial y tu puesto. La web muestra los del juego elegido arriba, junto al buscador. Ver [Jugar en CS:GO](/help/jugador/jugar-en-csgo).
+
 ## Qué partidas cuentan
 
 - **Cuentan** los mixes: los del matchmaking y los que se juegan en nuestros servidores.
@@ -82,7 +84,7 @@ Cuando cambias de nivel te avisamos en la campana.
 
 ## Temporadas
 
-El ranking se divide en temporadas de alrededor de un mes. En [Ranking](/ranking) ves la temporada en curso, las anteriores y el **Histórico**.
+El ranking se divide en temporadas de alrededor de un mes. En [Ranking](/ranking) ves la temporada en curso, las anteriores y el **Histórico**. Las fechas son las mismas en todos los juegos, pero cada juego tiene su tabla: la que ves es la del juego elegido arriba.
 
 - Para entrar en el ranking de la temporada tienes que jugar una cantidad mínima de mixes en ella. El ranking te muestra cuántos.
 - Al cerrar, los mejores puestos reciben una **medalla** que queda en su perfil, en las pestañas **Logros** y **Temporadas**. Mientras la temporada sigue abierta, el ranking te muestra qué medalla te tocaría si cerrara hoy.

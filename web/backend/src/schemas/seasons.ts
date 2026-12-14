@@ -5,6 +5,7 @@ import { confirmField } from './common';
 import { FeaturedClip } from './clips';
 import { MedalDesign } from './medals';
 import { EloPoint, IdParam, LEVEL_RANGES, TeamRef } from './players';
+import { gameParam } from './servers';
 
 // Temporadas: ranking, medallas por tramo y reinicio del nivel 10 (plan docs/bitacora/2026-10-20-temporadas).
 // Los rangos son los de season_check y set_season_config (replanteo 24).
@@ -85,7 +86,10 @@ export const Season = z
   .openapi('Season');
 export const SeasonQuery = listQuery(['number'], { sort: 'number', order: 'desc' }).extend({
   status: z.enum(['active', 'closed']).optional(),
+  game: gameParam('El campeón y las medallas de este juego (replanteo 184). Sin esto, los de CS:S v34'),
 });
+/** Una temporada vista en un juego (replanteo 184): las fechas son las mismas; la tabla, el campeón, las medallas y los resúmenes son de cada juego. */
+export const SeasonGameQuery = z.object({ game: gameParam() });
 export const SeasonList = Envelope(Season).openapi('SeasonList');
 
 const Medal = z
@@ -122,6 +126,7 @@ export const StandingQuery = listQuery(['rank', 'elo', 'matches', 'alias', 'rati
   eligible: boolParam('`true` solo los que llegan al mínimo de mixes'),
   level: z.enum(LEVEL_RANGES).optional().openapi({ description: 'Nivel según el ELO de la temporada: `10`, `7-9` o `1-6`' }),
   team: z.uuid().optional().openapi({ description: 'Jugadores activos de un equipo oficial' }),
+  game: gameParam('La tabla de este juego (replanteo 184). Sin esto, la de CS:S v34'),
   ...playerFilterShape,
 });
 export const StandingList = Envelope(Standing).openapi('SeasonStandingList');
@@ -138,7 +143,9 @@ export const PlayerSeason = Standing.omit({ player: true, teams: true, rating: t
     has_recap: z.boolean().openapi({ description: 'Si tiene recap de esa temporada (replanteo 129): el botón "Recap"' }),
   })
   .openapi('PlayerSeason');
-export const PlayerSeasonQuery = listQuery(['number'], { sort: 'number', order: 'desc' });
+export const PlayerSeasonQuery = listQuery(['number'], { sort: 'number', order: 'desc' }).extend({
+  game: gameParam('Sus temporadas en este juego (replanteo 184). Sin esto, en CS:S v34'),
+});
 export const PlayerSeasonList = Envelope(PlayerSeason).openapi('PlayerSeasonList');
 
 export const SeasonIdParam = z.object({ id: z.uuid().openapi({ param: { name: 'id', in: 'path' } }) });
@@ -185,6 +192,7 @@ export const PreviewQuery = listQuery(['rank', 'elo', 'alias'], { sort: 'rank', 
   q: z.string().max(60).optional().openapi({ description: 'Busca en el alias' }),
   reset: boolParam('`true` solo los que se reinician (nivel 10)'),
   medal: boolParam('`true` solo los que reciben medalla'),
+  game: gameParam('El cierre en este juego (replanteo 184). Sin esto, en CS:S v34'),
 });
 export const PreviewRow = z
   .object({

@@ -6,6 +6,7 @@ import { Envelope, envelope, listQuery } from '../lib/list';
 import { createRouter } from '../lib/router';
 import type { AppEnv } from '../lib/types';
 import { bearer, errorResponses, json } from '../schemas/common';
+import { Game, gameFilter, gameParam } from '../schemas/servers';
 
 // Tierlists de jugadores y equipos (replanteo 137, bitácora docs/bitacora/2026-11-22-tierlists-jugadores-equipos). Las
 // reglas (topes, dueño, dos niveles de comentarios, me gusta, copiar, denuncias) las aplica la base.
@@ -24,7 +25,7 @@ const Author = z
     player_id: Id,
     nick: z.string(),
     photo_url: z.string().nullable(),
-    level: z.number().int(),
+    level: z.number().int().nullable().openapi({ description: 'Del juego de la tierlist; `null` sin ELO en ese juego (replanteo 186)' }),
     verified: z.enum(['gray', 'gold']).nullable(),
   });
 // Sin nombre en la OpenAPI: un esquema con nombre y nullable sale como allOf y openapi-typescript lo tipa mal.
@@ -34,6 +35,7 @@ export const TierlistSummary = z
     id: Id,
     name: z.string(),
     kind: Kind,
+    game: Game.openapi({ description: 'El juego de la tierlist (replanteo 186)' }),
     featured: z.boolean(),
     updated_at: z.string(),
     likes: z.number().int(),
@@ -44,8 +46,8 @@ export const TierlistSummary = z
 export const TierlistsOf = z
   .object({
     is_owner: z.boolean(),
-    limit: z.number().int().openapi({ description: 'Tope de tierlists por cuenta (10)' }),
-    count: z.number().int().openapi({ description: 'Cuántas tiene la cuenta que consulta' }),
+    limit: z.number().int().openapi({ description: 'Tope de tierlists por cuenta y juego (10)' }),
+    count: z.number().int().openapi({ description: 'Cuántas tiene la cuenta que consulta en el juego pedido (sin `game`, en v34)' }),
     items: z.array(TierlistSummary).openapi({ description: 'La destacada primero y después la última editada' }),
   })
   .openapi('TierlistsOf');
@@ -64,6 +66,7 @@ export const Tierlist = z
     id: Id,
     name: z.string(),
     kind: Kind,
+    game: Game.openapi({ description: 'El juego de la tierlist (replanteo 186)' }),
     featured: z.boolean(),
     comments_open: z.boolean(),
     created_at: z.string(),
@@ -74,7 +77,7 @@ export const Tierlist = z
     liked: z.boolean(),
     is_owner: z.boolean(),
     can_like: z.boolean(),
-    can_copy: z.boolean().openapi({ description: 'Con sesión y ficha, no es la propia y no llegó al tope de 10' }),
+    can_copy: z.boolean().openapi({ description: 'Con sesión y ficha, no es la propia y no llegó al tope de 10 en el juego de la tierlist' }),
     can_comment: z.boolean(),
     can_report: z.boolean(),
     restriction: z.enum(['banned', 'blocked']).nullable(),
@@ -113,7 +116,10 @@ const Save = z
     bank: z.array(SaveItem),
   })
   .openapi('TierlistSave');
-const Create = z.object({ name: Name, kind: Kind }).openapi('TierlistCreate');
+const Create = z
+  .object({ name: Name, kind: Kind, game: gameParam('El juego de la tierlist (replanteo 186). Sin esto, CS:S v34') })
+  .openapi('TierlistCreate');
+const OfQuery = z.object({ game: gameFilter('Solo las de este juego (replanteo 186). Sin esto, las de todos') });
 const Flag = z.object({ on: z.boolean() }).openapi('TierlistFlag');
 const Open = z.object({ open: z.boolean() }).openapi('TierlistCommentsOpen');
 const NewComment = z
@@ -161,7 +167,7 @@ const T = ['Tierlists'];
 const ofPlayer = createRoute({
   method: 'get', path: '/api/v1/players/{id}/tierlists', tags: T, middleware: [optionalUser] as const,
   summary: 'Las tierlists de un jugador', description: 'También sin sesión.',
-  request: { params: IdParam },
+  request: { params: IdParam, query: OfQuery },
   responses: { 200: { description: 'Tierlists', ...json(TierlistsOf) }, ...errorResponses(400, 401, 404) },
 });
 const get = createRoute({
@@ -172,7 +178,7 @@ const get = createRoute({
 });
 const create = createRoute({
   method: 'post', path: '/api/v1/tierlists', tags: T, security: bearer, middleware: [requireUser] as const,
-  summary: 'Crear una tierlist', description: 'Con ficha. Trae los tiers S, A, B, C y D. Hasta 10 por cuenta (`400`).',
+  summary: 'Crear una tierlist', description: 'Con ficha. Trae los tiers S, A, B, C y D. Hasta 10 por cuenta en cada juego (`400`).',
   request: { body: { required: true, ...json(Create) } },
   responses: { 201: { description: 'Creada', ...json(Created) }, ...errorResponses(400, 401, 403) },
 });
@@ -257,11 +263,11 @@ const commentsOf = async (c: C, id: string, before: string | null = null) =>
 
 export const tierlists = createRouter()
   .openapi(ofPlayer, async (c) =>
-    c.json((await rpc(c, 'tierlists_of', { p_player: c.req.valid('param').id })) as z.infer<typeof TierlistsOf>, 200))
+    c.json((await rpc(c, 'tierlists_of', { p_player: c.req.valid('param').id, p_game: c.req.valid('query').game ?? null })) as z.infer<typeof TierlistsOf>, 200))
   .openapi(get, async (c) => tierlistOf(c, c.req.valid('param').id))
   .openapi(create, async (c) => {
-    const { name, kind } = c.req.valid('json');
-    return c.json({ id: (await rpc(c, 'tierlist_create', { p_name: name, p_kind: kind })) as string }, 201);
+    const { name, kind, game } = c.req.valid('json');
+    return c.json({ id: (await rpc(c, 'tierlist_create', { p_name: name, p_kind: kind, p_game: game ?? 'v34' })) as string }, 201);
   })
   .openapi(save, async (c) => {
     const { id } = c.req.valid('param');

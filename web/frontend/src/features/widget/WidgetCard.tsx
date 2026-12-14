@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { gameLabel, useGame } from "@/features/shell/lib/game"
 import { Link } from "@tanstack/react-router"
 import { MonitorPlayIcon } from "lucide-react"
 import { useState } from "react"
@@ -50,8 +51,10 @@ function WidgetDialog({
   const [edit, setEdit] = useState<WidgetOptions | null>(null)
   const [confirmClose, setConfirmClose] = useState(false)
   const [period, setPeriod] = useState<WidgetOptions["period"] | null>(null)
+  // (replanteo 184) El widget del juego elegido arriba: su URL lleva el juego.
+  const game = useGame()
   const data = useQuery(
-    widgetDataOptions(playerId, edit?.period ?? period, open)
+    widgetDataOptions(playerId, edit?.period ?? period, open, game)
   )
   const saved = data.data ? parseOptions(data.data.settings ?? "") : null
   const o = edit ?? saved
@@ -59,7 +62,7 @@ function WidgetDialog({
     edit !== null &&
     saved !== null &&
     optionsQuery(edit) !== optionsQuery(saved)
-  const url = savedWidgetUrl(location.origin, playerId)
+  const url = savedWidgetUrl(location.origin, playerId, game)
 
   const save = useMutation({
     mutationFn: (o: WidgetOptions) => saveWidget(optionsQuery(o)),
@@ -97,7 +100,8 @@ function WidgetDialog({
           <DialogDescription>
             Elige cómo se ve y toca Guardar. La URL no cambia: pégala una vez en
             una fuente de navegador de OBS y, cada vez que guardes, tu widget se
-            actualiza solo.
+            actualiza solo. Muestra lo de {gameLabel(game)}: para otro juego,
+            cámbialo arriba y copia su URL.
           </DialogDescription>
         </DialogHeader>
         {o ? (

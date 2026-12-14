@@ -9,6 +9,7 @@ export type ServerStatusItem = {
   id: string;
   name: string;
   mode: (typeof SERVER_MODES)[number] | null;
+  game: 'v34' | 'csso' | 'csgo';
   region: string | null;
   online: boolean;
   ping_ms: number | null;
@@ -36,16 +37,20 @@ type Row = {
  * live_matches: mixes con foto en los últimos 10 minutos (los mismos que GET /api/v1/mixes/live muestra en curso).
  */
 export async function serversStatus(sb: Db, udp: UdpExchange, timeoutMs = STATUS_TIMEOUT_MS): Promise<ServersStatus> {
-  const [srv, live, mm] = await Promise.all([
+  const [srv, games, live, mm] = await Promise.all([
     sb.from('game_servers_public').select('id, name, connect_address, mode, region').eq('listed', true).order('name'),
+    // El juego no está en la vista pública (replanteo 183): se lee de la tabla.
+    sb.from('game_servers').select('id, game').eq('listed', true),
     sb.from('live_match_list').select('server_id').eq('stale', false),
     sb.rpc('mm_public_counts'),
   ]);
   if (srv.error) throw srv.error;
+  if (games.error) throw games.error;
   if (live.error) throw live.error;
   if (mm.error) throw mm.error;
   const counts = (mm.data ?? {}) as { open?: boolean; in_queue?: number };
   const rows = (srv.data ?? []) as Row[];
+  const gameOf = new Map((games.data ?? []).map((g) => [g.id, g.game as ServerStatusItem['game']]));
   const liveBy = new Map<string, number>();
   for (const l of live.data ?? []) if (l.server_id) liveBy.set(l.server_id, (liveBy.get(l.server_id) ?? 0) + 1);
   const servers = await Promise.all(
@@ -54,6 +59,7 @@ export async function serversStatus(sb: Db, udp: UdpExchange, timeoutMs = STATUS
         id: r.id!,
         name: r.name ?? '',
         mode: r.mode as ServerStatusItem['mode'],
+        game: gameOf.get(r.id!) ?? 'v34',
         region: r.region,
         live_matches: liveBy.get(r.id!) ?? 0,
       };

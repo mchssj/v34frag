@@ -1,3 +1,4 @@
+import { useGame } from "@/features/shell/lib/game"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { cn } from "cn"
@@ -19,10 +20,14 @@ import { currentSeasonOptions } from "@/features/ranking/api/queries"
 // ---------- Temporadas ----------
 
 export function Seasons({ nick }: { nick: string }) {
-  const q = useQuery(seasonsOptions(nick))
+  const game = useGame()
+  const q = useQuery(seasonsOptions(nick, game))
   // La temporada en curso solo la ven los admins (replanteo 129): su recap y las estadísticas, en vivo.
   const admin = useMe().data?.role === "admin"
-  const current = useQuery({ ...currentSeasonOptions, enabled: admin }).data
+  const current = useQuery({
+    ...currentSeasonOptions(game),
+    enabled: admin,
+  }).data
   const live =
     admin && current ? (
       <LiveCard nick={nick} number={current.number} name={current.name} />

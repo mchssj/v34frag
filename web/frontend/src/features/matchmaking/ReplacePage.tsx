@@ -8,7 +8,7 @@ import { QueryState } from "@/components/brand/QueryState"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { fmtClock, secondsLeft } from "./labels"
+import { fmtClock, modeFullLabel, secondsLeft } from "./labels"
 import { mmKeys } from "./queries"
 import { RoomHeader } from "./room/RoomHeader"
 import { RoomOverview } from "./room/RoomOverview"
@@ -90,7 +90,7 @@ export function ReplacePage({ token }: { token: string }) {
                   menos.
                 </p>
                 <p className="text-lg font-semibold">
-                  {d.mode}
+                  {modeFullLabel(d.mode)}
                   {d.map && ` · ${d.map}`}
                   {d.score && ` · ${d.score.a}-${d.score.b}`}
                 </p>

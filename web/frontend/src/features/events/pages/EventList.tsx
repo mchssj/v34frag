@@ -15,7 +15,9 @@ import {
   progressRatio,
   TEMPLATE_LABEL,
   type EventOrder,
+  modeLabel,
 } from "../lib/model"
+import { gameLabel, useGame } from "@/features/shell/lib/game"
 import { eventListOptions } from "../api/queries"
 import type { EventSummary } from "../types"
 import { EventMarks } from "../components/EventMarks"
@@ -54,7 +56,8 @@ export function EventList({
   order?: EventOrder
   onOrder?: (o: EventOrder) => void
 }) {
-  // La API filtra por estado, ordena por fecha y pagina (de a 24): "Ver más" trae los siguientes.
+  // La API filtra por estado y juego, ordena por fecha y pagina (de a 24): "Ver más" trae los siguientes.
+  const game = useGame()
   const {
     data,
     isPending,
@@ -62,7 +65,7 @@ export function EventList({
     hasNextPage,
     fetchNextPage,
     isFetchingNextPage,
-  } = useInfiniteQuery(eventListOptions(filter, order))
+  } = useInfiniteQuery(eventListOptions(filter, order, game))
   const events: EventSummary[] = data?.pages.flatMap((p) => p.items) ?? []
 
   return (
@@ -73,8 +76,8 @@ export function EventList({
             Torneos y copas
           </h1>
           <p className="text-sm text-pretty text-muted-foreground">
-            Inscribe a tu equipo, sigue la llave y revisa los campeones
-            anteriores.
+            Los torneos de {gameLabel(game)}: inscribe a tu equipo de ese juego,
+            sigue la llave y revisa los campeones anteriores.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -107,7 +110,9 @@ export function EventList({
           ))}
         </Grid>
       ) : events.length === 0 ? (
-        <EmptyBox>{EMPTY[filter ?? "all"]}</EmptyBox>
+        <EmptyBox>
+          {EMPTY[filter ?? "all"].replace(/\.$/, ` de ${gameLabel(game)}.`)}
+        </EmptyBox>
       ) : (
         <>
           <Grid>
@@ -164,7 +169,7 @@ function EventCard({ event }: { event: EventSummary }) {
               <EventMarks event={event} />
             </span>
             <span className="text-[13px] text-muted-foreground">
-              {event.game_mode} · {TEMPLATE_LABEL[event.template]}
+              {modeLabel(event.game_mode)} · {TEMPLATE_LABEL[event.template]}
               {bo && ` · ${bo}`}
             </span>
           </div>

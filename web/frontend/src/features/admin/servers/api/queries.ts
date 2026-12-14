@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-query"
 
 import { api, unwrap } from "@/api/client"
+import type { Game } from "@/features/shell/lib/game"
 import { CONFIRM_TEXT } from "../../lib/format"
 import type {
   ServerCreate,
@@ -17,35 +18,42 @@ import type {
 
 export const adminServerKeys = {
   all: ["admin", "servers"] as const,
-  servers: ["admin", "servers", "list"] as const,
-  demoSummary: ["admin", "servers", "demo-summary"] as const,
-  demos: (status: DemoStatus | undefined, page: number) =>
-    ["admin", "servers", "demos", status ?? "all", page] as const,
+  servers: (game: Game) => ["admin", "servers", "list", game] as const,
+  demoSummary: (game: Game) =>
+    ["admin", "servers", "demo-summary", game] as const,
+  demos: (game: Game, status: DemoStatus | undefined, page: number) =>
+    ["admin", "servers", "demos", game, status ?? "all", page] as const,
   workers: ["admin", "servers", "workers"] as const,
   eloConfig: ["elo", "config"] as const,
   eloPreview: (v: EloValues) => ["admin", "elo", "preview", v] as const,
-  adjustments: (page: number) => ["admin", "elo", "adjustments", page] as const,
+  adjustments: (game: Game, page: number) =>
+    ["admin", "elo", "adjustments", game, page] as const,
   recompute: ["admin", "elo", "recompute"] as const,
-  pendingMixes: ["admin", "servers", "pending-mixes"] as const,
+  pendingMixes: (game: Game) =>
+    ["admin", "servers", "pending-mixes", game] as const,
   pendingMix: (id: string) => ["admin", "servers", "pending-mix", id] as const,
-  staleMixes: ["admin", "servers", "stale-mixes"] as const,
-  playerSearch: (q: string) => ["admin", "player-search", q] as const,
+  staleMixes: (game: Game) =>
+    ["admin", "servers", "stale-mixes", game] as const,
+  playerSearch: (q: string, game: Game) =>
+    ["admin", "player-search", q, game] as const,
 }
 
 // ---------- servidores ----------
 
-// Son pocos: se piden todos y los filtros de la pantalla se aplican en el navegador.
-export const serversOptions = queryOptions({
-  queryKey: adminServerKeys.servers,
-  queryFn: ({ signal }) =>
-    unwrap(
-      api.GET("/api/v1/admin/servers", {
-        params: { query: { per: 100, sort: "name", order: "asc" } },
-        signal,
-      })
-    ),
-  refetchInterval: 60_000,
-})
+// Son pocos: se piden todos los del juego elegido (replanteo 186) y los filtros de la pantalla se aplican en el navegador.
+export function serversOptions(game: Game) {
+  return queryOptions({
+    queryKey: adminServerKeys.servers(game),
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET("/api/v1/admin/servers", {
+          params: { query: { per: 100, sort: "name", order: "asc", game } },
+          signal,
+        })
+      ),
+    refetchInterval: 60_000,
+  })
+}
 
 export function useCreateServer() {
   const qc = useQueryClient()
@@ -53,7 +61,7 @@ export function useCreateServer() {
     mutationFn: (body: ServerCreate) =>
       unwrap(api.POST("/api/v1/admin/servers", { body })),
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: adminServerKeys.servers }),
+      qc.invalidateQueries({ queryKey: ["admin", "servers", "list"] as const }),
   })
 }
 
@@ -68,7 +76,7 @@ export function useUpdateServer() {
         })
       ),
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: adminServerKeys.servers }),
+      qc.invalidateQueries({ queryKey: ["admin", "servers", "list"] as const }),
   })
 }
 
@@ -82,7 +90,7 @@ export function useRotateServerToken() {
         })
       ),
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: adminServerKeys.servers }),
+      qc.invalidateQueries({ queryKey: ["admin", "servers", "list"] as const }),
   })
 }
 
@@ -106,7 +114,7 @@ export function useSetServerHud() {
         })
       ),
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: adminServerKeys.servers }),
+      qc.invalidateQueries({ queryKey: ["admin", "servers", "list"] as const }),
   })
 }
 
@@ -121,7 +129,7 @@ export function useNewHudKey() {
         })
       ),
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: adminServerKeys.servers }),
+      qc.invalidateQueries({ queryKey: ["admin", "servers", "list"] as const }),
   })
 }
 
@@ -133,29 +141,45 @@ export function useDeleteServer() {
         api.DELETE("/api/v1/admin/servers/{id}", { params: { path: { id } } })
       ),
     onSuccess: () =>
-      qc.invalidateQueries({ queryKey: adminServerKeys.servers }),
+      qc.invalidateQueries({ queryKey: ["admin", "servers", "list"] as const }),
   })
 }
 
 // ---------- demos ----------
 
-export const demoSummaryOptions = queryOptions({
-  queryKey: adminServerKeys.demoSummary,
-  queryFn: ({ signal }) =>
-    unwrap(api.GET("/api/v1/admin/demos/summary", { signal })),
-  refetchInterval: 60_000,
-})
+export function demoSummaryOptions(game: Game) {
+  return queryOptions({
+    queryKey: adminServerKeys.demoSummary(game),
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET("/api/v1/admin/demos/summary", {
+          params: { query: { game } },
+          signal,
+        })
+      ),
+    refetchInterval: 60_000,
+  })
+}
 
 export const DEMOS_PER = 25
 
-export function demosOptions(status: DemoStatus | undefined, page: number) {
+export function demosOptions(
+  game: Game,
+  status: DemoStatus | undefined,
+  page: number
+) {
   return queryOptions({
-    queryKey: adminServerKeys.demos(status, page),
+    queryKey: adminServerKeys.demos(game, status, page),
     queryFn: ({ signal }) =>
       unwrap(
         api.GET("/api/v1/admin/demos", {
           params: {
-            query: { page, per: DEMOS_PER, ...(status ? { status } : {}) },
+            query: {
+              page,
+              per: DEMOS_PER,
+              game,
+              ...(status ? { status } : {}),
+            },
           },
           signal,
         })
@@ -250,13 +274,13 @@ export function useSaveEloConfig() {
 
 export const ADJ_PER = 20
 
-export function adjustmentsOptions(page: number) {
+export function adjustmentsOptions(game: Game, page: number) {
   return queryOptions({
-    queryKey: adminServerKeys.adjustments(page),
+    queryKey: adminServerKeys.adjustments(game, page),
     queryFn: ({ signal }) =>
       unwrap(
         api.GET("/api/v1/admin/elo/adjustments", {
-          params: { query: { page, per: ADJ_PER } },
+          params: { query: { page, per: ADJ_PER, game } },
           signal,
         })
       ),
@@ -265,9 +289,9 @@ export function adjustmentsOptions(page: number) {
 }
 
 /** Buscador de fichas con SteamID (los ajustes las necesitan). */
-export function playerSearchOptions(q: string) {
+export function playerSearchOptions(q: string, game: Game) {
   return queryOptions({
-    queryKey: adminServerKeys.playerSearch(q),
+    queryKey: adminServerKeys.playerSearch(q, game),
     queryFn: ({ signal }) =>
       unwrap(
         api.GET("/api/v1/players", {
@@ -278,6 +302,7 @@ export function playerSearchOptions(q: string) {
               has_steam: "true",
               sort: "alias",
               order: "asc",
+              game,
             },
           },
           signal,
@@ -336,19 +361,27 @@ export function useUndoAdjustment() {
 
 // ---------- mixes por revisar ----------
 
-export const pendingMixesOptions = queryOptions({
-  queryKey: adminServerKeys.pendingMixes,
-  queryFn: ({ signal }) =>
-    unwrap(
-      api.GET("/api/v1/matches", {
-        params: {
-          query: { kind: "mix", review: "pending", per: 50, sort: "played_at" },
-        },
-        signal,
-      })
-    ),
-  refetchInterval: 60_000,
-})
+export function pendingMixesOptions(game: Game) {
+  return queryOptions({
+    queryKey: adminServerKeys.pendingMixes(game),
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET("/api/v1/matches", {
+          params: {
+            query: {
+              kind: "mix",
+              review: "pending",
+              per: 50,
+              sort: "played_at",
+              game,
+            },
+          },
+          signal,
+        })
+      ),
+    refetchInterval: 60_000,
+  })
+}
 
 /** El detalle trae `review_detail` (rondas, si se puede aplicar y por qué no). */
 export function pendingMixOptions(id: string) {
@@ -361,21 +394,27 @@ export function pendingMixOptions(id: string) {
   })
 }
 
-export const staleMixesOptions = queryOptions({
-  queryKey: adminServerKeys.staleMixes,
-  queryFn: ({ signal }) =>
-    unwrap(
-      api.GET("/api/v1/mixes/live", {
-        params: { query: { stale: "true", per: 50 } },
-        signal,
-      })
-    ),
-  refetchInterval: 60_000,
-})
+export function staleMixesOptions(game: Game) {
+  return queryOptions({
+    queryKey: adminServerKeys.staleMixes(game),
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET("/api/v1/mixes/live", {
+          params: { query: { stale: "true", per: 50, game } },
+          signal,
+        })
+      ),
+    refetchInterval: 60_000,
+  })
+}
 
 const reviewDone = (qc: ReturnType<typeof useQueryClient>) => {
-  void qc.invalidateQueries({ queryKey: adminServerKeys.pendingMixes })
-  void qc.invalidateQueries({ queryKey: adminServerKeys.staleMixes })
+  void qc.invalidateQueries({
+    queryKey: ["admin", "servers", "pending-mixes"] as const,
+  })
+  void qc.invalidateQueries({
+    queryKey: ["admin", "servers", "stale-mixes"] as const,
+  })
   void qc.invalidateQueries({ queryKey: ["mixes"] as const })
 }
 

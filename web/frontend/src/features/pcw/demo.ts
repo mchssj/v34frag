@@ -121,6 +121,7 @@ const MAPS = [
 ]
 
 export const DEMO_MAPS: MapEntry[] = MAPS.map((name, i) => ({
+  game: "v34",
   name,
   versions: name === "de_inferno" ? [name, "de_inferno_classic"] : [name],
   active: true,

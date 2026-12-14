@@ -1,3 +1,4 @@
+import { useGame } from "@/features/shell/lib/game"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { cn } from "cn"
@@ -133,7 +134,7 @@ function Fact({
  */
 function Palmares({ nick }: { nick: string }) {
   const titles = useQuery(titlesOptions(nick))
-  const medals = useQuery(medalsOptions(nick))
+  const medals = useQuery(medalsOptions(nick, useGame()))
   const withLogo = useTeamLogos((titles.data ?? []).map((t) => t.team))
   return (
     <QueryState q={titles}>

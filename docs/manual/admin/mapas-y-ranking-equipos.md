@@ -6,12 +6,12 @@ orden: 6
 
 ## Mapas
 
-Administración › [Mapas](/admin/maps) tiene el catálogo de todos los mapas que se pueden jugar. Un mapa no se borra: se retira.
+Administración › [Mapas](/admin/maps) tiene el catálogo de los mapas que se pueden jugar. **Cada juego tiene su catálogo:** la página muestra el del juego elegido arriba (**CS:S v34** o **CS:GO**), con sus fotos y sus marcas. Un mapa con el mismo nombre en los dos juegos es una entrada en cada uno. Si cambias de juego con cambios sin guardar, se descartan. Un mapa no se borra: se retira.
 
 En la lista marcas, para cada mapa:
 
 - **Mixes:** si aparece al crear un mix.
-- **Pool por defecto del veto:** si entra en el pool de los torneos y PCW que no eligen uno propio.
+- **Pool por defecto del veto:** si entra en el pool de los torneos y PCW de ese juego que no eligen uno propio.
 
 Ordénalos con las flechas y toca **Guardar catálogo**.
 

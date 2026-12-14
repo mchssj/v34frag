@@ -56,7 +56,7 @@ describe('aceptaciones del matchmaking', () => {
     expect(body.total).toBe(1);
     expect(body.items[0].signals).toEqual(['muy_rapido', 'rapido', 'parejo']);
     const c = calls.find((x) => x.url.includes('/rpc/mm_admin_accept_times'))!;
-    expect(JSON.parse(c.body!)).toEqual({ p_days: 30 });
+    expect(JSON.parse(c.body!)).toEqual({ p_days: 30, p_game: null });
     expect(c.url).toContain('order=median_ms.asc');
     expect(c.url).not.toContain('has_signals');
   });
@@ -65,7 +65,7 @@ describe('aceptaciones del matchmaking', () => {
     const calls = postgrest('admin', rpc);
     expect((await get('/api/v1/admin/mm/accept-times?days=7&signals=true&q=Roman&sort=too_fast&order=desc')).status).toBe(200);
     const c = calls.find((x) => x.url.includes('/rpc/mm_admin_accept_times'))!;
-    expect(JSON.parse(c.body!)).toEqual({ p_days: 7 });
+    expect(JSON.parse(c.body!)).toEqual({ p_days: 7, p_game: null });
     expect(c.url).toContain('has_signals=eq.true');
     expect(c.url).toContain('search=ilike.%roman%');
     expect(c.url).toContain('order=too_fast.desc');

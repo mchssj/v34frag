@@ -54,6 +54,9 @@ export const HeartbeatBody = z
         // Desde el agente 0.6.0 (replanteo 160). El EAC de ClientMod está prohibido: con true, el Bridge expulsa con AC-6.
         eac: z.boolean().optional().openapi({ description: 'El juego se abrió con el EAC de ClientMod.' }),
         eac_why: z.enum(['parent', 'ini', 'service', 'denied']).optional().openapi({ description: 'Qué señal vio el EAC.' }),
+        // Desde el agente 0.7.3 (replanteo 181): CS:GO y CS Source Offensive. El Bridge pide el juego del servidor.
+        csgo: z.boolean().optional().openapi({ description: 'CS:GO (csgo.exe) está abierto.' }),
+        csso: z.boolean().optional().openapi({ description: 'CS Source Offensive (csso_win64.exe o csso_win32.exe) está abierto.' }),
       })
       .optional(),
     agent_sha: z.string().regex(/^[0-9a-f]{64}$/).optional(),

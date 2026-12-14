@@ -103,6 +103,9 @@ const supportActions = createRoute({
   responses: { 200: { description: 'Acciones', ...json(SupportActionList) }, ...errorResponses(400, 401, 403) },
 });
 
+/** Los baneos que valen en un juego: los suyos y los de todos (replanteo 183). */
+const inGame = (game: string) => `game.eq.${game},game.is.null`;
+
 const inMinutes = (m: number) => new Date(Date.now() + m * 60_000).toISOString();
 
 /** El soporte banea por minutos: ni vencimiento exacto ni permanente (replanteo 117). */
@@ -135,6 +138,7 @@ export const bans = createRouter()
     if (p.status) q = q.eq('status', p.status);
     if (p.source) q = q.eq('source', p.source);
     if (p.server) q = q.eq('server_id', p.server);
+    if (p.game) q = q.or(inGame(p.game));
     const term = searchTerm(p.q);
     if (term) q = q.ilike(mod ? 'search_all' : 'search', `%${term}%`);
     const { rows, total } = await runList<BanRow, typeof q>(q, p, {});
@@ -147,6 +151,7 @@ export const bans = createRouter()
     let q = c.var.sb.from('ban_list').select(BAN_FIELDS, { count: 'exact' }).eq('player_id', id);
     if (p.status) q = q.eq('status', p.status);
     if (p.source) q = q.eq('source', p.source);
+    if (p.game) q = q.or(inGame(p.game));
     const { rows, total } = await runList<BanRow, typeof q>(q, p, {});
     return c.json(envelope(rows.map((r) => toBan(r, mod)), total, p), 200);
   })
@@ -159,6 +164,7 @@ export const bans = createRouter()
         p_player: (b.player_id ?? null) as string, p_steam: (b.steam_id ?? null) as string,
         p_reason_code: (b.reason_code ?? null) as string, p_description: (b.description ?? null) as string,
         p_expires: (b.minutes !== undefined ? inMinutes(b.minutes) : (b.expires_at ?? null)) as string,
+        p_game: b.game === undefined ? 'v34' : b.game,
       }),
     );
     return c.json(await readBan(c, id), 201);
@@ -187,7 +193,9 @@ export const bans = createRouter()
   .openapi(supportQuota, async (c) => {
     const q = c.req.valid('query');
     const r = must(
-      await c.var.sb.rpc('ban_support_quota', { p_player: (q.player_id ?? null) as string, p_steam: (q.steam_id ?? null) as string }),
+      await c.var.sb.rpc('ban_support_quota', {
+        p_player: (q.player_id ?? null) as string, p_steam: (q.steam_id ?? null) as string, p_game: q.game ?? null,
+      }),
     );
     return c.json(r as z.infer<typeof SupportQuota>, 200);
   })

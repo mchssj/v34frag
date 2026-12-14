@@ -11,6 +11,7 @@ import type { Schemas } from "@/api/client"
 import type { AppPath } from "../../lib/nav"
 import { templateOf, type MedalLook } from "@/features/medals/templates"
 import { REASON_TEXT } from "@/features/matchmaking/labels"
+import { gameLabel } from "@/features/shell/lib/game"
 import { COMMENT_REPORT_REASON } from "@/features/player/components/CommentReportDialog"
 import { MEDIA_REASON } from "@/features/player/components/MediaReportDialog"
 import {
@@ -93,6 +94,11 @@ export function timeAgo(iso: string, now = new Date()) {
 type Data = Record<string, unknown>
 const obj = (v: unknown): Data =>
   v && typeof v === "object" ? (v as Data) : {}
+/** (replanteo 186) " en CS:GO" si el aviso es de otro juego que v34; los de v34 no lo dicen, como siempre. */
+const inGame = (d: Record<string, unknown>) =>
+  typeof d.game === "string" && d.game !== "v34"
+    ? ` en ${gameLabel(d.game)}`
+    : ""
 const str = (v: unknown, fallback = "") =>
   typeof v === "string" && v.trim() ? v : fallback
 const num = (v: unknown) => (typeof v === "number" ? v : null)
@@ -118,6 +124,10 @@ const nameOf = (v: unknown, fallback = "") =>
 const idOf = (v: unknown) => str(obj(v).id)
 const signed = (n: number) =>
   n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "0"
+/** El juego de un aviso de juego habilitado o deshabilitado (replanteo 189). */
+const gameName = (d: Record<string, unknown>) =>
+  (str(d.game) && gameLabel(str(d.game))) || str(d.name) || "un juego"
+
 const day = (iso: unknown) => {
   const v = str(iso)
   return v ? format(parseISO(v), "EEE d 'de' MMM, HH:mm", { locale: es }) : ""
@@ -707,7 +717,7 @@ export function describe(n: Notification, me?: string | null): Described {
       const up = to > (num(d.from) ?? 0)
       return {
         kind: "elo",
-        title: `${up ? "Subiste" : "Bajaste"} a nivel ${to}`,
+        title: `${up ? "Subiste" : "Bajaste"} a nivel ${to}${inGame(d)}`,
         body: num(d.elo) !== null ? `${num(d.elo)} ELO` : "",
         link: profile,
       }
@@ -715,7 +725,7 @@ export function describe(n: Notification, me?: string | null): Described {
     case "mix_review_resolved":
       return {
         kind: "elo",
-        title: `${d.applied ? "Se aplicó" : "Se descartó"} el ELO del mix en ${map}`,
+        title: `${d.applied ? "Se aplicó" : "Se descartó"} el ELO del mix en ${map}${inGame(d)}`,
         body: "Era un mix interrumpido y lo revisó un admin.",
         link: matchLink(str(d.match_id)),
       }
@@ -743,10 +753,10 @@ export function describe(n: Notification, me?: string | null): Described {
       return {
         kind: "elo",
         title: d.removed
-          ? "Se deshizo un ajuste de tu ELO"
+          ? `Se deshizo un ajuste de tu ELO${inGame(d)}`
           : set !== null
-            ? `Un admin fijó tu ELO en ${set}`
-            : `Un admin te ajustó el ELO: ${signed(num(d.delta) ?? 0)}`,
+            ? `Un admin fijó tu ELO${inGame(d)} en ${set}`
+            : `Un admin te ajustó el ELO${inGame(d)}: ${signed(num(d.delta) ?? 0)}`,
         body: str(d.reason),
         link: profile,
       }
@@ -787,7 +797,7 @@ export function describe(n: Notification, me?: string | null): Described {
     case "season_ranked":
       return {
         kind: "medal",
-        title: `Ya tienes puesto en ${season}`,
+        title: `Ya tienes puesto en ${season}${inGame(d)}`,
         body: `Llegaste a ${num(d.min_matches) ?? "los"} mixes en la temporada.`,
         link: { to: "/ranking" },
       }
@@ -1081,6 +1091,21 @@ export function describe(n: Notification, me?: string | null): Described {
         link: { to: "/ranking" },
       }
 
+    // (replanteo 189) Un juego habilitado o deshabilitado: a todos, uno de cada tipo por juego y por día.
+    case "game_enabled":
+      return {
+        kind: "news",
+        title: `Ya se puede jugar ${gameName(d)}`,
+        body: "Elígelo arriba para buscar partida, ver su ranking y su tienda.",
+        link: { to: "/play" },
+      }
+    case "game_disabled":
+      return {
+        kind: "news",
+        title: `Se deshabilitó ${gameName(d)} por ahora`,
+        body: "Su matchmaking y su tienda vuelven cuando se habilite. Lo que compraste se conserva.",
+      }
+
     // ---------- administración ----------
     case "admin_steam_request":
       return {
@@ -1115,7 +1140,7 @@ export function describe(n: Notification, me?: string | null): Described {
     case "admin_mix_review":
       return {
         kind: "admin",
-        title: `Mix interrumpido en ${map}`,
+        title: `Mix interrumpido en ${map}${inGame(d)}`,
         body: "Falta decidir el ELO.",
         link: matchLink(str(d.match_id)),
       }

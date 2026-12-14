@@ -4,7 +4,7 @@ resumen: Los tres tipos de castigo, cuánto duran, dónde ves los tuyos y qué h
 orden: 9
 ---
 
-Hay tres tipos de castigo. Los ves todos en [Jugar](/play), en el panel **Mis sanciones**, con el motivo y hasta cuándo duran. Mientras tengas uno vigente, en lugar del botón **Buscar partida** la web te dice por qué no puedes jugar.
+Hay tres tipos de castigo. Los ves todos en [Jugar](/play), en el panel **Mis sanciones**, con el motivo y hasta cuándo duran. **Cada juego tiene los suyos:** lo que te ponen en CS:S v34 no te frena en CS:GO, ni al revés, salvo un baneo puesto en todos los juegos. El panel muestra los del juego elegido arriba. Mientras tengas uno vigente, en lugar del botón **Buscar partida** la web te dice por qué no puedes jugar.
 
 | Tipo | Quién lo pone | Qué te impide | Cuánto dura |
 |---|---|---|---|
@@ -14,7 +14,7 @@ Hay tres tipos de castigo. Los ves todos en [Jugar](/play), en el panel **Mis sa
 
 ## Sanción de la cola
 
-Te la pone el matchmaking cuando no aceptas una partida, la rechazas, no te conectas a tiempo o la abandonas. Cada falta seguida dura más: {{mm.sanciones}}. Por cada semana sin faltas bajas un escalón; **Mis sanciones** te dice cuándo baja el próximo.
+Te la pone el matchmaking cuando no aceptas una partida, la rechazas, no te conectas a tiempo o la abandonas. Cada falta seguida en el mismo juego dura más: {{mm.sanciones}}. Por cada semana sin faltas bajas un escalón; **Mis sanciones** te dice cuándo baja el próximo.
 
 El detalle está en [Buscar partida en el matchmaking](/help/jugador/buscar-partida).
 
@@ -24,7 +24,7 @@ Cuando alguien te reporta, un moderador o un admin revisa el caso. Puede descart
 
 ## Baneo del servidor
 
-Es el castigo más fuerte: no puedes entrar a ningún servidor de CMLeague ni buscar partida. Alcanza a todas tus cuentas de Steam vinculadas, también a las que sumes después. Da lo mismo si te banean en la web o en un servidor: vale en todos. Si estás jugando, el servidor te echa, y al intentar entrar te dice el motivo y hasta cuándo.
+Es el castigo más fuerte: no puedes entrar a los servidores de ese juego ni buscar partida en él. Si el baneo es en **todos los juegos** (por ejemplo, el del anticheat), no puedes en ninguno. Alcanza a todas tus cuentas de Steam vinculadas, también a las que sumes después. Da lo mismo si te banean en la web o en un servidor: vale en todos los servidores de ese juego. Con un baneo activo, de cualquier juego, no puedes comentar perfiles ni canjear códigos. Si estás jugando, el servidor te echa, y al intentar entrar te dice el motivo y hasta cuándo.
 
 Puede durar unos días, hasta una fecha o ser permanente. Un baneo permanente solo lo puede cambiar o levantar un admin. Uno del soporte es corto, y el soporte no te puede poner más de unos pocos en una semana: los números los fija la administración (hoy, hasta 120 minutos y no más de 3 en 7 días). Si hace falta más, decide un moderador.
 
@@ -34,7 +34,7 @@ Si te banean mientras estás en el matchmaking:
 - Si estabas en una sala que todavía no empezó, la sala se cancela y los demás vuelven a la cola.
 - Si ya estabas jugando, cuenta como abandono: te resta ELO y tu equipo puede recibir un reemplazo.
 
-Un baneo también puede incluir **tu conexión** (tu IP o un rango de IPs): desde ahí nadie puede entrar a los servidores, buscar partida, aceptar una ni crear una cuenta, aunque sea con otra cuenta. Si compartes internet con alguien baneado (en tu casa, un ciber) y no puedes buscar partida, escríbenos por Discord.
+Un baneo también puede incluir **tu conexión** (tu IP o un rango de IPs): desde ahí nadie puede entrar a los servidores de ese juego, buscar partida, aceptar una ni crear una cuenta, aunque sea con otra cuenta. Si compartes internet con alguien baneado (en tu casa, un ciber) y no puedes buscar partida, escríbenos por Discord.
 
 ## Si te quitan la foto o el logo
 

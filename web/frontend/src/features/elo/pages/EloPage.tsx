@@ -11,6 +11,7 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { fmtDay } from "@/features/mixes/lib/labels"
+import { gameLabel, useGame } from "@/features/shell/lib/game"
 import { VipLock } from "@/features/vip/VipLock"
 import { eloBreakdownOptions, PER } from "../api/queries"
 import { Simulator } from "../components/Simulator"
@@ -28,7 +29,8 @@ export function EloPage({
   page: number
   onPage: (page: number) => void
 }) {
-  const q = useQuery(eloBreakdownOptions(page))
+  const game = useGame()
+  const q = useQuery(eloBreakdownOptions(page, game))
   return (
     <section className="flex flex-col gap-5">
       <BackButton
@@ -42,7 +44,8 @@ export function EloPage({
           Desglose de tu ELO
         </h1>
         <p className="max-w-[72ch] text-sm text-pretty text-muted-foreground">
-          Por qué ganaste o perdiste cada punto en tus mixes.
+          Por qué ganaste o perdiste cada punto en tus mixes de{" "}
+          {gameLabel(game)}.
         </p>
       </div>
       {q.isPending ? (
@@ -57,7 +60,7 @@ export function EloPage({
       ) : q.data.total === 0 ? (
         <EmptyState
           icon={ChartNoAxesColumnIcon}
-          title="Todavía no tienes mixes con ELO"
+          title={`Todavía no tienes mixes de ${gameLabel(game)} con ELO`}
           action={
             <Link
               to="/play"

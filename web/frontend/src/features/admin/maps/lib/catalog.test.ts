@@ -14,6 +14,7 @@ import {
 } from "./catalog"
 
 const entry = (name: string, o: Partial<MapEntry> = {}): MapEntry => ({
+  game: "v34",
   name,
   versions: [name],
   active: true,

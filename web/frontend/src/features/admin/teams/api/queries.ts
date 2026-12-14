@@ -5,6 +5,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query"
 
+import type { Game } from "@/features/shell/lib/game"
 import { api, unwrap, type Schemas } from "@/api/client"
 
 export type TeamConfig = Schemas["TeamConfig"]
@@ -37,6 +38,8 @@ export function useSaveTeamConfig() {
 }
 
 export function adminTeamsOptions(f: {
+  /** Los de ese juego (replanteo 183). */
+  game: Game
   filter?: TeamFilter
   q?: string
   page: number
@@ -48,6 +51,7 @@ export function adminTeamsOptions(f: {
         api.GET("/api/v1/admin/teams", {
           params: {
             query: {
+              game: f.game,
               filter: f.filter,
               q: f.q || undefined,
               page: f.page,

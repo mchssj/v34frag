@@ -1,5 +1,6 @@
 import { z } from '@hono/zod-openapi';
 import { boolParam, dateParam, Envelope, listQuery } from '../lib/list';
+import { Game, gameFilter, gameParam } from './servers';
 
 const BestOf = z.union([z.literal(1), z.literal(3), z.literal(5)]).openapi({ description: 'BO1, BO3 o BO5', example: 3 });
 
@@ -44,6 +45,7 @@ export const PcwPostBody = z
     starts_at: z.iso.datetime({ offset: true }).optional().openapi({ description: 'Sin hora: a convenir' }),
     note: z.string().trim().max(200).optional(),
     map_pool: MapPoolNames.optional(),
+    game: gameParam('El juego de la PCW (replanteo 185). Con `team_id`, el de ese equipo. Sin esto, CS:S v34'),
     ...Roster,
   })
   .openapi('PcwPostBody');
@@ -101,6 +103,7 @@ export const PcwPost = z
     match_id: z.uuid().nullable(),
     created_at: z.string(),
     map_pool: z.array(z.string()).nullable().openapi({ description: 'Pool del veto; `null`: el pool por defecto. Con tantos mapas como el formato, se juegan esos sin veto' }),
+    game: Game.openapi({ description: 'Juego de la PCW: el del equipo que la publicó (replanteo 185)' }),
     side: PcwSideSchema,
     my_offer: MyOffer.nullable().optional(),
     offers: z.array(PcwOffer).optional().openapi({ description: 'Solo en GET /me/pcw/post: las ofertas abiertas que llegaron' }),
@@ -143,8 +146,12 @@ export const MapPoolItem = z
   })
   .openapi('MapPoolItem');
 export const MapPoolBody = z
-  .object({ maps: z.array(MapPoolItem).min(2).max(40).openapi({ description: 'El catálogo completo, en orden: tiene que traer todos los mapas que ya existen' }) })
+  .object({
+    maps: z.array(MapPoolItem).min(2).max(40).openapi({ description: 'El catálogo completo del juego, en orden: tiene que traer todos los mapas que ya existen' }),
+    game: gameParam('El catálogo de este juego (replanteo 185). Sin esto, CS:S v34'),
+  })
   .openapi('MapPoolBody');
+export const MapGameQuery = z.object({ game: gameParam('El mapa de este juego (replanteo 185). Sin esto, CS:S v34') });
 export const MapNameParam = z.object({ name: z.string().regex(/^[a-z0-9_]{2,40}$/).openapi({ param: { name: 'name', in: 'path' }, example: 'de_inferno' }) });
 export const MapImageUpload = z
   .object({
@@ -159,6 +166,7 @@ export const PcwPostQuery = listQuery(['created_at', 'starts_at'], { sort: 'crea
   q: z.string().max(60).optional().openapi({ description: 'Busca en el bando y el equipo con el que juega' }),
   from: dateParam('Hora de inicio desde'),
   to: dateParam('Hora de inicio hasta'),
+  game: gameFilter('Solo las PCW de este juego (replanteo 185). Sin esto, las de todos'),
 });
 export const PcwPostList = Envelope(PcwPost).openapi('PcwPostList');
 
@@ -167,9 +175,11 @@ export const MapQuery = listQuery(['position', 'name'], { sort: 'position', orde
   include_inactive: boolParam('Incluir los mapas retirados (para el admin y para las fotos de las salas viejas)'),
   mixes: boolParam('`true` solo los del select de Mixes'),
   veto_default: boolParam('`true` solo los del pool por defecto del veto'),
+  game: gameParam('El catálogo de este juego (replanteo 185). Sin esto, CS:S v34'),
 });
 export const MapItem = z
   .object({
+    game: Game.openapi({ description: 'Juego del mapa: cada juego tiene su catálogo (replanteo 185)' }),
     name: z.string(),
     versions: z.array(z.string()),
     active: z.boolean().openapi({ description: 'Disponible (`false`: retirado)' }),
@@ -181,7 +191,10 @@ export const MapItem = z
   .openapi('MapItem');
 export const MapList = Envelope(MapItem).openapi('MapList');
 
-export const ServerQuery = listQuery(['name'], { sort: 'name', order: 'asc' }).extend({ q: z.string().max(60).optional() });
+export const ServerQuery = listQuery(['name'], { sort: 'name', order: 'asc' }).extend({
+  q: z.string().max(60).optional(),
+  game: gameFilter('Solo los servidores de este juego (replanteo 185): la partida de un torneo no acepta uno de otro. Sin esto, los de todos'),
+});
 export const ServerItem = z
   .object({
     id: z.uuid(),

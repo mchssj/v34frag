@@ -27,6 +27,7 @@ import {
 import { Switch } from "@/components/ui/switch"
 import { timeAgo } from "@/features/shell/notifications/lib/model"
 import { VipDialog } from "@/features/vip/VipDialog"
+import { useGame, type Game } from "@/features/shell/lib/game"
 
 // Visitas a tu perfil (replanteo 86, bitácora 2026-11-07-visitas-al-perfil). Solo en el perfil propio. Sin VIP: el
 // número y siluetas (la API no manda quiénes); con VIP: quiénes, las últimas y navegar sin dejar rastro (15 por semana).
@@ -35,10 +36,15 @@ type Visits = Schemas["ProfileVisits"]
 type Visitor = NonNullable<Visits["items"]>[number]
 
 export const profileVisitsKey = ["me", "profile-visits"] as const
-export const profileVisitsOptions = queryOptions({
-  queryKey: profileVisitsKey,
-  queryFn: () => unwrap(api.GET("/api/v1/me/profile-visits")),
-})
+/** El nivel de quien visitó, del juego elegido arriba (replanteo 186). */
+export const profileVisitsOptions = (game: Game) =>
+  queryOptions({
+    queryKey: [...profileVisitsKey, game],
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/v1/me/profile-visits", { params: { query: { game } } })
+      ),
+  })
 
 /** Colores de las siluetas: al azar, no dicen nada de quién visitó. */
 const TONES = [
@@ -110,7 +116,7 @@ function VisitorRow({ v }: { v: Visitor }) {
         size="row"
       />
       <span className="min-w-0 flex-1 truncate font-medium">{v.nick}</span>
-      <LevelBadge level={v.level} size={20} />
+      {v.level != null && <LevelBadge level={v.level} size={20} />}
       <span className="text-right text-xs whitespace-nowrap text-muted-foreground">
         {timeAgo(v.visited_at)}
       </span>
@@ -120,12 +126,17 @@ function VisitorRow({ v }: { v: Visitor }) {
 
 function Incognito({ i }: { i: NonNullable<Visits["incognito"]> }) {
   const queryClient = useQueryClient()
+  const game = useGame()
   const set = useMutation({
     mutationFn: (enabled: boolean) =>
       unwrap(
-        api.PUT("/api/v1/me/profile-visits/incognito", { body: { enabled } })
+        api.PUT("/api/v1/me/profile-visits/incognito", {
+          params: { query: { game } },
+          body: { enabled },
+        })
       ),
-    onSuccess: (data) => queryClient.setQueryData(profileVisitsKey, data),
+    onSuccess: (data) =>
+      queryClient.setQueryData(profileVisitsOptions(game).queryKey, data),
     onError: (e) => toast.error(errorMessage(e)),
   })
   const left = Math.max(0, i.limit - i.used)
@@ -167,7 +178,8 @@ function Incognito({ i }: { i: NonNullable<Visits["incognito"]> }) {
 }
 
 export function ProfileVisitsCard() {
-  const { data: v } = useQuery(profileVisitsOptions)
+  const game = useGame()
+  const { data: v } = useQuery(profileVisitsOptions(game))
   const [vipOpen, setVipOpen] = useState(false)
   const [allOpen, setAllOpen] = useState(false)
   const total = v?.total ?? 0

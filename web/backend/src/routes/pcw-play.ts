@@ -11,24 +11,26 @@ import { MAP_IMAGE_MAX_BYTES, readImage, storageError } from '../lib/uploads';
 import { bearer, errorResponses, json } from '../schemas/common';
 import { MatchStatus, MatchSummary, ResultBody } from '../schemas/matches';
 import { Envelope } from '../lib/list';
-import { MapImageUpload, MapItem, MapList, MapNameParam, MapPoolBody, MapQuery, OfferParam, PcwContext, PcwOffer, PcwOfferBody, PcwSideSchema, PcwPost, PcwPostBody, PcwPostList, PcwPostQuery, PostParam, ServerList, ServerQuery } from '../schemas/pcw';
+import { MapGameQuery, MapImageUpload, MapItem, MapList, MapNameParam, MapPoolBody, MapQuery, OfferParam, PcwContext, PcwOffer, PcwOfferBody, PcwSideSchema, PcwPost, PcwPostBody, PcwPostList, PcwPostQuery, PostParam, ServerList, ServerQuery } from '../schemas/pcw';
 import { Created } from '../schemas/teams';
+import { gameFilter, gameParam, type GameCode } from '../schemas/servers';
 import { MATCH_LIST, toSummary, type MatchRow } from '../services/matches';
 import { eloBySteam } from '../services/live';
 
 const done = { 204: { description: 'Hecho' } } as const;
-const POST = 'id, by_user, by_alias, best_of, maps, starts_at, note, status, match_id, created_at, team_id, side_name, parent_team_id, parent_name, parent_tag, map_pool';
-const MAP = 'name, versions, active, position, mixes, veto_default, image_url';
-// Fotos del catálogo: bucket photos, en maps/{name}/ (plan docs/bitacora/2026-10-25-pool-mapas-torneos-pcw).
+const POST = 'id, by_user, by_alias, best_of, maps, starts_at, note, status, match_id, created_at, team_id, side_name, parent_team_id, parent_name, parent_tag, map_pool, game';
+const MAP = 'game, name, versions, active, position, mixes, veto_default, image_url';
+// Fotos del catálogo: bucket photos, en maps/{name}/ (plan docs/bitacora/2026-10-25-pool-mapas-torneos-pcw); las de otro juego, en
+// maps/{juego}/{name}/ (replanteo 185).
 const PHOTOS = 'photos';
 const PHOTO_MARKER = `/storage/v1/object/public/${PHOTOS}/`;
 
 type PostRow = {
   id: string; by_user: string; by_alias: string | null; best_of: number; maps: string | null; starts_at: string | null; note: string | null;
   status: string; match_id: string | null; created_at: string; team_id: string; side_name: string; parent_team_id: string | null;
-  parent_name: string | null; parent_tag: string | null; map_pool: string[] | null;
+  parent_name: string | null; parent_tag: string | null; map_pool: string[] | null; game?: string | null;
 };
-type MapRow = { name: string; versions: string[]; active: boolean; position: number; mixes: boolean; veto_default: boolean; image_url: string | null };
+type MapRow = { game: GameCode; name: string; versions: string[]; active: boolean; position: number; mixes: boolean; veto_default: boolean; image_url: string | null };
 
 type SideOut = z.infer<typeof PcwPost>['side'];
 
@@ -40,14 +42,20 @@ async function sidesOf(sb: Db, teamIds: string[]): Promise<Map<string, SideOut>>
   const ids = [...new Set(teamIds)];
   if (!ids.length) return new Map();
   const [teams, members] = await Promise.all([
-    sb.from('teams').select('id, name, guests, parent_team_id').in('id', ids).then(mustHave),
+    sb.from('teams').select('id, name, guests, parent_team_id, game').in('id', ids).then(mustHave),
     sb.from('team_members').select('team_id, player:players(id, nick, steam_id)').in('team_id', ids).is('left_at', null).then(mustHave),
   ]);
   const parentIds = [...new Set(teams.map((t) => t.parent_team_id).filter((x): x is string => !!x))];
   const [parents, ranks, elos] = await Promise.all([
     parentIds.length ? sb.from('teams').select('id, name, tag').in('id', parentIds).then(mustHave) : Promise.resolve([]),
     parentIds.length ? sb.from('team_ranking').select('team_id, total_position').in('team_id', parentIds).then(mustHave) : Promise.resolve([]),
-    eloBySteam(sb, members.map((m) => m.player?.steam_id)),
+    // (replanteo 185) el ELO del juego de cada bando
+    Promise.all(
+      [...new Set(teams.map((t) => t.game))].map(async (g) => {
+        const inGame = new Set(teams.filter((t) => t.game === g).map((t) => t.id));
+        return [g, await eloBySteam(sb, members.filter((m) => inGame.has(m.team_id)).map((m) => m.player?.steam_id), g)] as const;
+      }),
+    ).then((xs) => new Map(xs)),
   ]);
   return new Map(
     teams.map((t) => {
@@ -64,7 +72,7 @@ async function sidesOf(sb: Db, teamIds: string[]): Promise<Map<string, SideOut>>
               player_id: m.player!.id,
               alias: m.player!.nick,
               guest: false,
-              elo: (m.player!.steam_id ? elos.get(m.player!.steam_id) : undefined) ?? null,
+              elo: (m.player!.steam_id ? elos.get(t.game)?.get(m.player!.steam_id) : undefined) ?? null,
             })),
           ...((t.guests as string[] | null) ?? []).map((g) => ({ player_id: null, alias: g, guest: true, elo: null })),
         ],
@@ -84,6 +92,7 @@ async function withSides(sb: Db, posts: PostRow[]): Promise<z.infer<typeof PcwPo
     best_of: p.best_of as 1 | 3 | 5,
     maps: p.maps,
     map_pool: p.map_pool,
+    game: (p.game ?? 'v34') as GameCode,
     starts_at: p.starts_at,
     note: p.note,
     status: p.status,
@@ -144,7 +153,10 @@ async function mySides(sb: Db, userId: string): Promise<string[]> {
   return [...new Set([...captainOf.map((t) => t.id), ...memberOf.map((m) => m.team_id)])];
 }
 
-const MyPcwQuery = listQuery(['starts_at', 'played_at'], { sort: 'starts_at', order: 'desc' }).extend({ status: MatchStatus.optional() });
+const MyPcwQuery = listQuery(['starts_at', 'played_at'], { sort: 'starts_at', order: 'desc' }).extend({
+  status: MatchStatus.optional(),
+  game: gameFilter('Solo las PCW de este juego (replanteo 185). Sin esto, las de todos'),
+});
 
 // (replanteo 92) Cada PCW con mi lado y, si está por jugarse o en juego, su reserva (listos de cada lado y estado).
 const MyPcwMatch = MatchSummary.extend({
@@ -175,7 +187,8 @@ const myPost = createRoute({
 
 const myContext = createRoute({
   method: 'get', path: '/api/v1/me/pcw/context', tags: ['PCW'], security: bearer, middleware: [requireUser] as const,
-  summary: 'Lo mío para la página de PCW', description: 'Si soy VIP, mi ficha, el equipo oficial con el que puedo jugar (con su plantel y su sanción) y mis amigos.',
+  summary: 'Lo mío para la página de PCW', description: 'Si soy VIP, mi ficha, el equipo oficial con el que puedo jugar (con su plantel y su sanción) y mis amigos. Del juego `game` (sin esto, CS:S v34).',
+  request: { query: z.object({ game: gameParam('El juego (replanteo 185). Sin esto, CS:S v34') }) },
   responses: { 200: { description: 'Contexto', ...json(PcwContext) }, ...errorResponses(401) },
 });
 
@@ -273,14 +286,14 @@ const uploadMapImage = createRoute({
   ] as const,
   summary: 'Foto de un mapa',
   description: '`multipart/form-data`, campo `file`. JPEG, PNG o WebP de hasta 2 MB. Reemplaza a la anterior.',
-  request: { params: MapNameParam, body: { required: true, content: { 'multipart/form-data': { schema: MapImageUpload } } } },
+  request: { params: MapNameParam, query: MapGameQuery, body: { required: true, content: { 'multipart/form-data': { schema: MapImageUpload } } } },
   responses: { 200: { description: 'Mapa', ...json(MapItem) }, ...errorResponses(400, 401, 403, 404, 413) },
 });
 
 const deleteMapImage = createRoute({
   method: 'delete', path: '/api/v1/admin/maps/{name}/image', tags: ['Admin'], security: bearer, middleware: [requireUser, requireAdmin] as const,
   summary: 'Quitar la foto de un mapa', description: 'El mapa sigue igual, sin foto (el marcador sale liso).',
-  request: { params: MapNameParam },
+  request: { params: MapNameParam, query: MapGameQuery },
   responses: { 200: { description: 'Mapa', ...json(MapItem) }, ...errorResponses(400, 401, 403, 404) },
 });
 
@@ -318,6 +331,7 @@ export const pcwPlay = createRouter()
     const since = new Date(Date.now() - 7 * 86_400_000).toISOString();
     let q = sb.from('pcw_post_list').select(POST, { count: 'exact' }).eq('status', 'open').gt('created_at', since);
     if (p.best_of) q = q.eq('best_of', p.best_of);
+    if (p.game) q = q.eq('game', p.game);
     if (p.from) q = q.gte('starts_at', p.from);
     if (p.to) q = q.lte('starts_at', p.to);
     const term = searchTerm(p.q);
@@ -349,7 +363,9 @@ export const pcwPlay = createRouter()
     const offers = mustHave(await sb.from('pcw_offers').select(OFFER).eq('post_id', out!.id).eq('status', 'open').order('created_at'));
     return c.json({ ...out!, offers: await withOfferSides(anonClient(c.var.config), sb, offers as OfferRow[]) }, 200);
   })
-  .openapi(myContext, async (c) => c.json(mustHave(await c.var.sb.rpc('pcw_my_context')) as unknown as z.infer<typeof PcwContext>, 200))
+  .openapi(myContext, async (c) =>
+    c.json(mustHave(await c.var.sb.rpc('pcw_my_context', { p_game: c.req.valid('query').game ?? 'v34' })) as unknown as z.infer<typeof PcwContext>, 200),
+  )
   .openapi(myMatches, async (c) => {
     const p = c.req.valid('query');
     const { sb, user } = c.var;
@@ -358,6 +374,7 @@ export const pcwPlay = createRouter()
     const list = sides.join(',');
     let q = sb.from('match_list').select(MATCH_LIST, { count: 'exact' }).eq('kind', 'pcw').or(`team1_id.in.(${list}),team2_id.in.(${list})`);
     if (p.status) q = q.eq('status', p.status);
+    if (p.game) q = q.eq('game', p.game);
     const { rows, total } = await runList<MatchRow, typeof q>(q, p, {});
     // La reserva de las que están por jugarse o en juego (match_booking, replanteo 56): listos de cada lado y estado.
     type BookingInfo = { booking: { status: string; ready1: boolean; ready2: boolean } | null } | null;
@@ -387,6 +404,7 @@ export const pcwPlay = createRouter()
       await c.var.sb.rpc('create_pcw_post', {
         p_name: side.name, p_best_of: b.best_of, p_maps: b.maps ?? '', p_starts_at: (b.starts_at ?? null) as unknown as string, p_note: b.note ?? '',
         p_players: side.players, p_guests: side.guests, p_team: b.team_id, p_map_pool: (b.map_pool ?? null) as unknown as string[],
+        p_game: b.game ?? 'v34',
       }),
     );
     return c.json({ id }, 201);
@@ -426,7 +444,7 @@ export const pcwPlay = createRouter()
   })
   .openapi(maps, async (c) => {
     const p = c.req.valid('query');
-    let q = anonClient(c.var.config).from('map_pool').select(MAP, { count: 'exact' });
+    let q = anonClient(c.var.config).from('map_pool').select(MAP, { count: 'exact' }).eq('game', p.game ?? 'v34');
     if (!p.include_inactive) q = q.eq('active', true);
     if (p.mixes !== undefined) q = q.eq('mixes', p.mixes);
     if (p.veto_default !== undefined) q = q.eq('veto_default', p.veto_default);
@@ -436,11 +454,12 @@ export const pcwPlay = createRouter()
     return c.json(envelope(rows, total, p), 200);
   })
   .openapi(putMaps, async (c) => {
-    const { maps: list } = c.req.valid('json');
+    const { maps: list, game: g } = c.req.valid('json');
+    const game = g ?? 'v34';
     const names = list.map((m) => m.name);
     if (new Set(names).size !== names.length) throw new AppError(400, 'VALIDATION_ERROR', 'Hay mapas repetidos.');
     // Un mapa no se borra (lo usan torneos y PCW con pool propio): tiene que venir en la lista.
-    const before = mustHave(await c.var.sb.from('map_pool').select('name, mixes, veto_default'));
+    const before = mustHave(await c.var.sb.from('map_pool').select('name, mixes, veto_default').eq('game', game));
     const missing = before.filter((m) => !names.includes(m.name)).map((m) => m.name);
     if (missing.length) {
       throw new AppError(400, 'VALIDATION_ERROR', `Un mapa no se borra: se retira con "active": false. Faltan: ${missing.join(', ')}.`);
@@ -451,24 +470,25 @@ export const pcwPlay = createRouter()
       const prev = before.find((x) => x.name === m.name);
       const veto_default = m.veto_default ?? prev?.veto_default ?? m.active;
       if (veto_default && !m.active) throw new AppError(400, 'VALIDATION_ERROR', `${m.name} está retirado: no puede estar en el pool por defecto.`);
-      return { name: m.name, versions, active: m.active, position: i + 1, mixes: m.mixes ?? prev?.mixes ?? m.active, veto_default };
+      return { game, name: m.name, versions, active: m.active, position: i + 1, mixes: m.mixes ?? prev?.mixes ?? m.active, veto_default };
     });
     if (rows.filter((m) => m.veto_default).length < 2) throw new AppError(400, 'VALIDATION_ERROR', 'Tienen que quedar al menos 2 mapas en el pool por defecto.');
-    must(await c.var.sb.from('map_pool').upsert(rows));
+    must(await c.var.sb.from('map_pool').upsert(rows, { onConflict: 'game,name' }));
     return c.body(null, 204);
   })
   .openapi(uploadMapImage, async (c) => {
     const { name } = c.req.valid('param');
     const sb = c.var.sb;
-    const map = must(await sb.from('map_pool').select('image_url').eq('name', name).maybeSingle());
+    const game = c.req.valid('query').game ?? 'v34';
+    const map = must(await sb.from('map_pool').select('image_url').eq('game', game).eq('name', name).maybeSingle());
     if (!map) throw notFound('ese mapa');
     const { bytes, type } = await readImage(c.req.valid('form').file, MAP_IMAGE_MAX_BYTES);
     const bucket = sb.storage.from(PHOTOS);
-    const path = `maps/${name}/${Date.now()}.${type.ext}`;
+    const path = `maps/${game === 'v34' ? '' : `${game}/`}${name}/${Date.now()}.${type.ext}`;
     const up = await bucket.upload(path, bytes, { contentType: type.mime, upsert: false });
     if (up.error) throw storageError(up.error);
     const image_url = bucket.getPublicUrl(path).data.publicUrl;
-    const saved = await sb.from('map_pool').update({ image_url }).eq('name', name).select(MAP).single();
+    const saved = await sb.from('map_pool').update({ image_url }).eq('game', game).eq('name', name).select(MAP).single();
     if (saved.error) {
       await bucket.remove([path]);
       throw fromPostgrest(saved.error);
@@ -479,10 +499,11 @@ export const pcwPlay = createRouter()
   .openapi(deleteMapImage, async (c) => {
     const { name } = c.req.valid('param');
     const sb = c.var.sb;
-    const map = must(await sb.from('map_pool').select(MAP).eq('name', name).maybeSingle()) as MapRow | null;
+    const game = c.req.valid('query').game ?? 'v34';
+    const map = must(await sb.from('map_pool').select(MAP).eq('game', game).eq('name', name).maybeSingle()) as MapRow | null;
     if (!map) throw notFound('ese mapa');
     if (!map.image_url) return c.json(map, 200);
-    const saved = mustHave(await sb.from('map_pool').update({ image_url: null }).eq('name', name).select(MAP).single());
+    const saved = mustHave(await sb.from('map_pool').update({ image_url: null }).eq('game', game).eq('name', name).select(MAP).single());
     removeMapImage(c, map.image_url);
     return c.json(saved as MapRow, 200);
   })
@@ -493,6 +514,7 @@ export const pcwPlay = createRouter()
     let q = c.var.sb.from('game_servers_public').select('id, name, connect_address', { count: 'exact' });
     const term = searchTerm(p.q);
     if (term) q = q.ilike('name', `%${term}%`);
+    if (p.game) q = q.eq('game', p.game);
     type Row = { id: string; name: string | null; connect_address: string | null };
     const { rows, total } = await runList<Row, typeof q>(q, p, {});
     return c.json(envelope(rows.map((r) => ({ id: r.id, name: r.name ?? '', address: r.connect_address })), total, p), 200);

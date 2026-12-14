@@ -272,7 +272,7 @@ function CommentRow({
             {a.nick}
           </Link>
           {a.verified && <VerifiedSeal kind={a.verified} className="size-4" />}
-          <LevelBadge level={a.level} size={20} />
+          {a.level != null && <LevelBadge level={a.level} size={20} />}
           <span className="text-xs text-muted-foreground">
             · {timeAgo(c.created_at)}
           </span>

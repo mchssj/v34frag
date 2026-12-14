@@ -129,6 +129,36 @@ describe("PlayPage (con la demo)", () => {
     ).toBeDisabled()
   })
 
+  it("sin ningún servidor del juego no deja buscar (QA 2026-12-11)", async () => {
+    const demo = createDemoSource({ random: () => 0.5 })
+    // Solo hay servidores de CS:GO, y el elegido es v34.
+    const servers = {
+      free: 2,
+      total: 2,
+      by_game: { csgo: { free: 2, total: 2 } },
+    }
+    renderWithQuery(
+      <TooltipProvider>
+        <MmSourceContext
+          value={{
+            ...demo.source,
+            state: async () => ({ ...(await demo.source.state()), servers }),
+            stateLive: async () => ({
+              ...(await demo.source.stateLive()),
+              servers,
+            }),
+          }}
+        >
+          <PlayPage />
+        </MmSourceContext>
+      </TooltipProvider>
+    )
+    expect(
+      await screen.findByText("Todavía no hay servidores de CS:S v34")
+    ).toBeInTheDocument()
+    expect(await searchButton()).toBeDisabled()
+  })
+
   it("si cerró la web buscando, al volver Jugar le dice por qué ya no busca", async () => {
     const { user, controls } = setup()
     await user.click(await searchButton())

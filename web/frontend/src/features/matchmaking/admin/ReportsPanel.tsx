@@ -24,10 +24,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { REASON_TEXT, fmtDateTime } from "../labels"
+import { fmtDateTime, GAME_LABEL, modeFullLabel, REASON_TEXT } from "../labels"
 import { adminReportsOptions, useMmAdminMutation } from "../queries"
 import { useMmSource } from "../source"
-import type { MmAdminReport, ReportStatus } from "../types"
+import type { MmAdminReport, MmGame, ReportStatus } from "../types"
 
 // Administración › Baneos › Jugadores (replanteo 176; antes en Matchmaking › Reportes): moderadores y admins
 // resuelven los reportes de jugadores. Las exclusiones y las sanciones de la cola están en Baneos › Matchmaking.
@@ -41,10 +41,10 @@ const STATUS_TEXT: Record<ReportStatus, string> = {
   banned: "Excluido",
 }
 
-export function ReportsPanel() {
+export function ReportsPanel({ game }: { game: MmGame }) {
   const source = useMmSource()
   const [filter, setFilter] = useState<"pending" | "all">("pending")
-  const { data } = useQuery(adminReportsOptions(source))
+  const { data } = useQuery(adminReportsOptions(source, game))
   const list = data?.filter((r) => filter === "all" || r.status === "pending")
 
   return (
@@ -57,7 +57,7 @@ export function ReportsPanel() {
           <CardDescription className="text-[13px] leading-relaxed">
             Los mandan los jugadores desde la página de una partida (hasta 72 h
             después), desde la sala del matchmaking o desde el chat del grupo.
-            Excluir saca al jugador solo del matchmaking.
+            Excluir saca al jugador solo del matchmaking de {GAME_LABEL[game]}.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
@@ -165,10 +165,10 @@ function ReportRow({ report: r }: { report: MmAdminReport }) {
             className="underline underline-offset-4"
           >
             {r.match_kind ? kindText(r.match_kind) : "Partida"}
-            {r.mode ? ` ${r.mode}` : ""}
+            {r.mode ? ` ${modeFullLabel(r.mode)}` : ""}
           </Link>
         ) : r.lobby_id ? (
-          <span className="font-mono">{r.mode}</span>
+          <span className="font-mono">{r.mode && modeFullLabel(r.mode)}</span>
         ) : (
           <span className="text-muted-foreground">chat del grupo</span>
         )}

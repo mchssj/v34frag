@@ -8,6 +8,8 @@ El matchmaking sanciona solo a quien no acepta una partida, la rechaza, no se co
 
 Estas sanciones no son baneos de los servidores: no te sacan del juego, solo de la cola. Por eso tienen su propia pestaña en Baneos.
 
+Cada juego lleva las suyas: una falta en CS:S v34 no frena en CS:GO ni sube el nivel allá. La pestaña muestra las del juego elegido arriba, y levantar una no toca la del otro.
+
 ## Ver las sanciones vigentes
 
 1. Entra a Administración › **Baneos** y abre la pestaña **Matchmaking**. El número de la pestaña suma las sanciones y las exclusiones vigentes.

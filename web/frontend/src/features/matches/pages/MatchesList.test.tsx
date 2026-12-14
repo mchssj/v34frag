@@ -58,6 +58,7 @@ const mix: MatchItem = {
   review: null,
   demo_status: "uploaded",
   parent_match_id: null,
+  game: "v34",
   favorite: false,
 }
 const series: MatchItem = {
@@ -102,6 +103,7 @@ const live: MixItem = {
   review: null,
   cancel_reason: null,
   tv: { host: "45.235.98.12", port: 27020 },
+  game: "v34",
 }
 
 function answer(
@@ -268,8 +270,13 @@ describe("MatchesList", () => {
       kind: "mix",
       q: "lukas",
       map: "nuke",
+      game: "v34",
     })
-    expect(askedLive).toHaveBeenCalledWith({ status: "live", per: "20" })
+    expect(askedLive).toHaveBeenCalledWith({
+      status: "live",
+      per: "20",
+      game: "v34",
+    })
   })
 
   it("con PCW o Torneo no se muestra el bloque En vivo", async () => {

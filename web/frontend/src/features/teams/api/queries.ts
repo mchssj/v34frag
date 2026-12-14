@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-query"
 
 import { api, unwrap, type Schemas } from "@/api/client"
+import type { Game } from "@/features/shell/lib/game"
 import { profileKeys } from "@/features/profile/api/queries"
 import type { TeamDetail, TeamSummary, RosterStatusValue } from "../types"
 
@@ -18,10 +19,10 @@ export const teamKeys = {
   pending: (id: string) => ["team", id, "pending"] as const,
   matches: (id: string) => ["team", id, "matches"] as const,
   star: (id: string) => ["team", id, "star"] as const,
-  ranking: ["teams", "ranking"] as const,
+  ranking: (game: Game) => ["teams", "ranking", game] as const,
   champions: ["teams", "champions"] as const,
-  search: (q: string, lookingFor: string[]) =>
-    ["teams", "search", q, lookingFor.join(",")] as const,
+  search: (game: Game, q: string, lookingFor: string[]) =>
+    ["teams", "search", game, q, lookingFor.join(",")] as const,
   events: (id: string) => ["team", id, "events"] as const,
   mine: ["teams", "mine"] as const,
   myDraft: ["teams", "mine", "draft"] as const,
@@ -111,16 +112,16 @@ export function teamMatchesOptions(id: string) {
   })
 }
 
-/** El jugador del roster con mejor rating (null si nadie tiene rating). */
-export function teamStarOptions(id: string) {
+/** El jugador del roster con mejor rating en el juego del equipo (null si nadie tiene rating). */
+export function teamStarOptions(id: string, game: Game = "v34") {
   return queryOptions({
-    queryKey: teamKeys.star(id),
+    queryKey: [...teamKeys.star(id), game] as const,
     queryFn: async ({ signal }) =>
       (
         await unwrap(
           api.GET("/api/v1/players", {
             params: {
-              query: { team: id, sort: "rating", order: "desc", per: 1 },
+              query: { team: id, sort: "rating", order: "desc", per: 1, game },
             },
             signal,
           })
@@ -130,20 +131,21 @@ export function teamStarOptions(id: string) {
   })
 }
 
-/** Ranking de equipos completo (son pocos): posición y puntos por id. */
-export const teamRankingOptions = queryOptions({
-  queryKey: teamKeys.ranking,
-  queryFn: async ({ signal }) =>
-    (
-      await unwrap(
-        api.GET("/api/v1/ranking/teams", {
-          params: { query: { per: 100 } },
-          signal,
-        })
-      )
-    ).items,
-  staleTime: 5 * MINUTE,
-})
+/** Ranking de equipos completo de un juego (son pocos): posición y puntos por id. */
+export const teamRankingOptions = (game: Game) =>
+  queryOptions({
+    queryKey: teamKeys.ranking(game),
+    queryFn: async ({ signal }) =>
+      (
+        await unwrap(
+          api.GET("/api/v1/ranking/teams", {
+            params: { query: { per: 100, game } },
+            signal,
+          })
+        )
+      ).items,
+    staleTime: 5 * MINUTE,
+  })
 
 /** Torneos terminados con campeón: de acá salen los títulos de cada equipo. */
 export const championsOptions = queryOptions({
@@ -167,10 +169,14 @@ export const championsOptions = queryOptions({
   staleTime: 10 * MINUTE,
 })
 
-/** Equipos oficiales por nombre o sigla, y por lo que buscan (Buscar equipo). */
-export function teamSearchOptions(q: string, lookingFor: string[] = []) {
+/** Equipos oficiales de un juego por nombre o sigla, y por lo que buscan (Buscar equipo). */
+export function teamSearchOptions(
+  game: Game,
+  q: string,
+  lookingFor: string[] = []
+) {
   return queryOptions({
-    queryKey: teamKeys.search(q, lookingFor),
+    queryKey: teamKeys.search(game, q, lookingFor),
     queryFn: async ({ signal }) =>
       (
         await unwrap(
@@ -178,6 +184,7 @@ export function teamSearchOptions(q: string, lookingFor: string[] = []) {
             params: {
               query: {
                 kind: "official",
+                game,
                 per: 100,
                 ...(q ? { q } : {}),
                 ...(lookingFor.length
@@ -193,7 +200,7 @@ export function teamSearchOptions(q: string, lookingFor: string[] = []) {
   })
 }
 
-/** Mis equipos con mi rol en cada uno (`leader` si soy el capitán). */
+/** Mis equipos, de todos los juegos (`teamsOf` los separa), con mi rol en cada uno (`leader` si soy el capitán). */
 export const myTeamsOptions = queryOptions({
   queryKey: teamKeys.mine,
   queryFn: ({ signal }) => unwrap(api.GET("/api/v1/me/teams", { signal })),
@@ -570,15 +577,15 @@ export function useRenameTeam() {
 }
 
 /**
- * Marca el equipo principal (`null` vuelve al más antiguo). Va primero en Mis equipos, en el perfil y en el
+ * Marca el equipo principal de su juego. Va primero en Mis equipos, en el perfil y en el
  * ranking, así que se vuelven a pedir (replanteo 124).
  */
 export function useSetPrimaryTeam() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (teamId: string | null) =>
+    mutationFn: ({ id, game }: { id: string; game: Game }) =>
       unwrap(
-        api.PUT("/api/v1/me/teams/primary", { body: { team_id: teamId } })
+        api.PUT("/api/v1/me/teams/primary", { body: { team_id: id, game } })
       ),
     onSuccess: (teams) => {
       queryClient.setQueryData(teamKeys.mine, teams)

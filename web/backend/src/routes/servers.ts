@@ -4,7 +4,7 @@ import { AppError, fromPostgrest } from '../lib/errors';
 import { createRouter } from '../lib/router';
 import { anonClient, serviceClient } from '../lib/supabase';
 import { errorResponses, json } from '../schemas/common';
-import { ServerMode } from '../schemas/servers';
+import { GAMES, ServerMode } from '../schemas/servers';
 import { cachedDiscordCounts } from '../services/discord';
 import { cachedServersStatus } from '../services/servers';
 
@@ -13,6 +13,7 @@ const ServerStatusItem = z
     id: z.uuid(),
     name: z.string(),
     mode: ServerMode.nullable().openapi({ description: 'Modo de juego. null si no está cargado' }),
+    game: z.enum(GAMES).openapi({ description: 'El juego del servidor (replanteo 183)' }),
     region: z.string().nullable().openapi({ description: 'Región (texto libre). null si no está cargada' }),
     online: z.boolean().openapi({ description: 'Respondió a la consulta en 1,5 s' }),
     ping_ms: z.number().int().nullable().openapi({

@@ -21,17 +21,19 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { LOBBY_TITLE, fmtDateTime } from "../labels"
+import { fmtDateTime, LOBBY_TITLE, modeFullLabel } from "../labels"
 import { adminLobbiesOptions, useMmAdminMutation } from "../queries"
 import { useMmSource } from "../source"
 import { LobbyRoom } from "./LobbyRoom"
+import { useGame } from "@/features/shell/lib/game"
 
 /** Administración › Matchmaking › Salas: las activas, verlas como un jugador y cancelar una trabada. */
 export function LobbiesPanel() {
   const source = useMmSource()
   const [open, setOpen] = useState<string | null>(null)
+  const game = useGame()
   const { data } = useQuery({
-    ...adminLobbiesOptions(source),
+    ...adminLobbiesOptions(source, game),
     refetchInterval: open ? false : 10_000,
   })
   const cancel = useMmAdminMutation((id: string) => source.cancelLobby(id))
@@ -68,7 +70,9 @@ export function LobbiesPanel() {
             <TableBody>
               {data.map((l) => (
                 <TableRow key={l.id}>
-                  <TableCell className="font-mono">{l.mode}</TableCell>
+                  <TableCell className="font-mono">
+                    {modeFullLabel(l.mode)}
+                  </TableCell>
                   <TableCell>{LOBBY_TITLE[l.status]}</TableCell>
                   <TableCell className="font-mono">{l.map ?? "—"}</TableCell>
                   <TableCell>{l.server ?? "—"}</TableCell>

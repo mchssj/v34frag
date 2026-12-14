@@ -16,13 +16,14 @@ export const METALS = ['bronce', 'plata', 'oro', 'platino', 'diamante'] as const
 export const templateOf = (id: string) => TEMPLATES.find((t) => t.id === id);
 
 export const DEF_FIELDS =
-  'id, key, template, scope, title, description, design, metric, aggregation, filters, target, series, series_order, status, retroactive, data_since, activated_at, created_at';
+  'id, key, template, scope, title, description, design, metric, aggregation, filters, target, series, series_order, status, retroactive, data_since, activated_at, created_at, game';
 
 export type DesignJson = { number?: string | null; label?: string | null; band?: string | null; metal?: string | null; accent?: string | null };
 export type DefRow = {
   id: string; key: string; template: string; scope: string; title: string; description: string | null; design: DesignJson;
   metric: string; aggregation: string; filters: Record<string, unknown>; target: number; series: string | null;
   series_order: number | null; status: string; retroactive: boolean; data_since: string | null; activated_at: string | null; created_at: string;
+  /** (replanteo 184) null en las de temporada, que valen para todos los juegos. */ game?: string | null;
 };
 type Design = z.infer<typeof MedalDesign>;
 

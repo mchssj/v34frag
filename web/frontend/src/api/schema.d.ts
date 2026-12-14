@@ -1435,6 +1435,8 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    /** @description El juego del nivel junto a cada nombre (replanteo 186). Sin esto, CS:S v34 */
+                    game?: "v34" | "csso" | "csgo";
                     /** @description Los anteriores a esta fecha (para "Ver más") */
                     before?: string;
                 };
@@ -1506,7 +1508,10 @@ export interface paths {
          */
         put: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description El juego del nivel junto a cada nombre (replanteo 186). Sin esto, CS:S v34 */
+                    game?: "v34" | "csso" | "csgo";
+                };
                 header?: never;
                 path: {
                     id: string;
@@ -1588,7 +1593,10 @@ export interface paths {
          */
         post: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description El juego del nivel junto a cada nombre (replanteo 186). Sin esto, CS:S v34 */
+                    game?: "v34" | "csso" | "csgo";
+                };
                 header?: never;
                 path: {
                     id: string;
@@ -2082,7 +2090,10 @@ export interface paths {
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description El juego del nivel junto a cada nombre (replanteo 186). Sin esto, CS:S v34 */
+                    game?: "v34" | "csso" | "csgo";
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -2131,7 +2142,10 @@ export interface paths {
          */
         put: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description El juego del nivel junto a cada nombre (replanteo 186). Sin esto, CS:S v34 */
+                    game?: "v34" | "csso" | "csgo";
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -2200,7 +2214,10 @@ export interface paths {
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description El juego del nivel junto a cada nombre (replanteo 186). Sin esto, CS:S v34 */
+                    game?: "v34" | "csso" | "csgo";
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -2485,6 +2502,8 @@ export interface paths {
                     from?: string;
                     /** @description Jugadas hasta */
                     to?: string;
+                    /** @description Solo las de este juego (replanteo 184). Sin esto, las de todos */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path: {
@@ -2552,6 +2571,8 @@ export interface paths {
                     order?: "asc" | "desc";
                     /** @description Mapa (contiene) */
                     map?: string;
+                    /** @description El juego (replanteo 184). Sin esto, CS:S v34 */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path: {
@@ -3480,6 +3501,8 @@ export interface paths {
                     level?: "10" | "7-9" | "1-6";
                     /** @description Jugadores activos de un equipo oficial */
                     team?: string;
+                    /** @description El ranking de este juego: su ELO, sus estadísticas y sus equipos (replanteo 184). Sin esto, CS:S v34 */
+                    game?: "v34" | "csso" | "csgo";
                     /** @description VIP */
                     elo_min?: number | null;
                     /** @description VIP. Inclusive */
@@ -3579,6 +3602,8 @@ export interface paths {
                     d?: string;
                     /** @description Quinto jugador (VIP) */
                     e?: string;
+                    /** @description Compara en este juego (replanteo 184). Sin esto, CS:S v34 */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path?: never;
@@ -3654,7 +3679,10 @@ export interface paths {
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Las de este juego y las de temporada (replanteo 184). Sin esto, todas */
+                    game?: "v34" | "csso" | "csgo";
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -3713,6 +3741,8 @@ export interface paths {
                     order?: "asc" | "desc";
                     /** @description `draft`, `active` o `archived` */
                     status?: "draft" | "active" | "archived";
+                    /** @description Las de este juego y las de temporada (replanteo 184). Sin esto, todas */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path?: never;
@@ -4210,6 +4240,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/medals/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Copiar las medallas de logros de un juego a otro
+         * @description Copia las de logros (no las de temporada ni las archivadas) como borradores del otro juego, con su código al final de la clave. Las que ya estaban copiadas no se repiten. El admin las revisa (armas y mapas cambian) y las activa (replanteo 184).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MedalCopyBody"];
+                };
+            };
+            responses: {
+                /** @description Copiadas */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MedalCopied"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/players/{id}/medals/progress": {
         parameters: {
             query?: never;
@@ -4223,7 +4323,10 @@ export interface paths {
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Las medallas de este juego (replanteo 184). Sin esto, las de CS:S v34 */
+                    game?: "v34" | "csso" | "csgo";
+                };
                 header?: never;
                 path: {
                     /** @description Id de la ficha o su nick (sin distinguir mayúsculas) */
@@ -4937,7 +5040,10 @@ export interface paths {
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Solo las de este juego (replanteo 186). Sin esto, las de todos */
+                    game?: "v34" | "csso" | "csgo";
+                };
                 header?: never;
                 path: {
                     id: string;
@@ -5195,7 +5301,7 @@ export interface paths {
         put?: never;
         /**
          * Crear una tierlist
-         * @description Con ficha. Trae los tiers S, A, B, C y D. Hasta 10 por cuenta (`400`).
+         * @description Con ficha. Trae los tiers S, A, B, C y D. Hasta 10 por cuenta en cada juego (`400`).
          */
         post: {
             parameters: {
@@ -6137,6 +6243,8 @@ export interface paths {
             parameters: {
                 query?: {
                     period?: "season" | "30d" | "all";
+                    /** @description Las stats de este juego (replanteo 184). Sin esto, CS:S v34 */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path?: never;
@@ -6381,6 +6489,8 @@ export interface paths {
                 query?: {
                     page?: number;
                     per?: number;
+                    /** @description El juego de los mixes (replanteo 184). Sin esto, CS:S v34 */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path?: never;
@@ -6459,6 +6569,8 @@ export interface paths {
                     verified?: "true" | "false";
                     elo_min?: number | null;
                     elo_max?: number | null;
+                    /** @description El ELO, las estadísticas y los equipos de este juego (replanteo 184). Sin esto, CS:S v34 */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path?: never;
@@ -6516,7 +6628,10 @@ export interface paths {
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description El juego (replanteo 184). Sin esto, CS:S v34 */
+                    game?: "v34" | "csso" | "csgo";
+                };
                 header?: never;
                 path: {
                     /** @description Id de la ficha o su nick (sin distinguir mayúsculas) */
@@ -6602,6 +6717,8 @@ export interface paths {
                     from?: string;
                     /** @description Jugadas hasta */
                     to?: string;
+                    /** @description Solo las de este juego (replanteo 184). Sin esto, las de todos */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path: {
@@ -6679,6 +6796,8 @@ export interface paths {
                     from?: string;
                     /** @description Jugadas hasta */
                     to?: string;
+                    /** @description Solo las de este juego (replanteo 184). Sin esto, las de todos */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path?: never;
@@ -6744,6 +6863,8 @@ export interface paths {
                     order?: "asc" | "desc";
                     /** @description Mapa (contiene) */
                     map?: string;
+                    /** @description El juego (replanteo 184). Sin esto, CS:S v34 */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path: {
@@ -6810,6 +6931,8 @@ export interface paths {
                     sort?: "created_at" | "title";
                     /** @description `asc` o `desc` */
                     order?: "asc" | "desc";
+                    /** @description Las medallas de este juego (replanteo 184). Sin esto, las de CS:S v34, con las de torneos */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path: {
@@ -6881,6 +7004,8 @@ export interface paths {
                     order?: "asc" | "desc";
                     /** @description `true` solo los equipos actuales; `false`, los anteriores */
                     active?: "true" | "false";
+                    /** @description Solo los de este juego. Sin esto, los de todos */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path: {
@@ -6950,6 +7075,8 @@ export interface paths {
                     sort?: "at";
                     /** @description `asc` o `desc` */
                     order?: "asc" | "desc";
+                    /** @description El juego (replanteo 184). Sin esto, CS:S v34 */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path: {
@@ -7024,6 +7151,8 @@ export interface paths {
                     period?: "today" | "24h" | "season" | "all";
                     /** @description Con `today` o sin `period`: desde cuándo cuenta "hoy". Hasta 48 horas atrás. Sin esto, las últimas 24 horas */
                     since?: string;
+                    /** @description El ELO, los puestos, el equipo y los mixes de este juego (replanteo 184). Sin esto, CS:S v34 */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path: {
@@ -7182,6 +7311,8 @@ export interface paths {
                     sort?: "count" | "last_at" | "title";
                     /** @description `asc` o `desc` */
                     order?: "asc" | "desc";
+                    /** @description Las medallas de este juego (replanteo 184). Sin esto, las de CS:S v34, con las de torneos */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path: {
@@ -7264,6 +7395,8 @@ export interface paths {
                     kind?: "official" | "pcw";
                     /** @description Busca en el nombre y la sigla, sin distinguir mayúsculas ni tildes */
                     q?: string;
+                    /** @description Solo los de este juego. Sin esto, los de todos */
+                    game?: "v34" | "csso" | "csgo";
                     /** @description `true`: equipos oficiales con lugar (menos miembros que el máximo que fija el admin) */
                     has_space?: "true" | "false";
                     /** @description Equipos que buscan alguno de estos puestos (`player`, `sub`, `coach`, separados por coma) */
@@ -7307,7 +7440,7 @@ export interface paths {
         put?: never;
         /**
          * Crear un equipo
-         * @description Se crea al instante, sin aprobación: quien lo crea queda como dueño, capitán y primer miembro. Hace falta tener el SteamID vinculado (`400`). Nombre de 2 a 40 y sigla de 1 a 6 (en mayúsculas), sin palabras bloqueadas (`400`) y sin repetir los de otro equipo activo (`409 CONFLICT` con `details.reason` `name_taken` o `tag_taken`). Cada persona puede ser capitán de hasta `max_led` equipos activos (lo fija el admin, 1 por defecto): `409 CONFLICT` con `details.reason: lead_limit` y `details.max_led`. El logo se sube después con `PUT /api/v1/teams/{id}/logo`.
+         * @description Se crea al instante, sin aprobación: quien lo crea queda como dueño, capitán y primer miembro. Hace falta tener el SteamID vinculado (`400`). Nombre de 2 a 40 y sigla de 1 a 6 (en mayúsculas), sin palabras bloqueadas (`400`) y sin repetir los de otro equipo activo (`409 CONFLICT` con `details.reason` `name_taken` o `tag_taken`). Cada persona puede ser capitán de hasta `max_led` equipos activos de cada juego (lo fija el admin, 1 por defecto): `409 CONFLICT` con `details.reason: lead_limit` y `details.max_led`. El logo se sube después con `PUT /api/v1/teams/{id}/logo`.
          */
         post: {
             parameters: {
@@ -8095,6 +8228,8 @@ export interface paths {
                     sort?: "points" | "won" | "played" | "name";
                     /** @description `asc` o `desc` */
                     order?: "asc" | "desc";
+                    /** @description Las posiciones son por juego (replanteo 183) */
+                    game?: "v34" | "csso" | "csgo";
                     /** @description `1` suma también las PCW jugadas como el equipo */
                     pcw?: "0" | "1";
                     /** @description Busca en el nombre y la sigla */
@@ -11534,6 +11669,8 @@ export interface paths {
                     sort?: "created_at";
                     /** @description `asc` o `desc` */
                     order?: "asc" | "desc";
+                    /** @description Solo las que valen en este juego: las suyas y las de todos los juegos (replanteo 183) */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path?: never;
@@ -12432,6 +12569,8 @@ export interface paths {
                     status?: "active" | "lifted" | "expired" | "all";
                     /** @description Solo los de este servidor */
                     server?: string;
+                    /** @description Solo los de los servidores de este juego (replanteo 183) */
+                    game?: "v34" | "csso" | "csgo";
                     /** @description Nick, IP o SteamID64 */
                     q?: string;
                 };
@@ -12590,6 +12729,8 @@ export interface paths {
                     signals?: "true" | "false";
                     /** @description Nick o SteamID64 */
                     q?: string;
+                    /** @description Solo las salas de este juego (replanteo 186). Sin esto, las de todos */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path?: never;
@@ -12667,6 +12808,8 @@ export interface paths {
                     order?: "asc" | "desc";
                     /** @description Busca en el nombre, la sigla y los jugadores del plantel */
                     q?: string;
+                    /** @description Solo los de este juego. Sin esto, los de todos */
+                    game?: "v34" | "csso" | "csgo";
                     /** @description `blocked`: nombre o sigla con una palabra bloqueada; `incomplete`: menos de 5 jugadores o suplentes; `no_leader`: sin líder; `in_event`: inscrito en un torneo abierto o en curso; `reported`: con reportes de nombre abiertos; `draft`: equipos de un draft de capitanes. Sin `draft` ni `reported`, la lista trae solo los equipos oficiales (replanteo 175: los de draft llenaban la lista) */
                     filter?: "blocked" | "incomplete" | "no_leader" | "in_event" | "reported" | "draft";
                 };
@@ -13668,6 +13811,8 @@ export interface paths {
                     has_panel?: "true" | "false";
                     /** @description `mix`, `competitive` (torneos y PCW), `public`, `deathmatch`, `retakes` o `practice` */
                     mode?: "mix" | "competitive" | "public" | "deathmatch" | "retakes" | "practice";
+                    /** @description `v34` (CS:S v34), `csso` (CS:S Offensive) o `csgo` (CS:GO) */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path?: never;
@@ -14063,7 +14208,10 @@ export interface paths {
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Solo las de las partidas de este juego (replanteo 186). Sin esto, las de todos */
+                    game?: "v34" | "csso" | "csgo";
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -14139,6 +14287,8 @@ export interface paths {
                     from?: string;
                     /** @description Jugadas hasta */
                     to?: string;
+                    /** @description Solo las de las partidas de este juego (replanteo 186). Sin esto, las de todos */
+                    game?: "v34" | "csso" | "csgo";
                     /** @description Busca en los bandos, el mapa, el servidor y el id de la partida en el servidor */
                     q?: string;
                 };
@@ -14836,6 +14986,8 @@ export interface paths {
                     from?: string;
                     /** @description Hechos hasta */
                     to?: string;
+                    /** @description Solo los del ELO de este juego (replanteo 186). Sin esto, los de todos */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path?: never;
@@ -15101,6 +15253,8 @@ export interface paths {
                     sort?: "applied_at";
                     /** @description `asc` o `desc` */
                     order?: "asc" | "desc";
+                    /** @description Solo los del ELO de este juego (replanteo 186). Sin esto, los de todos */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path: {
@@ -15173,6 +15327,8 @@ export interface paths {
                     /** @description Activos, vencidos o levantados */
                     status?: "active" | "expired" | "lifted";
                     source?: "web" | "server" | "import" | "evasion" | "anticheat";
+                    /** @description Solo los que valen en este juego: los suyos y los de todos los juegos (replanteo 183) */
+                    game?: "v34" | "csso" | "csgo";
                     /** @description Busca en el nick y el motivo, y en el SteamID de los baneos sin ficha (moderadores y admins: en todos) */
                     q?: string;
                     /** @description Solo los puestos en este servidor */
@@ -15246,6 +15402,8 @@ export interface paths {
                     /** @description Activos, vencidos o levantados */
                     status?: "active" | "expired" | "lifted";
                     source?: "web" | "server" | "import" | "evasion" | "anticheat";
+                    /** @description Solo los que valen en este juego: los suyos y los de todos los juegos (replanteo 183) */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path: {
@@ -15552,6 +15710,8 @@ export interface paths {
                     player_id?: string;
                     /** @description SteamID64 sin ficha */
                     steam_id?: string;
+                    /** @description Si ya está baneado en este juego (`banned`). Sin esto, en cualquiera. El cupo se cuenta siempre por jugador */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path?: never;
@@ -16281,7 +16441,7 @@ export interface paths {
         put?: never;
         /**
          * Comprar
-         * @description Con puntos lo de todos; lo VIP, con monedas VIP y siendo VIP. Sin saldo, ya lo tienes, no se vende, el premio VIP o sin ficha vinculada: `BUSINESS_RULE` con el motivo.
+         * @description Con puntos lo de todos; lo VIP, con monedas VIP y siendo VIP (las skins y los stickers de CS:GO, siendo VIP y con puntos). Sin saldo, ya lo tienes, no se vende, el premio VIP o sin ficha vinculada: `BUSINESS_RULE` con el motivo.
          */
         post: {
             parameters: {
@@ -17502,6 +17662,951 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shop/csgo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cuchillos y skins de CS:GO
+         * @description Los cuchillos (con puntos, más baratos siendo VIP) o las skins (solo VIP, con puntos) a la venta. Las skins, de un arma (`weapon`), lo que tienes (`owned`) o lo que coincide con `q`. Con sesión, cada uno dice si lo tienes y si lo puedes usar. Se compran con `POST /api/v1/shop/items/{id}/buy`.
+         */
+        get: {
+            parameters: {
+                query: {
+                    /** @description `knife` (cuchillo, con puntos), `skin` (solo VIP, con puntos) o `sticker` (de arma, solo VIP, con puntos; replanteo 182) */
+                    kind: "knife" | "skin" | "sticker";
+                    /** @description Solo las skins de esa arma (o de ese cuchillo). Solo con `kind=skin` */
+                    weapon?: string;
+                    /** @description Solo lo que tienes. Necesita sesión */
+                    owned?: "true" | "false";
+                    /** @description Busca en el nombre: todas las palabras, en cualquier orden */
+                    q?: string;
+                    /** @description Solo esas rarezas, separadas por coma (`ancient,immortal`) */
+                    rarity?: string;
+                    /** @description `rarity` (las más raras primero), `price_asc`, `price_desc` o `name` */
+                    sort?: "rarity" | "price_asc" | "price_desc" | "name";
+                    /** @description Página, desde 1 */
+                    page?: number;
+                    /** @description Cuántos por página (hasta 600; la tienda usa 60 y el selector de skins para un sticker, más, sin imágenes) */
+                    per?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Catálogo */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GameItemList"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shop/csgo/loadout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mi cuchillo y mis skins de CS:GO
+         * @description Lo que tienes puesto en los servidores de CS:GO.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Lo puesto */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Loadout"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /**
+         * Poner o sacar un cuchillo o una skin
+         * @description `slot` es `knife` o la clase del arma (la skin de un cuchillo va en la clase de ese cuchillo). `item` null vuelve al de siempre. Sin el artículo, sin VIP para una skin o en el lugar equivocado: error con el motivo. Vale desde la próxima vez que aparezcas en el servidor.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["LoadoutPut"];
+                };
+            };
+            responses: {
+                /** @description Lo puesto */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Loadout"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shop/csgo/mods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Nombre, StatTrak y stickers de mis cuchillos y skins de CS:GO
+         * @description De cada cuchillo o skin tuya que tiene algo, esté puesta o no. Lo puesto también lo trae `GET /api/v1/shop/csgo/loadout`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Lo de cada artículo */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ItemModsList"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shop/csgo/items/{id}/mods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Nombre y StatTrak de un cuchillo o una skin tuya
+         * @description Gratis, en lo que tienes y puedes usar hoy (las skins, siendo VIP). El StatTrak cuenta tus kills con esa arma en los servidores de CS:GO; apagado, el contador se guarda. Se ve desde la próxima ronda.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ItemModsPut"];
+                };
+            };
+            responses: {
+                /** @description Lo puesto */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Loadout"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shop/csgo/items/{id}/stickers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Los stickers de una skin de arma tuya
+         * @description Hasta 4, en los lugares 0 a 3 (null: vacío), en una skin de arma tuya, puesta o no (no en cuchillos), con stickers que compraste. Un sticker comprado va en todas las skins que quieras, también repetido; las demás skins no cambian. Se ve desde la próxima ronda.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ItemStickersPut"];
+                };
+            };
+            responses: {
+                /** @description Lo puesto */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Loadout"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/players/{id}/csgo/inventory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * El inventario de CS:GO de un jugador
+         * @description Lo que tiene puesto (lo que se le ve hoy en el juego) y una página de lo que compró, del tipo `kind`. Público, también sin sesión, salvo que el dueño lo haya ocultado (`hidden`). Una ficha sin cuenta no tiene inventario (`account` false).
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description `knife` (cuchillo, con puntos), `skin` (solo VIP, con puntos) o `sticker` (de arma, solo VIP, con puntos; replanteo 182) */
+                    kind?: "knife" | "skin" | "sticker";
+                    /** @description Página, desde 1 */
+                    page?: number;
+                    /** @description Cuántos por página (hasta 100) */
+                    per?: number;
+                };
+                header?: never;
+                path: {
+                    /** @description La ficha del jugador */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description El inventario */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlayerCsgoInventory"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shop/csgo/inventory/visibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Mostrar u ocultar tu inventario de CS:GO en el perfil
+         * @description Oculto, nadie más lo ve en tu perfil ni lo puede copiar como preset. Por defecto se ve.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CsgoInventoryVisibility"];
+                };
+            };
+            responses: {
+                /** @description Cómo quedó */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CsgoInventoryVisibility"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shop/csgo/presets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tus presets de CS:GO
+         * @description Hasta 10. Cada lugar trae su artículo con lo que te cuesta y si ya lo tienes. Sin VIP, solo se pueden borrar.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description `recent` (los últimos primero) o `name` */
+                    sort?: "recent" | "name";
+                    page?: number;
+                    per?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Tus presets */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CsgoPresetList"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Guardar un preset
+         * @description Siendo VIP, hasta 10. Copia lo puesto de `player` (si su inventario se ve) o, sin él, lo tuyo: cuchillo, skins, desgaste, semilla, stickers y nombre. El StatTrak no se copia. Copiar no te da los artículos: se compran aparte.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CsgoPresetCreate"];
+                };
+            };
+            responses: {
+                /** @description El preset */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CsgoPreset"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shop/csgo/presets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Borrar un preset
+         * @description También sin VIP.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Borrado */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /**
+         * Renombrar un preset
+         * @description Siendo VIP.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CsgoPresetRename"];
+                };
+            };
+            responses: {
+                /** @description El preset */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CsgoPreset"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/shop/csgo/presets/{id}/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Usar un preset
+         * @description Siendo VIP. En cada lugar que trae el preset pone lo que tienes y puedes usar (con su desgaste y semilla, sus stickers y su nombre); las demás armas no cambian. Devuelve lo que falta, con su precio, para comprarlo. Se ve desde la próxima ronda.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Lo puesto y lo que falta */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CsgoPresetApplied"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/games": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Los juegos de la liga
+         * @description Con si está habilitado. Público. En el orden del menú.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Solo los habilitados (`true`) o los deshabilitados */
+                    enabled?: "true" | "false";
+                    page?: number;
+                    per?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Juegos */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GameList"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/games/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Habilitar o deshabilitar un juego
+         * @description Solo admin. CS:S v34 no se deshabilita. Deshabilitar saca de la cola a quien buscaba partida en ese juego (las salas en curso siguen). Avisa a todos con una notificación, como máximo una de cada tipo por juego y por día.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    code: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["GamePut"];
+                };
+            };
+            responses: {
+                /** @description Cómo quedó */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GameChanged"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -19200,6 +20305,83 @@ export interface paths {
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mm/ranking/{game}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ranking de ELO de otro juego (csso o csgo) */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                    offset?: number | null;
+                };
+                header?: never;
+                path: {
+                    game: "csso" | "csgo";
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MmJson"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -21521,7 +22703,10 @@ export interface paths {
         /** Salas activas */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Solo los de este juego. Sin esto, los de todos */
+                    game?: "v34" | "csso" | "csgo";
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -21741,7 +22926,10 @@ export interface paths {
         /** Servidores y contraseña vigente */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Solo los de este juego. Sin esto, los de todos */
+                    game?: "v34" | "csso" | "csgo";
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -22097,7 +23285,10 @@ export interface paths {
         /** Reportes */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Solo los de este juego. Sin esto, los de todos */
+                    game?: "v34" | "csso" | "csgo";
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -22247,7 +23438,10 @@ export interface paths {
         /** Exclusiones vigentes */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Solo los de este juego. Sin esto, los de todos */
+                    game?: "v34" | "csso" | "csgo";
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -22319,10 +23513,13 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Levantar una exclusión */
+        /** Levantar una exclusión (sin `game`, las de todos los juegos) */
         delete: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Solo los de este juego. Sin esto, los de todos */
+                    game?: "v34" | "csso" | "csgo";
+                };
                 header?: never;
                 path: {
                     id: string;
@@ -22393,7 +23590,10 @@ export interface paths {
         /** Sanciones de la cola vigentes */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Solo los de este juego. Sin esto, los de todos */
+                    game?: "v34" | "csso" | "csgo";
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -22544,6 +23744,8 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    /** @description Solo los de este juego. Sin esto, los de todos */
+                    game?: "v34" | "csso" | "csgo";
                     days?: number;
                 };
                 header?: never;
@@ -23410,6 +24612,8 @@ export interface paths {
                     /** @description Parte del nombre */
                     q?: string;
                     region?: string;
+                    /** @description Solo los servidores de este juego (replanteo 185). Sin esto, los de todos */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path?: never;
@@ -24507,6 +25711,8 @@ export interface paths {
                     /** @description `asc` o `desc` */
                     order?: "asc" | "desc";
                     status?: "active" | "closed";
+                    /** @description El campeón y las medallas de este juego (replanteo 184). Sin esto, los de CS:S v34 */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path?: never;
@@ -24564,7 +25770,10 @@ export interface paths {
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description El juego (replanteo 184). Sin esto, CS:S v34 */
+                    game?: "v34" | "csso" | "csgo";
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -24638,6 +25847,8 @@ export interface paths {
                     level?: "10" | "7-9" | "1-6";
                     /** @description Jugadores activos de un equipo oficial */
                     team?: string;
+                    /** @description La tabla de este juego (replanteo 184). Sin esto, la de CS:S v34 */
+                    game?: "v34" | "csso" | "csgo";
                     /** @description VIP */
                     elo_min?: number | null;
                     /** @description VIP. Inclusive */
@@ -24746,6 +25957,8 @@ export interface paths {
                     sort?: "number";
                     /** @description `asc` o `desc` */
                     order?: "asc" | "desc";
+                    /** @description Sus temporadas en este juego (replanteo 184). Sin esto, en CS:S v34 */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path: {
@@ -24806,7 +26019,10 @@ export interface paths {
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description El juego (replanteo 184). Sin esto, CS:S v34 */
+                    game?: "v34" | "csso" | "csgo";
+                };
                 header?: never;
                 path: {
                     /** @description Id de la ficha o su nick (sin distinguir mayúsculas) */
@@ -24877,7 +26093,10 @@ export interface paths {
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description El juego (replanteo 184). Sin esto, CS:S v34 */
+                    game?: "v34" | "csso" | "csgo";
+                };
                 header?: never;
                 path: {
                     /** @description Número de la temporada */
@@ -25323,6 +26542,8 @@ export interface paths {
                     reset?: "true" | "false";
                     /** @description `true` solo los que reciben medalla */
                     medal?: "true" | "false";
+                    /** @description El cierre en este juego (replanteo 184). Sin esto, en CS:S v34 */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path?: never;
@@ -25432,6 +26653,8 @@ export interface paths {
                     q?: string;
                     /** @description Mixes interrumpidos por una caída: `pending` (falta que un admin decida), `applied` o `discarded` */
                     review?: "pending" | "applied" | "discarded";
+                    /** @description Solo las partidas de este juego (replanteo 184). Sin esto, las de todos */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path?: never;
@@ -26779,6 +28002,8 @@ export interface paths {
                     type?: "ace" | "clutch_5" | "clutch_4" | "4k" | "clutch_3" | "3k" | "clutch_2" | "clutch_1";
                     /** @description Nick del jugador en el juego */
                     q?: string;
+                    /** @description Solo los de las partidas de este juego (replanteo 186). Sin esto, los de todos */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path?: never;
@@ -27406,6 +28631,8 @@ export interface paths {
                     from?: string;
                     /** @description Empezados hasta */
                     to?: string;
+                    /** @description Solo los de este juego (replanteo 184). Sin esto, los de todos */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path?: never;
@@ -27463,7 +28690,10 @@ export interface paths {
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Los números de este juego (replanteo 184). Sin esto, de todos */
+                    game?: "v34" | "csso" | "csgo";
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -27530,6 +28760,8 @@ export interface paths {
                     stale?: "true" | "false";
                     /** @description Busca en bandos, jugadores, mapa y servidor */
                     q?: string;
+                    /** @description Solo los de este juego (replanteo 184). Sin esto, los de todos */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path?: never;
@@ -27992,8 +29224,10 @@ export interface paths {
                     template?: "single" | "double" | "groups" | "swiss" | "groups_double";
                     /** @description Torneos de un organizador (id de usuario) */
                     organizer?: string;
-                    /** @description Modo de juego (`5v5`, `2v2`…) */
+                    /** @description Modo de juego (`5v5`, `csgo_5v5`…) */
                     game_mode?: string;
+                    /** @description Solo los torneos de este juego (replanteo 185). Sin esto, los de todos */
+                    game?: "v34" | "csso" | "csgo";
                     /** @description Empiezan desde esta fecha */
                     from?: string;
                     /** @description Empiezan hasta esta fecha */
@@ -29740,11 +30974,14 @@ export interface paths {
         };
         /**
          * Modos de juego
-         * @description Los habilitados para crear torneos, del más chico al más grande. Sin sesión.
+         * @description Los habilitados para crear torneos, del más chico al más grande. Con `game`, los de ese juego. Sin sesión.
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Solo los modos de este juego (replanteo 185). Sin esto, los de todos */
+                    game?: "v34" | "csso" | "csgo";
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -29973,7 +31210,10 @@ export interface paths {
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Los aptos de este juego (replanteo 185). Sin esto, CS:S v34 */
+                    game?: "v34" | "csso" | "csgo";
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -31691,6 +32931,8 @@ export interface paths {
                     from?: string;
                     /** @description Hora de inicio hasta */
                     to?: string;
+                    /** @description Solo las PCW de este juego (replanteo 185). Sin esto, las de todos */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path?: never;
@@ -31837,11 +33079,14 @@ export interface paths {
         };
         /**
          * Lo mío para la página de PCW
-         * @description Si soy VIP, mi ficha, el equipo oficial con el que puedo jugar (con su plantel y su sanción) y mis amigos.
+         * @description Si soy VIP, mi ficha, el equipo oficial con el que puedo jugar (con su plantel y su sanción) y mis amigos. Del juego `game` (sin esto, CS:S v34).
          */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description El juego (replanteo 185). Sin esto, CS:S v34 */
+                    game?: "v34" | "csso" | "csgo";
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -31899,6 +33144,8 @@ export interface paths {
                     /** @description `asc` o `desc` */
                     order?: "asc" | "desc";
                     status?: "upcoming" | "live" | "finished" | "cancelled";
+                    /** @description Solo las PCW de este juego (replanteo 185). Sin esto, las de todos */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path?: never;
@@ -32353,6 +33600,8 @@ export interface paths {
                     mixes?: "true" | "false";
                     /** @description `true` solo los del pool por defecto del veto */
                     veto_default?: "true" | "false";
+                    /** @description El catálogo de este juego (replanteo 185). Sin esto, CS:S v34 */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path?: never;
@@ -32471,7 +33720,10 @@ export interface paths {
          */
         post: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description El mapa de este juego (replanteo 185). Sin esto, CS:S v34 */
+                    game?: "v34" | "csso" | "csgo";
+                };
                 header?: never;
                 path: {
                     name: string;
@@ -32546,7 +33798,10 @@ export interface paths {
          */
         delete: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description El mapa de este juego (replanteo 185). Sin esto, CS:S v34 */
+                    game?: "v34" | "csso" | "csgo";
+                };
                 header?: never;
                 path: {
                     name: string;
@@ -32630,6 +33885,8 @@ export interface paths {
                     /** @description `asc` o `desc` */
                     order?: "asc" | "desc";
                     q?: string;
+                    /** @description Solo los servidores de este juego (replanteo 185): la partida de un torneo no acepta uno de otro. Sin esto, los de todos */
+                    game?: "v34" | "csso" | "csgo";
                 };
                 header?: never;
                 path?: never;
@@ -35762,25 +37019,32 @@ export interface components {
                 /** @description Biografía de la ficha (se cambia con `PATCH /api/v1/me/profile`) */
                 bio: string | null;
             } | null;
-            /** @description Equipos oficiales donde juega hoy el jugador vinculado, o que capitanea o creó (puede ser más de uno). Primero el principal, después los demás por fecha de ingreso y al final, por nombre, los que capitanea o creó sin estar en el plantel */
+            /** @description Equipos oficiales donde juega hoy el jugador vinculado, o que capitanea o creó (puede ser más de uno), agrupados por juego. Primero el principal, después los demás por fecha de ingreso y al final, por nombre, los que capitanea o creó sin estar en el plantel */
             teams: {
                 /** Format: uuid */
                 id: string;
+                /**
+                 * @description `v34` (CS:S v34), `csso` (CS:S Offensive) o `csgo` (CS:GO)
+                 * @enum {string}
+                 */
+                game: "v34" | "csso" | "csgo";
                 name: string;
                 tag: string | null;
                 is_captain: boolean;
                 /** @description false si solo es dueño o capitán sin estar en el plantel */
                 is_member: boolean;
-                /** @description Su equipo principal (el que marcó o, si no, el más antiguo): va primero. Se marca con `PUT /api/v1/me/teams/primary` */
+                /** @description Su equipo principal en ese juego (el que marcó o, si no, el más antiguo): va primero entre los de su juego. Se marca con `PUT /api/v1/me/teams/primary` */
                 is_primary: boolean;
             }[];
             /** @description Partidas terminadas que jugó en el servidor (mixes, PCW y torneos) */
             matches_played: number;
-            /** @description Si `led < max`, puede crear otro equipo (el admin no tiene tope) */
+            /** @description Si `led[juego] < max`, puede crear otro equipo en ese juego (el admin no tiene tope) */
             team_lead: {
-                /** @description Equipos oficiales activos de los que es capitán */
-                led: number;
-                /** @description De cuántos puede ser capitán (`team_config.max_led`, lo fija el admin) */
+                /** @description Equipos oficiales activos de los que es capitán, por juego (replanteo 183). Un juego que falta es 0 */
+                led: {
+                    [key: string]: number;
+                };
+                /** @description De cuántos puede ser capitán en cada juego (`team_config.max_led`, lo fija el admin) */
                 max: number;
             };
             preferences: components["schemas"]["Preferences"];
@@ -36056,7 +37320,8 @@ export interface components {
                 player_id: string;
                 nick: string;
                 photo_url: string | null;
-                level: number;
+                /** @description Del juego elegido (`game`); `null` si no tiene ELO en ese juego (replanteo 186) */
+                level: number | null;
                 /** @enum {string|null} */
                 verified: "gray" | "gold" | null;
             };
@@ -36168,7 +37433,8 @@ export interface components {
             player_id: string;
             nick: string;
             photo_url: string | null;
-            level: number;
+            /** @description Del juego elegido (`game`); `null` si no tiene ELO en ese juego (replanteo 186) */
+            level: number | null;
             visited_at: string;
         };
         ProfileIncognito: {
@@ -36189,7 +37455,8 @@ export interface components {
             player_id: string;
             nick: string;
             photo_url: string | null;
-            level: number;
+            /** @description Del juego elegido (`game`); `null` si no tiene ELO en ese juego (replanteo 186) */
+            level: number | null;
         };
         VipListMe: {
             vip: boolean;
@@ -36234,6 +37501,8 @@ export interface components {
                 stats: components["schemas"]["PlayerStats"];
             } | null);
             ban: components["schemas"]["ActiveBan"];
+            /** @description Todos los baneos activos del SteamID, uno por juego (replanteo 183) */
+            bans: (components["schemas"]["ActiveBan"] & unknown)[];
         };
         PlayerStats: {
             maps: number | null;
@@ -36257,6 +37526,11 @@ export interface components {
             created_at: string;
             /** @description `null`: permanente */
             expires_at: string | null;
+            /**
+             * @description El juego donde vale. `null`: en todos
+             * @enum {string|null}
+             */
+            game: "v34" | "csso" | "csgo" | null;
         } | null;
         PlayerMatchList: {
             items: components["schemas"]["PlayerMatch"][];
@@ -36552,6 +37826,11 @@ export interface components {
             logo_url?: string | null;
             /** @description `true`: equipo histórico (no está en la plataforma y no tiene página). Viene en los torneos (inscripciones, partidas y campeón) y en el detalle de una partida de torneo */
             historic?: boolean;
+            /**
+             * @description El juego del equipo (replanteo 183). Viene donde puede haber equipos de más de un juego
+             * @enum {string}
+             */
+            game?: "v34" | "csso" | "csgo";
         };
         Compare: {
             a: components["schemas"]["ComparePlayer"];
@@ -36643,6 +37922,11 @@ export interface components {
             /** @description Cuántos jugadores la tienen */
             holders: number;
             design: components["schemas"]["MedalDesign"];
+            /**
+             * @description El juego de la medalla (replanteo 184): cuenta solo sus partidas. null en las de temporada, que da el cierre de cada juego
+             * @enum {string|null}
+             */
+            game: "v34" | "csso" | "csgo" | null;
         };
         /** @description Lo necesario para dibujar una medalla con <Medal> */
         MedalDesign: {
@@ -36684,6 +37968,11 @@ export interface components {
             template: string;
             target: number;
             min_matches?: number;
+            /**
+             * @description Cuenta las partidas de este juego (replanteo 184). Sin esto, CS:S v34
+             * @enum {string}
+             */
+            game?: "v34" | "csso" | "csgo";
         };
         MedalDefinitionCreate: {
             template: string;
@@ -36694,6 +37983,11 @@ export interface components {
             /** @description Solo las de promedio (% HS, KDA, ADR): mínimo de mixes */
             min_matches?: number;
             design?: components["schemas"]["MedalDesignInput"];
+            /**
+             * @description El juego cuyas partidas cuenta (replanteo 184). Sin esto, CS:S v34. Las de temporada no llevan juego
+             * @enum {string}
+             */
+            game?: "v34" | "csso" | "csgo";
         };
         /**
          * @description Solo lo que la plantilla deja editar; lo demás se descarta
@@ -36723,6 +38017,22 @@ export interface components {
         MedalActivate: {
             /** @description Dársela ya a quienes la cumplen */
             retroactive: boolean;
+        };
+        MedalCopied: {
+            /** @description Cuántas copió (las que ya estaban copiadas no se repiten) */
+            copied: number;
+        };
+        MedalCopyBody: {
+            /**
+             * @description El juego de donde se copian
+             * @enum {string}
+             */
+            from: "v34" | "csso" | "csgo";
+            /**
+             * @description El juego al que se copian, como borradores
+             * @enum {string}
+             */
+            to: "v34" | "csso" | "csgo";
         };
         MedalProgressList: {
             items: components["schemas"]["MedalProgress"][];
@@ -37152,9 +38462,9 @@ export interface components {
         };
         TierlistsOf: {
             is_owner: boolean;
-            /** @description Tope de tierlists por cuenta (10) */
+            /** @description Tope de tierlists por cuenta y juego (10) */
             limit: number;
-            /** @description Cuántas tiene la cuenta que consulta */
+            /** @description Cuántas tiene la cuenta que consulta en el juego pedido (sin `game`, en v34) */
             count: number;
             /** @description La destacada primero y después la última editada */
             items: components["schemas"]["TierlistSummary"][];
@@ -37168,6 +38478,11 @@ export interface components {
              * @enum {string}
              */
             kind: "players" | "teams";
+            /**
+             * @description El juego de la tierlist (replanteo 186)
+             * @enum {string}
+             */
+            game: "v34" | "csso" | "csgo";
             featured: boolean;
             updated_at: string;
             likes: number;
@@ -37184,6 +38499,11 @@ export interface components {
              * @enum {string}
              */
             kind: "players" | "teams";
+            /**
+             * @description El juego de la tierlist (replanteo 186)
+             * @enum {string}
+             */
+            game: "v34" | "csso" | "csgo";
             featured: boolean;
             comments_open: boolean;
             created_at: string;
@@ -37193,7 +38513,8 @@ export interface components {
                 player_id: string;
                 nick: string;
                 photo_url: string | null;
-                level: number;
+                /** @description Del juego de la tierlist; `null` sin ELO en ese juego (replanteo 186) */
+                level: number | null;
                 /** @enum {string|null} */
                 verified: "gray" | "gold" | null;
             };
@@ -37208,7 +38529,7 @@ export interface components {
             liked: boolean;
             is_owner: boolean;
             can_like: boolean;
-            /** @description Con sesión y ficha, no es la propia y no llegó al tope de 10 */
+            /** @description Con sesión y ficha, no es la propia y no llegó al tope de 10 en el juego de la tierlist */
             can_copy: boolean;
             can_comment: boolean;
             can_report: boolean;
@@ -37247,6 +38568,11 @@ export interface components {
              * @enum {string}
              */
             kind: "players" | "teams";
+            /**
+             * @description El juego de la tierlist (replanteo 186). Sin esto, CS:S v34
+             * @enum {string}
+             */
+            game?: "v34" | "csso" | "csgo";
         };
         TierlistSave: {
             name: string;
@@ -37294,7 +38620,8 @@ export interface components {
                 player_id: string;
                 nick: string;
                 photo_url: string | null;
-                level: number;
+                /** @description Del juego de la tierlist; `null` sin ELO en ese juego (replanteo 186) */
+                level: number | null;
                 /** @enum {string|null} */
                 verified: "gray" | "gold" | null;
             } | null;
@@ -37571,6 +38898,8 @@ export interface components {
             /** @description true si los datos personales están ocultos por privacidad */
             private: boolean;
             ban: components["schemas"]["ActiveBan"] & unknown;
+            /** @description Todos sus baneos activos: a lo sumo uno por juego y uno de todos los juegos (replanteo 183) */
+            bans: (components["schemas"]["ActiveBan"] & unknown)[];
         };
         /** @description Todo lo equipado (replanteo 113); null si no tiene nada */
         CosmeticsFull: components["schemas"]["CosmeticsLight"] & ({
@@ -37701,6 +39030,11 @@ export interface components {
         WidgetData: {
             /** Format: uuid */
             id: string;
+            /**
+             * @description El juego de los datos (replanteo 184)
+             * @enum {string}
+             */
+            game?: "v34" | "csso" | "csgo";
             nick: string;
             /** @description Sigla de su primer equipo oficial; null sin equipo o si el equipo no tiene sigla */
             team_tag: string | null;
@@ -37813,6 +39147,12 @@ export interface components {
              * @example TIT
              */
             tag: string;
+            /**
+             * @description El juego del equipo: no se cambia después (replanteo 183)
+             * @default v34
+             * @enum {string}
+             */
+            game: "v34" | "csso" | "csgo";
         };
         TeamList: {
             items: components["schemas"]["TeamSummary"][];
@@ -37827,6 +39167,11 @@ export interface components {
         TeamSummary: {
             /** Format: uuid */
             id: string;
+            /**
+             * @description `v34` (CS:S v34), `csso` (CS:S Offensive) o `csgo` (CS:GO)
+             * @enum {string}
+             */
+            game: "v34" | "csso" | "csgo";
             name: string;
             tag: string | null;
             /**
@@ -37990,6 +39335,11 @@ export interface components {
         MyTeam: {
             /** Format: uuid */
             id: string;
+            /**
+             * @description `v34` (CS:S v34), `csso` (CS:S Offensive) o `csgo` (CS:GO)
+             * @enum {string}
+             */
+            game: "v34" | "csso" | "csgo";
             name: string;
             tag: string | null;
             logo_url: string | null;
@@ -37998,7 +39348,7 @@ export interface components {
              * @enum {string}
              */
             my_role: "leader" | "player" | "sub" | "coach";
-            /** @description Su equipo principal: el que marcó o, si no marcó ninguno, el más antiguo. Siempre es el primero de la lista */
+            /** @description Su equipo principal en ese juego: el que marcó o, si no marcó ninguno, el más antiguo. Es el primero de los de su juego */
             is_primary: boolean;
         };
         MyDraftTeamList: {
@@ -38036,6 +39386,12 @@ export interface components {
              * @description Un equipo oficial en el que está. `null` vuelve al más antiguo
              */
             team_id: string | null;
+            /**
+             * @description Solo con `team_id: null`: de qué juego se quita (replanteo 183)
+             * @default v34
+             * @enum {string}
+             */
+            game: "v34" | "csso" | "csgo";
         };
         Ranking: {
             items: components["schemas"]["RankingItem"][];
@@ -38516,6 +39872,11 @@ export interface components {
         LooseBanIp: {
             /** Format: uuid */
             id: string;
+            /**
+             * @description El juego donde vale. `null`: en todos
+             * @enum {string|null}
+             */
+            game: "v34" | "csso" | "csgo" | null;
             ip: string;
             reason: string | null;
             /** @description null = permanente */
@@ -38542,6 +39903,11 @@ export interface components {
             /** @description IP o rango (hasta /16 en IPv4 o /32 en IPv6) */
             ip: string;
             reason: string;
+            /**
+             * @description Dónde vale (replanteo 183). `null`: en todos los juegos. Sin el campo, `v34`
+             * @enum {string|null}
+             */
+            game?: "v34" | "csso" | "csgo" | null;
             /** @description Duración: de 1 minuto a 30 días (43 200); 0 = permanente (replanteo 153) */
             minutes: number;
             /** @description Fichas exceptuadas */
@@ -38771,6 +40137,12 @@ export interface components {
             name: string;
             tag: string;
             /**
+             * @description El juego del equipo: no se cambia después (replanteo 183)
+             * @default v34
+             * @enum {string}
+             */
+            game: "v34" | "csso" | "csgo";
+            /**
              * Format: uuid
              * @description Jugador con cuenta: queda como dueño, capitán y primer miembro
              */
@@ -38794,6 +40166,11 @@ export interface components {
         AdminTeamRow: {
             /** Format: uuid */
             id: string;
+            /**
+             * @description `v34` (CS:S v34), `csso` (CS:S Offensive) o `csgo` (CS:GO)
+             * @enum {string}
+             */
+            game: "v34" | "csso" | "csgo";
             name: string;
             tag: string | null;
             logo_url: string | null;
@@ -38938,6 +40315,11 @@ export interface components {
              * @enum {string|null}
              */
             mode: "mix" | "competitive" | "public" | "deathmatch" | "retakes" | "practice" | null;
+            /**
+             * @description `v34` (CS:S v34), `csso` (CS:S Offensive) o `csgo` (CS:GO)
+             * @enum {string}
+             */
+            game: "v34" | "csso" | "csgo";
             region: string | null;
             /** @description Puerto de SourceTV */
             tv_port: number | null;
@@ -39001,6 +40383,11 @@ export interface components {
             internal_name?: string | "" | null;
             /** @description Sale en la lista de servidores del inicio (por defecto, sí) */
             listed?: boolean;
+            /**
+             * @description Juego del servidor (por defecto, `v34`)
+             * @enum {string}
+             */
+            game?: "v34" | "csso" | "csgo";
         };
         AdminServerPatch: {
             name?: string;
@@ -39026,6 +40413,11 @@ export interface components {
             active?: boolean;
             /** @description Si el matchmaking puede usar este servidor */
             mm_enabled?: boolean;
+            /**
+             * @description Juego del servidor. No se puede cambiar si ya tiene partidas de otro juego (`400`) o una sala abierta (`409`)
+             * @enum {string}
+             */
+            game?: "v34" | "csso" | "csgo";
         };
         DemoSummary: {
             pending: number;
@@ -39251,6 +40643,11 @@ export interface components {
             set_elo: number | null;
             reason: string;
             applied_at: string;
+            /**
+             * @description El juego del ELO ajustado (replanteo 186)
+             * @enum {string}
+             */
+            game: "v34" | "csso" | "csgo";
             /** @description `null` si el SteamID ya no es de ninguna ficha */
             player: {
                 /** Format: uuid */
@@ -39286,6 +40683,11 @@ export interface components {
             set_elo?: number;
             /** @description Lo ve el jugador en su perfil */
             reason: string;
+            /**
+             * @description El juego del ELO que se ajusta (replanteo 186). Sin esto, CS:S v34
+             * @enum {string}
+             */
+            game?: "v34" | "csso" | "csgo";
         };
         EloAdjustUndo: {
             /** @description Doble confirmación: el texto `estoy seguro` que escribió el admin */
@@ -39335,6 +40737,11 @@ export interface components {
             set_elo: number | null;
             reason: string;
             applied_at: string;
+            /**
+             * @description El juego del ELO ajustado (replanteo 186)
+             * @enum {string}
+             */
+            game: "v34" | "csso" | "csgo";
         };
         BanList: {
             items: components["schemas"]["Ban"][];
@@ -39359,6 +40766,11 @@ export interface components {
             nick: string | null;
             /** @description SteamID baneado. Sin ficha es público (como los perfiles sin reclamar); con ficha, solo para moderadores y admins. `null`: ficha sin SteamID (replanteo 147) */
             steam_id: string | null;
+            /**
+             * @description El juego donde vale. `null`: en todos
+             * @enum {string|null}
+             */
+            game: "v34" | "csso" | "csgo" | null;
             /** @description Texto público: `<label>: <descripción>`, o la descripción sola si viene sin código. Los baneos puestos antes del replanteo 170 lo tienen tal cual */
             reason: string;
             /**
@@ -39434,6 +40846,11 @@ export interface components {
             permanent?: true;
             /** @description Duración en minutos, desde ahora. Es como banea el soporte (replanteo 117), que no puede usar `expires_at` ni `permanent`, y no pasa del máximo de `/admin/bans/limits` (replanteo 121) */
             minutes?: number;
+            /**
+             * @description Dónde vale (replanteo 183). `null`: en todos los juegos. Sin el campo, `v34`
+             * @enum {string|null}
+             */
+            game?: "v34" | "csso" | "csgo" | null;
         };
         BanPatch: {
             /**
@@ -39955,6 +41372,267 @@ export interface components {
         Reason: {
             reason: string;
         };
+        GameItemList: {
+            items: components["schemas"]["GameItem"][];
+            /** @description Las armas con skins, para elegir (solo con `kind=skin`) */
+            weapons: {
+                weapon: string;
+                name: string;
+                skins: number;
+            }[];
+            /** @description Si la cuenta es VIP hoy */
+            vip: boolean;
+            /** @description Cuántos coinciden en total (items trae la página `page`, de a `per`) */
+            total: number;
+            page: number;
+            per: number;
+            /** @description Cuántos hay de cada rareza en lo buscado, sin contar el filtro de rareza (para sus botones) */
+            rarities: {
+                [key: string]: number;
+            };
+        };
+        GameItem: {
+            id: string;
+            /**
+             * @description `knife` (cuchillo, con puntos), `skin` (solo VIP, con puntos) o `sticker` (de arma, solo VIP, con puntos; replanteo 182)
+             * @enum {string}
+             */
+            kind: "knife" | "skin" | "sticker";
+            name: string;
+            /** @description Clase del arma (`weapon_ak47`, `weapon_knife_karambit`…); vacío en un sticker */
+            weapon: string;
+            /** @description Índice del cuchillo; null en una skin */
+            def_index: number | null;
+            /** @description La skin (paint kit); null en un cuchillo */
+            paint_kit: number | null;
+            rarity: string | null;
+            vip_only: boolean;
+            /** @description Puntos (cuchillos), con la oferta de la semana */
+            price: number | null;
+            /** @description Puntos siendo VIP (cuchillos) */
+            vip_points_price: number | null;
+            /** @description Precio en puntos de las skins y los stickers (solo VIP; replanteo 179) */
+            vip_price: number | null;
+            /** @description El sticker del juego; null si no es un sticker */
+            sticker_kit: number | null;
+            /** @description Un sticker tuyo: las skins donde lo pusiste (ids). Un sticker comprado va en todas las que quieras */
+            placed_on: string[];
+            owned: boolean;
+            /** @description La tiene y la puede usar hoy (una skin, mientras dura el VIP) */
+            usable: boolean;
+        };
+        Loadout: {
+            items: components["schemas"]["LoadoutEntry"][];
+        };
+        LoadoutEntry: {
+            /** @description `knife` o la clase del arma */
+            slot: string;
+            item_id: string;
+            /** @enum {string} */
+            kind: "knife" | "skin";
+            name: string;
+            weapon: string | null;
+            def_index: number | null;
+            paint_kit: number | null;
+            rarity: string | null;
+            wear: number;
+            seed: number;
+            /** @description false: está puesto pero hoy no se ve (por ejemplo, terminó el VIP) */
+            usable: boolean;
+            /** @description El nombre que le pusiste */
+            name_tag: string | null;
+            /** @description StatTrak encendido */
+            stattrak: boolean;
+            /** @description Kills con el StatTrak (se guardan aunque lo apagues) */
+            kills: number;
+            stickers: {
+                pos: number;
+                id: string;
+                name: string;
+                sticker_kit: number;
+                rarity: string | null;
+            }[];
+        };
+        LoadoutPut: {
+            slot: "knife" | string;
+            /** @description null: el de siempre (saca lo puesto) */
+            item: string | null;
+            /** @description Desgaste, de 0 (nueva) a 1 */
+            wear?: number;
+            /** @description Semilla del dibujo */
+            seed?: number;
+        };
+        ItemModsList: {
+            items: components["schemas"]["ItemMods"][];
+        };
+        ItemMods: {
+            item_id: string;
+            name_tag: string | null;
+            stattrak: boolean;
+            kills: number;
+            stickers: {
+                pos: number;
+                id: string;
+                name: string;
+                sticker_kit: number;
+                rarity: string | null;
+            }[];
+        };
+        ItemModsPut: {
+            /** @description Hasta 20 caracteres, sin comillas, barras, < >, % ni ;. null o vacío: sin nombre */
+            name: string | null;
+            /** @description Cuenta tus kills con esa arma. Apagado, el contador se guarda */
+            stattrak: boolean;
+        };
+        ItemStickersPut: {
+            stickers: (string | null)[];
+        };
+        PlayerCsgoInventory: {
+            /** @description false: la ficha no tiene cuenta (no tiene inventario) */
+            account: boolean;
+            /** @description El dueño lo ocultó: no viene nada más */
+            hidden: boolean;
+            /** @description Es tu ficha */
+            mine: boolean;
+            /** @description Está a la vista de todos */
+            public: boolean;
+            /** @description Lo puesto que se le ve hoy en el juego */
+            loadout: components["schemas"]["LoadoutEntry"][];
+            /** @description Una página de lo que tiene del tipo pedido, de lo más raro a lo menos */
+            items: components["schemas"]["CsgoInventoryItem"][];
+            total: number;
+            page: number;
+            per: number;
+            /** @description Cuántos tiene de cada tipo (knife, skin, sticker) */
+            counts: {
+                [key: string]: number;
+            };
+        };
+        CsgoInventoryItem: {
+            id: string;
+            /**
+             * @description `knife` (cuchillo, con puntos), `skin` (solo VIP, con puntos) o `sticker` (de arma, solo VIP, con puntos; replanteo 182)
+             * @enum {string}
+             */
+            kind: "knife" | "skin" | "sticker";
+            name: string;
+            /** @description Clase del arma; vacío en un sticker */
+            weapon: string;
+            def_index: number | null;
+            paint_kit: number | null;
+            rarity: string | null;
+            sticker_kit: number | null;
+            /** @description Se ve hoy en el juego (una skin, mientras dura el VIP) */
+            usable: boolean;
+            /** @description Lo tiene puesto */
+            equipped: boolean;
+            name_tag: string | null;
+            stattrak: boolean;
+            kills: number;
+            stickers: {
+                pos: number;
+                id: string;
+                name: string;
+                sticker_kit: number;
+                rarity: string | null;
+            }[];
+        };
+        CsgoInventoryVisibility: {
+            /** @description true: se ve en tu perfil; false: oculto (nadie lo ve ni lo copia) */
+            public: boolean;
+        };
+        CsgoPresetList: {
+            items: components["schemas"]["CsgoPreset"][];
+            total: number;
+            page: number;
+            per: number;
+            /** @description Cuántos se pueden guardar */
+            max: number;
+            /** @description Si la cuenta es VIP hoy (sin VIP solo se pueden borrar) */
+            vip: boolean;
+        };
+        CsgoPreset: {
+            id: string;
+            name: string;
+            created_at: string;
+            updated_at: string;
+            /** @description El jugador de donde se copió; null: el tuyo */
+            source: {
+                id: string;
+                nick: string;
+            } | null;
+            items: {
+                slot: string;
+                wear: number;
+                seed: number;
+                name_tag: string | null;
+                item: components["schemas"]["CsgoPresetItem"];
+                stickers: {
+                    pos: number;
+                    item: components["schemas"]["CsgoPresetItem"];
+                }[];
+            }[];
+        };
+        CsgoPresetItem: {
+            id: string;
+            /**
+             * @description `knife` (cuchillo, con puntos), `skin` (solo VIP, con puntos) o `sticker` (de arma, solo VIP, con puntos; replanteo 182)
+             * @enum {string}
+             */
+            kind: "knife" | "skin" | "sticker";
+            name: string;
+            weapon: string;
+            def_index: number | null;
+            paint_kit: number | null;
+            rarity: string | null;
+            sticker_kit: number | null;
+            vip_only: boolean;
+            /** @description Lo tienes */
+            owned: boolean;
+            /** @description Lo puedes usar hoy */
+            usable: boolean;
+            /** @description Lo que te cuesta en puntos; null si ya no está a la venta */
+            cost: number | null;
+        };
+        CsgoPresetCreate: {
+            name: string;
+            /**
+             * Format: uuid
+             * @description La ficha de quien copias lo puesto; sin ella, lo tuyo
+             */
+            player?: string | null;
+        };
+        CsgoPresetRename: {
+            name: string;
+        };
+        CsgoPresetApplied: {
+            /** @description Cuántos lugares se pusieron */
+            applied: number;
+            /** @description Lo que no tienes (o no puedes usar), con su precio */
+            missing: components["schemas"]["CsgoPresetItem"][];
+            loadout: components["schemas"]["Loadout"];
+        };
+        GameList: {
+            items: components["schemas"]["Game"][];
+            total: number;
+            page: number;
+            per: number;
+        };
+        Game: {
+            code: string;
+            name: string;
+            /** @description Se puede jugar. false: la web no lo deja elegir y la base rechaza su cola y su tienda */
+            enabled: boolean;
+            /** @description Cuándo se habilitó o deshabilitó por última vez */
+            changed_at: string | null;
+        };
+        GameChanged: components["schemas"]["Game"] & {
+            /** @description Se avisó a todos (como máximo un aviso de cada tipo por juego y por día) */
+            notified: boolean;
+        };
+        GamePut: {
+            enabled: boolean;
+        };
         RedeemResult: components["schemas"]["CodePrize"] & {
             /** @description Hasta cuándo le dura (artículo temporal o VIP); null si es para siempre */
             until: string | null;
@@ -40331,6 +42009,11 @@ export interface components {
         };
         MmPenaltyLift: {
             reason: string;
+            /**
+             * @description El juego de la sanción (por defecto, `v34`; replanteo 183)
+             * @enum {string}
+             */
+            game?: "v34" | "csso" | "csgo";
         };
         MatchBooking: {
             /** @enum {string} */
@@ -41191,6 +42874,11 @@ export interface components {
              * @description Mix vinculado con !match: la partida de torneo o PCW a la que pertenece
              */
             parent_match_id: string | null;
+            /**
+             * @description El juego de la partida (replanteo 184)
+             * @enum {string}
+             */
+            game: "v34" | "csso" | "csgo";
         };
         /** @description Partidas por tipo con los filtros de la consulta salvo `kind` (para los chips) */
         MatchCounts: {
@@ -41749,6 +43437,11 @@ export interface components {
              */
             review: "pending" | "applied" | "discarded" | null;
             tv: components["schemas"]["TvRef"];
+            /**
+             * @description El juego del mix (replanteo 184)
+             * @enum {string}
+             */
+            game: "v34" | "csso" | "csgo";
         };
         LiveSide: {
             /** @description "Equipo <nick>" o "Mix de <el que más mató>" */
@@ -41805,6 +43498,11 @@ export interface components {
              */
             parent_match_id: string | null;
             tv: components["schemas"]["TvRef"] & unknown;
+            /**
+             * @description El juego del servidor (replanteo 184)
+             * @enum {string}
+             */
+            game: "v34" | "csso" | "csgo";
         };
         LiveMixDetail: components["schemas"]["LiveMixSummary"] & {
             /** @description Número de foto: sube en cada ronda (con !rr el marcador puede bajar) */
@@ -41931,6 +43629,11 @@ export interface components {
             } | null;
             /** @description Modo de juego (`5v5`, `2v2`…; ver GET /game-modes) */
             game_mode: string;
+            /**
+             * @description Juego del torneo: el de su modo (replanteo 185)
+             * @enum {string}
+             */
+            game: "v34" | "csso" | "csgo";
             /** @description Activos que inscribe cada equipo (los del modo) */
             players_per_team: number;
             /** @description Suplentes que puede inscribir cada equipo (0 a 4) */
@@ -42161,7 +43864,7 @@ export interface components {
              */
             template: "single" | "double" | "groups" | "swiss" | "groups_double";
             config?: components["schemas"]["EventConfig"];
-            /** @description Modo de juego habilitado (GET /game-modes). Por defecto `5v5` */
+            /** @description Modo de juego habilitado (GET /game-modes). Por defecto `5v5`. El torneo es del juego del modo (replanteo 185) */
             game_mode?: string;
             /** @description Suplentes por equipo, de 0 a 4 (por defecto 0) */
             subs_max?: number;
@@ -42386,7 +44089,7 @@ export interface components {
              */
             template?: "single" | "double" | "groups" | "swiss" | "groups_double";
             config?: components["schemas"]["EventConfig"];
-            /** @description Modo de juego habilitado (GET /game-modes). Por defecto `5v5` */
+            /** @description Modo de juego habilitado (GET /game-modes). Por defecto `5v5`. El torneo es del juego del modo (replanteo 185) */
             game_mode?: string;
             /** @description Suplentes por equipo, de 0 a 4 (por defecto 0) */
             subs_max?: number;
@@ -42621,6 +44324,11 @@ export interface components {
             players_per_team: number;
             /** @description Habilitado para torneos nuevos */
             active: boolean;
+            /**
+             * @description Juego del modo (replanteo 178)
+             * @enum {string}
+             */
+            game: "v34" | "csso" | "csgo";
         };
         /** @description Habilitar o deshabilitar un modo. Tiene que quedar al menos uno habilitado */
         GameModeBody: {
@@ -42962,6 +44670,11 @@ export interface components {
             created_at: string;
             /** @description Pool del veto; `null`: el pool por defecto. Con tantos mapas como el formato, se juegan esos sin veto */
             map_pool: string[] | null;
+            /**
+             * @description Juego de la PCW: el del equipo que la publicó (replanteo 185)
+             * @enum {string}
+             */
+            game: "v34" | "csso" | "csgo";
             side: components["schemas"]["PcwSide"];
             my_offer?: components["schemas"]["PcwMyOffer"];
             /** @description Solo en GET /me/pcw/post: las ofertas abiertas que llegaron */
@@ -43088,6 +44801,11 @@ export interface components {
             /** @description Pool del veto (nombres del catálogo, disponibles y sin repetir; al menos el BO más alto). `null`: el pool por defecto */
             map_pool?: string[] | null;
             /**
+             * @description El juego de la PCW (replanteo 185). Con `team_id`, el de ese equipo. Sin esto, CS:S v34
+             * @enum {string}
+             */
+            game?: "v34" | "csso" | "csgo";
+            /**
              * @description Jugadores de la lista (al menos 4 con cuenta en total)
              * @default []
              */
@@ -43140,6 +44858,11 @@ export interface components {
             order: "asc" | "desc";
         };
         MapItem: {
+            /**
+             * @description Juego del mapa: cada juego tiene su catálogo (replanteo 185)
+             * @enum {string}
+             */
+            game: "v34" | "csso" | "csgo";
             name: string;
             versions: string[];
             /** @description Disponible (`false`: retirado) */
@@ -43153,8 +44876,13 @@ export interface components {
             image_url: string | null;
         };
         MapPoolBody: {
-            /** @description El catálogo completo, en orden: tiene que traer todos los mapas que ya existen */
+            /** @description El catálogo completo del juego, en orden: tiene que traer todos los mapas que ya existen */
             maps: components["schemas"]["MapPoolItem"][];
+            /**
+             * @description El catálogo de este juego (replanteo 185). Sin esto, CS:S v34
+             * @enum {string}
+             */
+            game?: "v34" | "csso" | "csgo";
         };
         MapPoolItem: {
             /** @example de_inferno */
@@ -43235,6 +44963,11 @@ export interface components {
              * @enum {string|null}
              */
             mode: "mix" | "competitive" | "public" | "deathmatch" | "retakes" | "practice" | null;
+            /**
+             * @description El juego del servidor (replanteo 183)
+             * @enum {string}
+             */
+            game: "v34" | "csso" | "csgo";
             /** @description Región (texto libre). null si no está cargada */
             region: string | null;
             /** @description Respondió a la consulta en 1,5 s */
@@ -43325,6 +45058,10 @@ export interface components {
                  * @enum {string}
                  */
                 eac_why?: "parent" | "ini" | "service" | "denied";
+                /** @description CS:GO (csgo.exe) está abierto. */
+                csgo?: boolean;
+                /** @description CS Source Offensive (csso_win64.exe o csso_win32.exe) está abierto. */
+                csso?: boolean;
             };
             agent_sha?: string;
             hw?: {

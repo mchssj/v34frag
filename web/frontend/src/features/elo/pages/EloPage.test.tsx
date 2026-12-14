@@ -111,7 +111,7 @@ describe("Desglose de ELO", () => {
     answer({ vip: false, config: null, total: 0, items: [] })
     renderWithQuery(<EloPage page={1} onPage={vi.fn()} />)
     expect(
-      await screen.findByText("Todavía no tienes mixes con ELO")
+      await screen.findByText("Todavía no tienes mixes de CS:S v34 con ELO")
     ).toBeInTheDocument()
   })
 })

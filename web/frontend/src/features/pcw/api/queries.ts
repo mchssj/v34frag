@@ -5,36 +5,41 @@ import {
 } from "@tanstack/react-query"
 
 import { api, unwrap } from "@/api/client"
+import type { Game } from "@/features/shell/lib/game"
 
 // La página de PCW contra la API (bitácora 2026-11-08-pcw-real). Las acciones vuelven a pedir lo que cambió.
 
 export const pcwKeys = {
   all: ["pcw"] as const,
-  posts: ["pcw", "posts"] as const,
+  posts: (game: Game) => ["pcw", "posts", game] as const,
   myPost: ["pcw", "my-post"] as const,
-  myMatches: ["pcw", "my-matches"] as const,
-  context: ["pcw", "context"] as const,
-  results: ["pcw", "results"] as const,
+  myMatches: (game: Game) => ["pcw", "my-matches", game] as const,
+  context: (game: Game) => ["pcw", "context", game] as const,
+  results: (game: Game) => ["pcw", "results", game] as const,
   formats: ["pcw", "formats"] as const,
-  servers: ["pcw", "servers"] as const,
+  servers: (game: Game) => ["pcw", "servers", game] as const,
 }
 
 /** El tablón cambia con las ofertas de los demás: se refresca cada 20 s. */
 const BOARD_MS = 20_000
 
-export const pcwPostsOptions = queryOptions({
-  queryKey: pcwKeys.posts,
-  queryFn: async ({ signal }) =>
-    (
-      await unwrap(
-        api.GET("/api/v1/pcw/posts", {
-          params: { query: { per: 100, sort: "created_at", order: "desc" } },
-          signal,
-        })
-      )
-    ).items,
-  refetchInterval: BOARD_MS,
-})
+// (replanteo 185) Las PCW son del juego elegido arriba: el tablón, mis PCW, el contexto, los resultados y los servidores.
+export const pcwPostsOptions = (game: Game) =>
+  queryOptions({
+    queryKey: pcwKeys.posts(game),
+    queryFn: async ({ signal }) =>
+      (
+        await unwrap(
+          api.GET("/api/v1/pcw/posts", {
+            params: {
+              query: { per: 100, sort: "created_at", order: "desc", game },
+            },
+            signal,
+          })
+        )
+      ).items,
+    refetchInterval: BOARD_MS,
+  })
 
 export const myPcwPostOptions = queryOptions({
   queryKey: pcwKeys.myPost,
@@ -43,50 +48,61 @@ export const myPcwPostOptions = queryOptions({
 })
 
 /** Las próximas y las últimas: las 50 más nuevas por hora. Con una reserva abierta se refresca cada 10 s. */
-export const myPcwMatchesOptions = queryOptions({
-  queryKey: pcwKeys.myMatches,
-  queryFn: async ({ signal }) =>
-    (
-      await unwrap(
-        api.GET("/api/v1/me/pcw/matches", {
-          params: { query: { per: 50, sort: "starts_at", order: "desc" } },
+export const myPcwMatchesOptions = (game: Game) =>
+  queryOptions({
+    queryKey: pcwKeys.myMatches(game),
+    queryFn: async ({ signal }) =>
+      (
+        await unwrap(
+          api.GET("/api/v1/me/pcw/matches", {
+            params: {
+              query: { per: 50, sort: "starts_at", order: "desc", game },
+            },
+            signal,
+          })
+        )
+      ).items,
+    refetchInterval: (q) =>
+      q.state.data?.some((m) => m.booking) ? 10_000 : BOARD_MS,
+  })
+
+export const pcwContextOptions = (game: Game) =>
+  queryOptions({
+    queryKey: pcwKeys.context(game),
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET("/api/v1/me/pcw/context", {
+          params: { query: { game } },
           signal,
         })
-      )
-    ).items,
-  refetchInterval: (q) =>
-    q.state.data?.some((m) => m.booking) ? 10_000 : BOARD_MS,
-})
-
-export const pcwContextOptions = queryOptions({
-  queryKey: pcwKeys.context,
-  queryFn: ({ signal }) =>
-    unwrap(api.GET("/api/v1/me/pcw/context", { signal })),
-  staleTime: 60_000,
-})
+      ),
+    staleTime: 60_000,
+  })
 
 /** Las últimas PCW jugadas de todos: la actividad del costado. */
-export const pcwResultsOptions = queryOptions({
-  queryKey: pcwKeys.results,
-  queryFn: async ({ signal }) =>
-    (
-      await unwrap(
-        api.GET("/api/v1/matches", {
-          params: {
-            query: {
-              kind: "pcw",
-              status: "finished",
-              per: 20,
-              sort: "played_at",
-              order: "desc",
+export const pcwResultsOptions = (game: Game) =>
+  queryOptions({
+    queryKey: pcwKeys.results(game),
+    queryFn: async ({ signal }) =>
+      (
+        await unwrap(
+          api.GET("/api/v1/matches", {
+            params: {
+              query: {
+                kind: "pcw",
+                status: "finished",
+                per: 20,
+                sort: "played_at",
+                order: "desc",
+                game,
+              },
             },
-          },
-          signal,
-        })
-      )
-    ).items,
-  staleTime: 60_000,
-})
+            signal,
+          })
+        )
+      ).items,
+    staleTime: 60_000,
+  })
 
 export const pcwFormatsOptions = queryOptions({
   queryKey: pcwKeys.formats,
@@ -95,19 +111,20 @@ export const pcwFormatsOptions = queryOptions({
 })
 
 /** Servidores libres y aptos para PCW. */
-export const pcwServersOptions = queryOptions({
-  queryKey: pcwKeys.servers,
-  queryFn: async ({ signal }) =>
-    (
-      await unwrap(
-        api.GET("/api/v1/servers/free", {
-          params: { query: { kind: "pcw", per: 100 } },
-          signal,
-        })
-      )
-    ).items,
-  refetchInterval: 30_000,
-})
+export const pcwServersOptions = (game: Game) =>
+  queryOptions({
+    queryKey: pcwKeys.servers(game),
+    queryFn: async ({ signal }) =>
+      (
+        await unwrap(
+          api.GET("/api/v1/servers/free", {
+            params: { query: { kind: "pcw", per: 100, game } },
+            signal,
+          })
+        )
+      ).items,
+    refetchInterval: 30_000,
+  })
 
 function usePcwMutation<V, R>(fn: (v: V) => Promise<R>) {
   const qc = useQueryClient()
@@ -122,6 +139,7 @@ export type PublishBody = {
   starts_at?: string
   note?: string
   map_pool?: string[] | null
+  game?: Game
   team_id?: string
   name?: string
   players: string[]

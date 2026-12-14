@@ -4,6 +4,7 @@ import { optionalUser, requireAdmin, requireModerator, requireUser } from '../li
 import { must, mustHave } from '../lib/db';
 import { AppError } from '../lib/errors';
 import { Envelope, boolParam, envelope, listQuery } from '../lib/list';
+import { gameFilter } from '../schemas/servers';
 import { createRouter } from '../lib/router';
 import type { AppEnv } from '../lib/types';
 import { bearer, errorResponses, json } from '../schemas/common';
@@ -60,6 +61,7 @@ const FreeQuery = listQuery(['name', 'region'] as const, { sort: 'name', order: 
   kind: z.enum(['official', 'pcw', 'mm']).default('official').openapi({ description: 'Para qué: torneo, PCW o matchmaking' }),
   q: z.string().max(60).optional().openapi({ description: 'Parte del nombre' }),
   region: z.string().max(60).optional(),
+  game: gameFilter('Solo los servidores de este juego (replanteo 185). Sin esto, los de todos'),
 });
 const PcwBan = z
   .object({
@@ -193,9 +195,16 @@ export const bookings = createRouter()
   .openapi(free, async (c) => {
     // La base da los libres en este momento (son pocos): acá se filtran, se ordenan y se paginan.
     const p = c.req.valid('query');
-    const all = (mustHave(await c.var.sb.rpc('servers_free' as never, { p_kind: p.kind } as never)) as z.infer<typeof FreeServer>[])
+    let all = (mustHave(await c.var.sb.rpc('servers_free' as never, { p_kind: p.kind } as never)) as z.infer<typeof FreeServer>[])
       .filter((s) => !p.q || s.name.toLowerCase().includes(p.q.toLowerCase()))
       .filter((s) => !p.region || s.region === p.region);
+    if (p.game && all.length) {
+      // (replanteo 185) servers_free no da el juego: se lee de game_servers_public (game_servers solo lo lee el admin,
+      // y quien inicia la partida puede ser el organizador).
+      const games = mustHave(await c.var.sb.from('game_servers_public').select('id, game').in('id', all.map((s) => s.id)));
+      const ok = new Set(games.filter((g) => g.game === p.game).map((g) => g.id));
+      all = all.filter((s) => ok.has(s.id));
+    }
     const dir = p.order === 'asc' ? 1 : -1;
     all.sort((a, b) => dir * String(a[p.sort] ?? '').localeCompare(String(b[p.sort] ?? ''), 'es') || a.id.localeCompare(b.id));
     const from = (p.page - 1) * p.per;

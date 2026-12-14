@@ -191,9 +191,12 @@ export function widgetUrl(base: string, playerId: string, o: WidgetOptions) {
   return `${base}/widget?${new URLSearchParams({ id: playerId })}${rest ? `&${rest}` : ""}`
 }
 
-/** La URL fija del widget: solo la ficha. Usa lo que el jugador guardó en su cuenta. */
-export const savedWidgetUrl = (base: string, playerId: string) =>
-  `${base}/widget?${new URLSearchParams({ id: playerId })}`
+/**
+ * La URL fija del widget: solo la ficha (y el juego, si no es v34: `j`, replanteo 184). Usa lo que el jugador
+ * guardó en su cuenta.
+ */
+export const savedWidgetUrl = (base: string, playerId: string, game = "v34") =>
+  `${base}/widget?${new URLSearchParams({ id: playerId, ...(game === "v34" ? {} : { j: game }) })}`
 
 /** Las claves de opciones de la URL (sin `id` ni `bg`). */
 const OPTION_KEYS = ["d", "v", "t", "c", "a", "o", "s", "h", "f", "n"]

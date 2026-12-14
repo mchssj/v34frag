@@ -4,6 +4,7 @@ import { defaultPool, poolChoices, poolError } from "./pool"
 import type { MapEntry } from "../types"
 
 const map = (name: string, o: Partial<MapEntry> = {}): MapEntry => ({
+  game: "v34",
   name,
   versions: [name],
   active: true,

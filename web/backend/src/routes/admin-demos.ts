@@ -9,6 +9,7 @@ import { bearer, errorResponses, json } from '../schemas/common';
 import {
   AdminDemoList,
   AdminDemoQuery,
+  DemoGameQuery,
   DemoSummary,
   DemoWorker,
   MatchIdParam,
@@ -44,6 +45,7 @@ const done = { 204: { description: 'Hecho' } } as const;
 const summary = createRoute({
   method: 'get', path: '/api/v1/admin/demos/summary', tags: ['Admin'], security: bearer, middleware: [requireUser, requireAdmin] as const,
   summary: 'Resumen de las demos', description: 'Cantidad por estado, espacio en R2, la pendiente más vieja y si el Worker está en línea.',
+  request: { query: DemoGameQuery },
   responses: { 200: { description: 'Resumen', ...json(DemoSummary) }, ...errorResponses(401, 403) },
 });
 const list = createRoute({
@@ -111,7 +113,10 @@ const toWorker = (w: Nullable<WorkerRow>) => ({
 
 export const adminDemos = createRouter()
   .openapi(summary, async (c) => {
-    const s = must(await c.var.sb.from('admin_demo_summary').select('*').maybeSingle());
+    const { game } = c.req.valid('query');
+    const all = must(await c.var.sb.from('admin_demo_summary').select('*').maybeSingle());
+    // (replanteo 186) Los contadores, del juego; el Worker es uno solo.
+    const s = game ? must(await c.var.sb.from('admin_demo_summary_by_game').select('*').eq('game', game).maybeSingle()) : all;
     return c.json(
       {
         pending: s?.pending ?? 0,
@@ -120,8 +125,8 @@ export const adminDemos = createRouter()
         expired: s?.expired ?? 0,
         uploaded_bytes: Number(s?.uploaded_bytes ?? 0),
         oldest_pending_at: s?.oldest_pending_at ?? null,
-        worker_online: s?.worker_online ?? false,
-        worker_last_seen_at: s?.worker_last_seen_at ?? null,
+        worker_online: all?.worker_online ?? false,
+        worker_last_seen_at: all?.worker_last_seen_at ?? null,
       },
       200,
     );
@@ -134,6 +139,7 @@ export const adminDemos = createRouter()
     if (p.status) q = q.eq('demo_status', p.status);
     if (p.server) q = q.eq('server_id', p.server);
     if (p.kind) q = q.eq('kind', p.kind);
+    if (p.game) q = q.eq('game', p.game);
     if (p.from) q = q.gte('played_at', p.from);
     if (p.to) q = q.lte('played_at', p.to);
     const { rows, total } = await runList<DemoRow, typeof q>(q, p, {});

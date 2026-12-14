@@ -35,7 +35,13 @@ import {
 } from "@/components/ui/tooltip"
 import { askNotificationPermission, notificationsBlocked } from "./alert"
 import { EloMeter } from "./EloMeter"
-import { fmtClock, isCountry } from "./labels"
+import {
+  fmtClock,
+  GAME_LABEL,
+  isCountry,
+  modeFullLabel,
+  modeLabel,
+} from "./labels"
 import { PrevetoPicker } from "./PrevetoPicker"
 import { mmKeys, useMmAction, useMmMutation } from "./queries"
 import { useMmSource } from "./source"
@@ -72,7 +78,14 @@ export function PlayBar({
   const follower = groupSize > 1 && !leader?.is_me
   const pending = state.invites.length
   const modeInfo = state.modes.find((m) => m.mode === mode)
-  const noServer = state.servers.free === 0
+  // Varios juegos (replanteo 178): el juego se elige arriba, junto al buscador (useGame); acá, sus modos.
+  const game = modeInfo?.game ?? "v34"
+  const gameModes = state.modes.filter((m) => (m.game ?? "v34") === game)
+  // Los servidores del juego del modo (QA 2026-12-10): con CS:GO elegido no cuentan los de v34.
+  const servers = state.servers.by_game
+    ? (state.servers.by_game[game] ?? { free: 0, total: 0 })
+    : state.servers
+  const noServer = servers.free === 0
 
   return (
     <div className="flex flex-col gap-4">
@@ -81,9 +94,9 @@ export function PlayBar({
         <Segmented
           label="Modo de juego"
           value={mode}
-          options={state.modes.map((m) => ({
+          options={gameModes.map((m) => ({
             value: m.mode,
-            label: m.mode,
+            label: modeLabel(m.mode),
             // El grupo tiene que entrar en un equipo del modo.
             disabled: queued || groupSize > m.players_per_team,
           }))}
@@ -91,7 +104,7 @@ export function PlayBar({
         />
         {modeInfo && !modeInfo.affects_elo && (
           <span className="w-full text-right text-xs text-muted-foreground">
-            {mode} no da ELO: sirve para practicar
+            {modeLabel(mode)} no da ELO: sirve para practicar
           </span>
         )}
       </Column>
@@ -165,7 +178,9 @@ export function PlayBar({
             noServer ? "text-primary" : "text-muted-foreground"
           )}
         >
-          Servidores: {state.servers.free} de {state.servers.total} libres
+          {servers.total === 0
+            ? `Todavía no hay servidores de ${GAME_LABEL[game] ?? game}`
+            : `Servidores: ${servers.free} de ${servers.total} libres`}
         </span>
         {queued ? (
           <div className="flex w-full flex-col items-center gap-2">
@@ -202,6 +217,8 @@ export function PlayBar({
             disabled={
               follower ||
               !state.open ||
+              // Sin ningún servidor del juego no hay dónde jugar (la base también lo rechaza; QA 2026-12-11).
+              servers.total === 0 ||
               !!state.penalty ||
               (state.anticheat.required && state.anticheat.status !== "ok") ||
               !!state.ban ||
@@ -332,7 +349,9 @@ function QueueInfo({
               {activity.modes.map((m) => (
                 <li key={m.mode} className="flex justify-between gap-2">
                   <span>
-                    <span className="font-mono font-semibold">{m.mode}</span>{" "}
+                    <span className="font-mono font-semibold">
+                      {modeFullLabel(m.mode)}
+                    </span>{" "}
                     {m.searching} buscando
                   </span>
                   <span className="opacity-70">
@@ -364,7 +383,7 @@ function QueueInfo({
                   <LevelBadge level={p.level} size={20} />
                   <span className="min-w-0 flex-1 truncate">{p.nick}</span>
                   <span className="font-mono text-xs text-muted-foreground">
-                    {p.mode}
+                    {modeFullLabel(p.mode)}
                   </span>
                 </li>
               ))}

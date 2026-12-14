@@ -1,3 +1,4 @@
+import { teamsOf, useGame } from "@/features/shell/lib/game"
 import { useQuery } from "@tanstack/react-query"
 import { cn } from "cn"
 import { AtSignIcon, SendIcon } from "lucide-react"
@@ -48,6 +49,7 @@ export function InviteDrawer({
   memberIds: string[]
   maxMembers: number | null
 }) {
+  const game = useGame()
   const [query, setQuery] = useState("")
   const deferred = useDeferredValue(query.trim())
   const [selected, setSelected] = useState<PlayerSummary | null>(null)
@@ -132,7 +134,7 @@ export function InviteDrawer({
               )}
               {players.map((p) => {
                 const blocked = blockedReason(p, members)
-                const also = p.teams.find((t) => t.id !== teamId)
+                const also = teamsOf(p.teams, game).find((t) => t.id !== teamId)
                 const meta =
                   blocked ?? (also ? `También en ${also.name}` : "Puede entrar")
                 return (

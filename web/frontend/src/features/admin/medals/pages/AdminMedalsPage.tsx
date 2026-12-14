@@ -2,6 +2,7 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query"
 import { cn } from "cn"
 import {
   ArchiveIcon,
+  CopyIcon,
   PencilIcon,
   PlusIcon,
   Trash2Icon,
@@ -16,12 +17,14 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Medal } from "@/features/medals/Medal"
 import { CATEGORIES, templateOf } from "@/features/medals/templates"
+import { gameLabel, useGame, type Game } from "@/features/shell/lib/game"
 import { AdminHeader, Chip, EmptyState, QueryError } from "../../components/ui"
 import {
   adminMedalOptions,
   adminMedalsOptions,
   useActivateMedal,
   useArchiveMedal,
+  useCopyMedals,
   useDeleteMedal,
   type MedalDefinition,
   type MedalStatusFilter,
@@ -40,7 +43,12 @@ export function AdminMedalsPage({
   onEdit: (id: string | undefined) => void
 }) {
   const [status, setStatus] = useState<StatusFilter>(undefined)
-  const q = useInfiniteQuery({ ...adminMedalsOptions(status), enabled: !edit })
+  // (replanteo 184) Las medallas del juego elegido arriba y las de temporada, que da el cierre de cada juego.
+  const game = useGame()
+  const q = useInfiniteQuery({
+    ...adminMedalsOptions(status, game),
+    enabled: !edit,
+  })
   const one = useQuery({
     ...adminMedalOptions(edit ?? ""),
     enabled: !!edit && edit !== "new",
@@ -81,12 +89,15 @@ export function AdminMedalsPage({
     <section className="flex flex-col gap-5">
       <AdminHeader
         title="Medallas"
-        subtitle="Cada medalla sale de una plantilla (un diseño de Kyan con su métrica) con el objetivo y el dibujo que elijas. El juego las da apenas termina cada mix; las de temporada las da el cierre de temporada y las de Comunidad, un admin desde Fichas."
+        subtitle={`Cada medalla sale de una plantilla (un diseño de Kyan con su métrica) con el objetivo y el dibujo que elijas. Estas son las de ${gameLabel(game)}: cuentan solo sus partidas y el juego las da apenas termina cada mix. Las de temporada las da el cierre de temporada de cada juego.${game === "v34" ? " Las de Comunidad las da un admin desde Fichas." : ""}`}
         action={
-          <Button size="md" onClick={() => onEdit("new")}>
-            <PlusIcon aria-hidden />
-            Nueva medalla
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            {game !== "v34" && <CopyFromV34 game={game} />}
+            <Button size="md" onClick={() => onEdit("new")}>
+              <PlusIcon aria-hidden />
+              Nueva medalla
+            </Button>
+          </div>
         }
       />
       <FilterChips
@@ -105,7 +116,11 @@ export function AdminMedalsPage({
       ) : q.isPending ? (
         <Skeleton className="h-96 rounded-xl" />
       ) : items.length === 0 ? (
-        <EmptyState>No hay medallas con ese estado.</EmptyState>
+        <EmptyState>
+          {game !== "v34" && !status
+            ? `Todavía no hay medallas de ${gameLabel(game)}. Cópialas de CS:S v34 o crea una nueva.`
+            : "No hay medallas con ese estado."}
+        </EmptyState>
       ) : (
         CATEGORIES.map((cat) => {
           const list = items.filter(
@@ -167,6 +182,7 @@ function MedalRow({ d, onEdit }: { d: MedalDefinition; onEdit: () => void }) {
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold wrap-anywhere">{d.title}</span>
           <Chip tone={STATUS_TONE[d.status]}>{STATUS_LABEL[d.status]}</Chip>
+          {d.game === null && <Chip tone="neutral">Todos los juegos</Chip>}
         </div>
         <span className="text-xs text-muted-foreground">
           {templateOf(d.template)?.title ?? d.template}
@@ -300,5 +316,43 @@ function MedalRow({ d, onEdit }: { d: MedalDefinition; onEdit: () => void }) {
         }
       />
     </li>
+  )
+}
+
+/** (replanteo 184) Copia las de logros de v34 como borradores de este juego: el admin las revisa y las activa. */
+function CopyFromV34({ game }: { game: Game }) {
+  const copy = useCopyMedals()
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button size="md" variant="outline" onClick={() => setOpen(true)}>
+        <CopyIcon aria-hidden />
+        Copiar de CS:S v34
+      </Button>
+      <ConfirmDialog
+        open={open}
+        onOpenChange={setOpen}
+        title={`¿Copiar las medallas de logros a ${gameLabel(game)}?`}
+        description={`Se copian como borradores las de CS:S v34 que no están archivadas (no las de temporada, que valen en todos los juegos, ni las de Comunidad y torneos, que son de CS:S v34). Revisa cada una, porque las armas y los mapas cambian, y actívala cuando esté lista. Las que ya copiaste no se repiten.`}
+        confirmLabel="Copiar"
+        pending={copy.isPending}
+        error={copy.error}
+        onConfirm={() =>
+          copy.mutate(
+            { from: "v34", to: game },
+            {
+              onSuccess: (r) => {
+                setOpen(false)
+                toast.success(
+                  r.copied
+                    ? `${r.copied} ${r.copied === 1 ? "medalla copiada" : "medallas copiadas"} como borradores.`
+                    : "No había medallas nuevas para copiar."
+                )
+              },
+            }
+          )
+        }
+      />
+    </>
   )
 }

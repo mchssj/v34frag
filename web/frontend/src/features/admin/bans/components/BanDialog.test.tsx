@@ -13,6 +13,7 @@ import {
 } from "vitest"
 
 import { renderWithQuery } from "@/test/render"
+import { setGame } from "@/features/shell/lib/game"
 import { BanDialog } from "./BanDialog"
 
 // Banear una cuenta sin ficha (2026-11-26, bitácora 2026-11-26-banear-cuenta-sin-ficha).
@@ -22,6 +23,7 @@ beforeAll(() => server.listen({ onUnhandledRequest: "error" }))
 afterEach(() => {
   server.resetHandlers()
   vi.clearAllMocks()
+  setGame("v34")
 })
 afterAll(() => server.close())
 
@@ -90,6 +92,7 @@ function api() {
 }
 
 describe("BanDialog: cuenta sin ficha", () => {
+  // Es la primera del archivo: con toda la tanda corriendo, arrancar el diálogo pasa de los 5 s.
   it("la busca, le crea la ficha y después la banea", async () => {
     api()
     renderWithQuery(<BanDialog canPermanent accounts onClose={vi.fn()} />)
@@ -117,7 +120,35 @@ describe("BanDialog: cuenta sin ficha", () => {
       description: "Multicuenta",
       permanent: true,
       player_id: PLAYER,
+      game: "v34",
     })
+  }, 15_000)
+
+  // (replanteo 183) Cada juego tiene sus baneos; la casilla lo pone en todos.
+  it.each([
+    [false, "csgo"],
+    [true, null],
+  ])("con CS:GO arriba y la casilla en %s manda game %s", async (all, game) => {
+    api()
+    setGame("csgo")
+    renderWithQuery(
+      <BanDialog
+        canPermanent
+        fixed={{ kind: "player", id: PLAYER, label: "Tormenta" }}
+        onClose={vi.fn()}
+      />
+    )
+    const check = screen.getByRole("checkbox", {
+      name: "Banear en todos los juegos",
+    })
+    expect(check).not.toBeChecked()
+    if (all) await userEvent.click(check)
+    await userEvent.click(screen.getByRole("combobox", { name: "Motivo" }))
+    await userEvent.click(await screen.findByRole("option", { name: /Cheats/ }))
+    await userEvent.click(screen.getByRole("button", { name: "Banear" }))
+    await waitFor(() =>
+      expect(createdBan).toHaveBeenCalledWith(expect.objectContaining({ game }))
+    )
   })
 
   it("el aviso dice que el servidor lo echa (sin syncbans)", () => {

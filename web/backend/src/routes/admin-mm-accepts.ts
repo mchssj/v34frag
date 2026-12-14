@@ -22,7 +22,7 @@ const list = createRoute({
 
 export const adminMmAccepts = createRouter().openapi(list, async (c) => {
   const p = c.req.valid('query');
-  let q = c.var.sb.rpc('mm_admin_accept_times' as never, { p_days: p.days } as never, { count: 'exact' }).select(COLUMNS);
+  let q = c.var.sb.rpc('mm_admin_accept_times' as never, { p_days: p.days, p_game: p.game ?? null } as never, { count: 'exact' }).select(COLUMNS);
   if (p.signals !== undefined) q = q.eq('has_signals', p.signals);
   const term = searchTerm(p.q);
   if (term) q = q.ilike('search', `%${term}%`);

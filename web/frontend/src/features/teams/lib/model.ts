@@ -1,4 +1,5 @@
 import type { Schemas } from "@/api/client"
+import { modeLabel } from "@/features/events/lib/model"
 import type { RosterEntry, TeamDetail } from "../types"
 
 // Lógica pura de la vista de equipo (handoff_equipo).
@@ -246,7 +247,8 @@ export function eligibility(modes: TeamDetail["eligible_modes"]): {
   apt: string | null
   next: string | null
 } {
-  const apt = modes.filter((m) => m.missing === 0).map((m) => m.code)
+  // Sin el prefijo del juego (replanteo 185): "2v2", no "csgo_2v2".
+  const apt = modes.filter((m) => m.missing === 0).map((m) => modeLabel(m.code))
   const pending = modes
     .filter((m) => m.missing > 0)
     .toSorted(
@@ -255,7 +257,7 @@ export function eligibility(modes: TeamDetail["eligible_modes"]): {
   return {
     apt: apt.length ? apt.join(" · ") : null,
     next: pending
-      ? `${pending.missing === 1 ? "Falta 1" : `Faltan ${pending.missing}`} para ${pending.code}`
+      ? `${pending.missing === 1 ? "Falta 1" : `Faltan ${pending.missing}`} para ${modeLabel(pending.code)}`
       : null,
   }
 }

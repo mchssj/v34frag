@@ -17,6 +17,7 @@ import { ApiError } from "@/api/errors"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import { gameLabel } from "@/features/shell/lib/game"
 import { myTeamsOptions } from "@/features/teams/api/queries"
 import { BracketTab } from "../components/BracketTab"
 import { MatchesTab } from "../components/MatchesTab"
@@ -31,6 +32,7 @@ import {
   TEMPLATE_LABEL,
   type Cta,
   type MyTeamRef,
+  modeLabel,
 } from "../lib/model"
 import { eventDetailOptions, eventRegistrationsOptions } from "../api/queries"
 import type { EventDetail } from "../types"
@@ -97,7 +99,8 @@ export function EventView({
               </h1>
               <span className="text-sm text-muted-foreground">
                 {[
-                  event.game_mode,
+                  gameLabel(event.game),
+                  modeLabel(event.game_mode),
                   TEMPLATE_LABEL[event.template],
                   boText(event),
                   prizeText(event),
@@ -169,9 +172,11 @@ export function EventView({
   )
 }
 
-/** Equipos del usuario (los que lidera y en los que juega), de `GET /me/teams`. */
-function useMyTeams(): MyTeamRef[] {
-  const teams = useQuery(myTeamsOptions).data ?? []
+/** Equipos del usuario (los que lidera y en los que juega) del juego del torneo, de `GET /me/teams` (replanteo 185). */
+function useMyTeams(game: string): MyTeamRef[] {
+  const teams = (useQuery(myTeamsOptions).data ?? []).filter(
+    (t) => (t.game ?? "v34") === game
+  )
   return teams.map((t) => ({
     id: t.id,
     name: t.name,
@@ -183,7 +188,7 @@ function useMyTeams(): MyTeamRef[] {
 type Dialog = { kind: "register"; team?: MyTeamRef } | { kind: "cancel" } | null
 
 function EventCta({ event }: { event: EventDetail }) {
-  const myTeams = useMyTeams()
+  const myTeams = useMyTeams(event.game)
   const registrations = useQuery(eventRegistrationsOptions(event.id)).data
   const [dialog, setDialog] = useState<Dialog>(null)
 

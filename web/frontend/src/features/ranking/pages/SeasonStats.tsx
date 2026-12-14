@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query"
+import { useGame } from "@/features/shell/lib/game"
 import { Link } from "@tanstack/react-router"
 import { ArrowLeftIcon, CalendarIcon, TimerIcon } from "lucide-react"
 import type { ReactNode } from "react"
 
 import type { Schemas } from "@/api/client"
-import { isApiError } from "@/api/errors"
 import { QueryErrorMessage } from "@/components/brand/QueryState"
 import { StatTile } from "@/components/brand/StatTile"
 import { Badge } from "@/components/ui/badge"
@@ -37,7 +37,7 @@ const wait = (s: number) =>
 const WEEKDAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"]
 
 export function SeasonStats({ number }: { number: number }) {
-  const q = useQuery(seasonSummaryOptions(number))
+  const q = useQuery(seasonSummaryOptions(number, useGame()))
   return (
     <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 px-4 py-6 sm:px-6">
       <Button asChild variant="ghost" size="sm" className="self-start">
@@ -53,15 +53,8 @@ export function SeasonStats({ number }: { number: number }) {
         </div>
       ) : q.isError ? (
         <Card variant="outline" className="px-4 py-10 text-center">
-          <QueryErrorMessage
-            error={q.error}
-            onRetry={q.refetch}
-            message={
-              isApiError(q.error, "NOT_FOUND")
-                ? "Las estadísticas de la temporada se publican cuando termina."
-                : undefined
-            }
-          />
+          {/* El 404 trae su motivo: todavía no terminó, o cerró sin mixes de este juego. */}
+          <QueryErrorMessage error={q.error} onRetry={q.refetch} />
         </Card>
       ) : (
         <Content s={q.data} />

@@ -52,6 +52,12 @@ import {
 import { useNotificationsSource } from "../api/source"
 import type { Resolution } from "../types"
 import { Medal } from "@/features/medals/Medal"
+import {
+  currentGame,
+  type Game,
+  GAMES,
+  setGame,
+} from "@/features/shell/lib/game"
 
 const ICONS: Record<NotificationKind, LucideIcon> = {
   invite: UserPlusIcon,
@@ -147,6 +153,14 @@ export function NotificationsMenu() {
       setInvite(item)
     } else if (d.link) {
       setOpen(false)
+      // (replanteo 186) Un aviso de otro juego (un ajuste o un nivel de CS:GO) abre la web en ese juego.
+      const g = item.data.game
+      if (
+        typeof g === "string" &&
+        g !== currentGame() &&
+        (GAMES as readonly string[]).includes(g)
+      )
+        setGame(g as Game)
       void navigate({
         to: d.link.to,
         params: d.link.params,

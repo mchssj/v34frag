@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-query"
 
 import { api, unwrap } from "@/api/client"
+import type { Game } from "@/features/shell/lib/game"
 import type {
   Ban,
   BanStatus,
@@ -25,10 +26,12 @@ export const banKeys = {
     ["admin", "bans", "list", status ?? "all", f, page] as const,
   count: (status: BanStatus, f: BanFilters) =>
     ["admin", "bans", "count", status, f] as const,
-  person: (key: string) => ["admin", "bans", "person", key] as const,
+  person: (key: string, game: Game) =>
+    ["admin", "bans", "person", key, game] as const,
 }
 
 const filterQuery = (f: BanFilters) => ({
+  game: f.game,
   ...(f.source ? { source: f.source } : {}),
   ...(f.server ? { server: f.server } : {}),
   ...(f.q ? { q: f.q } : {}),
@@ -78,33 +81,33 @@ export function banCountOptions(status: BanStatus, f: BanFilters) {
   })
 }
 
-/** Baneos activos de todos los servidores, para el contador del sidebar. */
-export const activeBanCountOptions = banCountOptions("active", {
-  sort: "recent",
-})
+/** Baneos activos del juego elegido, para el contador del sidebar. */
+export const activeBanCountOptions = (game: Game) =>
+  banCountOptions("active", { game, sort: "recent" })
 
 export function banPerson(b: Ban): BanPerson | null {
   if (b.player) return { kind: "player", id: b.player.id }
   return b.steam_id ? { kind: "steam", steamId: b.steam_id } : null
 }
 
-/** Todos los baneos de esa persona: los de la ficha, o la búsqueda por SteamID si no tiene ficha. */
-export function personBansOptions(p: BanPerson | null) {
+/** Los baneos de esa persona que valen en el juego: los de la ficha, o la búsqueda por SteamID si no tiene ficha. */
+export function personBansOptions(p: BanPerson | null, game: Game) {
   return queryOptions({
     queryKey: banKeys.person(
-      p ? (p.kind === "player" ? `p:${p.id}` : `s:${p.steamId}`) : ""
+      p ? (p.kind === "player" ? `p:${p.id}` : `s:${p.steamId}`) : "",
+      game
     ),
     queryFn: ({ signal }) =>
       p?.kind === "player"
         ? unwrap(
             api.GET("/api/v1/players/{id}/bans", {
-              params: { path: { id: p.id }, query: { per: 50 } },
+              params: { path: { id: p.id }, query: { per: 50, game } },
               signal,
             })
           )
         : unwrap(
             api.GET("/api/v1/bans", {
-              params: { query: { q: p?.steamId ?? "", per: 50 } },
+              params: { query: { q: p?.steamId ?? "", per: 50, game } },
               signal,
             })
           ),
@@ -112,38 +115,62 @@ export function personBansOptions(p: BanPerson | null) {
   })
 }
 
-/** Baneos activos de una ficha o un SteamID, para avisar que el nuevo los reemplaza. */
-export function activeBansForOptions(q: string) {
+/**
+ * Baneos activos de una ficha o un SteamID, para avisar que el nuevo los reemplaza. Por la ficha, no por el apodo:
+ * el buscador no encuentra apodos con guion bajo.
+ */
+export function activeBansForOptions(p: BanPerson | null) {
   return queryOptions({
-    queryKey: ["admin", "bans", "active-for", q] as const,
+    queryKey: [
+      "admin",
+      "bans",
+      "active-for",
+      p ? (p.kind === "player" ? `p:${p.id}` : `s:${p.steamId}`) : "",
+    ] as const,
     queryFn: ({ signal }) =>
-      unwrap(
-        api.GET("/api/v1/bans", {
-          params: { query: { status: "active", q, per: 5 } },
-          signal,
-        })
-      ),
-    enabled: q.length > 0,
+      p?.kind === "player"
+        ? unwrap(
+            api.GET("/api/v1/players/{id}/bans", {
+              params: {
+                path: { id: p.id },
+                query: { status: "active", per: 50 },
+              },
+              signal,
+            })
+          )
+        : unwrap(
+            api.GET("/api/v1/bans", {
+              params: {
+                query: { status: "active", q: p?.steamId ?? "", per: 50 },
+              },
+              signal,
+            })
+          ),
+    enabled: p !== null,
   })
 }
 
 /** Cupo de baneos de soporte del jugador, si ya está baneado y los límites que valen (replanteos 117 y 121). */
-export function supportQuotaOptions(p: BanPerson | null) {
+export function supportQuotaOptions(p: BanPerson | null, game: Game | null) {
   return queryOptions({
     queryKey: [
       "admin",
       "bans",
       "support-quota",
       p ? (p.kind === "player" ? `p:${p.id}` : `s:${p.steamId}`) : "",
+      game,
     ] as const,
     queryFn: ({ signal }) =>
       unwrap(
         api.GET("/api/v1/admin/bans/support-quota", {
           params: {
-            query:
-              p?.kind === "player"
+            query: {
+              ...(p?.kind === "player"
                 ? { player_id: p.id }
-                : { steam_id: p?.kind === "steam" ? p.steamId : "" },
+                : { steam_id: p?.kind === "steam" ? p.steamId : "" }),
+              // Sin juego, si está baneado en cualquiera: es lo que frena un baneo en todos los juegos.
+              ...(game ? { game } : {}),
+            },
           },
           signal,
         })
@@ -290,13 +317,13 @@ export function ipRangeAccountsOptions(range: string) {
 }
 
 /** Los baneos por IP sin ficha: los !banip de los servidores (replanteo 151). */
-export function looseBanIpsOptions() {
+export function looseBanIpsOptions(game: Game) {
   return queryOptions({
-    queryKey: ["admin", "ban-ips", "loose"] as const,
+    queryKey: ["admin", "ban-ips", "loose", game] as const,
     queryFn: ({ signal }) =>
       unwrap(
         api.GET("/api/v1/admin/ban-ips", {
-          params: { query: { per: 100 } },
+          params: { query: { per: 100, game } },
           signal,
         })
       ),
@@ -341,6 +368,8 @@ export function useAddLooseBanIp() {
       ip: string
       reason: string
       minutes: number
+      /** `null`: en todos los juegos. */
+      game: Game | null
       except_players?: string[]
       except_users?: string[]
     }) => unwrap(api.POST("/api/v1/admin/ban-ips", { body })),
@@ -410,6 +439,7 @@ export const CONN_BLOCKS_PER = 25
 
 export function connBlocksOptions(f: {
   status: ConnBlockStatus
+  game: Game
   server?: string
   q?: string
   page: number
@@ -422,6 +452,7 @@ export function connBlocksOptions(f: {
           params: {
             query: {
               status: f.status,
+              game: f.game,
               server: f.server,
               q: f.q,
               page: f.page,

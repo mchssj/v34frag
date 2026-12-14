@@ -6,6 +6,8 @@ orden: 2
 
 Todo esto está en Administración › [Servidores y ELO](/admin/servers).
 
+**Por juego:** los ajustes manuales, los mixes por revisar, las demos y la lista de servidores son del juego elegido arriba (**CS:S v34** o **CS:GO**). Al cambiar de juego, las listas vuelven a la primera página y sin filtros, y el formulario de ajustes se vacía. El aviso de un mix interrumpido dice su juego y, al tocarlo, cambia el juego de arriba. Las **Reglas del ELO** son las mismas para los dos: cada juego tiene su ELO, pero se calcula con estas reglas.
+
 ## Reglas del ELO
 
 En la pestaña **Reglas del ELO** cambias cuánto se mueve el ELO. Desde la Temporada 2, lo que da cada mix sale de esa partida: qué equipo era favorito por su ELO promedio y el rating de cada uno en ese mix. El nivel general (con el rating de siempre y el ajuste manual del armado) solo arma los equipos.
@@ -27,16 +29,16 @@ En la pestaña **Reglas del ELO** cambias cuánto se mueve el ELO. Desde la Temp
 
 ## Ajustes manuales
 
-En **Ajustes manuales** corriges el ELO de uno o varios jugadores:
+En **Ajustes manuales** corriges el ELO de uno o varios jugadores, en el juego elegido arriba (ajustar en CS:GO no toca el de v34):
 
 1. Busca a los jugadores por alias.
 2. Elige el tipo:
-   - **Cambio:** suma o resta (negativo para restar).
-   - **ELO final:** el jugador queda en ese valor.
-3. Escribe el **motivo**. El jugador lo ve en la campana. Por ejemplo: "el mix del 27/10 se cayó con 13–5 a favor".
+   - **Sumar o restar:** escribe el **Cambio** (negativo para restar).
+   - **Fijar en:** el jugador queda en ese valor.
+3. Escribe el **motivo**. El jugador lo ve en el aviso de la campana (si es de CS:GO, el aviso lo dice) y en la tarjeta **Ajustes de ELO** de su perfil. Por ejemplo: "el mix del 27/10 se cayó con 13–5 a favor".
 4. Toca **Aplicar ajuste**.
 
-En el historial puedes **Deshacer** un ajuste. Deshacer un "ELO final" recalcula el ELO de todos para que quede como si el ajuste no hubiera existido (también deshacer un cambio si después hubo un cierre o comienzo de temporada, o un "ELO final" del mismo jugador).
+En el historial puedes **Deshacer** un ajuste. Deshacer un "ELO final" recalcula el ELO de todos para que quede como si el ajuste no hubiera existido (también deshacer un cambio si después hubo un cierre o comienzo de temporada, o un "ELO final" del mismo jugador). Si deshaces el único ajuste de CS:GO de alguien que todavía no jugó en CS:GO, queda sin ELO de CS:GO, como antes.
 
 ## El recálculo del ELO de todos
 

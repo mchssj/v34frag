@@ -2,6 +2,7 @@ import { z } from '@hono/zod-openapi';
 import { BAN_REASON_CODES } from '../lib/ban-reasons';
 import { Envelope, listQuery } from '../lib/list';
 import { STEAM64 } from './claim';
+import { Game, gameFilter, GameOrAll } from './servers';
 
 // Baneos de los servidores gestionados desde la web (plan docs/bitacora/2026-10-25-baneos-web, replanteo 31).
 
@@ -28,6 +29,7 @@ export const Ban = z
     steam_id: z.string().nullable().openapi({
       description: 'SteamID baneado. Sin ficha es público (como los perfiles sin reclamar); con ficha, solo para moderadores y admins. `null`: ficha sin SteamID (replanteo 147)',
     }),
+    game: GameOrAll,
     reason: z.string().openapi({ description: 'Texto público: `<label>: <descripción>`, o la descripción sola si viene sin código. Los baneos puestos antes del replanteo 170 lo tienen tal cual' }),
     reason_code: reasonCode.nullable().openapi({ description: 'Código del dropdown. `null`: los baneos viejos y los que llegaron por `!ban` del juego' }),
     description: z.string().nullable().openapi({ description: 'La descripción como la escribió el moderador' }),
@@ -56,6 +58,7 @@ export const Ban = z
 const filters = {
   status: z.enum(['active', 'expired', 'lifted']).optional().openapi({ description: 'Activos, vencidos o levantados' }),
   source: z.enum(['web', 'server', 'import', 'evasion', 'anticheat']).optional(),
+  game: gameFilter('Solo los que valen en este juego: los suyos y los de todos los juegos (replanteo 183)'),
 };
 
 export const BanQuery = listQuery(['created_at', 'expires_at'], { sort: 'created_at', order: 'desc' }).extend({
@@ -82,6 +85,7 @@ export const BanCreate = z
     expires_at: z.iso.datetime({ offset: true }).optional().openapi({ description: 'Vencimiento, futuro' }),
     permanent: z.literal(true).optional().openapi({ description: 'Sin vencimiento. Solo un admin' }),
     minutes: supportMinutes.optional(),
+    game: Game.nullable().optional().openapi({ description: 'Dónde vale (replanteo 183). `null`: en todos los juegos. Sin el campo, `v34`' }),
   })
   .superRefine((v, ctx) => {
     if ((v.player_id === undefined) === (v.steam_id === undefined))
@@ -125,6 +129,7 @@ export const SupportQuotaQuery = z
   .object({
     player_id: z.uuid().optional().openapi({ description: 'Ficha' }),
     steam_id: z.string().regex(STEAM64, 'SteamID64 inválido').optional().openapi({ description: 'SteamID64 sin ficha' }),
+    game: gameFilter('Si ya está baneado en este juego (`banned`). Sin esto, en cualquiera. El cupo se cuenta siempre por jugador'),
   })
   .superRefine((v, ctx) => {
     if ((v.player_id === undefined) === (v.steam_id === undefined))

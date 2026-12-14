@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
+import { GAMES, type Game } from "@/features/shell/lib/game"
 import { useLocation } from "@tanstack/react-router"
 import { useEffect, type ReactNode } from "react"
 
@@ -38,9 +39,17 @@ export function WidgetPage() {
   const valid = UUID.test(id)
   usePageBackground(q.get("bg") === "1" ? "#3a3f47" : "transparent")
 
+  // (replanteo 184) `j`: el juego. Sin esto, o con uno que no existe, v34.
+  const j = q.get("j")
+  const game: Game = GAMES.find((g) => g === j) ?? "v34"
   // Sin `v` en la URL, la API usa el período guardado.
   const data = useQuery(
-    widgetDataOptions(id, q.has("v") ? parseOptions(q).period : null, valid)
+    widgetDataOptions(
+      id,
+      q.has("v") ? parseOptions(q).period : null,
+      valid,
+      game
+    )
   )
   const options = mergeOptions(data.data?.settings ?? null, q)
 

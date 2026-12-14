@@ -43,6 +43,10 @@ En **Catálogo** buscas por nombre o id y filtras por tipo, por colección y por
 - **Activo:** apagado, el artículo no se ve en la tienda, pero quien ya lo tiene lo sigue usando.
 - **Lo tienen:** cuántas cuentas lo tienen.
 
+### Lo de CS:GO
+
+Los cuchillos, las skins y los stickers de CS:GO no aparecen en el catálogo: se ven en la pestaña **CS:GO** de la [Tienda](/shop). Por ahora sus precios se cambian pidiéndoselo al equipo técnico.
+
 ## Códigos y sorteos
 
 Para un sorteo, creas un **código** y se lo pasas al ganador. Él lo canjea en la Tienda (ver [Usar la tienda y personalizar tu perfil](/help/jugador/tienda-y-cosmeticos)). Cada código da **un** premio; para un sorteo con varios premios, crea varios códigos.

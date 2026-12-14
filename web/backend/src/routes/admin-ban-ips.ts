@@ -131,7 +131,7 @@ export const adminBanIps = createRouter()
   })
   .openapi(looseBanIps, async (c) => {
     const p = c.req.valid('query');
-    const q = c.var.sb.rpc('admin_ban_ips_loose' as never, {} as never, { count: 'exact' });
+    const q = c.var.sb.rpc('admin_ban_ips_loose' as never, { p_game: p.game ?? null } as never, { count: 'exact' });
     type Row = z.infer<typeof LooseBanIpList>['items'][number];
     const { rows, total } = await runList<Row, typeof q>(q as never, p, {}, 'id');
     return c.json(envelope(rows, total, p), 200);
@@ -140,7 +140,7 @@ export const adminBanIps = createRouter()
     const b = c.req.valid('json');
     const id = must(
       await c.var.sb.rpc('admin_ban_ip_add_loose' as never, {
-        p_ip: b.ip, p_reason: b.reason, p_minutes: b.minutes, p_except_players: b.except_players ?? [], p_except_users: b.except_users ?? [],
+        p_ip: b.ip, p_reason: b.reason, p_minutes: b.minutes, p_game: b.game === undefined ? 'v34' : b.game, p_except_players: b.except_players ?? [], p_except_users: b.except_users ?? [],
       } as never),
     ) as unknown as string;
     return c.json({ id }, 201);

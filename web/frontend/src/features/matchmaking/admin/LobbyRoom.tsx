@@ -9,7 +9,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { BanDialog } from "@/features/admin/bans/components/BanDialog"
-import { fmtDateTime } from "../labels"
+import { fmtDateTime, gameOfMode } from "../labels"
 import { adminLobbyOptions, useMmAdminMutation } from "../queries"
 import { MatchRoom } from "../room/MatchRoom"
 import { useMmSource } from "../source"
@@ -74,6 +74,7 @@ export function LobbyRoom({
         <BanDialog
           fixed={{ kind: "player", id: banning.player_id, label: banning.nick }}
           canPermanent
+          game={gameOfMode(q.data.mode) === "csgo" ? "csgo" : "v34"}
           onClose={() => setBanning(null)}
         />
       )}

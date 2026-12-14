@@ -1,6 +1,7 @@
 import { PinsConfigInput } from './pins';
 import { DraftCreate } from './events-draft';
 import { z } from '@hono/zod-openapi';
+import { Game, gameFilter } from './servers';
 import { MapPoolNames } from './pcw';
 import { boolParam, dateParam, Envelope, listQuery } from '../lib/list';
 import { MatchStatus, MatchSummary } from './matches';
@@ -52,7 +53,8 @@ export const EventListQuery = listQuery(['starts_on', 'name', 'status'], { sort:
   status: EventStatus.optional(),
   template: Template.optional(),
   organizer: z.uuid().optional().openapi({ description: 'Torneos de un organizador (id de usuario)' }),
-  game_mode: z.string().max(5).optional().openapi({ description: 'Modo de juego (`5v5`, `2v2`…)' }),
+  game_mode: z.string().max(16).optional().openapi({ description: 'Modo de juego (`5v5`, `csgo_5v5`…)' }),
+  game: gameFilter('Solo los torneos de este juego (replanteo 185). Sin esto, los de todos'),
   from: dateParam('Empiezan desde esta fecha'),
   to: dateParam('Empiezan hasta esta fecha'),
   historic: boolParam('Solo los históricos (`true`) o solo los normales (`false`)'),
@@ -83,6 +85,7 @@ export const EventSummary = z
     champion: TeamRef.nullable(),
     organizer: z.object({ user_id: z.uuid(), alias: z.string().nullable() }).nullable(),
     game_mode: z.string().openapi({ description: 'Modo de juego (`5v5`, `2v2`…; ver GET /game-modes)' }),
+    game: Game.openapi({ description: 'Juego del torneo: el de su modo (replanteo 185)' }),
     players_per_team: z.number().int().openapi({ description: 'Activos que inscribe cada equipo (los del modo)' }),
     subs_max: z.number().int().openapi({ description: 'Suplentes que puede inscribir cada equipo (0 a 4)' }),
     bo: Bo.nullable().openapi({ description: 'BO de las partidas comunes (`bo` o `bo_group` según la plantilla)' }),
@@ -225,7 +228,7 @@ export const EventCreate = z
     name: z.string().trim().min(2).max(80),
     template: Template,
     config: EventConfig.optional(),
-    game_mode: z.string().max(5).optional().openapi({ description: 'Modo de juego habilitado (GET /game-modes). Por defecto `5v5`' }),
+    game_mode: z.string().max(16).optional().openapi({ description: 'Modo de juego habilitado (GET /game-modes). Por defecto `5v5`. El torneo es del juego del modo (replanteo 185)' }),
     subs_max: z.number().int().min(0).max(4).optional().openapi({ description: 'Suplentes por equipo, de 0 a 4 (por defecto 0)' }),
     registration_closes_at: z.iso
       .datetime({ offset: true })
@@ -316,10 +319,12 @@ export const GameMode = z
     name: z.string().openapi({ example: '5 vs 5' }),
     players_per_team: z.number().int(),
     active: z.boolean().openapi({ description: 'Habilitado para torneos nuevos' }),
+    game: Game.openapi({ description: 'Juego del modo (replanteo 178)' }),
   })
   .openapi('GameMode');
+export const GameModeQuery = z.object({ game: gameFilter('Solo los modos de este juego (replanteo 185). Sin esto, los de todos') });
 export const GameModeBody = z
-  .object({ code: z.string().max(5), active: z.boolean() })
+  .object({ code: z.string().max(16), active: z.boolean() })
   .openapi('GameModeBody', { description: 'Habilitar o deshabilitar un modo. Tiene que quedar al menos uno habilitado' });
 
 // ---------- aprobación y torneos históricos ----------

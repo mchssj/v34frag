@@ -65,7 +65,8 @@ const CATEGORIES: {
   {
     key: "news",
     title: "Novedades",
-    description: "Torneo nuevo y temporada nueva.",
+    description:
+      "Torneo nuevo, temporada nueva y juego habilitado o deshabilitado (estos llegan salvo que la apagues).",
   },
   {
     key: "admin",

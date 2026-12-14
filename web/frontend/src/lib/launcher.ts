@@ -130,22 +130,49 @@ const connectCommand = (address: string, password?: string | null) =>
 const message = (e: unknown) =>
   typeof e === "string" ? e : e instanceof Error ? e.message : String(e)
 
+/** El juego que se abre: ClientMod (v34), CS Source Offensive o CS:GO (csgo_port, 2026-12-03). */
+export type LauncherGame = "v34" | "csso" | "csgo"
+
+/** Si el juego no está instalado (el launcher responde NO_GAME_CSGO o NO_GAME_CSSO). */
+const NOT_INSTALLED: Record<string, string> = {
+  NO_GAME_CSGO:
+    "No encontramos CS:GO en Steam: instala CS:GO Legacy (en tu biblioteca, Counter-Strike: Global Offensive).",
+  NO_GAME_CSSO:
+    "No encontramos CS Source Offensive: va dentro de la carpeta de Counter-Strike: Source de Steam.",
+}
+
 /**
- * Abre ClientMod conectado al servidor (por CMLauncher.exe y clientmod.ini). El connect también queda copiado, por si
- * hay que pegarlo en la consola. Si no encuentra ClientMod, abre una vez el selector de carpetas. Sin contraseña: SourceTV.
+ * Abre el juego conectado al servidor. ClientMod, por CMLauncher.exe y clientmod.ini (si no lo encuentra, abre una vez el
+ * selector de carpetas); CS:GO, por Steam; CSSO, por su ejecutable en la carpeta de CS:S. El connect también queda
+ * copiado, por si hay que pegarlo en la consola. Sin contraseña: SourceTV.
  */
-export async function openGame(address: string, password?: string | null) {
+export async function openGame(
+  address: string,
+  password?: string | null,
+  game: LauncherGame = "v34"
+) {
   const t = tauri()
   if (!t) return
   const pw = password || null
   await navigator.clipboard
     .writeText(connectCommand(address, pw))
     .catch(() => undefined)
+  // Un launcher anterior no conoce `game`: sin él, abre ClientMod como siempre.
   const launch = () =>
-    t.invoke<string>("game_launch", { address, password: pw })
+    t.invoke<string>("game_launch", {
+      address,
+      password: pw,
+      ...(game === "v34" ? {} : { game }),
+    })
   try {
     toast.success(await launch())
   } catch (e) {
+    if (NOT_INSTALLED[message(e)]) {
+      toast.error(
+        `${NOT_INSTALLED[message(e)]} El connect quedó copiado: pégalo en la consola (º).`
+      )
+      return
+    }
     if (message(e) !== "NO_GAME") {
       toast.error(
         `${message(e)} El connect quedó copiado: pégalo en la consola (º).`
@@ -200,10 +227,10 @@ async function copyForConsole(address: string, password?: string | null) {
  * connect (ClientMod no es de Steam y el link no lo abre). El href queda para "copiar dirección".
  */
 export const launchOnClick =
-  (address: string, password?: string | null) =>
+  (address: string, password?: string | null, game: LauncherGame = "v34") =>
   (e: { preventDefault(): void }) => {
     e.preventDefault()
-    if (inLauncher()) void openGame(address, password)
+    if (inLauncher()) void openGame(address, password, game)
     else void copyForConsole(address, password)
   }
 

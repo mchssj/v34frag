@@ -6,6 +6,8 @@ orden: 7
 
 Con un equipo puedes inscribirte en torneos y sumar puntos en el ranking de equipos. Todo se hace en [Mi equipo](/myteam).
 
+**Cada equipo es de un juego.** Mi equipo, Buscar equipo y el ranking de equipos muestran los del juego elegido arriba, junto al buscador (**CS:S v34** o **CS:GO**). Puedes tener equipo, ser capitán y elegir un principal en cada uno. Si no ves tu equipo, revisa qué juego tienes elegido.
+
 > **Ojo:** para entrar a un equipo o crear uno necesitas tu SteamID vinculado (ver [Vincular tu SteamID](/help/jugador/vincular-steamid)).
 
 ## Pedir entrar a un equipo
@@ -23,11 +25,11 @@ Cuando un capitán te invita, te llega a la campana y aparece en [Mi equipo](/my
 - Acéptala o recházala desde la campana o desde Mi equipo.
 - La invitación vence a los 7 días. La tarjeta te dice cuánto le queda.
 
-Puedes estar en más de un equipo a la vez. Si estás en varios, arriba de Mi equipo eliges cuál ver.
+Puedes estar en más de un equipo a la vez, y cada invitación dice de qué **juego** es el equipo. Si estás en varios, arriba de Mi equipo eliges cuál ver.
 
 ## Tu equipo principal
 
-Si estás en varios equipos, uno es el **principal**: el que aparece primero en tu perfil, en el ranking de jugadores y en Mi equipo. Mientras no elijas, es el equipo al que entraste primero.
+Si estás en varios equipos del mismo juego, uno es el **principal**: el que aparece primero en tu perfil, en el ranking de jugadores y en Mi equipo. Mientras no elijas, es el equipo al que entraste primero.
 
 1. En [Mi equipo](/myteam), elige arriba el equipo que quieres.
 2. Toca **Marcar como principal** (la estrella).
@@ -38,14 +40,14 @@ El principal solo cambia cómo te mostramos: no cambia nada de torneos, PCW ni d
 
 ## Crear tu equipo
 
-1. En [Mi equipo](/myteam), toca **Crear equipo**.
-2. Escribe el **nombre** (de 2 a 40 caracteres) y la **sigla** (hasta 6). Los dos tienen que ser únicos.
+1. Arriba, elige el juego del equipo: después no se cambia. En [Mi equipo](/myteam), toca **Crear equipo**.
+2. Escribe el **nombre** (de 2 a 40 caracteres) y la **sigla** (hasta 6). Los dos tienen que ser únicos dentro del juego.
 3. Si quieres, sube un logo: PNG, JPG o WebP, que encuadras en cuadrado. Sin logo, el escudo muestra la sigla.
 4. Toca **Crear equipo**.
 
-El equipo queda creado al instante y tú quedas como su capitán. Puedes ser capitán de hasta {{equipo.capitan_max}} a la vez: si ya estás en un equipo y todavía puedes liderar otro, **Crear equipo** aparece arriba de Mi equipo, junto a **Buscar equipo**.
+El equipo queda creado al instante y tú quedas como su capitán. Puedes ser capitán de hasta {{equipo.capitan_max}} a la vez en cada juego: si ya estás en un equipo y todavía puedes liderar otro, **Crear equipo** aparece arriba de Mi equipo, junto a **Buscar equipo**.
 
-Para inscribirlo en un torneo necesitas los jugadores que pide el modo (5 en 5v5), y el equipo aparece en el ranking de equipos cuando tiene los jugadores para jugar 5v5. Lo que hace el capitán está en la sección **Capitán** de la ayuda.
+Por ahora los torneos y las PCW son solo de CS:S v34: un equipo de CS:GO todavía no se puede inscribir. Para inscribir el tuyo necesitas los jugadores que pide el modo (5 en 5v5), y el equipo aparece en el ranking de equipos cuando tiene los jugadores para jugar 5v5. Lo que hace el capitán está en la sección **Capitán** de la ayuda.
 
 ## Salir de un equipo
 

@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
 import { Toggle } from "@/components/ui/toggle"
+import { useGame } from "@/features/shell/lib/game"
 import { mapsOptions } from "@/features/maps/api/queries"
 import type { MapEntry } from "@/features/maps/types"
 import { Soon } from "@/components/brand/Soon"
@@ -68,7 +69,8 @@ export function Filters({
 }) {
   const [q, setQ] = useState(search.q ?? "")
   const debounced = useDebouncedValue(q, 300)
-  const maps = mapNames(useQuery(mapsOptions).data)
+  const game = useGame()
+  const maps = mapNames(useQuery(mapsOptions(game)).data)
 
   // El texto escrito pasa a la URL con debounce; si la URL cambia por otro lado, se sincroniza.
   useEffect(() => {

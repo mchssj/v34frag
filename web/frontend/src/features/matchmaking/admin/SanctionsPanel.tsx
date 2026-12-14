@@ -19,28 +19,34 @@ import {
   useMmAdminMutation,
 } from "../queries"
 import { useMmSource } from "../source"
-import type { MmAdminPenalty } from "../types"
+import type { MmAdminPenalty, MmGame } from "../types"
 
 // Administración › Baneos › Matchmaking: las sanciones automáticas de la cola (replanteo 61) y las exclusiones
 // que ponen los moderadores desde un reporte. Se levantan acá (bitácora 2026-11-02-mm-sanciones-admin).
 
 /** Las dos tarjetas, una debajo de la otra. El soporte (replanteo 117) ve solo las sanciones de la cola. */
-export function SanctionsPanel({ showBans = true }: { showBans?: boolean }) {
+export function SanctionsPanel({
+  game,
+  showBans = true,
+}: {
+  game: MmGame
+  showBans?: boolean
+}) {
   return (
     <div className="flex flex-col gap-4">
-      <PenaltiesCard />
-      {showBans && <BansCard />}
+      <PenaltiesCard game={game} />
+      {showBans && <BansCard game={game} />}
     </div>
   )
 }
 
-export function PenaltiesCard() {
+export function PenaltiesCard({ game }: { game: MmGame }) {
   const source = useMmSource()
-  const { data } = useQuery(adminPenaltiesOptions(source))
+  const { data } = useQuery(adminPenaltiesOptions(source, game))
   const [target, setTarget] = useState<MmAdminPenalty | null>(null)
   const lift = useMmAdminMutation(
     ({ userId, reason }: { userId: string; reason: string }) =>
-      source.liftPenalty(userId, reason)
+      source.liftPenalty(userId, reason, game)
   )
   const name = (p: MmAdminPenalty) => p.nick ?? "Jugador sin ficha"
   return (
@@ -124,10 +130,12 @@ export function PenaltiesCard() {
   )
 }
 
-export function BansCard() {
+export function BansCard({ game }: { game: MmGame }) {
   const source = useMmSource()
-  const { data } = useQuery(adminBansOptions(source))
-  const unban = useMmAdminMutation((userId: string) => source.unban(userId))
+  const { data } = useQuery(adminBansOptions(source, game))
+  const unban = useMmAdminMutation((userId: string) =>
+    source.unban(userId, game)
+  )
   return (
     <Card variant="outline" className="flex flex-col gap-3 p-4">
       <CardHeader>

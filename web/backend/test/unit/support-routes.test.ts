@@ -58,8 +58,9 @@ const banRow = {
   lifted_by_alias: null, lifted_by_name: null, replaced_by: null,
 };
 /** Responde las RPC por nombre (y ban_list con el baneo). */
-const rpcs = (map: Record<string, unknown>) => (url: URL) => {
+const rpcs = (map: Record<string, unknown>, ranked: unknown[] = []) => (url: URL) => {
   if (url.pathname.endsWith('/ban_list')) return Response.json(banRow);
+  if (url.pathname.endsWith('/match_clip_ranked')) return Response.json(ranked);
   const fn = url.pathname.match(/\/rpc\/([a-z_]+)$/)?.[1];
   return fn && fn in map ? Response.json(map[fn]) : undefined;
 };
@@ -123,7 +124,7 @@ describe('baneos del soporte', () => {
     const res = await call('GET', `/api/v1/admin/bans/support-quota?steam_id=${S}`);
     expect(res.status).toBe(200);
     expect(await json(res)).toEqual(quota);
-    expect(rpcBody(calls, 'ban_support_quota')).toEqual({ p_player: null, p_steam: S });
+    expect(rpcBody(calls, 'ban_support_quota')).toEqual({ p_player: null, p_steam: S, p_game: null });
     expect((await call('GET', '/api/v1/admin/bans/support-quota')).status).toBe(400);
   });
 
@@ -183,6 +184,18 @@ describe('lo demás del soporte', () => {
     expect(rpcCount(calls, 'clip_reprocess')).toBe(30);
   });
 
+  it('no reprocesa los clips de CS:GO (replanteo 186: no hay quien los grabe)', async () => {
+    const [v34, csgo] = ['cccccccc-0000-4000-8000-000000000001', 'cccccccc-0000-4000-8000-000000000002'];
+    const calls = postgrest('admin', rpcs({ clip_reprocess: 'pending' }, [{ id: v34, game: 'v34' }, { id: csgo, game: 'csgo' }]));
+    const res = await call('POST', '/api/v1/admin/clips/reprocess', { ids: [v34, csgo] });
+    expect(res.status).toBe(200);
+    expect((await res.json()) as unknown).toEqual({ results: [
+      { id: v34, ok: true, error: null },
+      { id: csgo, ok: false, error: 'Todavía no se generan videos de los clips de CS:GO' },
+    ] });
+    expect(rpcCount(calls, 'clip_reprocess')).toBe(1);
+  });
+
   it('entra a Para revisar, publica y rechaza de a uno, pero no rechaza varios ni recupera', async () => {
     const id = 'cccccccc-0000-4000-8000-000000000001';
     // Pasan el permiso de la API (lo demás de cada ruta no está simulado acá; la base lo prueba en probar_117.sql).
@@ -235,7 +248,7 @@ describe('lo demás del soporte', () => {
     expect((await call('GET', '/api/v1/admin/mm/penalties')).status).toBe(200);
     const res = await call('POST', `/api/v1/admin/mm/penalties/${USER}/lift`, { reason: 'Se le cayó el juego' });
     expect(res.status).toBe(200);
-    expect(rpcBody(calls, 'mm_admin_lift_penalty')).toEqual({ p_user: USER, p_reason: 'Se le cayó el juego' });
+    expect(rpcBody(calls, 'mm_admin_lift_penalty')).toEqual({ p_user: USER, p_reason: 'Se le cayó el juego', p_game: 'v34' });
     expect((await call('GET', '/api/v1/admin/mm/bans')).status).toBe(403);
   });
 

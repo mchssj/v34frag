@@ -32,6 +32,7 @@ import {
   CommentReportDialog,
   type CommentReportReason,
 } from "./CommentReportDialog"
+import { useGame, type Game } from "@/features/shell/lib/game"
 
 // Comentarios y "me gusta / no me gusta" en los perfiles (replanteo 91, bitácora 2026-11-09-comentarios-perfil). Los
 // votos van en el encabezado del perfil; los comentarios, en la pestaña Comentarios. Las reglas (tope, quién borra, el
@@ -44,13 +45,14 @@ export const COMMENT_MAX = 280
 
 export const wallKey = (playerId: string) =>
   ["players", playerId, "wall"] as const
-export const wallOptions = (playerId: string) =>
+/** El nivel de cada autor, del juego elegido arriba (replanteo 186). */
+export const wallOptions = (playerId: string, game: Game) =>
   queryOptions({
-    queryKey: wallKey(playerId),
+    queryKey: [...wallKey(playerId), game],
     queryFn: ({ signal }) =>
       unwrap(
         api.GET("/api/v1/players/{id}/wall", {
-          params: { path: { id: playerId } },
+          params: { path: { id: playerId }, query: { game } },
           signal,
         })
       ),
@@ -59,14 +61,16 @@ export const wallOptions = (playerId: string) =>
 /** Las acciones del muro contra la API; cada una deja el muro nuevo en la caché. */
 export function useWallActions(playerId: string) {
   const qc = useQueryClient()
-  const set = (w: Wall) => qc.setQueryData(wallKey(playerId), w)
+  const game = useGame()
+  const set = (w: Wall) =>
+    qc.setQueryData(wallOptions(playerId, game).queryKey, w)
   const refresh = () => qc.invalidateQueries({ queryKey: wallKey(playerId) })
   const onError = (e: unknown) => toast.error(errorMessage(e))
   const vote = useMutation({
     mutationFn: (value: 1 | -1 | 0) =>
       unwrap(
         api.PUT("/api/v1/players/{id}/vote", {
-          params: { path: { id: playerId } },
+          params: { path: { id: playerId }, query: { game } },
           body: { value },
         })
       ),
@@ -77,7 +81,7 @@ export function useWallActions(playerId: string) {
     mutationFn: (body: string) =>
       unwrap(
         api.POST("/api/v1/players/{id}/comments", {
-          params: { path: { id: playerId } },
+          params: { path: { id: playerId }, query: { game } },
           body: { body },
         })
       ),
@@ -393,7 +397,9 @@ function CommentRow({
           {c.author.verified && (
             <VerifiedSeal kind={c.author.verified} className="size-4" />
           )}
-          <LevelBadge level={c.author.level} size={20} />
+          {c.author.level != null && (
+            <LevelBadge level={c.author.level} size={20} />
+          )}
           <span className="text-xs text-muted-foreground">
             · {timeAgo(c.created_at)}
           </span>
@@ -425,7 +431,8 @@ function CommentRow({
 
 /** Los votos del encabezado del perfil. */
 export function ProfileVotes({ playerId }: { playerId: string }) {
-  const { data } = useQuery(wallOptions(playerId))
+  const game = useGame()
+  const { data } = useQuery(wallOptions(playerId, game))
   const { vote } = useWallActions(playerId)
   if (!data) return null
   return (
@@ -439,7 +446,8 @@ export function ProfileVotes({ playerId }: { playerId: string }) {
 
 /** La pestaña Comentarios. */
 export function ProfileWall({ playerId }: { playerId: string }) {
-  const { data, isPending, isError } = useQuery(wallOptions(playerId))
+  const game = useGame()
+  const { data, isPending, isError } = useQuery(wallOptions(playerId, game))
   const { send, remove, setOpen, report } = useWallActions(playerId)
   const [older, setOlder] = useState<WallComment[]>([])
   const [loadingMore, setLoadingMore] = useState(false)
@@ -470,7 +478,7 @@ export function ProfileWall({ playerId }: { playerId: string }) {
         api.GET("/api/v1/players/{id}/wall", {
           params: {
             path: { id: playerId },
-            query: { before: last.created_at },
+            query: { before: last.created_at, game },
           },
         })
       )

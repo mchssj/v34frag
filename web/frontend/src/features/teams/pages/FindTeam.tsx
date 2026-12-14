@@ -26,6 +26,7 @@ import {
   useCancelJoin,
   useJoinTeam,
 } from "../api/queries"
+import { gameLabel, useGame } from "@/features/shell/lib/game"
 import type { TeamInvite, TeamSummary } from "../types"
 import { TeamCrest } from "@/components/brand/TeamCrest"
 
@@ -46,11 +47,14 @@ export function FindTeam({
   onBack: () => void
   myTeamIds: string[]
 }) {
+  const game = useGame()
   const [query, setQuery] = useState("")
   const deferred = useDeferredValue(query.trim())
   const [filter, setFilter] = useState<LookingFor | null>(null)
-  const teams = useQuery(teamSearchOptions(deferred, filter ? [filter] : []))
-  const ranking = useQuery(teamRankingOptions).data
+  const teams = useQuery(
+    teamSearchOptions(game, deferred, filter ? [filter] : [])
+  )
+  const ranking = useQuery(teamRankingOptions(game)).data
   const invites = useQuery(myInvitesOptions).data
   const requests = (invites ?? []).filter((i) => i.kind === "request")
 
@@ -67,7 +71,7 @@ export function FindTeam({
         </Button>
         <div className="flex flex-col gap-0.5">
           <h1 className="text-2xl font-bold tracking-[-0.5px]">
-            Buscar equipo
+            Buscar equipo de {gameLabel(game)}
           </h1>
           <p className="text-sm text-muted-foreground">
             Pide entrar y el capitán te responde. El pedido vence a los 7 días.
@@ -107,7 +111,9 @@ export function FindTeam({
         </div>
       ) : (teams.data ?? []).length === 0 ? (
         <p className="rounded-hero border border-dashed px-5 py-8 text-center text-sm text-muted-foreground">
-          No hay equipos que coincidan con la búsqueda.
+          {deferred || filter
+            ? "No hay equipos que coincidan con la búsqueda."
+            : `Todavía no hay equipos de ${gameLabel(game)}.`}
         </p>
       ) : (
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-3">

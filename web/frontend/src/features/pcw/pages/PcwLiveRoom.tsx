@@ -55,7 +55,7 @@ export function PcwLiveRoom({
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: shellKeys.match(matchId) })
     void qc.invalidateQueries({ queryKey: bookingKeys.booking(matchId) })
-    void qc.invalidateQueries({ queryKey: pcwKeys.myMatches })
+    void qc.invalidateQueries({ queryKey: [...pcwKeys.all, "my-matches"] })
   }
   const [source] = useState(() => liveRoomSource(refresh))
 
@@ -79,7 +79,9 @@ export function PcwLiveRoom({
         onUnready: () =>
           unready.mutate(false, {
             onSuccess: () => {
-              void qc.invalidateQueries({ queryKey: pcwKeys.myMatches })
+              void qc.invalidateQueries({
+                queryKey: [...pcwKeys.all, "my-matches"],
+              })
               toast("Ya no están listos", {
                 description:
                   "Cuando los dos vuelvan a marcar Listos, sigue la serie.",

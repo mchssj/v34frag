@@ -6,6 +6,8 @@ orden: 3
 
 En Administración › [Equipos](/admin/teams), pestaña **Moderar equipos**, corriges a mano los equipos que lo necesitan: un nombre con una palabra no permitida, un logo inapropiado, un jugador que no debería estar en el plantel.
 
+La lista muestra los equipos del juego elegido arriba, junto al buscador. Para moderar uno de CS:GO, cambia a **CS:GO**.
+
 ## Encontrar el equipo
 
 Busca por nombre, sigla o jugador, o filtra por:

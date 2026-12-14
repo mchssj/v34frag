@@ -1,3 +1,4 @@
+import { useGame } from "@/features/shell/lib/game"
 import { useQuery } from "@tanstack/react-query"
 import { LoaderIcon, XIcon } from "lucide-react"
 import { useMemo } from "react"
@@ -19,7 +20,7 @@ export function RecapPage({
   season: number
   onClose: () => void
 }) {
-  const q = useQuery(seasonRecapOptions(nick, season))
+  const q = useQuery(seasonRecapOptions(nick, season, useGame()))
   const recap = useMemo(() => (q.data ? fromApi(q.data) : null), [q.data])
   if (recap) return <RecapViewer recap={recap} onClose={onClose} />
   return (

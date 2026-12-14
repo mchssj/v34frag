@@ -7,6 +7,7 @@ import {
 
 import { api, unwrap, type Schemas } from "@/api/client"
 import { eventKeys } from "@/features/events/api/queries"
+import type { Game } from "@/features/shell/lib/game"
 import type { EventStatus } from "../lib/model"
 
 export const ADMIN_EVENTS_PER = 20
@@ -28,6 +29,8 @@ export type AdminEventFilters = {
   /** (replanteo 84) true: los que aprueba solo un admin (los creó un moderador); false: los que aprueba el staff. */
   admin_review?: boolean
   q?: string
+  /** (replanteo 185) Los del juego elegido arriba. */
+  game?: Game
   /** El organizador ve solo los suyos (id de usuario). */
   organizer?: string
   page: number
@@ -53,6 +56,7 @@ export function adminEventsOptions(f: AdminEventFilters) {
               admin_review: flag(f.admin_review),
               q: f.q || undefined,
               organizer: f.organizer,
+              game: f.game,
               page: f.page,
               per: ADMIN_EVENTS_PER,
               sort: "starts_on",
@@ -66,42 +70,62 @@ export function adminEventsOptions(f: AdminEventFilters) {
   })
 }
 
-export const gameModesOptions = queryOptions({
-  queryKey: ["game-modes"] as const,
-  queryFn: ({ signal }) => unwrap(api.GET("/api/v1/game-modes", { signal })),
-  staleTime: 10 * 60_000,
-})
+/** (replanteo 185) Los modos de un juego: el torneo es del juego de su modo. */
+export const gameModesOptions = (game: Game) =>
+  queryOptions({
+    queryKey: ["game-modes", game] as const,
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET("/api/v1/game-modes", { params: { query: { game } }, signal })
+      ),
+    staleTime: 10 * 60_000,
+  })
 
 /** (replanteo 173) Aptos para un draft hoy y el máximo de equipos recomendado (solo admin). */
-export const draftEligibleOptions = queryOptions({
-  queryKey: ["draft-eligible"] as const,
-  queryFn: ({ signal }) =>
-    unwrap(api.GET("/api/v1/admin/draft-eligible", { signal })),
-  staleTime: 5 * 60_000,
-})
+export const draftEligibleOptions = (game: Game) =>
+  queryOptions({
+    queryKey: ["draft-eligible", game] as const,
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET("/api/v1/admin/draft-eligible", {
+          params: { query: { game } },
+          signal,
+        })
+      ),
+    staleTime: 5 * 60_000,
+  })
 
-/** Mapas disponibles para el pool de un torneo. */
-export const poolMapsOptions = queryOptions({
-  queryKey: ["maps", "active"] as const,
-  queryFn: async ({ signal }) =>
-    (
-      await unwrap(
-        api.GET("/api/v1/maps", { params: { query: { per: 100 } }, signal })
-      )
-    ).items,
-  staleTime: 10 * 60_000,
-})
+/** Mapas disponibles para el pool de un torneo: los de su juego (replanteo 185). */
+export const poolMapsOptions = (game: Game) =>
+  queryOptions({
+    queryKey: ["maps", game, "active"] as const,
+    queryFn: async ({ signal }) =>
+      (
+        await unwrap(
+          api.GET("/api/v1/maps", {
+            params: { query: { per: 100, game } },
+            signal,
+          })
+        )
+      ).items,
+    staleTime: 10 * 60_000,
+  })
 
-export const serversOptions = queryOptions({
-  queryKey: ["admin", "events", "servers"] as const,
-  queryFn: async ({ signal }) =>
-    (
-      await unwrap(
-        api.GET("/api/v1/servers", { params: { query: { per: 100 } }, signal })
-      )
-    ).items,
-  staleTime: 5 * 60_000,
-})
+/** Los servidores del juego del torneo (replanteo 185): la partida no acepta uno de otro juego. */
+export const serversOptions = (game: Game) =>
+  queryOptions({
+    queryKey: ["admin", "events", "servers", game] as const,
+    queryFn: async ({ signal }) =>
+      (
+        await unwrap(
+          api.GET("/api/v1/servers", {
+            params: { query: { per: 100, game } },
+            signal,
+          })
+        )
+      ).items,
+    staleTime: 5 * 60_000,
+  })
 
 export type CandidateFilters = {
   from?: string

@@ -6,6 +6,8 @@ orden: 6
 
 Cada partida en nuestros servidores se graba en una demo. Con ella armamos solos los videos de las mejores jugadas.
 
+En **CS:GO** las jugadas se anotan igual, pero **todavía no se generan sus videos**: lo de esta página sobre videos y clips destacados es de CS:S v34. Ver [Jugar en CS:GO](/help/jugador/jugar-en-csgo).
+
 ## Qué jugadas se graban
 
 El servidor anota en cada ronda las jugadas que valen la pena:

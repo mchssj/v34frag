@@ -21,6 +21,7 @@ import {
   canEditBan,
 } from "../lib/bans"
 import { useLiftBan } from "../api/queries"
+import { inScope, scopeLabel } from "@/features/shell/lib/game"
 import type { Ban } from "../types"
 
 /** Detalle de un baneo: qué pasó, las acciones y los otros baneos de esa persona. */
@@ -34,7 +35,7 @@ export function BanPanel({
   onChanged,
 }: {
   ban: Ban
-  /** Todos los baneos de esa persona (este incluido); undefined mientras cargan. */
+  /** Los baneos de esa persona en el juego elegido (este incluido); undefined mientras cargan. */
   others: Ban[] | undefined
   canPermanent: boolean
   /** La cuenta es de soporte (replanteo 117): su id, porque solo cambia o levanta los baneos que puso. */
@@ -134,6 +135,7 @@ export function BanPanel({
                 }`}
           </span>
         </Fact>
+        <Fact label="Vale en">{scopeLabel(ban.game)}</Fact>
         <Fact label="Puesto el">{fmtDate(ban.created_at)}</Fact>
         <Fact label="Origen">
           {ban.source === "server"
@@ -316,7 +318,7 @@ export function BanPanel({
         open={lifting}
         onOpenChange={setLifting}
         title={`¿Levantar el baneo de ${label}?`}
-        description="Puede volver a entrar a todos los servidores desde la próxima sincronización. No se borra: queda en la lista como levantado, con tu motivo."
+        description={`Puede volver a entrar a los servidores de ${inScope(ban.game)} desde la próxima sincronización. No se borra: queda en la lista como levantado, con tu motivo.`}
         confirmLabel="Levantar baneo"
         danger
         reason={{

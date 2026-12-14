@@ -34,7 +34,7 @@ En **Mi perfil** › [Preferencias](/profile/preferences), en **Notificaciones**
 | **Temporadas** | Tu puesto, el cierre de la temporada y las medallas nuevas, con su dibujo |
 | **Amigos** | Solicitudes de amistad y cuando alguien acepta la tuya ([Amigos](/help/jugador/amigos)); comentarios y me gusta en tu perfil y en tus [tierlists](/help/jugador/tierlists), y respuestas a tus comentarios de tierlists |
 | **Cuenta** | SteamID vinculados, cambios de alias y de rol |
-| **Novedades** | Torneos nuevos y temporadas nuevas. Viene apagada: préndela si quieres enterarte |
+| **Novedades** | Torneos nuevos, temporadas nuevas y juegos que se habilitan o deshabilitan. Viene apagada para torneos y temporadas: préndela si quieres enterarte. Los avisos de juegos llegan aunque no la hayas prendido; si la apagas a propósito, dejan de llegar. De cada juego llega como máximo un aviso de habilitado y uno de deshabilitado por día |
 
 Algunos avisos llegan siempre, aunque apagues su tipo: las invitaciones a un equipo, los pedidos para entrar al tuyo, las solicitudes de amistad, los cambios que hace la moderación en tu equipo y el aviso de cambio de contraseña.
 

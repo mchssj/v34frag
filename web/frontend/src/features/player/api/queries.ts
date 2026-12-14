@@ -2,41 +2,56 @@ import { keepPreviousData, queryOptions } from "@tanstack/react-query"
 
 import { api, unwrap } from "@/api/client"
 import { isApiError } from "@/api/errors"
+import type { Game } from "@/features/shell/lib/game"
 import { toMatchesQuery, type PlayerSearch } from "../lib/search"
 
 // Todas las rutas aceptan el nick o el id (contrato 5). La clave usa el nick en minúsculas.
+// (replanteo 184) Lo de cada juego (ELO, estadísticas, partidas, mapas, temporadas y medallas) lleva el juego en la clave.
 const k = (nick: string) => nick.toLowerCase()
 const MINUTE = 60_000
 const path = (id: string) => ({ path: { id } })
 
 export const playerKeys = {
   all: (nick: string) => ["public-player", k(nick)] as const,
-  detail: (nick: string) => ["public-player", k(nick), "detail"] as const,
-  elo: (nick: string, per: number) =>
-    ["public-player", k(nick), "elo", per] as const,
-  recent: (nick: string) => ["public-player", k(nick), "recent"] as const,
-  matches: (nick: string, s: PlayerSearch) =>
-    ["public-player", k(nick), "matches", toMatchesQuery(s)] as const,
-  maps: (nick: string) => ["public-player", k(nick), "maps"] as const,
-  medals: (nick: string) => ["public-player", k(nick), "medals"] as const,
-  medalList: (nick: string) =>
-    ["public-player", k(nick), "medals", "list"] as const,
-  medalProgress: (nick: string) =>
-    ["public-player", k(nick), "medals", "progress"] as const,
-  adjustments: (nick: string) =>
-    ["public-player", k(nick), "adjustments"] as const,
+  detail: (nick: string, game: Game = "v34") =>
+    ["public-player", k(nick), "detail", game] as const,
+  elo: (nick: string, per: number, game: Game = "v34") =>
+    ["public-player", k(nick), "elo", per, game] as const,
+  recent: (nick: string, game: Game = "v34") =>
+    ["public-player", k(nick), "recent", game] as const,
+  matches: (nick: string, s: PlayerSearch, game: Game = "v34") =>
+    ["public-player", k(nick), "matches", game, toMatchesQuery(s)] as const,
+  maps: (nick: string, game: Game = "v34") =>
+    ["public-player", k(nick), "maps", game] as const,
+  /** Sin juego: todas las de medallas (para invalidar). */
+  medals: (nick: string, game?: Game) =>
+    game
+      ? (["public-player", k(nick), "medals", game] as const)
+      : (["public-player", k(nick), "medals"] as const),
+  medalList: (nick: string, game: Game = "v34") =>
+    ["public-player", k(nick), "medals", game, "list"] as const,
+  medalProgress: (nick: string, game: Game = "v34") =>
+    ["public-player", k(nick), "medals", game, "progress"] as const,
+  adjustments: (nick: string, game: Game) =>
+    ["public-player", k(nick), "adjustments", game] as const,
   teams: (nick: string) => ["public-player", k(nick), "teams"] as const,
-  seasons: (nick: string) => ["public-player", k(nick), "seasons"] as const,
+  seasons: (nick: string, game: Game = "v34") =>
+    ["public-player", k(nick), "seasons", game] as const,
   titles: (nick: string) => ["public-player", k(nick), "titles"] as const,
   // Por id: la ruta de los destacados no acepta el nick (replanteo 76).
   featured: (id: string) => ["public-player", "featured", id] as const,
 }
 
-export function playerOptions(nick: string) {
+export function playerOptions(nick: string, game: Game = "v34") {
   return queryOptions({
-    queryKey: playerKeys.detail(nick),
+    queryKey: playerKeys.detail(nick, game),
     queryFn: ({ signal }) =>
-      unwrap(api.GET("/api/v1/players/{id}", { params: path(nick), signal })),
+      unwrap(
+        api.GET("/api/v1/players/{id}", {
+          params: { ...path(nick), query: { game } },
+          signal,
+        })
+      ),
     staleTime: MINUTE,
     // 404 = no existe ese nick: no tiene sentido reintentar.
     retry: (failures, e) => failures < 2 && !isApiError(e, "NOT_FOUND"),
@@ -44,14 +59,18 @@ export function playerOptions(nick: string) {
 }
 
 /** Historial de ELO, del más viejo al más nuevo (la API lo manda al revés). */
-export function eloHistoryOptions(nick: string, per: number) {
+export function eloHistoryOptions(
+  nick: string,
+  per: number,
+  game: Game = "v34"
+) {
   return queryOptions({
-    queryKey: playerKeys.elo(nick, per),
+    queryKey: playerKeys.elo(nick, per, game),
     queryFn: async ({ signal }) =>
       (
         await unwrap(
           api.GET("/api/v1/players/{id}/elo-history", {
-            params: { ...path(nick), query: { per } },
+            params: { ...path(nick), query: { per, game } },
             signal,
           })
         )
@@ -63,14 +82,14 @@ export function eloHistoryOptions(nick: string, per: number) {
   })
 }
 
-export function recentMatchesOptions(nick: string) {
+export function recentMatchesOptions(nick: string, game: Game = "v34") {
   return queryOptions({
-    queryKey: playerKeys.recent(nick),
+    queryKey: playerKeys.recent(nick, game),
     queryFn: async ({ signal }) =>
       (
         await unwrap(
           api.GET("/api/v1/players/{id}/matches", {
-            params: { ...path(nick), query: { per: 6 } },
+            params: { ...path(nick), query: { per: 6, game } },
             signal,
           })
         )
@@ -79,13 +98,17 @@ export function recentMatchesOptions(nick: string) {
   })
 }
 
-export function playerMatchesOptions(nick: string, search: PlayerSearch) {
+export function playerMatchesOptions(
+  nick: string,
+  search: PlayerSearch,
+  game: Game = "v34"
+) {
   return queryOptions({
-    queryKey: playerKeys.matches(nick, search),
+    queryKey: playerKeys.matches(nick, search, game),
     queryFn: ({ signal }) =>
       unwrap(
         api.GET("/api/v1/players/{id}/matches", {
-          params: { ...path(nick), query: toMatchesQuery(search) },
+          params: { ...path(nick), query: { ...toMatchesQuery(search), game } },
           signal,
         })
       ),
@@ -94,16 +117,16 @@ export function playerMatchesOptions(nick: string, search: PlayerSearch) {
   })
 }
 
-export function mapStatsOptions(nick: string) {
+export function mapStatsOptions(nick: string, game: Game = "v34") {
   return queryOptions({
-    queryKey: playerKeys.maps(nick),
+    queryKey: playerKeys.maps(nick, game),
     queryFn: async ({ signal }) =>
       (
         await unwrap(
           api.GET("/api/v1/players/{id}/map-stats", {
             params: {
               ...path(nick),
-              query: { per: 100, sort: "maps", order: "desc" },
+              query: { per: 100, sort: "maps", order: "desc", game },
             },
             signal,
           })
@@ -113,14 +136,14 @@ export function mapStatsOptions(nick: string) {
   })
 }
 
-export function medalsOptions(nick: string) {
+export function medalsOptions(nick: string, game: Game = "v34") {
   return queryOptions({
-    queryKey: playerKeys.medals(nick),
+    queryKey: playerKeys.medals(nick, game),
     queryFn: async ({ signal }) =>
       (
         await unwrap(
           api.GET("/api/v1/players/{id}/medals/summary", {
-            params: { ...path(nick), query: { per: 50 } },
+            params: { ...path(nick), query: { per: 50, game } },
             signal,
           })
         )
@@ -130,14 +153,14 @@ export function medalsOptions(nick: string) {
 }
 
 /** Todas sus medallas, con el dibujo (replanteo 79), para Logros. */
-export function medalListOptions(nick: string) {
+export function medalListOptions(nick: string, game: Game = "v34") {
   return queryOptions({
-    queryKey: playerKeys.medalList(nick),
+    queryKey: playerKeys.medalList(nick, game),
     queryFn: async ({ signal }) =>
       (
         await unwrap(
           api.GET("/api/v1/players/{id}/medals", {
-            params: { ...path(nick), query: { per: 100 } },
+            params: { ...path(nick), query: { per: 100, game } },
             signal,
           })
         )
@@ -147,13 +170,13 @@ export function medalListOptions(nick: string) {
 }
 
 /** Cada medalla activa con su progreso (las bloqueadas de Logros). */
-export function medalProgressOptions(nick: string) {
+export function medalProgressOptions(nick: string, game: Game = "v34") {
   return queryOptions({
-    queryKey: playerKeys.medalProgress(nick),
+    queryKey: playerKeys.medalProgress(nick, game),
     queryFn: ({ signal }) =>
       unwrap(
         api.GET("/api/v1/players/{id}/medals/progress", {
-          params: path(nick),
+          params: { ...path(nick), query: { game } },
           signal,
         })
       ),
@@ -161,14 +184,15 @@ export function medalProgressOptions(nick: string) {
   })
 }
 
-export function adjustmentsOptions(nick: string) {
+/** Los del ELO del juego elegido (replanteo 186). */
+export function adjustmentsOptions(nick: string, game: Game) {
   return queryOptions({
-    queryKey: playerKeys.adjustments(nick),
+    queryKey: playerKeys.adjustments(nick, game),
     queryFn: async ({ signal }) =>
       (
         await unwrap(
           api.GET("/api/v1/players/{id}/elo-adjustments", {
-            params: { ...path(nick), query: { per: 20 } },
+            params: { ...path(nick), query: { per: 20, game } },
             signal,
           })
         )
@@ -193,14 +217,14 @@ export function teamsOptions(nick: string) {
   })
 }
 
-export function seasonsOptions(nick: string) {
+export function seasonsOptions(nick: string, game: Game = "v34") {
   return queryOptions({
-    queryKey: playerKeys.seasons(nick),
+    queryKey: playerKeys.seasons(nick, game),
     queryFn: async ({ signal }) =>
       (
         await unwrap(
           api.GET("/api/v1/players/{id}/seasons", {
-            params: { ...path(nick), query: { per: 50 } },
+            params: { ...path(nick), query: { per: 50, game } },
             signal,
           })
         )
@@ -243,13 +267,17 @@ export function featuredClipsOptions(playerId: string) {
 }
 
 /** Recap de una temporada (replanteo 129): la foto del cierre o, para un admin con la temporada activa, en vivo. */
-export function seasonRecapOptions(nick: string, number: number) {
+export function seasonRecapOptions(
+  nick: string,
+  number: number,
+  game: Game = "v34"
+) {
   return queryOptions({
-    queryKey: [...playerKeys.seasons(nick), "recap", number] as const,
+    queryKey: [...playerKeys.seasons(nick, game), "recap", number] as const,
     queryFn: async ({ signal }) =>
       unwrap(
         api.GET("/api/v1/players/{id}/seasons/{number}/recap", {
-          params: { path: { id: nick, number } },
+          params: { path: { id: nick, number }, query: { game } },
           signal,
         })
       ),

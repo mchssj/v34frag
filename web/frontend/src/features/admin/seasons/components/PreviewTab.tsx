@@ -12,6 +12,7 @@ import {
   type DataColumn,
 } from "@/components/data-table/useServerTable"
 import { seasonPreviewOptions } from "../api/queries"
+import { gameLabel, useGame } from "@/features/shell/lib/game"
 import type { PreviewFilter, SeasonPreviewRow } from "../types"
 import { LIMITS, type SeasonForm } from "../lib/seasons"
 import { SeasonMedal } from "@/features/medals/Medal"
@@ -101,8 +102,10 @@ export function PreviewTab({ form }: { form: SeasonForm }) {
     ok(params.min_matches, LIMITS.min_matches) &&
     ok(params.reset_pct, LIMITS.reset_pct) &&
     ok(params.reset_floor, LIMITS.reset_floor)
+  // (replanteo 184) La tabla del juego elegido arriba: cada juego cierra con su propia tabla, su top y sus medallas.
+  const game = useGame()
   const preview = useQuery({
-    ...seasonPreviewOptions(params, filter, q ?? "", page),
+    ...seasonPreviewOptions(params, filter, q ?? "", page, game),
     enabled: valid,
   })
   const s = preview.data?.summary
@@ -123,9 +126,10 @@ export function PreviewTab({ form }: { form: SeasonForm }) {
       className="flex flex-col gap-4"
     >
       <p className="max-w-[820px] text-[13px] leading-relaxed text-muted-foreground">
-        Cómo quedaría si la temporada terminara ahora, con las reglas de
-        "Temporada activa" (también las que todavía no guardaste). No guarda
-        nada.
+        Cómo quedaría la tabla de {gameLabel(game)} si la temporada terminara
+        ahora, con las reglas de "Temporada activa" (también las que todavía no
+        guardaste). Cada juego cierra con su propia tabla, su top y sus
+        medallas; para ver otro, cámbialo arriba. No guarda nada.
       </p>
       {!valid ? (
         <EmptyState>

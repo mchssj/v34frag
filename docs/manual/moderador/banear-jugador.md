@@ -6,7 +6,9 @@ orden: 2
 
 Los baneos se manejan en Administración › [Baneos](/admin/bans). Entran los que se ponen desde la web, los que se ponen con `!ban` en los servidores y los importados de los servidores viejos.
 
-Un jugador baneado no puede buscar partida en el matchmaking ni entrar a ningún servidor de CMLeague. Si está en un servidor cuando lo baneas, el servidor lo echa en 5 minutos como mucho, con el motivo y hasta cuándo. Al revés también: un `!ban` en el juego vale en los tres servidores y aparece en esta lista (ver [Comandos en el servidor](/help/moderador/comandos-en-el-servidor)).
+**Cada juego tiene sus baneos.** La página muestra los del juego elegido arriba, junto al buscador (**CS:S v34** o **CS:GO**), y lo que pongas vale ahí. Los que valen en todos llevan la etiqueta **Todos los juegos** y aparecen en los dos. Lo mismo con las pestañas **Matchmaking**, **Jugadores**, **IPs sin ficha** y **Bloqueos por reconexión**. Las denuncias de comentarios, tierlists e imágenes, y la **Actividad del soporte**, son las mismas en todos.
+
+Un jugador baneado no puede buscar partida en el matchmaking ni entrar a los servidores del juego donde vale el baneo. Si está en un servidor cuando lo baneas, el servidor lo echa en 5 minutos como mucho, con el motivo y hasta cuándo. Al revés también: un `!ban` en el juego vale en todos los servidores de ese juego y aparece en esta lista (ver [Comandos en el servidor](/help/moderador/comandos-en-el-servidor)).
 
 Si está en el matchmaking cuando lo baneas, la web lo saca sola, sin que hagas nada más:
 
@@ -25,15 +27,16 @@ No se le suma una sanción de la cola: el baneo ya es la sanción.
    - Si eres **admin**, también encuentras las **cuentas sin ficha** (nunca buscaron partida, como una cuenta recién creada): al banearla se le crea la ficha y queda baneada.
    - Si pegas un SteamID que tiene ficha, se banea la ficha entera.
 3. Elige el **motivo** de la lista. Abajo ves el tiempo recomendado según las [reglas de moderación](/help/soporte/reglas-de-moderacion). Es una guía: puedes salirte del rango, pero conviene explicar por qué en la descripción. Si eliges **Otros**, la descripción es obligatoria.
-4. Escribe una **descripción** (opcional, pero recomendada): qué pasó, claro y sin insultos. En la lista se ve el motivo y, debajo, la descripción.
-5. Elige la duración: **Horas** (escribe cuántas, de 1 a 72), **1 día**, **3 días**, **1 semana**, **1 mes** o **Hasta una fecha**. Abajo ves el día y la hora en que vence.
-6. Toca **Banear**.
+4. Si tiene que quedar afuera de todos lados (por ejemplo, por trampas), marca **Banear en todos los juegos**. Viene apagada: sin marcarla, vale solo en el juego elegido arriba. Después no se cambia: habría que levantar el baneo y poner otro.
+5. Escribe una **descripción** (opcional, pero recomendada): qué pasó, claro y sin insultos. En la lista se ve el motivo y, debajo, la descripción.
+6. Elige la duración: **Horas** (escribe cuántas, de 1 a 72), **1 día**, **3 días**, **1 semana**, **1 mes** o **Hasta una fecha**. Abajo ves el día y la hora en que vence.
+7. Toca **Banear**.
 
 Los baneos anteriores a la lista de motivos (y los que se ponen con `!ban` en el juego) muestran el texto tal como se escribió. Si cambias uno de esos, puedes elegirle un motivo: su texto queda como descripción.
 
 > **Ojo:** el baneo **Permanente** solo lo puede poner un admin, y con **Hasta una fecha** llegas como mucho a un año. Tampoco puedes cambiar ni levantar uno permanente: pídeselo a un admin.
 
-Si el jugador ya tenía un baneo activo, el nuevo lo reemplaza y el anterior queda como levantado.
+Si el jugador ya tenía un baneo activo en ese juego, el nuevo lo reemplaza y el anterior queda como levantado. Uno en todos los juegos reemplaza además los de cada juego que terminen antes; la ventana te avisa cuáles va a levantar. Si tiene uno en todos los juegos y lo baneas en uno solo, quedan los dos activos.
 
 ## Revisar un baneo
 
@@ -57,7 +60,7 @@ En el detalle de un baneo activo, un admin ve la sección **IPs y rangos**. Sirv
 - También puedes escribir otra IP o rango en **Otra IP o rango** y tocar **Revisar**. Como mucho, `/16`.
 - Antes de confirmar, la web te muestra **a quién más afecta**: los jugadores de CMLeague que usaron alguna IP de ese rango. Cada uno tiene una casilla **Exceptuar**: los que no están baneados vienen marcados y siguen buscando partida desde ahí. Desmarca a quien creas que es otra cuenta del baneado.
 - En cada IP o rango baneado ves sus **excepciones**: con la **X** sacas una y con **Exceptuar a alguien** sumas a otro de los que usaron ese rango (por ejemplo, si un jugador escribe por Discord que no puede buscar partida).
-- Desde una IP o rango baneado nadie puede buscar partida, aceptar una, crear una cuenta ni entrar a los servidores. Dura **30 días**. Si el baneo dura más (o es permanente), antes de confirmar puedes elegir que la IP dure **lo mismo que el baneo** (o **Permanente, como el baneo**). Con la **X** lo levantas.
+- Vale donde vale el baneo: en su juego o en todos. Desde una IP o rango baneado nadie puede buscar partida, aceptar una, crear una cuenta ni entrar a los servidores. Dura **30 días**. Si el baneo dura más (o es permanente), antes de confirmar puedes elegir que la IP dure **lo mismo que el baneo** (o **Permanente, como el baneo**). Con la **X** lo levantas.
 - La IP que banea un admin con `!ban` en el juego aparece acá, por el mismo tiempo que el baneo (sin el tope de 30 días). Las que se banean con `!banip`, sin ficha, están en la pestaña **IPs sin ficha**, con sus excepciones.
 
 ### Banear una IP o rango sin ficha
@@ -67,7 +70,8 @@ Si no sabes quién es, entra con cuentas sin ficha o quieres cortar un rango sin
 1. En Baneos, abre la pestaña **IPs sin ficha** y toca **Banear IP o rango**.
 2. Escribe la IP o el rango (como mucho `/16`, por ejemplo `181.21.0.0/16`), el **motivo** y la **duración**: 1 hora, 1 día, 7 días, 30 días o **Permanente** (hasta que alguien lo levante).
 3. Toca **Revisar**. Igual que arriba, la web te muestra a quién más alcanza, con la casilla **Exceptuar** marcada para los que no están baneados.
-4. Toca **Banear…**. Vale en la web y en los tres servidores (en 5 minutos como mucho).
+4. Marca **Banear en todos los juegos** si hace falta; si no, vale en el juego elegido arriba.
+5. Toca **Banear…**. Vale en la web y en los servidores de ese juego (en 5 minutos como mucho).
 
 En la misma pestaña están los que se pusieron así y los `!banip` del juego: ahí les sumas o sacas excepciones y los levantas con la **X**.
 
@@ -79,7 +83,7 @@ Si un jugador escribe que la web le dice "Desactiva la VPN o el proxy", es el fr
 
 ## Baneos y torneos con draft
 
-Un baneo no saca al jugador de la inscripción de un draft. Al cierre, los anotados con un baneo vigente quedan fuera. Después del cierre, un baneado no acepta ser capitán ni puede ser elegido. Si se levanta antes del cierre, sigue anotado como si nada.
+Cuentan los baneos de CS:S v34 y los de todos los juegos: los torneos son de v34. Un baneo no saca al jugador de la inscripción de un draft. Al cierre, los anotados con un baneo vigente quedan fuera. Después del cierre, un baneado no acepta ser capitán ni puede ser elegido. Si se levanta antes del cierre, sigue anotado como si nada.
 
 ## Los baneos del soporte
 

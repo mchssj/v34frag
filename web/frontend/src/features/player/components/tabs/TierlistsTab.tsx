@@ -32,6 +32,7 @@ import {
 } from "@/features/tierlists/api/queries"
 import { TierBoard } from "@/features/tierlists/components/TierBoard"
 import { NAME_MAX } from "@/features/tierlists/lib/board"
+import { gameLabel, useGame } from "@/features/shell/lib/game"
 
 // Pestaña Tierlists del perfil (replanteo 137): arriba la destacada (o, si no hay, la última editada) entera y abajo
 // todas, para abrir cada una.
@@ -43,7 +44,8 @@ export function Tierlists({
   playerId: string
   owner: boolean
 }) {
-  const list = useQuery(tierlistsOfOptions(playerId))
+  const game = useGame()
+  const list = useQuery(tierlistsOfOptions(playerId, game))
   const [creating, setCreating] = useState(false)
   const data = list.data
   const top = data?.items[0]
@@ -68,19 +70,19 @@ export function Tierlists({
       {data.items.length === 0 ? (
         <EmptyState
           icon={ListOrderedIcon}
-          title="Sin tierlists"
+          title={`Sin tierlists de ${gameLabel(game)}`}
           action={newButton || undefined}
         >
           {owner
             ? "Arma tu ranking de jugadores o de equipos, de CMLeague o de afuera."
-            : "Este jugador todavía no armó ninguna tierlist."}
+            : `Este jugador todavía no armó ninguna tierlist de ${gameLabel(game)}.`}
         </EmptyState>
       ) : (
         <>
           {owner && (
             <div className="flex items-center justify-between gap-3">
               <span className="text-xs text-muted-foreground tabular-nums">
-                {data.count}/{data.limit} tierlists
+                {data.count}/{data.limit} tierlists de {gameLabel(game)}
               </span>
               {newButton}
             </div>
@@ -108,7 +110,9 @@ export function Tierlists({
                           <span>
                             {t.kind === "players" ? "Jugadores" : "Equipos"}
                           </span>
-                          <span>{t.items} ítems</span>
+                          <span>
+                            {t.items} {t.items === 1 ? "ítem" : "ítems"}
+                          </span>
                           <span className="inline-flex items-center gap-1">
                             <HeartIcon aria-hidden className="size-3.5" />
                             {t.likes}
@@ -185,6 +189,7 @@ function Featured({ id, featured }: { id: string; featured: boolean }) {
 function CreateDialog({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate()
   const create = useCreateTierlist()
+  const game = useGame()
   const [name, setName] = useState("")
   const [kind, setKind] = useState<"players" | "teams">("players")
   return (
@@ -196,7 +201,7 @@ function CreateDialog({ onClose }: { onClose: () => void }) {
             e.preventDefault()
             if (!name.trim()) return
             create.mutate(
-              { name: name.trim(), kind },
+              { name: name.trim(), kind, game },
               {
                 onSuccess: (r) =>
                   void navigate({
@@ -211,7 +216,8 @@ function CreateDialog({ onClose }: { onClose: () => void }) {
           <DialogHeader>
             <DialogTitle>Nueva tierlist</DialogTitle>
             <DialogDescription>
-              Arranca con los tiers S, A, B, C y D: después los puedes cambiar.
+              De {gameLabel(game)}, el juego elegido arriba. Arranca con los
+              tiers S, A, B, C y D: después los puedes cambiar.
             </DialogDescription>
           </DialogHeader>
           <Input

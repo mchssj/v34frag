@@ -41,7 +41,11 @@ const CONFIG_COLUMNS =
 export const LIST_COLUMNS =
   'id, position, type, priority, round, round_seconds, round_won, player_steamid, player_id, player_name, kills, kill_ticks, ' +
   'clutch_vs, clutch_start_tick, end_tick, tickrate, demo_status, video_status, video_key, video_seconds, video_drive_id, video_in_r2, ' +
-  'vip, review';
+  'vip, review, game';
+
+/** (replanteo 186) El renderizador graba con el cliente de CS:S v34: las jugadas de otro juego quedan sin video. */
+export const NO_RENDER = 'Todavía no se generan videos de los clips de CS:GO';
+const renderable = (game: string | null | undefined) => !game || game === 'v34';
 
 /** La configuración con quién la cambió por última vez (su alias). */
 async function readConfig(c: C) {
@@ -176,8 +180,10 @@ const playerFeatured = createRoute({
 });
 
 /** Por qué no se puede reprocesar (las reglas de clip_reprocess, para apagar la casilla). null si se puede. */
-export const reprocessBlock = (r: { demo_status: string | null; video_status: string | null }) =>
-  r.demo_status !== 'uploaded'
+export const reprocessBlock = (r: { demo_status: string | null; video_status: string | null; game?: string | null }) =>
+  !renderable(r.game)
+    ? NO_RENDER
+    : r.demo_status !== 'uploaded'
     ? 'La demo ya no está: no se puede volver a grabar'
     : r.video_status === null
       ? 'Todavía no se grabó: ya está en la cola'
@@ -191,7 +197,7 @@ export type ClipRow = {
   player_name: string | null; kills: number | null; kill_ticks: number[] | null; clutch_vs: number | null;
   clutch_start_tick: number | null; end_tick: number | null; tickrate: number | null; demo_status: string | null;
   video_status: string | null; video_key: string | null; video_seconds: number | null; video_drive_id: string | null;
-  video_in_r2: boolean | null; vip: boolean | null; review: string | null;
+  video_in_r2: boolean | null; vip: boolean | null; review: string | null; game?: string | null;
 };
 
 // El video (fase C2, docs/bitacora/2026-10-23-clips-render-automatico): los primeros 15 días, el .mp4 del Worker de
@@ -200,7 +206,10 @@ export type ClipRow = {
 export const toVideo = (r: ClipRow, clipsBase: string | undefined, admin: boolean): z.infer<typeof ClipVideo> => {
   const hidden = r.review === 'pending' && !admin;
   const done = r.video_status === 'done' && !hidden;
-  const status = hidden ? 'pending' : (r.video_status ?? (r.demo_status === 'uploaded' || r.demo_status === 'pending' ? 'pending' : 'unavailable'));
+  const status = hidden
+    ? 'pending'
+    : (r.video_status ??
+      (renderable(r.game) && (r.demo_status === 'uploaded' || r.demo_status === 'pending') ? 'pending' : 'unavailable'));
   return {
     status: status as z.infer<typeof ClipVideo>['status'],
     url: done && r.video_in_r2 && clipsBase && r.video_key?.startsWith('clips/') ? `${clipsBase}/clip/${r.video_key.slice(6)}` : null,
@@ -288,6 +297,16 @@ async function eachClip(c: C, ids: string[], fn: string, args: (id: string) => R
   return { results };
 }
 
+/** Los clips de otro juego que v34 (replanteo 186): no se pueden volver a grabar. */
+async function notRenderable(c: C, ids: string[]) {
+  if (!ids.length) return new Set<string>();
+  const rows = mustHave(await c.var.sb.from('match_clip_ranked').select('id, game').in('id', ids)) as { id: string | null; game: string | null }[];
+  return new Set(rows.filter((r) => !renderable(r.game)).map((r) => r.id!));
+}
+async function onlyRenderable(c: C, ids: string[]) {
+  if ((await notRenderable(c, ids)).size) throw new AppError(400, 'BUSINESS_RULE', NO_RENDER);
+}
+
 async function existingClip(c: C, id: string) {
   if (!must(await c.var.sb.from('match_clips').select('id').eq('id', id).maybeSingle())) throw notFound('esa jugada');
 }
@@ -359,6 +378,7 @@ export const clips = createRouter()
   .openapi(reprocess, async (c) => {
     const { id } = c.req.valid('param');
     await existingClip(c, id);
+    await onlyRenderable(c, [id]);
     must(await c.var.sb.rpc('clip_reprocess', { p_clip: id }));
     return c.json(await readClip(c, id), 200);
   })
@@ -369,12 +389,15 @@ export const clips = createRouter()
     const rejectedOnly = p.status === 'rejected';
     let q = sb.from(rejectedOnly ? 'match_clip_ranked' : 'match_clip_list').select(LIST_COLUMNS + ', match_id, created_at', { count: 'exact' });
     if (rejectedOnly) q = q.eq('review', 'rejected');
+    if (p.game) q = q.eq('game', p.game);
     if (p.type) q = q.eq('type', p.type);
     const term = searchTerm(p.q);
     if (term) q = q.ilike('player_name', `%${term}%`);
     if (p.status === 'done' || p.status === 'failed' || p.status === 'processing') q = q.eq('video_status', p.status);
-    else if (p.status === 'queued') q = q.is('video_status', null).in('demo_status', ['uploaded', 'pending']);
-    else if (p.status === 'no_demo') q = q.is('video_status', null).or('demo_status.is.null,demo_status.not.in.(uploaded,pending)');
+    // (replanteo 186) Un clip de otro juego no se graba: nunca está en cola, y va con los que no tienen video.
+    else if (p.status === 'queued') q = q.is('video_status', null).in('demo_status', ['uploaded', 'pending']).eq('game', 'v34');
+    else if (p.status === 'no_demo')
+      q = q.is('video_status', null).or('demo_status.is.null,demo_status.not.in.(uploaded,pending),game.neq.v34');
     type Row = ClipRow & { match_id: string; created_at: string };
     const { rows, total } = await runList<Row, typeof q>(q, p, { created_at: 'created_at' });
     const ids = rows.map((r) => r.id!);
@@ -424,8 +447,13 @@ export const clips = createRouter()
       throw new AppError(400, 'BUSINESS_RULE', `Hasta ${SUPPORT_REPROCESS_MAX} clips por vez (más, solo un admin).`);
     }
     const results: { id: string; ok: boolean; error: string | null }[] = [];
+    const blocked = await notRenderable(c, ids);
     // Uno por uno: clip_reprocess bloquea la fila y mueve los videos a la papelera; uno que falla no frena al resto.
     for (const id of ids) {
+      if (blocked.has(id)) {
+        results.push({ id, ok: false, error: NO_RENDER });
+        continue;
+      }
       const { error } = await c.var.sb.rpc('clip_reprocess', { p_clip: id });
       results.push({ id, ok: !error, error: error ? error.message : null });
     }

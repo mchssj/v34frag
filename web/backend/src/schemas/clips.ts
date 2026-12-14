@@ -1,5 +1,6 @@
 import { z } from '@hono/zod-openapi';
 import { Envelope, listQuery } from '../lib/list';
+import { gameFilter } from './servers';
 
 // Clips automáticos: las jugadas destacadas de cada partida (plan docs/bitacora/2026-10-22-clips-automaticos).
 // La base clasifica, ordena y aplica los topes (vista match_clip_list); los rangos son los de clip_set_config.
@@ -132,6 +133,7 @@ export const AdminClipQuery = listQuery(['created_at'], { sort: 'created_at', or
   }),
   type: z.enum(CLIP_TYPES).optional(),
   q: z.string().trim().max(60).optional().openapi({ description: 'Nick del jugador en el juego' }),
+  game: gameFilter('Solo los de las partidas de este juego (replanteo 186). Sin esto, los de todos'),
 });
 export const AdminClip = z
   .object({

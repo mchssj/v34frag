@@ -15,7 +15,7 @@ import {
 } from "@/lib/launcher"
 import { AcceptDialog } from "./AcceptDialog"
 import { alertMatchFound, alertServerReady } from "./alert"
-import { fmtClock } from "./labels"
+import { fmtClock, modeFullLabel } from "./labels"
 import { noticePartyDisbanded } from "./PartyMenu"
 import { mmStateOptions, useMmAction, useMmSocket } from "./queries"
 import { useMmSource } from "./source"
@@ -137,7 +137,7 @@ export function launcherStatusOf(
   const lobby = state?.lobby ?? null
   const queue = state?.queue ?? null
   if (lobby) {
-    const base = { mode: lobby.mode, map: lobby.map }
+    const base = { mode: modeFullLabel(lobby.mode), map: lobby.map }
     if (lobby.status === "accepting") return { state: "found", ...base }
     if (lobby.status === "live")
       return {
@@ -153,7 +153,7 @@ export function launcherStatusOf(
   if (queue)
     return {
       state: "queue",
-      mode: queue.mode,
+      mode: modeFullLabel(queue.mode),
       since: Date.parse(queue.joined_at),
     }
   return { state: "idle" }
@@ -205,7 +205,7 @@ export function SearchingPill({
       <Link
         to="/play"
         className="inline-flex items-center gap-1.5"
-        aria-label={`Buscando partida ${queue!.mode}: ir a Jugar`}
+        aria-label={`Buscando partida ${modeFullLabel(queue!.mode)}: ir a Jugar`}
       >
         <LoaderCircleIcon
           aria-hidden

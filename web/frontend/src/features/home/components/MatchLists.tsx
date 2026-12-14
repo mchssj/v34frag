@@ -1,3 +1,4 @@
+import { useGame } from "@/features/shell/lib/game"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { isToday, parseISO } from "date-fns"
@@ -18,7 +19,7 @@ const row =
 
 /** "Próximas partidas": las 4 más cercanas, con las de tus equipos resaltadas. Sin ninguna, no va. */
 export function UpcomingCard() {
-  const matches = useQuery(upcomingMatchesOptions).data
+  const matches = useQuery(upcomingMatchesOptions(useGame())).data
   const mine = new Set(
     useQuery(myProfileOptions).data?.teams.map((t) => t.id) ?? []
   )
@@ -83,8 +84,9 @@ export function UpcomingCard() {
 /** "Tus últimas partidas": las 5 más nuevas del jugador, con su rating y su cambio de ELO. */
 export function RecentCard() {
   const nick = useQuery(myProfileOptions).data?.player?.nick
+  const game = useGame()
   const recent = useQuery({
-    ...recentMatchesOptions(nick ?? ""),
+    ...recentMatchesOptions(nick ?? "", game),
     enabled: !!nick,
   })
   if (!nick) return null

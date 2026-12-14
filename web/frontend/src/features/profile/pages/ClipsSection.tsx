@@ -27,6 +27,8 @@ import {
   useSaveMyClips,
 } from "../api/queries"
 import { CardTitle, SectionCard } from "../components/ui"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { gameLabel, useGame } from "@/features/shell/lib/game"
 
 // Mi Perfil › Clips (replanteo 76): los clips que se ven primero en la ficha pública. En automático se eligen
 // solos (los mejores con video, según la escala de la liga); con "Elijo yo", los marca el jugador y los ordena.
@@ -39,6 +41,23 @@ const title = (it: Item) =>
   `${clipKind(it.clip.type)}${it.match.map ? ` en ${it.match.map}` : ""}`
 
 export function ClipsSection() {
+  const game = useGame()
+  return (
+    <>
+      {game !== "v34" && (
+        <Alert className="mb-4">
+          <AlertDescription>
+            Todavía no se generan videos de los clips de {gameLabel(game)}: los
+            de acá son tus jugadas de CS:S v34.
+          </AlertDescription>
+        </Alert>
+      )}
+      <ClipsState />
+    </>
+  )
+}
+
+function ClipsState() {
   return (
     <QueryState q={useQuery(myClipsOptions)}>
       {(data) => (
@@ -51,7 +70,7 @@ export function ClipsSection() {
 
 function ClipsForm({ data }: { data: Data }) {
   const save = useSaveMyClips()
-  const maps = useQuery(mapsOptions).data
+  const maps = useQuery(mapsOptions()).data
   const nick = useQuery(myProfileOptions).data?.player?.nick
   const [mode, setMode] = useState<Mode>(data.mode)
   const [picked, setPicked] = useState<string[]>(data.picked)

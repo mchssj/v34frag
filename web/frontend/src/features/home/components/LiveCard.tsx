@@ -6,6 +6,7 @@ import { TeamCrest } from "@/components/brand/TeamCrest"
 import { buttonVariants } from "@/components/ui/button"
 import { WatchTvButton } from "@/features/mixes/components/parts"
 import { liveMixesOptions } from "@/features/mixes/api/queries"
+import { useGame } from "@/features/shell/lib/game"
 import { liveMatchesOptions } from "../api/queries"
 import { Box, BoxLink } from "./Box"
 
@@ -31,8 +32,9 @@ type LiveItem = {
  * llegan como mixes). Se oculta si no hay nada en juego.
  */
 export function LiveCard() {
-  const matches = useQuery(liveMatchesOptions).data ?? []
-  const mixes = useQuery(liveMixesOptions).data ?? []
+  const game = useGame()
+  const matches = useQuery(liveMatchesOptions(game)).data ?? []
+  const mixes = useQuery(liveMixesOptions(game)).data ?? []
 
   const items: LiveItem[] = [
     ...matches.map((m) => ({

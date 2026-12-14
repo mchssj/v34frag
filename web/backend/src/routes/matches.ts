@@ -251,7 +251,7 @@ export const matches = createRouter()
         ...(player ? { player } : {}), ...(me ? { me } : {}), ...(mate ? { with: mate } : {}), ...(rival ? { against: rival } : {}),
         ...(p.map ? { map: searchTerm(p.map) ?? '' } : {}), ...(p.from ? { from: p.from } : {}), ...(p.to ? { to: p.to } : {}),
         ...(p.max_diff !== undefined ? { max_diff: p.max_diff } : {}), ...(p.demo !== undefined ? { demo: p.demo } : {}),
-        ...(p.favorites ? { favorites: true } : {}), ...(term ? { q: term } : {}),
+        ...(p.favorites ? { favorites: true } : {}), ...(term ? { q: term } : {}), ...(p.game ? { game: p.game } : {}),
       };
       const found = mustHave(
         await sb.rpc('match_search' as never, { p: filters, p_sort: p.sort, p_order: p.order, p_limit: p.per, p_offset: (p.page - 1) * p.per } as never),
@@ -266,6 +266,7 @@ export const matches = createRouter()
     // Los mismos filtros para la página y para los contadores por tipo (E16), que no filtran por `kind`.
     const filtered = <Q extends Filters<Q>>(q: Q): Q => {
       let r = q.eq('bye', false);
+      if (p.game) r = r.eq('game', p.game);
       if (p.status) r = r.in('status', p.status);
       if (p.review) r = r.eq('review', p.review);
       if (p.event) r = r.eq('event_id', p.event);
@@ -356,8 +357,9 @@ export const matches = createRouter()
       const [people, recent] = ids.length
         ? await Promise.all([
             sb.from('players').select('id, nick').in('id', ids).then(mustHave),
-            // Rating de las últimas 4 semanas en 5v5: el de la serie lo da series_players cuando hay juegos con stats.
-            sb.rpc('player_recent_rating', { p_players: ids }).then(mustHave),
+            // Rating de las últimas 4 semanas en 5v5, del juego de la serie: el de la serie lo da series_players cuando hay
+            // juegos con stats.
+            sb.rpc('player_recent_rating', { p_players: ids, p_game: m.game ?? 'v34' }).then(mustHave),
           ])
         : [[], []];
       const ratingOf = new Map(recent.map((r) => [r.player_id, r.rating === null ? null : Number(r.rating)]));
@@ -405,7 +407,7 @@ export const matches = createRouter()
     const aliases = new Map(fichas.map((p) => [p.id, p.nick]));
     const primary = new Map(fichas.map((p) => [p.id, p.steam_id]));
     const steamOf = (s: { player_id: string | null; steam_id: string }) => (s.player_id ? primary.get(s.player_id) : s.steam_id);
-    const elos = await eloBySteam(sb, [...stats, ...seriesStats].map(steamOf));
+    const elos = await eloBySteam(sb, [...stats, ...seriesStats].map(steamOf), m.game);
     const lineOf = (s: StatRow, clutches: z.infer<typeof PlayerLine>['clutches']): z.infer<typeof PlayerLine> => ({
       player_id: s.player_id, alias: s.player_id ? (aliases.get(s.player_id) ?? null) : null, game_nick: s.nick, side: s.team,
       // Sin ficha: el SteamID64 enlaza a su perfil sin reclamar (bots y NOSTEAM no tienen).

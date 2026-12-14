@@ -22,6 +22,7 @@ import { useMmSource } from "../source"
 import type { MmAdminConfig } from "../types"
 import { balanceAdjust } from "./balance"
 import { MvpImageCard } from "./MvpImageCard"
+import { modeFullLabel } from "../labels"
 
 // Administración › Matchmaking › General: todo `mm_config` y los modos (plan, sección 7).
 
@@ -208,12 +209,12 @@ function Form({ initial }: { initial: MmAdminConfig }) {
                           checked={m.enabled}
                           onCheckedChange={(on) => set({ enabled: on })}
                         />
-                        {m.mode}
+                        {modeFullLabel(m.mode)}
                       </label>
                       <label className="flex items-center gap-2 text-xs text-muted-foreground">
                         <Switch
                           size="sm"
-                          aria-label={`${m.mode} da ELO`}
+                          aria-label={`${modeFullLabel(m.mode)} da ELO`}
                           checked={m.affects_elo}
                           onCheckedChange={(on) => set({ affects_elo: on })}
                         />

@@ -14,6 +14,8 @@ export const TABS = [
   "temporadas",
   "bio",
   "tierlists",
+  // (replanteo 188) Solo con el juego CS:GO elegido.
+  "inventario",
   "comentarios",
 ] as const
 export type Tab = (typeof TABS)[number]

@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
+import { useGame } from "@/features/shell/lib/game"
 import { Link } from "@tanstack/react-router"
 import {
   DownloadIcon,
@@ -57,7 +58,7 @@ const STAT_KEYS = Object.keys(STATS) as StatKey[]
 
 export function CardSection() {
   const [period, setPeriod] = useState<CardPeriod>("season")
-  const q = useQuery(cardOptions(period))
+  const q = useQuery(cardOptions(period, useGame()))
   const { vip, ready } = useVip()
 
   if (q.isPending || !ready)

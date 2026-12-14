@@ -4,7 +4,7 @@ resumen: Poner un baneo corto, los límites del soporte, y cambiar o levantar lo
 orden: 1
 ---
 
-Los baneos se manejan en Administración › [Baneos](/admin/bans). Un jugador baneado no puede entrar a ningún servidor de CMLeague ni buscar partida en el matchmaking. Si está en el matchmaking cuando lo baneas, la web lo saca sola: de la cola, de una sala que todavía no empezó o, si ya está jugando, el servidor lo echa y cuenta como abandono.
+Los baneos se manejan en Administración › [Baneos](/admin/bans). **Cada juego tiene los suyos:** la página muestra los del juego elegido arriba, junto al buscador (**CS:S v34** o **CS:GO**). Un jugador baneado no puede entrar a los servidores de ese juego ni buscar partida en él. Si está en el matchmaking cuando lo baneas, la web lo saca sola: de la cola, de una sala que todavía no empezó o, si ya está jugando, el servidor lo echa y cuenta como abandono.
 
 Como soporte, tus baneos son cortos: sirven para cortar un problema en el momento. Si el caso necesita más, pásaselo a un moderador.
 
@@ -14,7 +14,7 @@ Tus límites los fija un admin y pueden cambiar: un máximo de minutos por baneo
 
 1. Toca **Banear**.
 2. En **Jugador o SteamID**, busca por el nick de su ficha o pega su SteamID (`STEAM_0:…` o SteamID64). También aparecen las fichas sin SteamID: el baneo no las deja buscar partida. Al elegirlo, la web te dice cuántos baneos de soporte le quedan, por ejemplo "Le quedan 2 baneos de soporte de 3 en los últimos 7 días".
-3. Elige el **motivo** de la lista. Abajo ves el tiempo recomendado según las [reglas de moderación](/help/soporte/reglas-de-moderacion); si dice **Pásale el caso a un moderador**, no lo banees tú. Si eliges **Otros**, la descripción es obligatoria.
+3. Elige el **motivo** de la lista. El baneo vale en el juego elegido arriba; si el problema es en todos, marca **Banear en todos los juegos**. Abajo ves el tiempo recomendado según las [reglas de moderación](/help/soporte/reglas-de-moderacion); si dice **Pásale el caso a un moderador**, no lo banees tú. Si eliges **Otros**, la descripción es obligatoria.
 4. Escribe una **descripción** (opcional, pero recomendada): qué pasó, claro y sin insultos. El jugador ve el motivo y la descripción en la lista y al intentar entrar al servidor.
 5. En **Minutos**, escribe cuánto dura, de 1 al máximo que te muestra la web. Abajo ves el día y la hora en que vence.
 6. Toca **Banear**.
@@ -22,8 +22,8 @@ Tus límites los fija un admin y pueden cambiar: un máximo de minutos por baneo
 ## Tus límites
 
 - **Hasta el máximo de minutos** que fija un admin. No hay baneos de días ni permanentes para el soporte.
-- **No a quien ya está baneado.** Si el jugador tiene un baneo activo (de quien sea), el botón queda apagado y la web te dice hasta cuándo dura.
-- **Un límite de baneos de soporte por jugador** (el que muestra la web, en 7 días), sumando los de todo el soporte. Cuentan también los que se levantaron. Si ya llegó al límite, el botón queda apagado: el caso es de un moderador.
+- **No a quien ya está baneado.** Si el jugador tiene un baneo activo en ese juego (de quien sea), el botón queda apagado y la web te dice hasta cuándo dura.
+- **Un límite de baneos de soporte por jugador** (el que muestra la web, en 7 días), sumando los de todo el soporte y los de todos los juegos. Cuentan también los que se levantaron. Si ya llegó al límite, el botón queda apagado: el caso es de un moderador.
 
 > **Ojo:** si el jugador está anotado en un torneo con draft y el baneo sigue al cierre de la inscripción, queda fuera del draft. Un baneo de minutos casi nunca llega, pero tenlo en cuenta cerca de un cierre.
 

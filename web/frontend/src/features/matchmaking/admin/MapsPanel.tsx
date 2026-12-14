@@ -23,6 +23,7 @@ import {
 } from "../queries"
 import { useMmSource } from "../source"
 import type { MmAdminMap } from "../types"
+import { modeFullLabel } from "../labels"
 
 // Administración › Matchmaking › Mapas: qué mapas del catálogo entran al veto de cada modo y en qué
 // orden (mínimo 2). El catálogo y sus imágenes se editan en Administración › Mapas.
@@ -51,7 +52,7 @@ export function MapsPanel() {
               m.mode === mode && "bg-background text-foreground shadow-sm"
             )}
           >
-            {m.mode}
+            {modeFullLabel(m.mode)}
             {!m.enabled && <span className="ml-1 text-xs">(apagado)</span>}
           </button>
         ))}

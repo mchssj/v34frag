@@ -201,6 +201,7 @@ export function TierlistEditor({
 
       <Picker
         kind={tierlist.kind}
+        game={tierlist.game}
         full={total >= MAX_ITEMS}
         isAdded={(i) => i.kind !== "external" && hasEntry(board, entryKey(i))}
         onAdd={(i) => setBoard((b) => addItem(b, i))}
@@ -328,11 +329,13 @@ type PickItem = Tierlist["bank"][number]
 /** Buscar fichas o equipos de CMLeague, o escribir uno que no está. */
 function Picker({
   kind,
+  game,
   full,
   isAdded,
   onAdd,
 }: {
   kind: Tierlist["kind"]
+  game: Tierlist["game"]
   full: boolean
   isAdded: (i: PickItem) => boolean
   onAdd: (i: PickItem) => void
@@ -340,7 +343,7 @@ function Picker({
   const [q, setQ] = useState("")
   const [external, setExternal] = useState("")
   const debounced = useDebouncedValue(q.trim(), 300)
-  const results = useQuery(pickerOptions(kind, debounced))
+  const results = useQuery(pickerOptions(kind, debounced, game))
   const what = kind === "players" ? "jugador" : "equipo"
   const addExternal = () => {
     const name = external.trim()

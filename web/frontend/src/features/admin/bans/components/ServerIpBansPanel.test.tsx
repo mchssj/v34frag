@@ -139,6 +139,7 @@ describe("ServerIpBansPanel", () => {
         ip: "181.21.0.0/16",
         reason: "Cuentas del cheater",
         minutes: 1440,
+        game: "v34",
         except_players: [PLAYER_OK],
         except_users: [],
       })

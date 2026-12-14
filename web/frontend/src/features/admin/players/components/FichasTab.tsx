@@ -1,3 +1,4 @@
+import { inGame, inScope, useGame } from "@/features/shell/lib/game"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { steam2, steam64 } from "@/lib/steam"
 import { Link } from "@tanstack/react-router"
@@ -412,6 +413,8 @@ function FichaForm({
     achievements: p.achievements ?? "",
   }
   const [d, setD] = useState<Draft>(initial)
+  // El baneo que vale en el juego elegido arriba (replanteo 183).
+  const ban = p.bans.find(inGame(useGame()))
   const update = useUpdatePlayer(p.id)
   const photo = useUploadPlayerPhoto(p.id)
   const [confirm, setConfirm] = useState<"delete" | "unlink" | null>(null)
@@ -459,18 +462,18 @@ function FichaForm({
         </Link>
       </div>
 
-      {p.ban && (
+      {ban && (
         <Alert variant="destructive">
           <AlertDescription>
-            {p.ban.expires_at
-              ? `Baneado hasta el ${fmtDate(p.ban.expires_at)}`
-              : "Baneado de forma permanente"}
-            : {p.ban.reason}
+            {ban.expires_at
+              ? `Baneado en ${inScope(ban.game)} hasta el ${fmtDate(ban.expires_at)}`
+              : `Baneado en ${inScope(ban.game)} de forma permanente`}
+            : {ban.reason}
           </AlertDescription>
           <AlertAction>
             <Link
               to="/admin/bans"
-              search={{ q: p.alias, ban: p.ban.id }}
+              search={{ q: p.alias, ban: ban.id }}
               className="text-[13px] font-semibold underline"
             >
               Ver en Baneos

@@ -35,7 +35,12 @@ cargar() {
     # En orden numérico: el glob es alfabético y pone la 100 antes que la 10 y que la 98 (que la 100 necesita).
     while IFS= read -r nombre; do
       echo "  replanteo: $nombre"
-      psql_local < "$raiz/supabase/replanteo/$nombre" >/dev/null
+      # El 148 pone un trigger en auth.users y exige supabase_admin (copia local, 2026-12-04).
+      if grep -q "Corre como supabase_admin" "$raiz/supabase/replanteo/$nombre"; then
+        docker exec -i "$contenedor" psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -q < "$raiz/supabase/replanteo/$nombre" >/dev/null
+      else
+        psql_local < "$raiz/supabase/replanteo/$nombre" >/dev/null
+      fi
     done < <(cd "$raiz/supabase/replanteo" && printf '%s\n' [0-9]*.sql | sort -V)
   else
     echo "  replanteo: omitido (REPLANTEO=0)"

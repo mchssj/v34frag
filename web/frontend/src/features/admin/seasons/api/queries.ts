@@ -5,6 +5,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query"
 
+import type { Game } from "@/features/shell/lib/game"
 import { api, unwrap } from "@/api/client"
 import { rankingKeys } from "@/features/ranking/api/queries"
 import type {
@@ -21,16 +22,16 @@ export const seasonConfigOptions = queryOptions({
 })
 
 /** Jugadores de la temporada y cuántos llegan al mínimo, para el encabezado. */
-export function seasonCountsOptions(id: string) {
+export function seasonCountsOptions(id: string, game: Game = "v34") {
   return queryOptions({
-    queryKey: ["admin", "seasons", "counts", id] as const,
+    queryKey: ["admin", "seasons", "counts", id, game] as const,
     queryFn: async ({ signal }) => {
       const get = (eligible?: "true") =>
         unwrap(
           api.GET("/api/v1/seasons/{id}/standings", {
             params: {
               path: { id },
-              query: { per: 1, ...(eligible ? { eligible } : {}) },
+              query: { per: 1, game, ...(eligible ? { eligible } : {}) },
             },
             signal,
           })
@@ -45,10 +46,20 @@ export function seasonPreviewOptions(
   p: PreviewParams,
   filter: PreviewFilter,
   q: string,
-  page: number
+  page: number,
+  game: Game = "v34"
 ) {
   return queryOptions({
-    queryKey: ["admin", "seasons", "preview", p, filter, q, page] as const,
+    queryKey: [
+      "admin",
+      "seasons",
+      "preview",
+      game,
+      p,
+      filter,
+      q,
+      page,
+    ] as const,
     queryFn: ({ signal }) =>
       unwrap(
         api.GET("/api/v1/admin/seasons/preview", {
@@ -60,6 +71,7 @@ export function seasonPreviewOptions(
               per: 25,
               ...(filter ? { [filter]: "true" as const } : {}),
               ...(q ? { q } : {}),
+              game,
             },
           },
           signal,

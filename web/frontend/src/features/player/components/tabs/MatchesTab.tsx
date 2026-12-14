@@ -1,3 +1,4 @@
+import { useGame } from "@/features/shell/lib/game"
 import { useQuery } from "@tanstack/react-query"
 import { cn } from "cn"
 import { FilterXIcon, SwordsIcon, TriangleAlertIcon } from "lucide-react"
@@ -115,9 +116,10 @@ export function Matches({
   search: PlayerSearch
   onChange: (patch: Partial<PlayerSearch>) => void
 }) {
-  const q = useQuery(playerMatchesOptions(nick, search))
+  const game = useGame()
+  const q = useQuery(playerMatchesOptions(nick, search, game))
   // El total sin filtros (el mismo del contador de la pestaña) para el vacío con filtros.
-  const all = useQuery(playerMatchesOptions(nick, {})).data?.total
+  const all = useQuery(playerMatchesOptions(nick, {}, game)).data?.total
   const filtered = !!(search.kind || search.result)
   const open = useOpenMatch()
   const table = useServerTable({

@@ -9,6 +9,7 @@ import { toast } from "sonner"
 import { api, unwrap, type Schemas } from "@/api/client"
 import { errorMessage } from "@/api/errors"
 import type { CommentReportReason } from "@/features/player/components/CommentReportDialog"
+import type { Game } from "@/features/shell/lib/game"
 
 // Tierlists (replanteo 137, bitácora 2026-11-22-tierlists-jugadores-equipos): consultas y acciones contra la API.
 
@@ -21,13 +22,14 @@ const commentsKey = (id: string) => ["tierlists", id, "comments"] as const
 const ofPlayerKey = (playerId: string) =>
   ["players", playerId, "tierlists"] as const
 
-export const tierlistsOfOptions = (playerId: string) =>
+/** Las del juego elegido arriba (replanteo 186). */
+export const tierlistsOfOptions = (playerId: string, game: Game) =>
   queryOptions({
-    queryKey: ofPlayerKey(playerId),
+    queryKey: [...ofPlayerKey(playerId), game],
     queryFn: ({ signal }) =>
       unwrap(
         api.GET("/api/v1/players/{id}/tierlists", {
-          params: { path: { id: playerId } },
+          params: { path: { id: playerId }, query: { game } },
           signal,
         })
       ),
@@ -62,9 +64,14 @@ export const fetchOlderComments = (id: string, before: string) =>
   )
 
 /** Buscador del editor: fichas o equipos oficiales que coinciden con el texto. */
-export const pickerOptions = (kind: Tierlist["kind"], q: string) =>
+/** Los equipos, del juego de la tierlist (replanteo 186); los jugadores son de los dos. */
+export const pickerOptions = (
+  kind: Tierlist["kind"],
+  q: string,
+  game: Tierlist["game"]
+) =>
   queryOptions({
-    queryKey: ["tierlists", "picker", kind, q],
+    queryKey: ["tierlists", "picker", kind, q, game],
     enabled: q.trim().length > 0,
     placeholderData: keepPreviousData,
     queryFn: async ({ signal }) => {
@@ -85,7 +92,7 @@ export const pickerOptions = (kind: Tierlist["kind"], q: string) =>
       }
       const r = await unwrap(
         api.GET("/api/v1/teams", {
-          params: { query: { q, per: 8, page: 1, kind: "official" } },
+          params: { query: { q, per: 8, page: 1, kind: "official", game } },
           signal,
         })
       )

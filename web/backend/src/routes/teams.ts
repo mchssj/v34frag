@@ -1,7 +1,7 @@
 import { createRoute, type z } from '@hono/zod-openapi';
 import { bodyLimit } from 'hono/body-limit';
 import { currentUser, isAdmin, optionalUser, requireUser } from '../lib/auth';
-import { levelOf, must, mustHave, notFound, searchTerm, sortByPrimary } from '../lib/db';
+import { levelOf, must, mustHave, notFound, searchTerm } from '../lib/db';
 import type { Db } from '../lib/supabase';
 import { AppError, fromPostgrest } from '../lib/errors';
 import { envelope, runList } from '../lib/list';
@@ -33,23 +33,26 @@ import {
   type TeamEventResult,
   type TeamSummary,
 } from '../schemas/teams';
+import type { GameCode } from '../schemas/servers';
+import { primaryTeams, sortByGame } from '../services/teams';
 import { dropPhoto, removePhoto, savePhoto } from '../services/photos';
 
 // Un solo literal: supabase-js tipa las filas a partir del texto del select.
 const OVERVIEW =
-  'id, name, tag, kind, captain_id, captain_player_id, captain_nick, members, parent_team_id, logo_url, looking_for, max_members, founded_at, events_played, dissolved_at, name_changed_at';
+  'id, game, name, tag, kind, captain_id, captain_player_id, captain_nick, members, parent_team_id, logo_url, looking_for, max_members, founded_at, events_played, dissolved_at, name_changed_at';
 
 /** Espera entre cambios de nombre o sigla del capitán si falta team_config.rename_days (replanteo 68; antes, fija). */
 export const TEAM_NAME_WAIT_DAYS = 30;
 
 type OverviewRow = {
-  id: string | null; name: string | null; tag: string | null; kind: string | null; captain_player_id: string | null;
+  id: string | null; game: string | null; name: string | null; tag: string | null; kind: string | null; captain_player_id: string | null;
   captain_nick: string | null; members: number | null; parent_team_id: string | null; logo_url: string | null;
   looking_for: string[] | null; max_members: number | null;
 };
 
 const toSummary = (t: OverviewRow): z.infer<typeof TeamSummary> => ({
   id: t.id!,
+  game: t.game as GameCode,
   name: t.name ?? '',
   tag: t.tag,
   kind: t.kind === 'pcw' || t.kind === 'draft' ? t.kind : 'official',
@@ -100,7 +103,7 @@ const createTeam = createRoute({
     'Se crea al instante, sin aprobación: quien lo crea queda como dueño, capitán y primer miembro. Hace falta tener el SteamID ' +
     'vinculado (`400`). Nombre de 2 a 40 y sigla de 1 a 6 (en mayúsculas), sin palabras bloqueadas (`400`) y sin repetir los de ' +
     'otro equipo activo (`409 CONFLICT` con `details.reason` `name_taken` o `tag_taken`). Cada persona puede ser capitán de hasta ' +
-    '`max_led` equipos activos (lo fija el admin, 1 por defecto): `409 CONFLICT` con `details.reason: lead_limit` y `details.max_led`. ' +
+    '`max_led` equipos activos de cada juego (lo fija el admin, 1 por defecto): `409 CONFLICT` con `details.reason: lead_limit` y `details.max_led`. ' +
     'El logo se sube después con `PUT /api/v1/teams/{id}/logo`.',
   security: bearer,
   middleware: [requireUser] as const,
@@ -258,7 +261,7 @@ const RANK_COLUMNS = {
 
 
 /**
- * Equipos oficiales donde está hoy, en el orden de siempre: el principal (el que marcó o, si no, el más antiguo)
+ * Equipos oficiales donde está hoy, agrupados por juego (replanteo 183) y, en cada uno, en el orden de siempre: el principal (el que marcó o, si no, el más antiguo)
  * y después por fecha de ingreso, como player_overview (replanteo 124).
  */
 async function loadMyTeams(c: { var: { sb: Db; user: { id: string } } }): Promise<z.infer<typeof MyTeam>[]> {
@@ -268,26 +271,27 @@ async function loadMyTeams(c: { var: { sb: Db; user: { id: string } } }): Promis
   const rows = mustHave(
     await sb
       .from('team_members_view')
-      .select('team_id, team_name, team_tag, team_logo_url, role, is_captain, joined_at')
+      .select('team_id, team_game, team_name, team_tag, team_logo_url, role, is_captain, joined_at')
       .eq('player_id', mine.id)
       .eq('active', true)
       .eq('team_kind', 'official'),
   );
-  const sorted = sortByPrimary(rows, mine.primary_team_id);
-  return sorted.map((r, i) => ({
+  const sorted = sortByGame(rows.map((r) => ({ ...r, game: r.team_game as GameCode })), await primaryTeams(sb, mine));
+  return sorted.map((r) => ({
     id: r.team_id!,
+    game: r.game,
     name: r.team_name ?? '',
     tag: r.team_tag,
     logo_url: r.team_logo_url,
     my_role: r.is_captain ? ('leader' as const) : ((r.role ?? 'player') as 'player' | 'sub' | 'coach'),
-    is_primary: i === 0,
+    is_primary: r.is_primary,
   }));
 }
 
 export const teams = createRouter()
   .openapi(createTeam, async (c) => {
-    const { name, tag } = c.req.valid('json');
-    const id = mustHave(await c.var.sb.rpc('team_create', { p_name: name, p_tag: tag }));
+    const { name, tag, game } = c.req.valid('json');
+    const id = mustHave(await c.var.sb.rpc('team_create', { p_name: name, p_tag: tag, p_game: game }));
     return c.json({ id }, 201);
   })
   .openapi(list, async (c) => {
@@ -295,6 +299,7 @@ export const teams = createRouter()
     let q = c.var.sb.from('team_overview').select(OVERVIEW, { count: 'exact' }).eq('kind', p.kind).is('dissolved_at', null);
     const term = searchTerm(p.q);
     if (term) q = q.ilike('search', `%${term}%`);
+    if (p.game) q = q.eq('game', p.game);
     if (p.has_space !== undefined) q = q.eq('has_space', p.has_space);
     if (p.looking_for) q = q.overlaps('looking_for', p.looking_for);
     const { rows, total } = await runList<OverviewRow, typeof q>(q, p, {});
@@ -451,9 +456,9 @@ export const teams = createRouter()
     return c.json(envelope(items, total, p), 200);
   })
   .openapi(setPrimary, async (c) => {
-    const { team_id } = c.req.valid('json');
+    const { team_id, game } = c.req.valid('json');
     // (E12) null vuelve al más antiguo (los tipos generados no admiten null en los argumentos).
-    must(await c.var.sb.rpc('set_my_primary_team', { p_team: team_id as string }));
+    must(await c.var.sb.rpc('set_my_primary_team', { p_team: team_id as string, p_game: game }));
     return c.json(await loadMyTeams(c), 200);
   })
   .openapi(ranking, async (c) => {
@@ -466,7 +471,8 @@ export const teams = createRouter()
         'team_id, name, tag, logo_url, official_played, official_won, official_lost, official_points, total_played, total_won, total_lost, total_points, ' +
           'official_position, total_position, official_position_prev, total_position_prev, form_official, form_total',
         { count: 'exact' },
-      );
+      )
+      .eq('game', p.game);
     const term = searchTerm(p.q);
     if (term) q = q.ilike('search', `%${term}%`);
     type Row = Record<string, number | null> & {

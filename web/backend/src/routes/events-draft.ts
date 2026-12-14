@@ -6,6 +6,7 @@ import { AppError } from '../lib/errors';
 import { notModified } from '../lib/etag';
 import { envelope, runList } from '../lib/list';
 import { createRouter } from '../lib/router';
+import { gameParam } from '../schemas/servers';
 import type { AppEnv } from '../lib/types';
 import { bearer, errorResponses, json } from '../schemas/common';
 import { EventParam } from '../schemas/events';
@@ -216,11 +217,12 @@ const eligible = createRoute({
     200: { description: 'Aptos', ...json(z.object({ eligible: z.number().int(), recommended: z.number().int() }).openapi('DraftEligible')) },
     ...errorResponses(401, 403),
   },
+  request: { query: z.object({ game: gameParam('Los aptos de este juego (replanteo 185). Sin esto, CS:S v34') }) },
 });
 
 export const eventsDraft = createRouter()
   .openapi(eligible, async (c) => {
-    const n = Number(await rpc(c, 'draft_eligible_count', {}));
+    const n = Number(await rpc(c, 'draft_eligible_count', { p_game: c.req.valid('query').game ?? 'v34' }));
     return c.json({ eligible: n, recommended: Math.max(2, Math.min(32, Math.floor(n / 8))) }, 200);
   })
   .openapi(state, async (c) => {

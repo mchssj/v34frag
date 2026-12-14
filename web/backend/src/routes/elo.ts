@@ -23,6 +23,7 @@ import {
   EloRecomputeStatus,
 } from '../schemas/elo';
 import { IdParam } from '../schemas/players';
+import type { GameCode } from '../schemas/servers';
 import { resolvePlayer } from '../services/players';
 import { ELO_DEFAULTS, preview, type EloConfig as Values } from '../services/elo';
 
@@ -130,7 +131,9 @@ const playerAdjustments = createRoute({
   responses: { 200: { description: 'Ajustes', ...json(PlayerAdjustmentList) }, ...errorResponses(400, 401) },
 });
 
-type AdjRow = { id: number | null; delta: number | null; set_elo: number | null; reason: string | null; applied_at: string | null };
+type AdjRow = {
+  id: number | null; delta: number | null; set_elo: number | null; reason: string | null; applied_at: string | null; game: string | null;
+};
 const adjustment = (r: AdjRow) => ({
   id: r.id!,
   kind: r.set_elo === null ? ('delta' as const) : ('set' as const),
@@ -138,6 +141,7 @@ const adjustment = (r: AdjRow) => ({
   set_elo: r.set_elo,
   reason: r.reason ?? '',
   applied_at: r.applied_at!,
+  game: (r.game ?? 'v34') as GameCode,
 });
 
 export const elo = createRouter()
@@ -160,8 +164,9 @@ export const elo = createRouter()
     const p = c.req.valid('query');
     let q = c.var.sb
       .from('admin_elo_adjustment_list')
-      .select('id, player_id, nick, steam_id, delta, set_elo, reason, applied_at, created_by, created_by_alias', { count: 'exact' });
+      .select('id, player_id, nick, steam_id, delta, set_elo, reason, applied_at, created_by, created_by_alias, game', { count: 'exact' });
     if (p.player) q = q.eq('player_id', p.player);
+    if (p.game) q = q.eq('game', p.game);
     const term = searchTerm(p.q);
     if (term) q = q.ilike('search', `%${term}%`);
     if (p.from) q = q.gte('applied_at', p.from);
@@ -190,6 +195,7 @@ export const elo = createRouter()
     const rows = mustHave(
       await c.var.sb.rpc('elo_adjust_players', {
         p_players: b.player_ids, p_delta: (b.delta ?? null) as number, p_set_elo: (b.set_elo ?? null) as number, p_reason: b.reason,
+        p_game: b.game ?? 'v34',
       }),
     );
     return c.json(
@@ -215,7 +221,8 @@ export const elo = createRouter()
   .openapi(playerAdjustments, async (c) => {
     const id = await resolvePlayer(c.var.sb, c.req.valid('param').id);
     const p = c.req.valid('query');
-    const q = c.var.sb.from('player_elo_adjustment_list').select('id, delta, set_elo, reason, applied_at', { count: 'exact' }).eq('player_id', id);
+    let q = c.var.sb.from('player_elo_adjustment_list').select('id, delta, set_elo, reason, applied_at, game', { count: 'exact' }).eq('player_id', id);
+    if (p.game) q = q.eq('game', p.game);
     const { rows, total } = await runList<AdjRow, typeof q>(q, p, {});
     return c.json(envelope(rows.map(adjustment), total, p), 200);
   });

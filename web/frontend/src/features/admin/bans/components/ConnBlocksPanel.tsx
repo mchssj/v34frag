@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
+import type { Game } from "@/features/shell/lib/game"
 import { fmtDateTime } from "../../lib/format"
 import { EmptyState, QueryError } from "../../components/ui"
 import {
@@ -35,15 +36,18 @@ const STATUS: { value: ConnBlockStatus; label: string }[] = [
 ]
 
 export function ConnBlocksPanel({
+  game,
   servers,
 }: {
+  game: Game
+  /** Los del juego. */
   servers: { id: string; name: string }[]
 }) {
   const [status, setStatus] = useState<ConnBlockStatus>("active")
   const [server, setServer] = useState<string | undefined>()
   const [q, setQ] = useState<string | undefined>()
   const [page, setPage] = useState(1)
-  const list = useQuery(connBlocksOptions({ status, server, q, page }))
+  const list = useQuery(connBlocksOptions({ status, game, server, q, page }))
   const lift = useLiftConnBlock()
   const pages = list.data
     ? Math.max(1, Math.ceil(list.data.total / CONN_BLOCKS_PER))

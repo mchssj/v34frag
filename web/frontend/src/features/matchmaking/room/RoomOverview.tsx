@@ -40,6 +40,7 @@ import {
   LOBBY_TITLE,
   connectCommand,
   fmtClock,
+  gameOfMode,
   isCountry,
   mapLabel,
   secondsLeft,
@@ -681,7 +682,8 @@ function Center({
                 )}
                 onClick={launchOnClick(
                   lobby.server.address,
-                  lobby.server.password
+                  lobby.server.password,
+                  gameOfMode(lobby.mode)
                 )}
                 className={cn(buttonVariants({ size: "lg" }), "flex-1")}
               >

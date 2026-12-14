@@ -166,3 +166,39 @@ describe('rutas', () => {
     expect(await json(await call('GET', `/api/v1/admin/servers/${SID}`))).toMatchObject({ name: '', internal_name: null, listed: true, active: false, license_state: 'revoked', online: false, matches: 0, created_at: '' });
   });
 });
+
+describe('el juego de un servidor (replanteo 178, QA 2026-12-11)', () => {
+  const list = (url: URL) => (url.pathname.endsWith('/admin_server_list') ? Response.json([{ ...row, game: 'csgo' }]) : undefined);
+  const writes = (calls: Call[]) => calls.filter((c) => c.method !== 'GET');
+
+  it('PATCH: el juego va en el mismo update que lo demás', async () => {
+    const calls = postgrest((url) => (url.pathname.endsWith('/game_servers') ? Response.json([{ id: SID }]) : list(url)));
+    expect((await call('PATCH', `/api/v1/admin/servers/${SID}`, { name: 'Nuevo', game: 'csgo' })).status).toBe(200);
+    expect(writes(calls)).toHaveLength(1);
+    expect(JSON.parse(writes(calls)[0]!.body!)).toEqual({ name: 'Nuevo', game: 'csgo' });
+  });
+
+  it.each([
+    ['23514', 'El servidor ya tiene partidas de otro juego: crea uno nuevo', 400, 'BUSINESS_RULE'],
+    ['55006', 'El servidor tiene una sala abierta', 409, 'SERVER_BUSY'],
+  ])('PATCH: %s de la base → su error, y no se guarda nada más', async (code, message, status, error) => {
+    const calls = postgrest((url) => (url.pathname.endsWith('/game_servers') ? Response.json({ code, message }, { status: 400 }) : list(url)));
+    const res = await call('PATCH', `/api/v1/admin/servers/${SID}`, { name: 'Nuevo', game: 'csgo' });
+    expect(res.status).toBe(status);
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe(error);
+    expect(writes(calls)).toHaveLength(1);
+  });
+
+  it('POST: si el segundo paso falla, borra el servidor recién creado', async () => {
+    const calls = postgrest((url, method) =>
+      url.pathname.endsWith('/rpc/admin_create_server') ? Response.json([{ id: SID, token: 't' }])
+      : url.pathname.endsWith('/game_servers') && method === 'PATCH'
+        ? Response.json({ code: '23505', message: 'duplicate key value violates unique constraint' }, { status: 409 })
+      : url.pathname.endsWith('/game_servers') ? new Response(null, { status: 204 })
+      : undefined,
+    );
+    expect((await call('POST', '/api/v1/admin/servers', { name: 'Nuevo', internal_name: 'Repetido', game: 'csgo' })).status).toBe(409);
+    expect(writes(calls).map((c) => c.method)).toEqual(['POST', 'PATCH', 'DELETE']);
+    expect(JSON.parse(writes(calls)[1]!.body!)).toEqual({ internal_name: 'Repetido', game: 'csgo' });
+  });
+});

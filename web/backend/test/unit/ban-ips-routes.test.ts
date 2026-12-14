@@ -172,8 +172,20 @@ describe('banear una IP o rango sin ficha desde la web (replanteo 152)', () => {
     const res = await call('POST', '/api/v1/admin/ban-ips', { ip: '181.21.0.0/16', reason: 'Cuentas del cheater', minutes: 1440, except_players: [PLAYER] });
     expect(res.status).toBe(201);
     expect(JSON.parse(calls.find((x) => x.url.includes('/rpc/admin_ban_ip_add_loose'))!.body!)).toEqual({
-      p_ip: '181.21.0.0/16', p_reason: 'Cuentas del cheater', p_minutes: 1440, p_except_players: [PLAYER], p_except_users: [],
+      p_ip: '181.21.0.0/16', p_reason: 'Cuentas del cheater', p_minutes: 1440, p_except_players: [PLAYER], p_except_users: [], p_game: 'v34',
     });
+  });
+
+  it('por juego: CS:GO, o null para todos; la lista filtra en la base (replanteo 183)', async () => {
+    const calls = postgrest('admin', (url) =>
+      url.pathname.endsWith('/rpc/admin_ban_ip_add_loose') ? Response.json('44444444-4444-4444-8444-444444444444')
+        : url.pathname.endsWith('/rpc/admin_ban_ips_loose') ? counted([]) : undefined,
+    );
+    for (const game of ['csgo', null]) await call('POST', '/api/v1/admin/ban-ips', { ip: '1.2.3.4', reason: 'x', minutes: 60, game });
+    expect(calls.filter((x) => x.url.includes('/rpc/admin_ban_ip_add_loose')).map((x) => JSON.parse(x.body!).p_game)).toEqual(['csgo', null]);
+    await call('GET', '/api/v1/admin/ban-ips?game=csgo');
+    const list = calls.find((x) => x.url.includes('/rpc/admin_ban_ips_loose'))!;
+    expect(list.url + (list.body ?? '')).toMatch(/csgo/);
   });
 
   it('más de 30 días o sin motivo: 400 sin llegar a la base', async () => {

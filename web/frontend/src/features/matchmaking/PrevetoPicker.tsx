@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { VipDialog } from "@/features/vip/VipDialog"
+import { modeFullLabel } from "./labels"
 import { useMmMutation } from "./queries"
 import { useMmSource } from "./source"
 import type { MmState } from "./types"
@@ -76,7 +77,9 @@ export function PrevetoPicker({
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogContent className="sm:max-w-[560px]">
             <DialogHeader>
-              <DialogTitle>Preveto de mapas · {mode}</DialogTitle>
+              <DialogTitle>
+                Preveto de mapas · {modeFullLabel(mode)}
+              </DialogTitle>
               <DialogDescription>
                 Elige un mapa que no quieras jugar. Antes del veto de capitanes{" "}
                 {info.max === 1

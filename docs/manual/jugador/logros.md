@@ -6,6 +6,8 @@ orden: 11
 
 Las medallas se ganan jugando: por mixes jugados y ganados, rachas, kills, headshots, kills con cada arma, clutchs, rondas, victorias en cada mapa y tu puesto al cerrar cada temporada. Algunas las da la administración, como las de staff o caster. Los torneos no dan medallas: dan pines y trofeos, que ves en tu [Vitrina](/help/jugador/vitrina-y-pines).
 
+**Cada juego tiene sus medallas.** Las de CS:GO cuentan solo tus partidas de CS:GO, y las de temporada llegan por tu puesto en la tabla de cada juego. Tu perfil muestra las del juego elegido arriba.
+
 ## Dónde las ves
 
 En tu perfil público: en **Resumen**, hasta 10 (las que más veces conseguiste, o las que elijas), con **Ver todos los logros**, y en la pestaña **Logros**, todas:

@@ -7,6 +7,7 @@ import { createRouter } from '../lib/router';
 import type { Db } from '../lib/supabase';
 import { errorResponses, json } from '../schemas/common';
 import { Compare, type ComparePlayer, CompareQuery, RankingPlayerList, RankingPlayerQuery, type TeamRef } from '../schemas/players';
+import type { GameCode } from '../schemas/servers';
 import { applyPlayerFilters, FOUND, type FoundRow, toFound, wantsPlayerFilters } from '../services/playerFilters';
 import { resolvePlayer, verifiedPlayers } from '../services/players';
 import { requireVip, vipPlayers } from '../services/vip';
@@ -40,19 +41,24 @@ const compare = createRoute({
 });
 
 /** ELO después de cada uno de los últimos `TREND` mixes de cada ficha, del más viejo al más nuevo. */
-async function eloTrends(sb: Db, ids: string[]): Promise<Map<string, number[]>> {
+async function eloTrends(sb: Db, ids: string[], game: GameCode): Promise<Map<string, number[]>> {
   const out = new Map<string, number[]>(ids.map((id) => [id, []]));
   // De a 30 fichas: hasta 900 filas por consulta (PostgREST corta en 1000).
   const chunks: string[][] = [];
   for (let i = 0; i < ids.length; i += 30) chunks.push(ids.slice(i, i + 30));
   const parts = await Promise.all(
     chunks.map(async (chunk) =>
-      mustHave(await sb.from('player_elo_history').select('player_id, elo_after, n').in('player_id', chunk).lte('n', TREND).order('n', { ascending: false })),
+      mustHave(
+        await sb.from('player_elo_history').select('player_id, elo_after, n').in('player_id', chunk).eq('game', game).lte('n', TREND).order('n', { ascending: false }),
+      ),
     ),
   );
   for (const r of parts.flat()) if (r.player_id && r.elo_after !== null) out.get(r.player_id)?.push(r.elo_after);
   return out;
 }
+
+/** Los equipos de la fila (las vistas *_by_game ya traen solo los del juego; replanteo 184). */
+const teamsOf = (teams: unknown) => (Array.isArray(teams) ? (teams as z.infer<typeof TeamRef>[]) : []);
 
 const num = (v: number | null | undefined) => (v === null || v === undefined ? null : Number(v));
 
@@ -62,11 +68,11 @@ type OverviewRow = {
 };
 
 async function comparePlayer(
-  sb: Db, id: string, trend: number[], vip: Set<string>, verified: Map<string, 'gray' | 'gold'>, cosmetics: Map<string, Light>,
+  sb: Db, id: string, trend: number[], vip: Set<string>, verified: Map<string, 'gray' | 'gold'>, cosmetics: Map<string, Light>, game: GameCode,
 ): Promise<z.infer<typeof ComparePlayer>> {
   const [o, s, p] = await Promise.all([
-    sb.from('player_overview').select('id, nick, photo_url, elo, elo_matches, maps, rating, kd, teams').eq('id', id).maybeSingle().then(must),
-    sb.from('player_stats').select('maps, hs, adr, wins, losses').eq('player_id', id).maybeSingle().then(must),
+    sb.from('player_overview_by_game').select('id, nick, photo_url, elo, elo_matches, maps, rating, kd, teams').eq('id', id).eq('game', game).maybeSingle().then(must),
+    sb.from('player_stats_by_game').select('maps, hs, adr, wins, losses').eq('player_id', id).eq('game', game).maybeSingle().then(must),
     sb.from('players').select('user_id').eq('id', id).maybeSingle().then(must),
   ]);
   if (!o) throw notFound('ese jugador');
@@ -76,7 +82,7 @@ async function comparePlayer(
   const played = (s?.wins ?? 0) + (s?.losses ?? 0);
   return {
     player: { id, alias: row.nick ?? '', photo_url: row.photo_url, vip: vip.has(id), verified: verified.get(id) ?? null, cosmetics: cosmetics.get(id) ?? null },
-    teams: Array.isArray(row.teams) ? (row.teams as z.infer<typeof TeamRef>[]) : [],
+    teams: teamsOf(row.teams),
     game_role: d?.game_role ?? null,
     level: levelOf(row.elo),
     elo: row.elo,
@@ -97,11 +103,14 @@ export const ranking = createRouter()
     const sb = c.var.sb;
     // (replanteo 141) Con un filtro avanzado (VIP), la vista que trae esas columnas; no está en los tipos generados.
     const advanced = await wantsPlayerFilters(c, p);
+    const game = p.game ?? 'v34';
+    // (replanteo 184) El ranking del juego: su ELO, su posición, sus estadísticas y sus equipos.
     let q = sb
-      .from((advanced ? 'player_ranking_search' : 'player_ranking') as 'player_ranking')
+      .from((advanced ? 'player_ranking_search_by_game' : 'player_ranking_by_game') as 'player_ranking_by_game')
       .select(`id, nick, photo_url, elo, elo_matches, maps, rating, kd, teams, position, country, game_role${advanced ? `, ${FOUND}` : ''}` as '*', {
         count: 'exact',
-      });
+      })
+      .eq('game', game);
     if (advanced) q = applyPlayerFilters(q as never, p, 'maps');
     const term = searchTerm(p.q);
     if (term) q = q.ilike('search', `%${term}%`);
@@ -112,7 +121,7 @@ export const ranking = createRouter()
     type Row = OverviewRow & FoundRow & { position: number | null; country: string | null; game_role: string | null };
     const { rows, total } = await runList<Row, typeof q>(q, p, { matches: 'maps' });
     const ids = rows.map((r) => r.id!);
-    const [trends, vip, verified, cosmetics] = await Promise.all([eloTrends(sb, ids), vipPlayers(sb, ids), verifiedPlayers(sb, ids), cosmeticsLight(sb, ids)]);
+    const [trends, vip, verified, cosmetics] = await Promise.all([eloTrends(sb, ids, game), vipPlayers(sb, ids), verifiedPlayers(sb, ids), cosmeticsLight(sb, ids)]);
     return c.json(
       envelope(
         rows.map((r) => ({
@@ -123,7 +132,7 @@ export const ranking = createRouter()
           },
           level: levelOf(r.elo),
           elo: r.elo ?? 0,
-          teams: Array.isArray(r.teams) ? (r.teams as z.infer<typeof TeamRef>[]) : [],
+          teams: teamsOf(r.teams),
           rating: num(r.rating),
           kd: num(r.kd),
           matches: r.maps ?? 0,
@@ -147,14 +156,15 @@ export const ranking = createRouter()
     if (refs.length > 2) await requireVip(c, 'Comparar más de dos jugadores es para los VIP.');
     const ids = await Promise.all(refs.map((r) => resolvePlayer(sb, r)));
     if (new Set(ids).size < ids.length) throw new AppError(400, 'VALIDATION_ERROR', 'Elige jugadores distintos.');
+    const game = p.game ?? 'v34';
     const [trends, vip, verified, cosmetics] = await Promise.all([
-      eloTrends(sb, ids), vipPlayers(sb, ids), verifiedPlayers(sb, ids), cosmeticsLight(sb, ids),
+      eloTrends(sb, ids, game), vipPlayers(sb, ids), verifiedPlayers(sb, ids), cosmeticsLight(sb, ids),
     ]);
     const [players, pairs] = await Promise.all([
-      Promise.all(ids.map((id) => comparePlayer(sb, id, trends.get(id) ?? [], vip, verified, cosmetics))),
+      Promise.all(ids.map((id) => comparePlayer(sb, id, trends.get(id) ?? [], vip, verified, cosmetics, game))),
       Promise.all(
         ids.slice(1).map(async (id) => {
-          const t = mustHave(await sb.rpc('players_together', { p_a: ids[0]!, p_b: id }))[0];
+          const t = mustHave(await sb.rpc('players_together', { p_a: ids[0]!, p_b: id, p_game: game }))[0];
           return {
             same_team: { matches: t?.same_matches ?? 0, wins: t?.same_wins ?? 0 },
             against: { matches: t?.against_matches ?? 0, a_wins: t?.a_wins ?? 0 },

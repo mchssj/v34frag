@@ -13,6 +13,7 @@ import { Card } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
 import { currentSeasonOptions } from "@/features/ranking/api/queries"
+import { gameLabel, useGame } from "@/features/shell/lib/game"
 import { CONFIRM_TEXT, fmtDate } from "../../lib/format"
 import {
   AdminHeader,
@@ -53,7 +54,7 @@ export function AdminSeasonsPage({
   tab: SeasonTab
   onTab: (t: SeasonTab) => void
 }) {
-  const current = useQuery(currentSeasonOptions)
+  const current = useQuery(currentSeasonOptions())
   const config = useQuery(seasonConfigOptions)
 
   if (current.isError)
@@ -72,7 +73,7 @@ export function AdminSeasonsPage({
     <section className="flex flex-col gap-5">
       <AdminHeader
         title="Temporadas"
-        subtitle="Cada temporada termina con una foto del ranking, medallas para el top y un reinicio del ELO más alto. Al cerrarse se abre la siguiente sola."
+        subtitle="Cada temporada termina con una foto del ranking, medallas para el top y un reinicio del ELO más alto. Las fechas son las mismas en todos los juegos, pero cada uno cierra con su propia tabla, su top y sus medallas. Al cerrarse se abre la siguiente sola."
       />
       {current.isPending || config.isPending ? (
         <Skeleton className="h-96 rounded-xl" />
@@ -236,7 +237,8 @@ function useSeasonPatch(season: Season | null) {
 }
 
 function ActiveHero({ season }: { season: Season }) {
-  const counts = useQuery(seasonCountsOptions(season.id))
+  const game = useGame()
+  const counts = useQuery(seasonCountsOptions(season.id, game))
   const [closing, setClosing] = useState(false)
   const close = useCloseSeason(season.id)
   const preview = useQuery({
@@ -295,7 +297,13 @@ function ActiveHero({ season }: { season: Season }) {
         </div>
         <div className="flex flex-wrap gap-6">
           <Fact label="Faltan">{days > 0 ? `${days} días` : `${hours} h`}</Fact>
-          <Fact label="En el ranking">
+          <Fact
+            label={
+              game === "v34"
+                ? "En el ranking"
+                : `En el ranking de ${gameLabel(game)}`
+            }
+          >
             {counts.data ? (
               <>
                 {counts.data.ranked}{" "}

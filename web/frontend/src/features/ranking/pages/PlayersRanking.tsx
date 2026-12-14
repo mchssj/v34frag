@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
+import { gameLabel, useGame } from "@/features/shell/lib/game"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { cn } from "cn"
 import { useMemo, type ComponentProps } from "react"
@@ -57,6 +58,7 @@ import {
   HISTORIC,
   PER_OPTIONS,
   type PlayerRankingSearch,
+  hasRankingFilters,
 } from "../lib/search"
 import { SeasonMedal } from "@/features/medals/Medal"
 
@@ -69,9 +71,12 @@ const SUBTITLE =
   "Jugadores ordenados por ELO. Solo cuentan partidas jugadas en el servidor."
 
 export function PlayersRanking({ search, onChange }: Props) {
-  const seasons = useQuery(seasonsOptions)
+  // (replanteo 184) El ranking del juego elegido arriba: su ELO, sus estadísticas, sus equipos y su tabla de
+  // temporada (las fechas son las mismas en todos los juegos).
+  const game = useGame()
+  const seasons = useQuery(seasonsOptions(game))
   const current = useQuery({
-    ...currentSeasonOptions,
+    ...currentSeasonOptions(game),
     enabled: search.season === undefined,
   })
 
@@ -217,9 +222,13 @@ const HISTORIC_COLUMNS: DataColumn<RankingPlayer>[] = [
 ]
 
 function HistoricView({ search, onChange }: Props) {
-  const podium = useQuery(playerPodiumOptions)
+  const game = useGame()
+  const podium = useQuery(playerPodiumOptions(game))
   const { vip, enabled, on } = useAdvanced(search)
-  const list = useQuery({ ...playerRankingOptions(search, vip), enabled })
+  const list = useQuery({
+    ...playerRankingOptions(search, vip, game),
+    enabled,
+  })
   const mine = useMine()
   const navigate = useNavigate()
   const columns = useMemo(
@@ -277,7 +286,11 @@ function HistoricView({ search, onChange }: Props) {
           table={table}
           query={list}
           className="min-w-[900px] text-sm"
-          empty="No hay jugadores con esos filtros."
+          empty={
+            hasRankingFilters(search)
+              ? "No hay jugadores con esos filtros."
+              : `Todavía nadie jugó mixes de ${gameLabel(game)}.`
+          }
           rowLink={(p) => ({
             label: p.player.alias,
             me: p.player.id === mine.playerId,
@@ -433,10 +446,11 @@ function seasonColumns(
 }
 
 function SeasonView({ season, search, onChange }: Props & { season: Season }) {
-  const podium = useQuery(standingsPodiumOptions(season.id))
+  const game = useGame()
+  const podium = useQuery(standingsPodiumOptions(season.id, game))
   const { vip, enabled, on } = useAdvanced(search)
   const list = useQuery({
-    ...standingsOptions(season.id, search, vip),
+    ...standingsOptions(season.id, search, vip, game),
     enabled,
   })
   const mine = useMine()
@@ -510,7 +524,11 @@ function SeasonView({ season, search, onChange }: Props & { season: Season }) {
           table={table}
           query={list}
           className="min-w-[1040px] text-sm"
-          empty="No hay jugadores con esos filtros."
+          empty={
+            hasRankingFilters(search)
+              ? "No hay jugadores con esos filtros."
+              : `Nadie jugó mixes de ${gameLabel(game)} en esta temporada.`
+          }
           rowClassName={(r) => cn(!r.eligible && "text-muted-foreground")}
           rowLink={(r) => ({
             label: r.player.alias,

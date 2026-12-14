@@ -1,3 +1,4 @@
+import { scopeLabel } from "@/features/shell/lib/game"
 import { useQuery } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { format, parseISO } from "date-fns"
@@ -30,7 +31,10 @@ export function AccountSection() {
   }
 
   const teams = profile?.teams
-    .map((t) => (t.is_captain ? `${t.name} (capitán)` : t.name))
+    .map(
+      (t) =>
+        `${t.name} (${scopeLabel(t.game)}${t.is_captain ? ", capitán" : ""})`
+    )
     .join(" · ")
   const lastSeen = profile?.details?.last_seen
 

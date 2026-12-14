@@ -8,6 +8,8 @@ Una PCW es una práctica entre dos equipos o dos mixes de amigos. No mueve el EL
 
 Todo pasa en [PCW](/pcw), que tiene dos pestañas: **Tablón** y **Mis PCW**.
 
+Cada juego tiene sus PCW: la página muestra las del juego elegido arriba (**CS:S v34** o **CS:GO**). Publicas con tu equipo de ese juego, solo te ofertan equipos de ese juego y la PCW se juega con sus mapas y en uno de sus servidores. Puedes tener una sola publicación abierta entre los dos juegos: si la tienes en el otro, la página te lo avisa y no deja publicar otra hasta que la borres o se cierre.
+
 ## El tablón
 
 Es la lista de PCW publicadas. Cada fila muestra:

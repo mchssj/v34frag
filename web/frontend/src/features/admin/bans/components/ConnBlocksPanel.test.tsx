@@ -54,7 +54,10 @@ describe("ConnBlocksPanel", () => {
     const lifted = vi.fn()
     server.use(
       http.get(`${API}/api/v1/admin/conn-blocks`, ({ request }) => {
-        asked(new URL(request.url).searchParams.get("status"))
+        asked(
+          new URL(request.url).searchParams.get("status"),
+          new URL(request.url).searchParams.get("game")
+        )
         return HttpResponse.json(page([block()]))
       }),
       http.post(`${API}/api/v1/admin/conn-blocks/:id/lift`, ({ params }) => {
@@ -64,12 +67,13 @@ describe("ConnBlocksPanel", () => {
     )
     renderWithQuery(
       <ConnBlocksPanel
+        game="v34"
         servers={[{ id: SERVER, name: "Server CM League #1" }]}
       />
     )
     expect(await screen.findByText("romanxz")).toBeInTheDocument()
     expect(screen.getByText("181.21.x.x")).toBeInTheDocument()
-    expect(asked).toHaveBeenCalledWith("active")
+    expect(asked).toHaveBeenCalledWith("active", "v34")
     await userEvent.click(
       screen.getByRole("button", { name: "Levantar el bloqueo de romanxz" })
     )
@@ -91,7 +95,7 @@ describe("ConnBlocksPanel", () => {
         )
       )
     )
-    renderWithQuery(<ConnBlocksPanel servers={[]} />)
+    renderWithQuery(<ConnBlocksPanel game="v34" servers={[]} />)
     expect(
       await screen.findByText("levantado por Kyan en el juego")
     ).toBeInTheDocument()
@@ -104,7 +108,7 @@ describe("ConnBlocksPanel", () => {
         HttpResponse.json(page([]))
       )
     )
-    renderWithQuery(<ConnBlocksPanel servers={[]} />)
+    renderWithQuery(<ConnBlocksPanel game="v34" servers={[]} />)
     expect(
       await screen.findByText("No hay nadie bloqueado por reconexión ahora.")
     ).toBeInTheDocument()

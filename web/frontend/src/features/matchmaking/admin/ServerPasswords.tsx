@@ -40,6 +40,7 @@ import {
 } from "../queries"
 import { useMmSource } from "../source"
 import type { MmAdminServer } from "../types"
+import { useGame } from "@/features/shell/lib/game"
 
 const STATE_LABEL: Record<MmAdminServer["state"], string> = {
   free: "Libre",
@@ -63,7 +64,8 @@ const STATE_TONE: Record<MmAdminServer["state"], string> = {
  */
 export function ServerPasswords() {
   const source = useMmSource()
-  const { data, isPending, error } = useQuery(adminServersOptions(source))
+  const game = useGame()
+  const { data, isPending, error } = useQuery(adminServersOptions(source, game))
   const [historyOf, setHistoryOf] = useState<MmAdminServer | null>(null)
 
   return (

@@ -280,6 +280,8 @@ export type MmMode = {
   enabled: boolean
   /** 2v2 y 1v1 no dan ELO (plan, decisión "ELO en 2v2 y 1v1"). */
   affects_elo: boolean
+  /** Juego del modo (replanteo 178): v34, csso o csgo. Sin él, v34. */
+  game?: string
 }
 
 export type InvitePref = "private" | "public"
@@ -315,9 +317,21 @@ export type MmFriendRequest = {
   created_at: string
 }
 
+/** (replanteo 183) Los juegos de la cola. */
+export type MmGame = "v34" | "csso" | "csgo"
+
+/** Lo que frena a quien mira en un juego. */
+export type MmGameBlocks = {
+  ban: { until: string; reason: string } | null
+  penalty: MmPenalty | null
+  block_reason: string | null
+}
+
 export type MmSanction = {
   id: string
   kind: "penalty" | "mm_ban" | "server_ban"
+  /** null = en todos los juegos (un baneo del servidor). Falta en las respuestas viejas: v34. */
+  game?: string | null
   reason: string
   created_at: string
   /** null = sin vencimiento. */
@@ -425,6 +439,8 @@ export type MmState = {
     /** Escalón actual de la escalera de sanciones y cuándo baja. */
     level: number
     level_resets_at: string | null
+    /** (replanteo 183) El escalón de cada juego; un juego sin faltas no aparece. `level` es el de v34. */
+    levels?: Record<string, { level: number; level_resets_at: string | null }>
   }
   /** Anticheat: si la cola se lo exige a quien mira (todos o solo las cuentas en riesgo) y cómo está su agente. */
   anticheat: {
@@ -437,11 +453,18 @@ export type MmState = {
   ban: { until: string; reason: string } | null
   /** Cuenta nueva: lo que le falta para poder jugar; null = ya puede. */
   newcomer: { mixes_left: number; days_left: number } | null
-  servers: { free: number; total: number }
+  servers: {
+    free: number
+    total: number
+    /** (replanteo 178) Los de cada juego; un juego sin servidores de matchmaking no aparece. */
+    by_game?: Record<string, { free: number; total: number }>
+  }
   /** Cierre de la temporada si es dentro de la próxima hora. */
   season: { ends_at: string; queue_closes_at: string } | null
   /** Por qué no puede entrar (sin ficha, sin SteamID, sanción…); null = puede. */
   block_reason: string | null
+  /** (replanteo 183) Lo mismo por juego: `ban`, `penalty` y `block_reason` de arriba son los de v34. */
+  by_game?: Record<string, MmGameBlocks>
   /** (replanteo 165) La conexión está frenada por VPN, proxy o datacenter. Solo viene en el estado completo. */
   vpn_blocked?: boolean
 }
@@ -662,6 +685,8 @@ export type MmAcceptFilter = {
   sort: MmAcceptSort
   order: "asc" | "desc"
   page: number
+  /** (replanteo 186) Solo las salas de este juego. */
+  game?: MmGame
 }
 export const MM_ACCEPTS_PER = 20
 

@@ -1607,8 +1607,9 @@ export function createDemoSource({
       modeMaps = { ...modeMaps, [mode]: [...names] }
       return adminMapList(mode)
     },
-    async adminReports() {
-      return structuredClone(reports)
+    // La demo es de v34: en otro juego no hay nada.
+    async adminReports(game) {
+      return game === "v34" ? structuredClone(reports) : []
     },
     async resolveReport(reportId, action, days = 3) {
       const rep = reports.find((x) => x.id === reportId)
@@ -1630,13 +1631,14 @@ export function createDemoSource({
           },
         ]
     },
-    async adminBans() {
-      return structuredClone(bans)
+    async adminBans(game) {
+      return game === "v34" ? structuredClone(bans) : []
     },
     async unban(userId) {
       bans = bans.filter((b) => b.user_id !== userId)
     },
-    async adminPenalties() {
+    async adminPenalties(game) {
+      if (game !== "v34") return []
       const t = now()
       const mine: MmAdminPenalty[] =
         penalty && penalized()

@@ -23,6 +23,7 @@ import {
   SeasonConfig,
   SeasonConfigRead,
   SeasonCreate,
+  SeasonGameQuery,
   SeasonIdParam,
   SeasonList,
   SeasonNumberParam,
@@ -127,6 +128,7 @@ const current = createRoute({
   method: 'get', path: '/api/v1/seasons/current', tags: ['Temporadas'], middleware: [optionalUser] as const,
   summary: 'Temporada activa',
   description: 'Fechas (para la cuenta regresiva), top N, mínimo de mixes, reinicio y tramos de medallas. 404 si no hay ninguna activa.',
+  request: { query: SeasonGameQuery },
   responses: { 200: { description: 'Temporada', ...json(Season) }, ...errorResponses(401, 404) },
 });
 const standings = createRoute({
@@ -204,14 +206,14 @@ const recap = createRoute({
   method: 'get', path: '/api/v1/players/{id}/seasons/{number}/recap', tags: ['Jugadores'], middleware: [optionalUser] as const,
   summary: 'Recap de la temporada de un jugador',
   description: `Su temporada en cifras, con el promedio de todos y su percentil, curva de ELO, mapas, mejor partida, compañeros y sus 3 mejores clips. ${VIS}`,
-  request: { params: RecapParam },
+  request: { params: RecapParam, query: SeasonGameQuery },
   responses: { 200: { description: 'Recap', ...json(SeasonRecap) }, ...errorResponses(400, 401, 404) },
 });
 const summary = createRoute({
   method: 'get', path: '/api/v1/seasons/{number}/summary', tags: ['Temporadas'], middleware: [optionalUser] as const,
   summary: 'Estadísticas de la temporada',
   description: `La web y el matchmaking en la temporada: mixes, horarios, mapas, servidores, la cola y las salas, y la comunidad. Sin rankings de jugadores. ${VIS}`,
-  request: { params: SeasonNumberParam },
+  request: { params: SeasonNumberParam, query: SeasonGameQuery },
   responses: { 200: { description: 'Resumen', ...json(SeasonSummary) }, ...errorResponses(400, 401, 404) },
 });
 
@@ -248,13 +250,15 @@ const numbers = (o: Obj) => Object.fromEntries(Object.entries(o).map(([k, v]) =>
 export const seasons = createRouter()
   .openapi(list, async (c) => {
     const p = c.req.valid('query');
-    let q = c.var.sb.from('season_list').select(SEASON, { count: 'exact' });
+    // (replanteo 184) El campeón y las medallas de cada juego.
+    let q = c.var.sb.from('season_list_by_game').select(SEASON, { count: 'exact' }).eq('game', p.game ?? 'v34');
     if (p.status) q = q.eq('status', p.status);
     const { rows, total } = await runList<SeasonRow, typeof q>(q, p, {});
     return c.json(envelope(rows.map(toSeason), total, p), 200);
   })
   .openapi(current, async (c) => {
-    const row = must(await c.var.sb.from('season_list').select(SEASON).eq('status', 'active').maybeSingle());
+    const game = c.req.valid('query').game ?? 'v34';
+    const row = must(await c.var.sb.from('season_list_by_game').select(SEASON).eq('status', 'active').eq('game', game).maybeSingle());
     if (!row) throw notFound('una temporada activa');
     c.header('Cache-Control', 'no-store');
     return c.json(toSeason(row), 200);
@@ -268,7 +272,8 @@ export const seasons = createRouter()
     let q = c.var.sb
       .from((advanced ? 'season_standings_search' : 'season_standings_list') as 'season_standings_list')
       .select((advanced ? `${STANDING}, ${FOUND}` : STANDING) as '*', { count: 'exact' })
-      .eq('season_id', id);
+      .eq('season_id', id)
+      .eq('game', p.game ?? 'v34');
     if (advanced) q = applyPlayerFilters(q as never, p, 'matches');
     const term = searchTerm(p.q);
     if (term) q = q.ilike('search', `%${term}%`);
@@ -302,7 +307,8 @@ export const seasons = createRouter()
     const q = c.var.sb
       .from('player_season_list')
       .select('season_id, number, name, ended_at, players, rank, eligible, elo, peak_elo, matches, wins, losses, elo_after, tier, icon', { count: 'exact' })
-      .eq('player_id', id);
+      .eq('player_id', id)
+      .eq('game', p.game ?? 'v34');
     type Row = Omit<StandingRow, 'player_id' | 'nick' | 'photo_url'> & {
       season_id: string | null; number: number | null; name: string | null; ended_at: string | null; players: number | null;
     };
@@ -312,7 +318,7 @@ export const seasons = createRouter()
       (ids.length ? mustHave(await c.var.sb.from('seasons').select('id, tiers, top_n').in('id', ids)) : []).map((x) => [x.id, x] as const),
     );
     const recaps = new Set(
-      (ids.length ? mustHave(await c.var.sb.from('season_recaps').select('season_id').eq('player_id', id).in('season_id', ids)) : []).map(
+      (ids.length ? mustHave(await c.var.sb.from('season_recaps').select('season_id').eq('player_id', id).eq('game', p.game ?? 'v34').in('season_id', ids)) : []).map(
         (x) => x.season_id,
       ),
     );
@@ -339,10 +345,11 @@ export const seasons = createRouter()
   .openapi(recap, async (c) => {
     const { id: ref, number } = c.req.valid('param');
     const id = await resolvePlayer(c.var.sb, ref);
+    const game = c.req.valid('query').game ?? 'v34';
     const s = await visibleSeason(c, number);
     const d = (s.live
-      ? must(await c.var.sb.rpc('season_recap_live', { p_season: s.id, p_player: id }))
-      : (must(await c.var.sb.from('season_recaps').select('data').eq('season_id', s.id).eq('player_id', id).maybeSingle())?.data ?? null)) as Obj | null;
+      ? must(await c.var.sb.rpc('season_recap_live', { p_season: s.id, p_player: id, p_game: game }))
+      : (must(await c.var.sb.from('season_recaps').select('data').eq('season_id', s.id).eq('player_id', id).eq('game', game).maybeSingle())?.data ?? null)) as Obj | null;
     if (!d) throw notFound('el recap de ese jugador en esa temporada (no jugó ningún mix)');
     const f = d.final as Obj;
     const ref2 = await refs(c, [id, d.mates?.most_played?.id, d.mates?.most_wins?.id]);
@@ -376,10 +383,14 @@ export const seasons = createRouter()
   })
   .openapi(summary, async (c) => {
     const s = await visibleSeason(c, c.req.valid('param').number);
+    const game = c.req.valid('query').game ?? 'v34';
     const d = (s.live
-      ? must(await c.var.sb.rpc('season_summary_live', { p_season: s.id }))
-      : (must(await c.var.sb.from('season_summaries').select('data').eq('season_id', s.id).maybeSingle())?.data ?? null)) as Obj | null;
-    if (!d) throw notFound('el resumen de esa temporada');
+      ? must(await c.var.sb.rpc('season_summary_live', { p_season: s.id, p_game: game }))
+      : (must(await c.var.sb.from('season_summaries').select('data').eq('season_id', s.id).eq('game', game).maybeSingle())?.data ?? null)) as Obj | null;
+    if (!d)
+      throw game === 'v34'
+        ? notFound('el resumen de esa temporada')
+        : new AppError(404, 'NOT_FOUND', 'Esa temporada no tiene resumen de este juego: cerró sin mixes de él.');
     const body = {
       live: s.live,
       season: { ...d.season, closed_at: d.season.closed_at ?? null },
@@ -432,6 +443,7 @@ export const seasons = createRouter()
     const p = c.req.valid('query');
     const args = {
       p_top_n: p.top_n, p_min_matches: p.min_matches, p_reset_pct: p.reset_pct, p_reset_floor: p.reset_floor, p_reset_all: p.reset_all ?? false,
+      p_game: p.game ?? 'v34',
     };
     let q = c.var.sb.rpc('season_preview', args, { count: 'exact' });
     const term = searchTerm(p.q);

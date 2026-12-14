@@ -27,6 +27,12 @@ import {
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { InfoTip } from "@/components/brand/InfoTip"
+import {
+  inScope,
+  scopeLabel,
+  useGame,
+  type Game,
+} from "@/features/shell/lib/game"
 import { pickPlayerOptions, useCreatePlayer } from "../../players/api/queries"
 import { usersOptions } from "../../users/api/queries"
 import { useDebouncedValue } from "@/lib/useDebouncedValue"
@@ -45,6 +51,7 @@ import {
   useUpdateBan,
 } from "../api/queries"
 import type { Ban } from "../types"
+import { AllGamesCheck } from "./AllGamesCheck"
 import {
   BAN_MAX_HOURS,
   banExpiry,
@@ -86,8 +93,8 @@ const targetLabel = (t: BanTarget) =>
   t.kind === "steam" ? steam2(t.steamId) : t.label
 
 /**
- * Banear (con `fixed` o eligiendo a quién) o cambiar un baneo activo (`ban`). Un baneo vale en todos
- * los servidores; el moderador no ve "Permanente" ni puede reemplazar uno permanente (contrato).
+ * Banear (con `fixed` o eligiendo a quién) o cambiar un baneo activo (`ban`). Un baneo vale en los servidores de un
+ * juego o, con la casilla, en los de todos (replanteo 183); el moderador no ve "Permanente" ni puede reemplazar uno permanente (contrato).
  * Con `support` (replanteo 117) solo hay minutos: no banea a quien ya está baneado y tiene un límite de baneos
  * por jugador. Los dos topes los fija un admin y vienen de la API (replanteo 121).
  */
@@ -97,6 +104,7 @@ export function BanDialog({
   canPermanent,
   support = false,
   accounts = false,
+  game: fixedGame,
   onClose,
   onSaved,
 }: {
@@ -107,6 +115,8 @@ export function BanDialog({
   support?: boolean
   /** Buscar también cuentas sin ficha (solo admins). */
   accounts?: boolean
+  /** El juego donde se banea; por defecto, el elegido arriba. */
+  game?: Game
   onClose: () => void
   /** Con el baneo como quedó (el nuevo o el cambiado). */
   onSaved?: (b: Ban) => void
@@ -117,6 +127,10 @@ export function BanDialog({
   const update = useUpdateBan()
   const me = useMe()
   const mutation = ban ? update : create
+  const selectedGame = useGame()
+  const game = fixedGame ?? selectedGame
+  const [allGames, setAllGames] = useState(false)
+  const scope = allGames ? null : game
   const [target, setTarget] = useState<BanTarget | null>(fixed ?? null)
   const [q, setQ] = useState("")
   const debounced = useDebouncedValue(q.trim(), 250)
@@ -154,16 +168,25 @@ export function BanDialog({
   )
 
   // Baneo activo que el nuevo reemplazaría.
-  const existingQ =
-    !ban && target && target.kind !== "account" ? targetLabel(target) : ""
-  const existing = useQuery(activeBansForOptions(existingQ))
-  const replaces = existing.data?.items.find((b) =>
+  const existing = useQuery(
+    activeBansForOptions(
+      !ban && target && target.kind !== "account"
+        ? target.kind === "player"
+          ? { kind: "player", id: target.id }
+          : { kind: "steam", steamId: target.steamId }
+        : null
+    )
+  )
+  const actives = existing.data?.items.filter((b) =>
     target?.kind === "player"
       ? b.player?.id === target.id
       : target?.kind === "steam"
         ? b.steam_id === target.steamId
         : false
   )
+  const replaces = actives?.find((b) => b.game === scope)
+  // Uno de todos los juegos no lo reemplaza uno de un solo juego: los dos quedan activos.
+  const covered = scope === null ? undefined : actives?.find((b) => !b.game)
   const blockedByPerm = !!replaces?.permanent && !canPermanent
 
   // Los límites del soporte (replanteo 121): mientras no llegan, no se puede guardar.
@@ -177,7 +200,8 @@ export function BanDialog({
         ? target.kind === "player"
           ? { kind: "player", id: target.id }
           : { kind: "steam", steamId: target.steamId }
-        : null
+        : null,
+      scope
     )
   )
   const supportBlocked =
@@ -213,6 +237,19 @@ export function BanDialog({
       : dur === "minutes"
         ? minutesUntil()
         : banExpiry(dur, date, new Date(), hoursN)
+  // (replanteo 183) Uno de todos los juegos levanta además los de cada juego que no duren más que él.
+  const newExpiry = scope === null && !ban ? expiry() : undefined
+  const alsoLifts =
+    scope === null && newExpiry !== undefined
+      ? (actives ?? []).filter(
+          (b) =>
+            b.game !== null &&
+            !b.permanent &&
+            !!b.expires_at &&
+            (newExpiry === null ||
+              new Date(b.expires_at).getTime() <= new Date(newExpiry).getTime())
+        )
+      : []
   // Al cambiar un baneo (`ban`) no se elige a quién: el destino es el del baneo.
   const ready =
     (!!ban || !!target) &&
@@ -279,9 +316,13 @@ export function BanDialog({
     if (!target) return
     const banWith = (who: { player_id: string } | { steam_id: string }) =>
       create.mutate(
-        { ...reasonFields(), ...timing, ...who },
+        { ...reasonFields(), ...timing, ...who, game: scope },
         {
-          onSuccess: (saved) => done(`${targetLabel(target)} baneado.`, saved),
+          onSuccess: (saved) =>
+            done(
+              `${targetLabel(target)} baneado en ${inScope(saved.game)}.`,
+              saved
+            ),
         }
       )
     if (target.kind === "account") {
@@ -409,6 +450,22 @@ export function BanDialog({
           </div>
         )}
 
+        {ban ? (
+          <p className="text-[13px] text-muted-foreground">
+            Vale en:{" "}
+            <span className="font-medium text-foreground">
+              {scopeLabel(ban.game)}
+            </span>
+            . El juego no se cambia: levántalo y pon otro.
+          </p>
+        ) : (
+          <AllGamesCheck
+            game={game}
+            checked={allGames}
+            onChange={setAllGames}
+          />
+        )}
+
         {support && !ban && target && quota.data && (
           <Alert
             variant={
@@ -438,7 +495,36 @@ export function BanDialog({
             <AlertDescription>
               {blockedByPerm
                 ? "Tiene un baneo permanente: solo un admin puede reemplazarlo."
-                : `Ya tiene un baneo activo (${replaces.permanent ? "permanente" : `hasta el ${fmtDateTime(replaces.expires_at)}`}). Este lo reemplaza y el anterior queda levantado.`}
+                : `Ya tiene un baneo activo en ${inScope(replaces.game)} (${replaces.permanent ? "permanente" : `hasta el ${fmtDateTime(replaces.expires_at)}`}). Este lo reemplaza y el anterior queda levantado.`}
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {alsoLifts.length > 0 && !support && (
+          <Alert variant="warning">
+            <TriangleAlertIcon aria-hidden />
+            <AlertDescription>
+              {alsoLifts
+                .map(
+                  (b) =>
+                    `Ya tiene un baneo activo en ${inScope(b.game)} (hasta el ${fmtDateTime(b.expires_at)}).`
+                )
+                .join(" ")}{" "}
+              Este dura más y vale en todos los juegos: lo reemplaza y el
+              anterior queda levantado.
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {covered && !replaces && !support && (
+          <Alert>
+            <InfoIcon aria-hidden />
+            <AlertDescription>
+              Ya está baneado en todos los juegos (
+              {covered.permanent
+                ? "permanente"
+                : `hasta el ${fmtDateTime(covered.expires_at)}`}
+              ). Este se suma y vale solo en {scopeLabel(game)}.
             </AlertDescription>
           </Alert>
         )}
@@ -640,9 +726,10 @@ export function BanDialog({
         <Alert>
           <InfoIcon aria-hidden />
           <AlertDescription>
-            Lo saca de la cola del matchmaking y no puede volver a buscar
-            partida ni entrar a los servidores: si está jugando, el servidor lo
-            echa en 5 minutos como mucho
+            En {inScope(ban ? ban.game : scope)}: lo saca de la cola del
+            matchmaking y no puede volver a buscar partida ni entrar a los
+            servidores. Si está jugando, el servidor lo echa en 5 minutos como
+            mucho
             {support ? (
               ". Si hace falta más tiempo, pásale el caso a un moderador."
             ) : (

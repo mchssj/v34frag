@@ -7,6 +7,7 @@ import { envelope, runList } from '../lib/list';
 import { createRouter } from '../lib/router';
 import type { AppEnv } from '../lib/types';
 import { bearer, errorResponses, json } from '../schemas/common';
+import type { GameCode } from '../schemas/servers';
 import {
   CaptainBody,
   Created,
@@ -24,10 +25,10 @@ import {
 type C = Context<AppEnv>;
 
 const INVITE =
-  'id, kind, status, role, message, created_by, created_at, expires_at, team:teams(id, name, tag, logo_url), player:players(id, nick, photo_url)';
+  'id, kind, status, role, message, created_by, created_at, expires_at, team:teams(id, name, tag, logo_url, game), player:players(id, nick, photo_url)';
 type InviteRow = {
   id: string; kind: string; status: string; role: string; message: string | null; created_by: string | null; created_at: string;
-  expires_at: string; team: { id: string; name: string; tag: string | null; logo_url: string | null } | null;
+  expires_at: string; team: { id: string; name: string; tag: string | null; logo_url: string | null; game: GameCode } | null;
   player: { id: string; nick: string; photo_url: string | null } | null;
 };
 
@@ -42,7 +43,8 @@ async function toInvites(c: C, rows: InviteRow[]): Promise<z.infer<typeof Invite
   const eloOf = new Map(elos.map((e) => [e.id, e.elo]));
   const byUser = new Map(by.map((p) => [p.user_id, { player_id: p.id, alias: p.nick }]));
   return rows.map((r) => {
-    const elo = eloOf.get(r.player?.id ?? '') ?? null;
+    // El ELO de la ficha es el de v34: en el equipo de otro juego no se muestra (replanteo 183).
+    const elo = (r.team?.game ?? 'v34') === 'v34' ? (eloOf.get(r.player?.id ?? '') ?? null) : null;
     return {
       id: r.id,
       kind: r.kind === 'request' ? 'request' : 'invite',

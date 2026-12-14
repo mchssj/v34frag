@@ -1,4 +1,5 @@
 import type { Schemas } from "@/api/client"
+import type { Game } from "@/features/shell/lib/game"
 
 // Tipos del módulo (los de la API y los propios).
 
@@ -18,6 +19,8 @@ export type BanPatch = Schemas["BanPatch"]
 export type BanSort = "recent" | "soon"
 
 export type BanFilters = {
+  /** Los de ese juego y los de todos los juegos (replanteo 183). */
+  game: Game
   source?: BanSource
   server?: string
   q?: string

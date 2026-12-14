@@ -60,7 +60,12 @@ describe("Comparador", () => {
     expect(
       await screen.findByRole("img", { name: /ELO de Zeta, kova y fako/ })
     ).toBeInTheDocument()
-    expect(asked).toHaveBeenLastCalledWith({ a: "Zeta", b: "kova", c: "fako" })
+    expect(asked).toHaveBeenLastCalledWith({
+      a: "Zeta",
+      b: "kova",
+      c: "fako",
+      game: "v34",
+    })
     expect(screen.getAllByRole("columnheader")).toHaveLength(4)
     expect(screen.getByText("Con fako")).toBeInTheDocument()
     expect(
@@ -98,7 +103,11 @@ describe("Comparador", () => {
       await screen.findByText(/El link trae 3 jugadores/)
     ).toBeInTheDocument()
     await screen.findByRole("img", { name: /ELO de Zeta y kova/ })
-    expect(asked).toHaveBeenLastCalledWith({ a: "Zeta", b: "kova" })
+    expect(asked).toHaveBeenLastCalledWith({
+      a: "Zeta",
+      b: "kova",
+      game: "v34",
+    })
     await user.click(
       screen.getByRole("button", { name: /Con VIP comparas hasta 5/ })
     )

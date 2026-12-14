@@ -84,9 +84,17 @@ describe('temporadas: respuestas', () => {
   });
 
   it('la activa, sin campeón', async () => {
-    postgrest((url) => (url.pathname.endsWith('/season_list') ? Response.json(ROW) : undefined));
+    postgrest((url) => (url.pathname.endsWith('/season_list_by_game') ? Response.json(ROW) : undefined));
     const body = await json(await call('GET', '/api/v1/seasons/current'));
     expect(body).toMatchObject({ id: SEASON, status: 'active', champion: null, tiers: TIERS, ends_at: ROW.ends_at, reset_all: false });
+    // (replanteo 184) Sin juego, la de v34.
+    expect(calls[0]!.url.searchParams.get('game')).toBe('eq.v34');
+  });
+
+  it('la activa de otro juego (replanteo 184)', async () => {
+    postgrest((url) => (url.pathname.endsWith('/season_list_by_game') ? Response.json(ROW) : undefined));
+    expect((await call('GET', '/api/v1/seasons/current?game=csgo')).status).toBe(200);
+    expect(calls[0]!.url.searchParams.get('game')).toBe('eq.csgo');
   });
 
   it('ranking de una temporada que no existe: 404', async () => {
@@ -154,7 +162,7 @@ describe('temporadas: respuestas', () => {
     ]);
     expect(body.summary).toEqual({ players: 10, eligible: 4, medals: 4, reset: 1, avg_drop: 539, max_drop: 539 });
     const rpc = calls.find((x) => x.url.pathname.endsWith('/rpc/season_preview'))!;
-    expect(rpc.body).toEqual({ p_top_n: 20, p_min_matches: 5, p_reset_pct: 0, p_reset_floor: 2001, p_reset_all: false });
+    expect(rpc.body).toEqual({ p_top_n: 20, p_min_matches: 5, p_reset_pct: 0, p_reset_floor: 2001, p_reset_all: false, p_game: 'v34' });
     expect(rpc.url.searchParams.get('tier')).toBe('not.is.null');
   });
 

@@ -40,6 +40,8 @@ describe('replaceText', () => {
   });
 
   it('limpia el markdown del mapa y arma el link sin barras de más', () => {
+    // El modo, con el nombre de su juego y no con el código (QA 2026-12-11).
+    expect(replaceText({ ...OPEN, mode: 'csgo_5v5' }, CFG)).toContain('del matchmaking: CS:GO 5v5 en ');
     expect(replaceText({ ...OPEN, map: 'de_*x*@here', score: null }, { ...CFG, role: undefined })).toContain(': 5v5 en de\\_\\*x\\*here.');
     expect(replaceLink('https://cmleague.lat//', 'abc')).toBe('https://cmleague.lat/mm/reemplazo/abc');
   });

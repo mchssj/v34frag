@@ -6,6 +6,8 @@ orden: 5
 
 Cada temporada termina con una foto del ranking, medallas para los mejores y un reinicio del ELO. Al cerrarse, se abre la siguiente sola. Todo está en Administración › [Temporadas](/admin/seasons).
 
+**Una temporada, una tabla por juego.** Las fechas y las reglas son las mismas para CS:S v34 y CS:GO, pero al cerrar cada juego tiene su propia foto, su campeón, su top con medalla y su reinicio del ELO. La **vista previa del cierre** muestra la tabla del juego elegido arriba: cámbialo para ver la del otro.
+
 ## Temporada activa
 
 La pestaña **Temporada activa** muestra cuánto falta y cuántos jugadores entran al ranking. Puedes cambiar sus reglas:

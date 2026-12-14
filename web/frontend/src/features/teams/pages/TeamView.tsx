@@ -51,6 +51,7 @@ import {
   titlesOf,
   winRate,
 } from "../lib/model"
+import { asGame, gameLabel } from "@/features/shell/lib/game"
 import {
   championsOptions,
   myInvitesOptions,
@@ -124,7 +125,9 @@ export function TeamView({
 }) {
   const detail = useQuery(teamDetailOptions(teamId))
   const members = useQuery(teamMembersOptions(teamId))
-  const ranking = useQuery(teamRankingOptions).data
+  // Las posiciones son por juego: las del juego del equipo, aunque arriba esté elegido otro.
+  const game = detail.data?.game === "csgo" ? "csgo" : "v34"
+  const ranking = useQuery(teamRankingOptions(game)).data
   const champions = useQuery(championsOptions).data
   const [editing, setEditing] = useState(false)
 
@@ -152,6 +155,7 @@ export function TeamView({
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
             <Eyebrow className="text-primary">
               {mode === "mine" ? "Mi equipo" : "Equipo"}
+              {` · ${gameLabel(game)}`}
               {founded && ` · desde ${founded}`}
             </Eyebrow>
             <h1 className="text-[clamp(28px,4vw,44px)] leading-[1.05] font-bold tracking-[-1.5px] break-words">
@@ -218,7 +222,7 @@ export function TeamView({
       <div className="grid gap-5 lg:grid-cols-2">
         <TeamRoles members={roster} />
         <div className="flex min-w-0 flex-col gap-5">
-          <StarPlayer teamId={team.id} />
+          <StarPlayer teamId={team.id} game={asGame(team.game)} />
           <RecentForm teamId={team.id} />
         </div>
       </div>

@@ -18,6 +18,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { mapsOptions } from "@/features/maps/api/queries"
+import { gameLabel, useGame, type Game } from "@/features/shell/lib/game"
 import { SearchBox } from "@/components/brand/SearchBox"
 import {
   AdminHeader,
@@ -50,18 +51,27 @@ import { MapThumb } from "../components/MapThumb"
 
 export type MapFilter = (typeof MAP_FILTERS)[number]
 
-export function AdminMapsPage({
-  filter,
-  selected,
-  onFilter,
-  onSelect,
-}: {
+type Props = {
   filter: MapFilter | undefined
   selected: string | undefined
   onFilter: (f: MapFilter | undefined) => void
   onSelect: (name: string | undefined) => void
-}) {
-  const catalog = useQuery(mapsOptions)
+}
+
+/** (replanteo 185) Cada juego tiene su catálogo: el del juego elegido arriba. Al cambiar de juego, el borrador empieza de nuevo. */
+export function AdminMapsPage(props: Props) {
+  const game = useGame()
+  return <Catalog key={game} game={game} {...props} />
+}
+
+function Catalog({
+  game,
+  filter,
+  selected,
+  onFilter,
+  onSelect,
+}: Props & { game: Game }) {
+  const catalog = useQuery(mapsOptions(game))
   const saved = useMemo(
     () => (catalog.data ? fromCatalog(catalog.data) : null),
     [catalog.data]
@@ -105,8 +115,8 @@ export function AdminMapsPage({
   return (
     <section className={cn("flex flex-col gap-5", changes > 0 && "pb-24")}>
       <AdminHeader
-        title="Mapas"
-        subtitle="El catálogo de todos los mapas que se pueden jugar. Acá decides cuáles salen en Mixes, cuáles forman el pool por defecto del veto y la foto de cada uno. Un mapa no se borra: se retira."
+        title={`Mapas de ${gameLabel(game)}`}
+        subtitle={`El catálogo de los mapas de ${gameLabel(game)} (cada juego tiene el suyo; se cambia con el juego de la barra de arriba). Acá decides cuáles salen en Mixes, cuáles forman el pool por defecto del veto de sus torneos y PCW, y la foto de cada uno. Un mapa no se borra: se retira.`}
         action={
           <Button size="md" onClick={() => setAdding(true)} disabled={!saved}>
             <PlusIcon aria-hidden />
@@ -236,6 +246,7 @@ export function AdminMapsPage({
             aside={
               sel ? (
                 <MapPanel
+                  game={game}
                   key={sel.name}
                   map={sel}
                   draft={current}
@@ -277,12 +288,15 @@ export function AdminMapsPage({
             save.reset()
           }}
           onSave={() =>
-            save.mutate(current, {
-              onSuccess: () => {
-                setDraft(null)
-                toast.success("Catálogo guardado.")
-              },
-            })
+            save.mutate(
+              { draft: current, game },
+              {
+                onSuccess: () => {
+                  setDraft(null)
+                  toast.success("Catálogo guardado.")
+                },
+              }
+            )
           }
         />
       )}

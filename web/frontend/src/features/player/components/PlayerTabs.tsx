@@ -1,3 +1,4 @@
+import { useGame } from "@/features/shell/lib/game"
 import { useQuery } from "@tanstack/react-query"
 
 import { useEffect, useRef, useState } from "react"
@@ -28,6 +29,8 @@ import { showcaseOptions } from "@/features/pins/api"
 import { ProfileWall, wallOptions } from "./ProfileWall"
 import { Tierlists } from "./tabs/TierlistsTab"
 import { tierlistsOfOptions } from "@/features/tierlists/api/queries"
+import { playerInventoryOptions } from "@/features/shop/csgo"
+import { CsgoInventory } from "./tabs/CsgoInventoryTab"
 
 const LABELS: Record<Tab, string> = {
   resumen: "Resumen",
@@ -40,6 +43,7 @@ const LABELS: Record<Tab, string> = {
   temporadas: "Temporadas",
   bio: "Bio y torneos",
   tierlists: "Tierlists",
+  inventario: "Inventario",
   comentarios: "Comentarios",
 }
 
@@ -57,15 +61,22 @@ function useTabCounts(
   playerId: string
 ): Partial<Record<Tab, number>> {
   const clips = useQuery(featuredClipsOptions(playerId)).data
-  const maps = useQuery(mapStatsOptions(nick)).data
-  const matches = useQuery(playerMatchesOptions(nick, {})).data
+  const game = useGame()
+  const maps = useQuery(mapStatsOptions(nick, game)).data
+  const matches = useQuery(playerMatchesOptions(nick, {}, game)).data
   const teams = useQuery(teamsOptions(nick)).data
-  const seasons = useQuery(seasonsOptions(nick)).data
-  const wall = useQuery(wallOptions(playerId)).data
+  const seasons = useQuery(seasonsOptions(nick, game)).data
+  const wall = useQuery(wallOptions(playerId, game)).data
   const showcase = useQuery(showcaseOptions(nick)).data
-  const tierlists = useQuery(tierlistsOfOptions(playerId)).data
+  const tierlists = useQuery(tierlistsOfOptions(playerId, game)).data
+  // (replanteo 188) El inventario de CS:GO: cuántas cosas tiene (si se ve).
+  const inv = useQuery({
+    ...playerInventoryOptions(playerId),
+    enabled: game === "csgo",
+  }).data
   return {
-    clips: clips?.length,
+    // (replanteo 186) Los videos son de v34: en otro juego no hay clips.
+    clips: game === "v34" ? clips?.length : 0,
     vitrina: showcase
       ? showcase.pins.length + showcase.awards.length
       : undefined,
@@ -74,6 +85,10 @@ function useTabCounts(
     equipos: teams?.length,
     temporadas: seasons?.length,
     tierlists: tierlists?.items.length,
+    inventario:
+      inv && inv.account && !inv.hidden
+        ? Object.values(inv.counts).reduce((n, c) => n + c, 0)
+        : undefined,
     comentarios: wall?.comments_open ? wall.total : undefined,
   }
 }
@@ -112,11 +127,23 @@ function useTabRow(tab: Tab) {
 }
 
 export function PlayerTabs({ nick, player, search, onTab, onChange }: Props) {
-  const tab = search.tab ?? "resumen"
+  // (replanteo 186) Los clips son de v34: en otro juego la pestaña no existe y la URL que la pide abre el resumen.
+  const game = useGame()
+  const clipsGame = game === "v34"
+  // (replanteo 188) El inventario es de CS:GO: en otro juego la pestaña no existe y la URL que la pide abre el resumen.
+  const csgo = game === "csgo"
+  const tab =
+    (search.tab === "clips" && !clipsGame) ||
+    (search.tab === "inventario" && !csgo)
+      ? "resumen"
+      : (search.tab ?? "resumen")
   const counts = useTabCounts(nick, player.id)
   // (replanteo 76) Sin destacados, la pestaña Clips no aparece; si la URL la pide, se ve el aviso vacío.
   const tabs = TABS.filter(
-    (t) => t !== "clips" || (counts.clips ?? 0) > 0 || tab === "clips"
+    (t) =>
+      (t !== "clips" ||
+        (clipsGame && ((counts.clips ?? 0) > 0 || tab === "clips"))) &&
+      (t !== "inventario" || (csgo && player.has_account))
   )
   const owner = useMine().playerId === player.id
   const { ref: rowRef, more } = useTabRow(tab)
@@ -177,6 +204,9 @@ export function PlayerTabs({ nick, player, search, onTab, onChange }: Props) {
         {tab === "bio" && <Bio nick={nick} player={player} owner={owner} />}
         {tab === "tierlists" && (
           <Tierlists playerId={player.id} owner={owner} />
+        )}
+        {tab === "inventario" && (
+          <CsgoInventory playerId={player.id} alias={player.alias} />
         )}
         {tab === "comentarios" && <ProfileWall playerId={player.id} />}
       </TabsContent>

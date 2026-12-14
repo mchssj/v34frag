@@ -8,10 +8,10 @@ Por ahora solo un admin crea torneos con draft. Lo gestionan los admins y los mo
 
 ## Crearlo
 
-1. En Administración › **Torneos**, toca **Crear torneo**.
+1. Arriba, elige el juego del torneo (**CS:S v34** o **CS:GO**). En Administración › **Torneos**, toca **Crear torneo**. Las invitaciones van a los del ranking de la temporada de ese juego, el puntaje usa su ELO y sus mixes, y los equipos que se arman son de ese juego.
 2. En **Cómo se arman los equipos**, elige **Draft de capitanes**. El formato es **Eliminación directa** (por defecto, BO3 en todas las rondas) o **Doble eliminación**. Las series las puedes cambiar.
 3. Cómo se arman los equipos se elige acá y después no se cambia: si te equivocaste, borra el torneo y créalo de nuevo.
-4. Pon el máximo de equipos (el formulario recomienda uno según cuántos están en el ranking), el modo (**En vivo** o **Por turnos**) y el cierre de la inscripción, que es obligatorio.
+4. Pon el máximo de equipos (el formulario recomienda uno según cuántos están en el ranking de ese juego), el modo (**En vivo** o **Por turnos**) y el cierre de la inscripción, que es obligatorio.
 
 > **Ojo:** si lo creas **En fase de testing**, no se invita a nadie hasta que lo saques de testing desde Configuración. Así lo puedes revisar antes.
 

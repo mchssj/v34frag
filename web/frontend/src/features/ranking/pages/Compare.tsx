@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
+import { useGame } from "@/features/shell/lib/game"
 import { Link } from "@tanstack/react-router"
 import { cn } from "cn"
 import { ChevronsUpDownIcon, CrownIcon, PlusIcon, XIcon } from "lucide-react"
@@ -211,7 +212,12 @@ function CompareBody({
   picked,
   ...edit
 }: { picked: { slot: CompareSlot; nick: string }[] } & EditProps) {
-  const q = useQuery(compareOptions(picked.map((x) => x.nick)))
+  const q = useQuery(
+    compareOptions(
+      picked.map((x) => x.nick),
+      useGame()
+    )
+  )
   if (q.isPending) return <CompareSkeleton />
   if (q.isError)
     return (

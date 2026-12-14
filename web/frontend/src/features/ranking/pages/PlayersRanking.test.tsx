@@ -210,7 +210,7 @@ describe("Ranking → Jugadores", () => {
     expect(within(podium).getByText("musul")).toBeInTheDocument()
     await screen.findByRole("link", { name: "nacho" })
     // El podio se pide sin filtros; la tabla con el nivel.
-    expect(asked).toContain("per=3")
+    expect(asked).toContain("per=3&game=v34")
     expect(asked.some((q) => q.includes("level=1-6"))).toBe(true)
 
     await user.click(screen.getByRole("radio", { name: "Nivel 10" }))

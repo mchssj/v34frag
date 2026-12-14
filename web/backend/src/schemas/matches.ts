@@ -3,6 +3,7 @@ import { boolParam, dateParam, Envelope, listQuery } from '../lib/list';
 import { Clutches, ReviewStatus } from './common';
 import { LiveGameRef, MixMvp } from './live';
 import { TeamRef } from './players';
+import { Game, gameFilter } from './servers';
 
 const num = z.number().nullable();
 
@@ -47,6 +48,7 @@ export const MatchListQuery = listQuery(['played_at', 'starts_at', 'round_diff',
   to: dateParam('Hasta (fecha jugada, o programada si no se jugó)'),
   q: z.string().max(60).optional().openapi({ description: 'Busca en equipos, bandos, torneo y nombres de los jugadores' }),
   review: ReviewStatus.optional().openapi({ description: 'Mixes interrumpidos por una caída: `pending` (falta que un admin decida), `applied` o `discarded`' }),
+  game: gameFilter('Solo las partidas de este juego (replanteo 184). Sin esto, las de todos'),
 });
 
 const Side = z
@@ -76,6 +78,7 @@ export const MatchSummary = z
     review: ReviewStatus.nullable().openapi({ description: 'Mix interrumpido por una caída: estado de la revisión del ELO; null en el resto' }),
     demo_status: z.string(),
     parent_match_id: z.uuid().nullable().openapi({ description: 'Mix vinculado con !match: la partida de torneo o PCW a la que pertenece' }),
+    game: Game.openapi({ description: 'El juego de la partida (replanteo 184)' }),
   })
   .openapi('MatchSummary');
 

@@ -7,6 +7,7 @@ import type { ReactNode } from "react"
 import { LevelBadge } from "@/components/brand/LevelBadge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { EquippedAvatar } from "@/features/shop/cosmetics"
+import { gameLabel, inGame, inScope, useGame } from "@/features/shell/lib/game"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Card } from "@/components/ui/card"
 import { MapBackdrop } from "@/features/mixes/components/MapBackdrop"
@@ -98,24 +99,38 @@ const SANCTION_KIND: Record<MmSanction["kind"], string> = {
 
 /** Tus sanciones, el motivo y cuándo vencen. Evita tener que preguntarle a un admin. */
 function Sanctions({ sanctions }: { sanctions: MmState["sanctions"] }) {
+  // Las del juego elegido arriba y las de todos (replanteo 183).
+  const game = useGame()
+  const items = sanctions.items.filter((s) =>
+    inGame(game)({ game: s.game === undefined ? "v34" : s.game })
+  )
+  const step = sanctions.levels
+    ? sanctions.levels[game]
+    : game === "v34"
+      ? sanctions
+      : undefined
   return (
     <Panel title="Mis sanciones">
       <div className="flex flex-col gap-2 p-4 text-[13px]">
-        {sanctions.level > 0 && sanctions.level_resets_at && (
+        {!!step?.level && step.level_resets_at && (
           <p className="text-xs text-muted-foreground">
-            Escalón {sanctions.level}: baja el{" "}
-            {fmtDateTime(sanctions.level_resets_at)} si no vuelves a faltar.
+            Escalón {step.level}: baja el {fmtDateTime(step.level_resets_at)} si
+            no vuelves a faltar.
           </p>
         )}
-        {sanctions.items.length === 0 ? (
-          <p className="text-muted-foreground">No tienes sanciones.</p>
+        {items.length === 0 ? (
+          <p className="text-muted-foreground">
+            No tienes sanciones en {gameLabel(game)}.
+          </p>
         ) : (
           <ul className="flex max-h-44 flex-col gap-2 overflow-y-auto">
-            {sanctions.items.map((s) => (
+            {items.map((s) => (
               <li key={s.id} className="flex flex-col">
                 <span className="font-medium">{s.reason}</span>
                 <span className="text-xs text-muted-foreground">
-                  {SANCTION_KIND[s.kind]} · {fmtDateTime(s.created_at)}
+                  {SANCTION_KIND[s.kind]}
+                  {s.game === null && ` (${inScope(null)})`} ·{" "}
+                  {fmtDateTime(s.created_at)}
                   {s.until
                     ? ` · hasta ${fmtDateTime(s.until)}`
                     : " · sin vencimiento"}

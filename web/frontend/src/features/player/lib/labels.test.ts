@@ -182,6 +182,7 @@ describe("otros", () => {
 
 describe("pestañas del perfil", () => {
   const entry = (name: string, o: Partial<MapEntry> = {}): MapEntry => ({
+    game: "v34",
     name,
     versions: [name],
     active: true,

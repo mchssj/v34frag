@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { EquippedAvatar } from "@/features/shop/cosmetics"
 import { MapBackdrop } from "@/features/mixes/components/MapBackdrop"
 import { WatchTvButton } from "@/features/mixes/components/parts"
-import { fmtDateTime, isCountry } from "../labels"
+import { fmtDateTime, isCountry, modeFullLabel } from "../labels"
 import type { LobbyStatus, MmLobby } from "../types"
 import {
   avgElo,
@@ -43,7 +43,7 @@ export function RoomHeader({
   const m = lobby.match
   const live = lobby.status === "live"
   const details = [
-    lobby.kind_label ?? `Matchmaking ${lobby.mode}`,
+    lobby.kind_label ?? `Matchmaking ${modeFullLabel(lobby.mode)}`,
     lobby.server?.name,
     m && fmtDateTime(m.played_at),
   ]

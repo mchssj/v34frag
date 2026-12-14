@@ -3,6 +3,7 @@ import { keepPreviousData, queryOptions } from "@tanstack/react-query"
 import { api, unwrap, type Schemas } from "@/api/client"
 import { isApiError } from "@/api/errors"
 import { COUNTRIES } from "@/features/profile/lib/schemas"
+import type { Game } from "@/features/shell/lib/game"
 import type { WidgetPeriod } from "./options"
 import type { WidgetData } from "./StreamWidget"
 
@@ -41,30 +42,34 @@ export function toWidgetData(r: Schemas["WidgetData"]): WidgetResponse {
 export const widgetKeys = {
   all: (id: string) => ["widget", id] as const,
   /** `null`: el período guardado (o Hoy si no hay nada guardado). */
-  data: (id: string, period: WidgetPeriod | null) =>
-    ["widget", id, period ?? "guardado"] as const,
+  data: (id: string, period: WidgetPeriod | null, game: Game = "v34") =>
+    ["widget", id, period ?? "guardado", game] as const,
 }
 
 /** `period` null pide el período que guardó el jugador; la API lo resuelve (replanteo 112). */
 export function widgetDataOptions(
   id: string,
   period: WidgetPeriod | null,
-  enabled = true
+  enabled = true,
+  game: Game = "v34"
 ) {
   return queryOptions({
-    queryKey: widgetKeys.data(id, period),
+    queryKey: widgetKeys.data(id, period, game),
     enabled,
     queryFn: ({ signal }): Promise<WidgetResponse> =>
       unwrap(
         api.GET("/api/v1/players/{id}/widget", {
           params: {
             path: { id },
-            query:
-              period === null
+            // (replanteo 184) El ELO, los puestos, el equipo y los mixes del juego (`j` en la URL).
+            query: {
+              game,
+              ...(period === null
                 ? { since: localMidnight() }
                 : period === "hoy"
-                  ? { period: "today", since: localMidnight() }
-                  : { period: API_PERIOD[period] },
+                  ? { period: "today" as const, since: localMidnight() }
+                  : { period: API_PERIOD[period] }),
+            },
           },
           signal,
         })

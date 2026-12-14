@@ -148,11 +148,21 @@ describe('catálogo de mapas', () => {
     expect((await send('PUT', '/api/v1/admin/maps', { maps: all() })).status).toBe(204);
     const up = calls.find((c) => c.method === 'POST' && c.url.includes('/rest/v1/map_pool'))!;
     expect(JSON.parse(up.body!)).toEqual([
-      { name: 'de_a', versions: ['de_a'], active: true, position: 1, mixes: true, veto_default: true },
-      { name: 'de_b', versions: ['de_b'], active: true, position: 2, mixes: true, veto_default: true },
-      { name: 'de_c', versions: ['de_c'], active: true, position: 3, mixes: false, veto_default: false },
+      { game: 'v34', name: 'de_a', versions: ['de_a'], active: true, position: 1, mixes: true, veto_default: true },
+      { game: 'v34', name: 'de_b', versions: ['de_b'], active: true, position: 2, mixes: true, veto_default: true },
+      { game: 'v34', name: 'de_c', versions: ['de_c'], active: true, position: 3, mixes: false, veto_default: false },
     ]);
+    expect(up.url).toContain('on_conflict=game,name');
     expect(calls.some((c) => c.method === 'DELETE')).toBe(false);
+  });
+
+  it('PUT con game: solo mira y escribe el catálogo de ese juego (replanteo 185)', async () => {
+    const calls = postgrest(admin());
+    expect((await send('PUT', '/api/v1/admin/maps', { maps: all(), game: 'csgo' })).status).toBe(204);
+    const read = calls.find((c) => c.method === 'GET' && c.url.includes('/rest/v1/map_pool'))!;
+    expect(new URL(read.url).searchParams.get('game')).toBe('eq.csgo');
+    const up = calls.find((c) => c.method === 'POST' && c.url.includes('/rest/v1/map_pool'))!;
+    expect((JSON.parse(up.body!) as { game: string }[]).every((m) => m.game === 'csgo')).toBe(true);
   });
 
   it('PUT: falta un mapa, retirado en el pool por defecto o menos de 2 en el pool: 400', async () => {

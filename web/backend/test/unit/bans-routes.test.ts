@@ -47,7 +47,7 @@ const call = async (method: string, path: string, body?: unknown, token = true) 
   );
 
 const row = (o: Record<string, unknown> = {}) => ({
-  id: BAN, player_id: PLAYER, nick: 'Ficha', steam_id: S, reason: 'Cheats confirmados: Wallhack',
+  id: BAN, game: 'v34', player_id: PLAYER, nick: 'Ficha', steam_id: S, reason: 'Cheats confirmados: Wallhack',
   reason_code: 'cheats', description: 'Wallhack',
   created_at: '2026-10-26T00:00:00Z',
   expires_at: '2026-11-02T00:00:00Z', permanent: false, status: 'active', source: 'web', server_id: null, server_name: null,
@@ -102,6 +102,13 @@ describe('lista pública', () => {
     expect(url).toContain('status=eq.active');
   });
 
+  it('por juego (replanteo 183): los de ese juego y los de todos', async () => {
+    const calls = postgrest('user', banList([row({ game: null })]));
+    const body = await json(await call('GET', '/api/v1/bans?game=csgo', undefined, false));
+    expect(body.items[0].game).toBeNull();
+    expect(calls.find((x) => x.url.includes('/ban_list'))!.url).toContain('or=(game.eq.csgo,game.is.null)');
+  });
+
   it('un moderador ve todos los SteamID y busca en `search_all`', async () => {
     const calls = postgrest('moderator', banList([row()]));
     const body = await json(await call('GET', `/api/v1/bans?q=${S}`));
@@ -138,7 +145,7 @@ describe('admin', () => {
       { steam_id: S, reason_code: 'cheats', description: ' Wallhack ', expires_at: '2026-12-01T00:00:00Z' });
     expect(res.status).toBe(201);
     expect(rpcBody(calls, 'ban_create')).toEqual({
-      p_player: null, p_steam: S, p_reason_code: 'cheats', p_description: 'Wallhack', p_expires: '2026-12-01T00:00:00Z',
+      p_player: null, p_steam: S, p_reason_code: 'cheats', p_description: 'Wallhack', p_expires: '2026-12-01T00:00:00Z', p_game: 'v34',
     });
     expect((await json(res)).steam_id).toBe(S);
   });
@@ -149,6 +156,18 @@ describe('admin', () => {
     );
     await call('POST', '/api/v1/admin/bans', { player_id: PLAYER, reason_code: 'trolling', expires_at: '2026-12-01T00:00:00Z' });
     expect(rpcBody(calls, 'ban_create')).toMatchObject({ p_reason_code: 'trolling', p_description: null });
+  });
+
+  it('por juego (replanteo 183): CS:GO, null para todos y uno inventado, 400', async () => {
+    const calls = postgrest('moderator', (url) =>
+      url.pathname.endsWith('/rpc/ban_create') ? Response.json(BAN) : banList([row({ game: null })])(url),
+    );
+    const ban = { player_id: PLAYER, reason_code: 'trolling', expires_at: '2026-12-01T00:00:00Z' };
+    await call('POST', '/api/v1/admin/bans', { ...ban, game: 'csgo' });
+    const all = await call('POST', '/api/v1/admin/bans', { ...ban, game: null });
+    expect(calls.filter((x) => x.url.includes('/rpc/ban_create')).map((x) => JSON.parse(x.body!).p_game)).toEqual(['csgo', null]);
+    expect((await json(all)).game).toBeNull();
+    expect((await call('POST', '/api/v1/admin/bans', { ...ban, game: 'cs2' })).status).toBe(400);
   });
 
   it('permanente: p_expires en null', async () => {

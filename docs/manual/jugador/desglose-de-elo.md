@@ -6,7 +6,7 @@ orden: 23
 
 En tu perfil público, en **Evolución de ELO**, toca **Ver desglose**. También puedes ir directo a [Desglose de tu ELO](/elo).
 
-A la izquierda están tus mixes, del más nuevo al más viejo, con lo que ganaste o perdiste en cada uno. Eso lo ve cualquiera en su propia cuenta.
+A la izquierda están tus mixes, del más nuevo al más viejo, con lo que ganaste o perdiste en cada uno. Eso lo ve cualquiera en su propia cuenta. Son los del juego elegido arriba, junto al buscador: cada juego tiene su ELO.
 
 ## La cuenta paso a paso (VIP)
 

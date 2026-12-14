@@ -7,6 +7,7 @@ import {
 
 import { api, unwrap } from "@/api/client"
 import { ApiError } from "@/api/errors"
+import type { Game } from "@/features/shell/lib/game"
 import type { EventDetail, EventMatch } from "../types"
 
 const MINUTE = 60_000
@@ -28,10 +29,12 @@ const EVENTS_PER_PAGE = 24
  */
 export const eventListOptions = (
   status?: "registration" | "in_progress" | "finished",
-  order: "asc" | "desc" = "desc"
+  order: "asc" | "desc" = "desc",
+  game: Game = "v34"
 ) =>
   infiniteQueryOptions({
-    queryKey: [...eventKeys.list, { status, order }] as const,
+    // (replanteo 185) Los torneos del juego elegido arriba.
+    queryKey: [...eventKeys.list, { status, order, game }] as const,
     queryFn: ({ signal, pageParam }) =>
       unwrap(
         api.GET("/api/v1/events", {
@@ -41,6 +44,7 @@ export const eventListOptions = (
               per: EVENTS_PER_PAGE,
               sort: "starts_on",
               order,
+              game,
               ...(status ? { status } : {}),
             },
           },

@@ -49,7 +49,7 @@ export function MixMatchRoom({
   }) {
   const match = useQuery(matchDetailOptions(id))
   const me = useMyPlayerId()
-  const maps = useQuery(mapsOptions).data
+  const maps = useQuery(mapsOptions()).data
   const role = useMe().data?.role
   // (replanteo 78) Un juego con serie puede ser de una sala del matchmaking: entonces el detalle es la sala, con las
   // estadísticas en su segunda pestaña. Si la base dice que no (null) o falla, queda la sala de mix de siempre.
@@ -148,7 +148,7 @@ export function MixMatchRoom({
 export function MixLiveRoom({ uid, tab, onTab }: { uid: string } & TabProps) {
   const live = useQuery(liveMixOptions(uid))
   const me = useMyPlayerId()
-  const maps = useQuery(mapsOptions).data
+  const maps = useQuery(mapsOptions()).data
 
   if (live.isPending) return <RoomSkeleton />
   if (live.isError) {

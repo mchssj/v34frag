@@ -20,7 +20,7 @@ Lo que necesita una respuesta tuya, lo más urgente primero:
 2. Tu turno en un veto y el servidor listo para conectarte.
 3. Las invitaciones a un grupo: **Unirme** o **Rechazar**.
 4. Las invitaciones a un equipo y, si eres líder, las solicitudes para entrar: **Aceptar** o **Rechazar**.
-5. Los avisos que no leíste, como una medalla nueva o un cambio de nivel.
+5. Los avisos que no leíste, como una medalla nueva, un cambio de nivel o que se habilitó o deshabilitó un juego (por ejemplo, "Ya se puede jugar CS:GO").
 
 Se ven hasta 5. Lo mismo, completo, está en la campana: mira [Notificaciones](/help/jugador/notificaciones).
 

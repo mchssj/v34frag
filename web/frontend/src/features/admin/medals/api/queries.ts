@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-query"
 
 import { api, unwrap, type Schemas } from "@/api/client"
+import type { Game } from "@/features/shell/lib/game"
 
 // Administración › Medallas (replanteo 79, plan docs/bitacora/2026-11-04-medallas-configurables, sección 9.1).
 
@@ -21,15 +22,23 @@ export const medalKeys = {
 
 export type MedalStatusFilter = "active" | "draft" | "archived" | undefined
 
-/** Administración › Medallas: la API filtra por estado, ordena por serie y pagina de a 60 ("Ver más"). */
-export const adminMedalsOptions = (status: MedalStatusFilter) =>
+/**
+ * Administración › Medallas: la API filtra por estado y por juego (las del juego y las de temporada, que valen en
+ * todos; replanteo 184), ordena por serie y pagina de a 60 ("Ver más").
+ */
+export const adminMedalsOptions = (status: MedalStatusFilter, game: Game) =>
   infiniteQueryOptions({
-    queryKey: [...medalKeys.admin(), { status }] as const,
+    queryKey: [...medalKeys.admin(), { status, game }] as const,
     queryFn: ({ pageParam, signal }) =>
       unwrap(
         api.GET("/api/v1/admin/medals/definitions", {
           params: {
-            query: { page: pageParam, per: 60, ...(status ? { status } : {}) },
+            query: {
+              page: pageParam,
+              per: 60,
+              game,
+              ...(status ? { status } : {}),
+            },
           },
           signal,
         })
@@ -129,6 +138,16 @@ export function useDeleteMedal() {
           params: { path: { id } },
         })
       ),
+    onSuccess: touched,
+  })
+}
+
+/** (replanteo 184) Copia las medallas de logros de un juego a otro, como borradores. */
+export function useCopyMedals() {
+  const touched = useTouched()
+  return useMutation({
+    mutationFn: (body: Schemas["MedalCopyBody"]) =>
+      unwrap(api.POST("/api/v1/admin/medals/copy", { body })),
     onSuccess: touched,
   })
 }

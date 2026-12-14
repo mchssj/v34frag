@@ -1,3 +1,4 @@
+import { inGame, inScope, useGame } from "@/features/shell/lib/game"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { cn } from "cn"
@@ -210,7 +211,9 @@ function AccountPanel({ u, onClose }: { u: AdminUser; onClose: () => void }) {
     ...playerDetailOptions(u.player_id ?? ""),
     enabled: !!u.player_id,
   })
-  const ban = player.data?.ban ?? null
+  // El que vale en el juego elegido arriba (replanteo 183).
+  const game = useGame()
+  const ban = player.data?.bans.find(inGame(game)) ?? null
   const a = alias.trim()
   const aliasOk = a.length >= 2 && a.length <= 24 && !/[<>]/.test(a)
   const blocked = isBlockedName(setAliasM.error, "alias")
@@ -367,7 +370,7 @@ function AccountPanel({ u, onClose }: { u: AdminUser; onClose: () => void }) {
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="flex-1 text-[13px] text-muted-foreground">
             {ban
-              ? `Baneado ${ban.expires_at ? `hasta el ${fmtDate(ban.expires_at)}` : "de forma permanente"}: ${ban.reason}`
+              ? `Baneado en ${inScope(ban.game)} ${ban.expires_at ? `hasta el ${fmtDate(ban.expires_at)}` : "de forma permanente"}: ${ban.reason}`
               : "Sin baneos activos."}
           </span>
           {ban ? (

@@ -1,6 +1,10 @@
 import { z } from '@hono/zod-openapi';
 import { boolParam, dateParam, Envelope, listQuery } from '../lib/list';
 import { confirmField } from './common';
+import { gameFilter } from './servers';
+
+/** (replanteo 186) Administración › Servidores › Demos sigue al juego elegido. */
+export const DemoGameQuery = z.object({ game: gameFilter('Solo las de las partidas de este juego (replanteo 186). Sin esto, las de todos') });
 
 // Demos desde el admin (plan docs/bitacora/2026-10-16-api-demos-admin).
 
@@ -51,6 +55,7 @@ export const AdminDemoQuery = listQuery(['played_at', 'demo_size', 'demo_attempt
   kind: z.enum(['mix', 'pcw', 'official']).optional().openapi({ description: 'Tipo de partida' }),
   from: dateParam('Jugadas desde'),
   to: dateParam('Jugadas hasta'),
+  game: gameFilter('Solo las de las partidas de este juego (replanteo 186). Sin esto, las de todos'),
   q: z.string().max(60).optional().openapi({ description: 'Busca en los bandos, el mapa, el servidor y el id de la partida en el servidor' }),
 });
 export const AdminDemoList = Envelope(AdminDemo).openapi('AdminDemoList');

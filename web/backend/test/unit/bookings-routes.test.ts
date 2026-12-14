@@ -20,7 +20,7 @@ afterEach(() => {
 });
 
 type Call = { method: string; url: string; body: Record<string, unknown> | null; auth: string | null };
-type Opts = { role?: string; booking?: unknown; fail?: { fn: string; code: string; message: string; status?: number }; free?: unknown[]; bans?: unknown };
+type Opts = { role?: string; booking?: unknown; fail?: { fn: string; code: string; message: string; status?: number }; free?: unknown[]; bans?: unknown; games?: unknown[] };
 
 function stub(opts: Opts = {}) {
   const calls: Call[] = [];
@@ -40,6 +40,7 @@ function stub(opts: Opts = {}) {
       if (fn === 'admin_pcw_bans') return Response.json(opts.bans ?? { total: 0, items: [] });
       if (fn === 'team_pcw_ban_until') return Response.json(null);
       if (fn) return Response.json(null);
+      if (url.includes('/rest/v1/game_servers_public')) return Response.json(opts.games ?? []);
       if (url.includes('/rest/v1/events') && method === 'PATCH') return Response.json([{ id: MATCH }]);
       if (url.includes('/rest/v1/events') && method === 'GET') return Response.json({ veto_turn_seconds: 45 });
       return new Response('no simulado: ' + url, { status: 599 });
@@ -142,6 +143,13 @@ describe('GET /api/v1/servers/free', () => {
     expect(rpcs(calls)[0]).toEqual({ fn: 'servers_free', body: { p_kind: 'official' } });
     const desc = await (await req('/api/v1/servers/free?q=cml&order=desc')).json();
     expect(desc.items.map((s: { id: string }) => s.id)).toEqual(['c', 'a']);
+  });
+  it('con game, solo los de ese juego, leídos de game_servers_public (replanteo 185)', async () => {
+    const calls = stub({ free, games: [{ id: 'a', game: 'v34' }, { id: 'b', game: 'csgo' }, { id: 'c', game: 'v34' }] });
+    const res = await (await req('/api/v1/servers/free?kind=official&game=csgo')).json();
+    expect(res.items.map((s: { id: string }) => s.id)).toEqual(['b']);
+    expect(calls.some((c) => c.url.includes('/rest/v1/game_servers_public'))).toBe(true);
+    expect(calls.some((c) => c.url.includes('/rest/v1/game_servers?'))).toBe(false);
   });
 });
 

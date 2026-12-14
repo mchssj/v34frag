@@ -6,6 +6,8 @@ orden: 1
 
 Los torneos se manejan en Administración › [Torneos](/admin/events). Como organizador ves los tuyos; los moderadores y los admins ven todos. La columna **Qué falta** te dice el siguiente paso de cada torneo.
 
+Cada juego tiene sus torneos: la lista muestra los del juego elegido arriba (**CS:S v34** o **CS:GO**), y el torneo que creas es de ese juego. Para uno de CS:GO, elige **CS:GO** arriba antes de tocar **Crear torneo**. Un torneo de CS:GO solo acepta equipos de CS:GO, se juega con los mapas de CS:GO y en un servidor de CS:GO: al elegir el servidor de una partida o al iniciarla, solo aparecen los de su juego.
+
 ## Crear el torneo
 
 1. Toca **Crear torneo**.
@@ -32,13 +34,13 @@ Después de aprobado lo sigues gestionando como siempre. Los mixes que vincule u
 | Campo | Qué es |
 |---|---|
 | **Nombre** | Al menos 2 letras |
-| **Modo de juego** | 5v5, 2v2… Define cuántos activos inscribe cada equipo |
+| **Modo de juego** | 5v5, 2v2… del juego del torneo: solo ofrece esos, así que el torneo no cambia de juego. Define cuántos activos inscribe cada equipo |
 | **Suplentes por equipo** | De 0 a 4 |
 | **Empieza** y **Termina (aproximado)** | El fin es tentativo: el torneo termina cuando se juega la última partida. No puede terminar antes de empezar |
 | **Cierran las inscripciones** | Vacío: quedan abiertas hasta que generes el fixture. Si lo pones, tiene que ser en el futuro y antes de que empiece el torneo |
 | **Premio** | Tres partes, todas opcionales: el **Monto**, la **Divisa** (USD, Pesos argentinos u **Otra**, con su nombre, por ejemplo BRL) y el **Detalle**, en texto libre, para lo que no es plata (medallas, roles…). Debajo ves cómo se va a mostrar, por ejemplo "$ 50.000 ARS + rol en Discord" |
 | **Cupo de equipos** | Vacío: sin cupo. El suizo pide un cupo exacto y los grupos, un mínimo (cada grupo necesita más equipos que los que clasifican): la web te avisa antes de crear |
-| **Pool de mapas** | Sin tocar, usa el pool por defecto. Necesita al menos tantos mapas como el BO más alto |
+| **Pool de mapas** | Sin tocar, usa el pool por defecto del juego. Solo ofrece mapas del juego del torneo. Necesita al menos tantos mapas como el BO más alto |
 | **Reglamento** | Texto libre, hasta 5000 caracteres. Los equipos lo ven en el **Resumen** del torneo. Vacío: se muestran las reglas de la liga |
 
 ## Los formatos

@@ -37,6 +37,7 @@ import {
 } from "../api/queries"
 import { CLIP_TYPES, clipLabel, SUPPORT_REPROCESS_MAX } from "../lib/clips"
 import type { AdminClip, AdminClipStatus, ClipType } from "../types"
+import { useGame } from "@/features/shell/lib/game"
 
 // Administración › Clips › Clips (plan docs/bitacora/2026-11-03-reportes-clips-nombre-equipo): todas las jugadas
 // que se muestran, para elegir varias y mandarlas a grabar de nuevo o rechazarlas. Con el filtro Rechazados
@@ -111,7 +112,8 @@ export function ListTab({ reviewer }: { reviewer: boolean }) {
     title: string
     items: { who: string; error: string }[]
   } | null>(null)
-  const list = useQuery(clipListOptions(filters, page, PER))
+  const game = useGame()
+  const list = useQuery(clipListOptions({ ...filters, game }, page, PER))
   const reprocess = useReprocessClips()
   const reject = useRejectClips()
   const restore = useRestoreClips()
@@ -121,10 +123,12 @@ export function ListTab({ reviewer }: { reviewer: boolean }) {
   const rows = list.data?.items ?? []
   // Rechazados: se eligen los que se pueden recuperar. Los demás: todo lo que no se está grabando (para
   // rechazar); reprocesar solo hace los que se pueden y avisa de los otros.
+  // (replanteo 186) En otro juego no se graba: solo se eligen para rechazar (el admin).
+  const renders = game === "v34"
   const canPick = (r: AdminClip) =>
     rejectedView
       ? reviewer && !!r.rejected?.can_restore
-      : r.clip.video.status !== "processing"
+      : r.clip.video.status !== "processing" && (renders || reviewer)
   const pickable = rows.filter(canPick)
   const allOnPage =
     pickable.length > 0 && pickable.every((r) => picked.has(r.clip.id))
@@ -243,7 +247,10 @@ export function ListTab({ reviewer }: { reviewer: boolean }) {
           id: "video",
           header: "Video",
           cell: ({ row: { original: r } }) => {
-            const v = VIDEO[r.clip.video.status] ?? VIDEO.pending!
+            // (replanteo 186) Los de otro juego no se graban: no es que falte la demo.
+            const v = renders
+              ? (VIDEO[r.clip.video.status] ?? VIDEO.pending!)
+              : { label: "Sin video", tone: "neutral" as Tone }
             const href = videoHref(r.clip)
             return (
               <span className="flex items-center gap-2">
@@ -382,7 +389,13 @@ export function ListTab({ reviewer }: { reviewer: boolean }) {
           onChange={(v) => filter({ status: v ?? undefined })}
           options={[
             { value: undefined, label: "Todos" },
-            ...STATUS.map((s) => ({ value: s.value, label: s.label })),
+            // (replanteo 186) En otro juego no hay videos: solo "Sin video" y "Rechazados".
+            ...STATUS.filter(
+              (s) => renders || s.value === "no_demo" || s.value === "rejected"
+            ).map((s) => ({
+              value: s.value,
+              label: !renders && s.value === "no_demo" ? "Sin video" : s.label,
+            })),
           ]}
         />
         <Select
@@ -485,17 +498,19 @@ export function ListTab({ reviewer }: { reviewer: boolean }) {
               </Button>
             ) : (
               <>
-                <Button
-                  size="sm"
-                  disabled={picked.size > max}
-                  title={
-                    picked.size > max ? `Hasta ${max} a la vez` : undefined
-                  }
-                  onClick={() => setConfirm("reprocess")}
-                >
-                  <RotateCcwIcon aria-hidden />
-                  Reprocesar
-                </Button>
+                {renders && (
+                  <Button
+                    size="sm"
+                    disabled={picked.size > max}
+                    title={
+                      picked.size > max ? `Hasta ${max} a la vez` : undefined
+                    }
+                    onClick={() => setConfirm("reprocess")}
+                  >
+                    <RotateCcwIcon aria-hidden />
+                    Reprocesar
+                  </Button>
+                )}
                 {reviewer && (
                   <Button
                     size="sm"

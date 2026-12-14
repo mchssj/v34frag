@@ -107,18 +107,24 @@ describe("ServerPanel", () => {
 
   it("sin servidores libres lo dice y no deja iniciar", async () => {
     serve(mb({ can_start: true, can_manage: true }))
+    let game: string | null = null
     server.use(
-      http.get(`${API}/api/v1/servers/free`, () =>
-        HttpResponse.json({ items: [], total: 0 })
-      )
+      http.get(`${API}/api/v1/servers/free`, ({ request }) => {
+        game = new URL(request.url).searchParams.get("game")
+        return HttpResponse.json({ items: [], total: 0 })
+      })
     )
-    const { user } = renderWithQuery(<ServerPanel d={d()} names={names} />)
+    const { user } = renderWithQuery(
+      <ServerPanel d={{ ...d(), game: "csgo" }} names={names} />
+    )
     await user.click(
       await screen.findByRole("button", { name: "Iniciar la partida" })
     )
+    // Solo los servidores del juego de la partida (replanteo 185).
     expect(
-      await screen.findByText(/No hay servidores libres/)
+      await screen.findByText(/No hay servidores de CS:GO libres/)
     ).toBeInTheDocument()
+    expect(game).toBe("csgo")
     expect(screen.getByRole("button", { name: "Iniciar" })).toBeDisabled()
   })
 

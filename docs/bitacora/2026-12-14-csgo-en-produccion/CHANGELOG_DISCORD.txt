@@ -1,0 +1,26 @@
+CMLeague 3.0.0 --  Changelog
+
+LLEGA CS:GO A CMLEAGUE
+- CMLeague ya no es solo CS:S v34: ahora también se juega CS:GO, con todo lo de la liga.
+- Arriba, junto al buscador, eliges el juego: CS:S v34 o CS:GO. La web queda en ese juego, también la próxima vez que entres.
+
+JUGAR
+- Matchmaking de CS:GO en 5v5 y 2v2, con sus propios servidores.
+- Tu ELO de CS:GO es aparte del de v34: empiezas de cero y lo que juegues en uno no mueve el otro.
+- Ranking, temporadas y medallas propios de CS:GO.
+- Tus partidas, tus estadísticas y tu nivel de CS:GO, en tu perfil.
+
+EQUIPOS, TORNEOS Y PCW
+- Equipos de CS:GO, aparte de los de v34.
+- Torneos, draft de capitanes y PCW también en CS:GO.
+- Los baneos y sanciones son de cada juego.
+
+TIENDA E INVENTARIO
+- Cuchillos con puntos, y skins y stickers siendo VIP, para lucirlos en los servidores de CS:GO.
+- Elige el desgaste y el dibujo, ponle nombre a tus armas, prende el StatTrak y pega hasta 4 stickers en cada skin.
+- Pruébate todo en la vista previa antes de comprarlo.
+- Dentro del juego: !knife para el cuchillo y !ws para las skins. Lo que cambias se ve desde la ronda siguiente.
+- Tu inventario se ve en tu perfil, y los VIP pueden copiar el equipo de otro como preset.
+
+Lo de siempre no cambia: tus puntos, tus monedas VIP y tu VIP sirven en los dos juegos.
+Todo está explicado en Ayuda › Jugar en CS:GO.

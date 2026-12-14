@@ -5,6 +5,7 @@ import { errorMessage } from "@/api/errors"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ErrorAlert } from "@/components/brand/ErrorAlert"
+import { gameLabel, useGame } from "@/features/shell/lib/game"
 import { useCreateTeam } from "../api/queries"
 import { useLogoPicker } from "../components/TeamLogo"
 import { GridBackdrop } from "../components/ui"
@@ -23,6 +24,8 @@ export function CreateTeam({
   onCreated: (id: string) => void
 }) {
   const create = useCreateTeam()
+  // El juego del equipo es el elegido arriba y no cambia después (replanteo 183).
+  const game = useGame()
   const [name, setName] = useState("")
   const [tag, setTag] = useState("")
   // Logo ya recortado, a la espera de crear el equipo, con su vista previa.
@@ -49,6 +52,7 @@ export function CreateTeam({
       const id = await create.mutateAsync({
         name: name.trim(),
         tag: tag.trim(),
+        game,
         logo: logo?.blob,
       })
       onCreated(id)
@@ -108,8 +112,13 @@ export function CreateTeam({
           </label>
         </div>
         <p className="text-center text-xs text-pretty text-muted-foreground">
-          El equipo se crea al instante y quedas como líder. Para inscribirlo en
-          un torneo necesita los jugadores que pide el modo (5 en 5v5).
+          Es un equipo de{" "}
+          <span className="font-semibold text-foreground">
+            {gameLabel(game)}
+          </span>
+          , el juego elegido arriba: no se cambia después. Se crea al instante y
+          quedas como líder. Para inscribirlo en un torneo de {gameLabel(game)}{" "}
+          necesita los jugadores que pide el modo (5 en 5v5).
         </p>
         {create.error != null && (
           <ErrorAlert message={errorMessage(create.error)} />

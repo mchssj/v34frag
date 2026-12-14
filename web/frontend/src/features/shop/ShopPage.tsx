@@ -1,10 +1,13 @@
 import { useQuery } from "@tanstack/react-query"
+import { useGameEnabled } from "@/features/shell/api/games"
+import { useGame } from "@/features/shell/lib/game"
 import { Link } from "@tanstack/react-router"
 import { cn } from "cn"
 import {
   BadgePercentIcon,
   CheckIcon,
   CoinsIcon,
+  CrosshairIcon,
   FilmIcon,
   FrameIcon,
   HistoryIcon,
@@ -58,6 +61,8 @@ import {
   useEquip,
 } from "./api"
 import { untilText } from "./codeFormat"
+import { CsgoPanel, CsgoPreview } from "./CsgoPanel"
+import type { GameItem } from "./csgo"
 import { CustomPanel } from "./CustomPanel"
 import { FramedAvatar, MiniCard, NameFx, Stickers, VipBadge } from "./cosmetics"
 import { ItemPreviewDialog } from "./ItemPreview"
@@ -168,6 +173,19 @@ export function ShopPage({
   const equip = useEquip()
 
   const [kind, setKind] = useState<ItemKind>("frame")
+  // Cuchillos y skins de CS:GO (replanteo 179): su propia pestaña, con su catálogo.
+  // La pestaña CS:GO arranca abierta si ese es el juego elegido arriba, y lo sigue si cambia.
+  const top = useGame()
+  // (replanteo 189) Con CS:GO deshabilitado, su pestaña sale apagada (también para un admin: la base no vende ni deja poner).
+  const csgoOn = useGameEnabled("csgo")
+  const [csgoPick, setCsgo] = useState(top === "csgo")
+  const csgo = csgoPick && csgoOn
+  const [seenTop, setSeenTop] = useState(top)
+  if (seenTop !== top) {
+    setSeenTop(top)
+    setCsgo(top === "csgo")
+  }
+  const [csgoTry, setCsgoTry] = useState<GameItem | null>(null)
   const [col, setCol] = useState("")
   const [q, setQ] = useState("")
   const [show, setShow] = useState<Show>("all")
@@ -343,6 +361,7 @@ export function ShopPage({
 
   const theme = pick(prev.theme)
   const tryingItem = pick(trying)
+  const tryingName = csgo ? csgoTry?.name : tryingItem?.name
   const weeklyEnds = catalog.data.weekly_ends
   return (
     <div className="flex flex-col gap-5">
@@ -399,62 +418,68 @@ export function ShopPage({
         <div className={cn(card, "flex flex-col gap-4 p-5", theme?.css_class)}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Eyebrow>Vista previa</Eyebrow>
-            {tryingItem ? (
-              <span className="inline-flex h-7 items-center gap-1.5 rounded-md bg-primary/12 pr-1 pl-2.5 text-xs font-semibold text-primary">
-                Probando: {tryingItem.name}
+            {tryingName ? (
+              <span className="inline-flex h-7 max-w-full items-center gap-1.5 rounded-md bg-primary/12 pr-1 pl-2.5 text-xs font-semibold text-primary">
+                <span className="truncate">Probando: {tryingName}</span>
                 <button
                   type="button"
                   aria-label="Dejar de probar"
-                  className="grid size-5 place-items-center rounded hover:bg-primary/15"
-                  onClick={() => setTrying(null)}
+                  className="grid size-5 shrink-0 place-items-center rounded hover:bg-primary/15"
+                  onClick={() => (csgo ? setCsgoTry(null) : setTrying(null))}
                 >
                   <XIcon className="size-3.5" />
                 </button>
               </span>
             ) : (
               <span className="text-xs text-muted-foreground">
-                Lo que tienes puesto
+                {csgo
+                  ? "Lo que tienes puesto en CS:GO"
+                  : "Lo que tienes puesto"}
               </span>
             )}
           </div>
-          <div className="flex flex-1 flex-wrap items-center gap-x-6 gap-y-4">
-            <div className="flex min-w-0 items-center gap-4">
-              <FramedAvatar
-                alias={alias}
-                src={photo}
-                frame={pick(prev.frame)}
-                avatar={pick(prev.avatar, "avatar")}
-                size={120}
-              />
-              <div className="flex min-w-0 flex-col gap-2">
-                <div className="flex items-center gap-2 text-xl font-semibold tracking-[-0.3px] text-primary">
-                  <NameFx
-                    className="truncate"
-                    text={alias}
-                    effect={pick(prev.name)}
-                  />
-                  {vip && <VipBadge />}
-                </div>
-                <Stickers
-                  size={40}
-                  items={prev.stickers
-                    .map((s) => byId[s])
-                    .filter((s): s is ShopItem => !!s)}
+          {csgo ? (
+            <CsgoPreview trying={csgoTry} onClear={() => setCsgoTry(null)} />
+          ) : (
+            <div className="flex flex-1 flex-wrap items-center gap-x-6 gap-y-4">
+              <div className="flex min-w-0 items-center gap-4">
+                <FramedAvatar
+                  alias={alias}
+                  src={photo}
+                  frame={pick(prev.frame)}
+                  avatar={pick(prev.avatar, "avatar")}
+                  size={120}
                 />
+                <div className="flex min-w-0 flex-col gap-2">
+                  <div className="flex items-center gap-2 text-xl font-semibold tracking-[-0.3px] text-primary">
+                    <NameFx
+                      className="truncate"
+                      text={alias}
+                      effect={pick(prev.name)}
+                    />
+                    {vip && <VipBadge />}
+                  </div>
+                  <Stickers
+                    size={40}
+                    items={prev.stickers
+                      .map((s) => byId[s])
+                      .filter((s): s is ShopItem => !!s)}
+                  />
+                </div>
               </div>
+              <MiniCard
+                className="ml-auto"
+                alias={alias}
+                photo={photo}
+                level={level}
+                frame={pick(prev.frame)}
+                avatarItem={pick(prev.avatar, "avatar")}
+                name={pick(prev.name)}
+                background={pick(prev.background, "background")}
+                sub="Así te ven en el lobby"
+              />
             </div>
-            <MiniCard
-              className="ml-auto"
-              alias={alias}
-              photo={photo}
-              level={level}
-              frame={pick(prev.frame)}
-              avatarItem={pick(prev.avatar, "avatar")}
-              name={pick(prev.name)}
-              background={pick(prev.background, "background")}
-              sub="Así te ven en el lobby"
-            />
-          </div>
+          )}
         </div>
 
         {!inventory && (
@@ -589,7 +614,7 @@ export function ShopPage({
         <div className="flex flex-col gap-3 border-b p-3">
           <nav
             aria-label="Tipo de artículo"
-            className="flex gap-0.5 self-start overflow-x-auto rounded-lg bg-muted p-[3px]"
+            className="flex max-w-full gap-0.5 self-start overflow-x-auto rounded-lg bg-muted p-[3px]"
           >
             {(Object.keys(KINDS) as ItemKind[]).map((k) => {
               const Icon = KIND_ICON[k]
@@ -597,11 +622,12 @@ export function ShopPage({
                 <button
                   key={k}
                   type="button"
-                  aria-pressed={kind === k}
-                  className={cn(seg, kind === k && segOn)}
+                  aria-pressed={!csgo && kind === k}
+                  className={cn(seg, !csgo && kind === k && segOn)}
                   onClick={() => {
                     setKind(k)
                     setCol("")
+                    setCsgo(false)
                   }}
                 >
                   <Icon aria-hidden className="size-3.5" />
@@ -612,123 +638,156 @@ export function ShopPage({
                 </button>
               )
             })}
+            <button
+              type="button"
+              aria-pressed={csgo}
+              className={cn(seg, csgo && segOn, !csgoOn && "opacity-50")}
+              onClick={() => setCsgo(true)}
+              disabled={!csgoOn}
+              title={csgoOn ? undefined : "CS:GO está deshabilitado por ahora"}
+            >
+              <CrosshairIcon aria-hidden className="size-3.5" />
+              CS:GO
+              {!csgoOn && (
+                <span className="text-[11px] font-medium text-muted-foreground">
+                  Deshabilitado
+                </span>
+              )}
+            </button>
           </nav>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative min-w-[200px] flex-1">
-              <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                className="h-8 pl-8"
-                placeholder="Buscar artículo..."
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                aria-label="Buscar artículo"
-              />
-            </div>
-            {!inventory && (
-              <Select value={show} onValueChange={(v) => setShow(v as Show)}>
-                <SelectTrigger className="w-[160px]" aria-label="Mostrar">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todo</SelectItem>
-                  <SelectItem value="buy">Puedo comprar</SelectItem>
-                  <SelectItem value="mine">Lo mío</SelectItem>
-                  <SelectItem value="new">Nuevo</SelectItem>
-                  <SelectItem value="vip">Solo VIP</SelectItem>
-                  <SelectItem value="free">Para todos</SelectItem>
-                </SelectContent>
-              </Select>
-            )}
-            <Select value={sort} onValueChange={(v) => setSort(v as Sort)}>
-              <SelectTrigger className="w-[150px]" aria-label="Ordenar">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="sort">Destacados</SelectItem>
-                <SelectItem value="cheap">Más baratos</SelectItem>
-                <SelectItem value="exp">Más caros</SelectItem>
-                <SelectItem value="name">Nombre</SelectItem>
-              </SelectContent>
-            </Select>
-            <span className="ml-auto text-xs text-muted-foreground">
-              {list.length} artículos
-            </span>
-          </div>
-          <div className="flex flex-wrap gap-1">
-            {["", ...Object.keys(COLLECTIONS)].map((k) => {
-              const n = items.filter(
-                (c) => c.kind === kind && (!k || c.collection === k)
-              ).length
-              if (k && !n) return null
-              return (
-                <Button
-                  key={k || "all"}
-                  size="xs"
-                  variant={col === k ? "secondary" : "ghost"}
-                  aria-pressed={col === k}
-                  onClick={() => setCol(k)}
-                >
-                  {k ? COLLECTIONS[k] : "Todas"}
-                  <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
-                    {n}
-                  </span>
-                </Button>
-              )
-            })}
-          </div>
-        </div>
-        <div className="flex flex-col gap-3 p-3 sm:p-4">
-          {me && (kind === "avatar" || kind === "background") && (
-            <CustomPanel
-              kind={kind}
-              vip={vip}
-              points={points}
-              onVip={() => setVipOpen(true)}
-            />
-          )}
-          {list.length === 0 ? (
-            <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-              {inventory ? (
-                q || col ? (
-                  "Nada coincide con el filtro."
-                ) : (
-                  <>
-                    Todavía no tienes nada de este tipo. Mira la{" "}
-                    <Link to="/shop" className="underline">
-                      Tienda
-                    </Link>
-                    .
-                  </>
-                )
-              ) : show === "buy" ? (
-                "Con tu saldo todavía no te alcanza para nada de acá: ¡juega unos mixes!"
-              ) : show === "new" && !q && !col ? (
-                "No hay nada nuevo de este tipo por ahora."
-              ) : (
-                "Nada coincide con el filtro."
-              )}
-            </p>
-          ) : (
+          {!csgo && (
             <>
-              <Grid>
-                {list.slice(0, shown).map((c) => (
-                  <ItemCard key={c.id} {...cardProps(c)} />
-                ))}
-              </Grid>
-              {list.length > shown && (
-                <Button
-                  variant="outline"
-                  className="self-center"
-                  onClick={() =>
-                    setBatch({ key: filterKey, n: shown + SHOP_PAGE })
-                  }
-                >
-                  Ver más ({list.length - shown})
-                </Button>
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative min-w-[200px] flex-1">
+                  <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    className="h-8 pl-8"
+                    placeholder="Buscar artículo..."
+                    value={q}
+                    onChange={(e) => setQ(e.target.value)}
+                    aria-label="Buscar artículo"
+                  />
+                </div>
+                {!inventory && (
+                  <Select
+                    value={show}
+                    onValueChange={(v) => setShow(v as Show)}
+                  >
+                    <SelectTrigger className="w-[160px]" aria-label="Mostrar">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Todo</SelectItem>
+                      <SelectItem value="buy">Puedo comprar</SelectItem>
+                      <SelectItem value="mine">Lo mío</SelectItem>
+                      <SelectItem value="new">Nuevo</SelectItem>
+                      <SelectItem value="vip">Solo VIP</SelectItem>
+                      <SelectItem value="free">Para todos</SelectItem>
+                    </SelectContent>
+                  </Select>
+                )}
+                <Select value={sort} onValueChange={(v) => setSort(v as Sort)}>
+                  <SelectTrigger className="w-[150px]" aria-label="Ordenar">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="sort">Destacados</SelectItem>
+                    <SelectItem value="cheap">Más baratos</SelectItem>
+                    <SelectItem value="exp">Más caros</SelectItem>
+                    <SelectItem value="name">Nombre</SelectItem>
+                  </SelectContent>
+                </Select>
+                <span className="ml-auto text-xs text-muted-foreground">
+                  {list.length} artículos
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-1">
+                {["", ...Object.keys(COLLECTIONS)].map((k) => {
+                  const n = items.filter(
+                    (c) => c.kind === kind && (!k || c.collection === k)
+                  ).length
+                  if (k && !n) return null
+                  return (
+                    <Button
+                      key={k || "all"}
+                      size="xs"
+                      variant={col === k ? "secondary" : "ghost"}
+                      aria-pressed={col === k}
+                      onClick={() => setCol(k)}
+                    >
+                      {k ? COLLECTIONS[k] : "Todas"}
+                      <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+                        {n}
+                      </span>
+                    </Button>
+                  )
+                })}
+              </div>
             </>
           )}
         </div>
+        {csgo ? (
+          <CsgoPanel
+            inventory={inventory}
+            points={points}
+            onVip={() => setVipOpen(true)}
+            trying={csgoTry?.id ?? null}
+            onTry={setCsgoTry}
+          />
+        ) : (
+          <div className="flex flex-col gap-3 p-3 sm:p-4">
+            {me && (kind === "avatar" || kind === "background") && (
+              <CustomPanel
+                kind={kind}
+                vip={vip}
+                points={points}
+                onVip={() => setVipOpen(true)}
+              />
+            )}
+            {list.length === 0 ? (
+              <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
+                {inventory ? (
+                  q || col ? (
+                    "Nada coincide con el filtro."
+                  ) : (
+                    <>
+                      Todavía no tienes nada de este tipo. Mira la{" "}
+                      <Link to="/shop" className="underline">
+                        Tienda
+                      </Link>
+                      .
+                    </>
+                  )
+                ) : show === "buy" ? (
+                  "Con tu saldo todavía no te alcanza para nada de acá: ¡juega unos mixes!"
+                ) : show === "new" && !q && !col ? (
+                  "No hay nada nuevo de este tipo por ahora."
+                ) : (
+                  "Nada coincide con el filtro."
+                )}
+              </p>
+            ) : (
+              <>
+                <Grid>
+                  {list.slice(0, shown).map((c) => (
+                    <ItemCard key={c.id} {...cardProps(c)} />
+                  ))}
+                </Grid>
+                {list.length > shown && (
+                  <Button
+                    variant="outline"
+                    className="self-center"
+                    onClick={() =>
+                      setBatch({ key: filterKey, n: shown + SHOP_PAGE })
+                    }
+                  >
+                    Ver más ({list.length - shown})
+                  </Button>
+                )}
+              </>
+            )}
+          </div>
+        )}
       </section>
 
       <ItemPreviewDialog

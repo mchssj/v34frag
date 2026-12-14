@@ -256,7 +256,7 @@ function PlatformTeamDialog({
   const [q, setQ] = useState("")
   const debounced = useDebouncedValue(q.trim(), 250)
   const teams = useQuery({
-    ...teamSearchOptions(debounced),
+    ...teamSearchOptions("v34", debounced),
     enabled: debounced.length > 0,
   })
   const register = useRegisterTeam(event.id)

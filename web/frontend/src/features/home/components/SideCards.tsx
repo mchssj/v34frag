@@ -5,6 +5,7 @@ import { ExternalLinkIcon } from "lucide-react"
 
 import { BrandTile, type Brand } from "@/components/brand/BrandTile"
 import { LevelBadge } from "@/components/brand/LevelBadge"
+import { gameLabel, useGame } from "@/features/shell/lib/game"
 import { TeamCrest } from "@/components/brand/TeamCrest"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
@@ -20,7 +21,7 @@ const rankRow =
 
 /** Torneos en curso y con inscripciones abiertas. Sin ninguno, no va. */
 export function EventsCard() {
-  const events = useQuery(activeEventsOptions).data
+  const events = useQuery(activeEventsOptions(useGame())).data
   if (!events?.length) return null
   return (
     <Box title="Torneos activos" aside={<BoxLink to="/events">Todos</BoxLink>}>
@@ -75,7 +76,8 @@ export function EventsCard() {
 
 /** Top 5 del ranking de equipos; el tuyo, resaltado. */
 export function TopTeamsCard() {
-  const teams = useQuery(topTeamsOptions).data
+  const game = useGame()
+  const teams = useQuery(topTeamsOptions(game)).data
   const mine = new Set(
     useQuery(myProfileOptions).data?.teams.map((t) => t.id) ?? []
   )
@@ -86,6 +88,10 @@ export function TopTeamsCard() {
     >
       {!teams ? (
         <Skeleton className="mx-4 mb-4 h-44 rounded-lg" />
+      ) : teams.length === 0 ? (
+        <p className="px-4 pb-4 text-[13px] text-muted-foreground">
+          Todavía no hay equipos de {gameLabel(game)} con partidas.
+        </p>
       ) : (
         <ol>
           {teams.map((r) => (
@@ -112,7 +118,8 @@ export function TopTeamsCard() {
 
 /** Top 5 de jugadores por ELO. */
 export function TopPlayersCard() {
-  const players = useQuery(topPlayersOptions).data
+  const game = useGame()
+  const players = useQuery(topPlayersOptions(game)).data
   return (
     <Box
       title="Top jugadores"
@@ -120,6 +127,10 @@ export function TopPlayersCard() {
     >
       {!players ? (
         <Skeleton className="mx-4 mb-4 h-44 rounded-lg" />
+      ) : players.length === 0 ? (
+        <p className="px-4 pb-4 text-[13px] text-muted-foreground">
+          Todavía nadie jugó mixes de {gameLabel(game)}.
+        </p>
       ) : (
         <ol>
           {players.map((p, i) => (

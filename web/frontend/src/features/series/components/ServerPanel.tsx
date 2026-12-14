@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/select"
 import { Spinner } from "@/components/ui/spinner"
 import { PasswordField } from "@/features/matchmaking/PasswordField"
+import { gameLabel } from "@/features/shell/lib/game"
 import { useNow } from "@/features/matchmaking/useNow"
 import {
   bookingOptions,
@@ -101,7 +102,7 @@ export function ServerPanel({
         {open && mb.can_manage && mb.kind === "official" && (
           <OrganizerActions matchId={d.id} b={b} now={now} names={names} />
         )}
-        {mb.can_start && <StartMatch matchId={d.id} />}
+        {mb.can_start && <StartMatch matchId={d.id} game={d.game ?? "v34"} />}
         {mb.kind === "pcw" && mb.my_side > 0 && (
           <PcwReady matchId={d.id} mb={mb} />
         )}
@@ -404,12 +405,15 @@ function OrganizerActions({
 
 const WAITS = [5, 10, 15, 20]
 
-function StartMatch({ matchId }: { matchId: string }) {
+function StartMatch({ matchId, game }: { matchId: string; game: string }) {
   const [open, setOpen] = useState(false)
   const [server, setServer] = useState("")
   const [wait, setWait] = useState("10")
   const start = useStartMatch(matchId)
-  const free = useQuery({ ...freeServersOptions("official"), enabled: open })
+  const free = useQuery({
+    ...freeServersOptions("official", game),
+    enabled: open,
+  })
   const items = free.data?.items ?? []
 
   return (
@@ -443,8 +447,8 @@ function StartMatch({ matchId }: { matchId: string }) {
               <Spinner />
             ) : items.length === 0 ? (
               <p className="text-muted-foreground">
-                No hay servidores libres y aptos para torneos. Espera a que se
-                libere uno.
+                No hay servidores de {gameLabel(game)} libres y aptos para
+                torneos. Espera a que se libere uno.
               </p>
             ) : (
               <RadioGroup value={server} onValueChange={setServer}>

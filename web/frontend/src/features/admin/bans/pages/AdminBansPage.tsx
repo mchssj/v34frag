@@ -36,6 +36,12 @@ import {
 } from "@/features/matchmaking/queries"
 import { MmSourceContext } from "@/features/matchmaking/source"
 import { SearchBox } from "@/components/brand/SearchBox"
+import {
+  gameLabel,
+  inGame,
+  scopeLabel,
+  useGame,
+} from "@/features/shell/lib/game"
 import { BAN_REASONS } from "../lib/ban-reasons"
 import { fmtDate, fmtDateTime } from "../../lib/format"
 import {
@@ -105,6 +111,7 @@ const BAN_COLUMNS: DataColumn<Ban>[] = [
         <span className="text-xs text-muted-foreground">
           {b.player ? "Ficha" : "SteamID sin ficha"}
         </span>
+        {b.game === null && <Chip tone="primary">{scopeLabel(null)}</Chip>}
       </SelectButton>
     ),
   },
@@ -189,6 +196,8 @@ export function AdminBansPage({
   onSearch: (patch: Partial<BanSearch>) => void
 }) {
   const me = useMe().data
+  // Todo lo de esta página es del juego elegido arriba (replanteo 183), salvo lo de los perfiles, que son compartidos.
+  const game = useGame()
   const role = me?.role ?? "user"
   const canPermanent = canBanPermanent(role)
   // Soporte (replanteo 117): banea por minutos, solo toca sus baneos y no ve las exclusiones del matchmaking.
@@ -215,9 +224,16 @@ export function AdminBansPage({
       ? undefined
       : tab
   const page = search.page ?? 1
+  const servers = (useQuery(serverStatusOptions).data?.servers ?? []).filter(
+    (s) => s.game === game
+  )
   const filters: BanFilters = {
+    game,
     source: search.source,
-    server: search.server,
+    // Al cambiar de juego, el filtro por un servidor del otro no cuenta.
+    server: servers.some((s) => s.id === search.server)
+      ? search.server
+      : undefined,
     q: search.q,
     sort: search.sort ?? "recent",
   }
@@ -240,9 +256,9 @@ export function AdminBansPage({
     expired: useQuery(banCountOptions("expired", filters)).data,
     lifted: useQuery(banCountOptions("lifted", filters)).data,
   }
-  const mmPenalties = useQuery(adminPenaltiesOptions(apiMmSource)).data
+  const mmPenalties = useQuery(adminPenaltiesOptions(apiMmSource, game)).data
   const mmBans = useQuery({
-    ...adminBansOptions(apiMmSource),
+    ...adminBansOptions(apiMmSource, game),
     enabled: !support,
   }).data
   const mmCount = support
@@ -252,10 +268,9 @@ export function AdminBansPage({
       : undefined
   // (replanteo 176) Reportes de jugadores pendientes: moderadores y admins, no el soporte.
   const openPlayers = useQuery({
-    ...adminReportsOptions(apiMmSource),
+    ...adminReportsOptions(apiMmSource, game),
     enabled: !support,
   }).data?.filter((r) => r.status === "pending").length
-  const servers = useQuery(serverStatusOptions).data?.servers ?? []
   const openComments = useOpenCommentReports()
   const openTierlists = useOpenTierlistReports()
   const openImages = useOpenMediaReports()
@@ -266,8 +281,12 @@ export function AdminBansPage({
   // (la API no tiene GET /bans/{id}).
   const [picked, setPicked] = useState<Ban | null>(null)
   const fromList = list.data?.items.find((b) => b.id === search.ban)
-  const base = fromList ?? (picked?.id === search.ban ? picked : null)
-  const history = useQuery(personBansOptions(base ? banPerson(base) : null))
+  const base =
+    fromList ??
+    (picked?.id === search.ban && inGame(game)(picked) ? picked : null)
+  const history = useQuery(
+    personBansOptions(base ? banPerson(base) : null, game)
+  )
   const selected =
     fromList ?? history.data?.items.find((b) => b.id === search.ban) ?? base
 
@@ -284,7 +303,7 @@ export function AdminBansPage({
     <section className="flex flex-col gap-5">
       <AdminHeader
         title="Baneos"
-        subtitle="Una sola lista para todos nuestros servers. Entran los que se ponen desde la web, los !ban del juego y los importados de los servidores viejos."
+        subtitle={`Los que valen en los servidores de ${gameLabel(game)}. Entran los que se ponen desde la web${game === "v34" ? ", los !ban del juego y los importados de los servidores viejos" : " y los !ban del juego"}.`}
         action={
           <Button
             size="md"
@@ -367,7 +386,7 @@ export function AdminBansPage({
         <SupportActivityPanel canEditLimits={canPermanent} />
       ) : tab === "players" ? (
         <MmSourceContext value={apiMmSource}>
-          <ReportsPanel />
+          <ReportsPanel game={game} />
         </MmSourceContext>
       ) : tab === "comments" ? (
         <CommentReportsPanel />
@@ -378,7 +397,7 @@ export function AdminBansPage({
       ) : tab === "ips" ? (
         <ServerIpBansPanel />
       ) : tab === "conn" ? (
-        <ConnBlocksPanel servers={servers} />
+        <ConnBlocksPanel key={game} game={game} servers={servers} />
       ) : tab === "mm" ? (
         <MmSourceContext value={apiMmSource}>
           <p className="text-[13px] leading-relaxed text-muted-foreground">
@@ -386,7 +405,7 @@ export function AdminBansPage({
               ? "Lo que deja a alguien sin buscar partida, sin tocar los servidores: las sanciones que pone la cola sola. Las exclusiones que se ponen al resolver un reporte son de los moderadores."
               : "Lo que deja a alguien sin buscar partida, sin tocar los servidores: las sanciones que pone la cola sola y las exclusiones que se ponen al resolver un reporte."}
           </p>
-          <SanctionsPanel showBans={!support} />
+          <SanctionsPanel game={game} showBans={!support} />
         </MmSourceContext>
       ) : (
         <>
@@ -414,7 +433,7 @@ export function AdminBansPage({
             />
             <FilterSelect
               label="Servidor"
-              value={search.server ?? ALL}
+              value={filters.server ?? ALL}
               onChange={(v) => filter({ server: v === ALL ? undefined : v })}
               options={[
                 { value: ALL, label: "Todos" },
@@ -472,8 +491,9 @@ export function AdminBansPage({
                 )}
                 <p className="rounded-lg bg-muted px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
                   El baneo lo saca de la cola del matchmaking, no lo deja volver
-                  a buscar partida y vale en los tres servidores: si está
-                  jugando, el servidor lo echa en 5 minutos como mucho.
+                  a buscar partida y vale en los servidores de {gameLabel(game)}
+                  , o de todos los juegos si lo dice. Si está jugando, el
+                  servidor lo echa en 5 minutos como mucho.
                 </p>
               </>
             }

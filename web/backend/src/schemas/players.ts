@@ -4,6 +4,7 @@ import { boolParam, dateParam, Envelope, listQuery } from '../lib/list';
 import { foundShape, playerFilterShape } from '../services/playerFilters';
 import { Clutches } from './common';
 import { CosmeticsFull, CosmeticsLight } from './shop';
+import { Game, gameFilter, GameOrAll, gameParam, type GameCode } from './servers';
 
 const num = z.number().nullable();
 
@@ -20,6 +21,7 @@ export const TeamRef = z
     historic: z.boolean().optional().openapi({
       description: '`true`: equipo histórico (no está en la plataforma y no tiene página). Viene en los torneos (inscripciones, partidas y campeón) y en el detalle de una partida de torneo',
     }),
+    game: Game.optional().openapi({ description: 'El juego del equipo (replanteo 183). Viene donde puede haber equipos de más de un juego' }),
   })
   .openapi('TeamRef');
 
@@ -31,6 +33,7 @@ export const PlayerListQuery = listQuery(['elo', 'alias', 'elo_matches', 'rating
   verified: boolParam('Con o sin insignia de verificado (replanteo 94)'),
   elo_min: z.coerce.number().int().optional(),
   elo_max: z.coerce.number().int().optional(),
+  game: gameParam('El ELO, las estadísticas y los equipos de este juego (replanteo 184). Sin esto, CS:S v34'),
 });
 
 export const PlayerSummary = z
@@ -75,6 +78,7 @@ export const PlayerMapStats = z
   .openapi('PlayerMapStats');
 export const MapStatsQuery = listQuery(['maps', 'rating', 'kd', 'adr', 'wins'], { sort: 'maps', order: 'desc' }).extend({
   map: z.string().max(40).optional().openapi({ description: 'Mapa (contiene)' }),
+  game: gameParam(),
 });
 export const PlayerMapStatsList = Envelope(PlayerMapStats).openapi('PlayerMapStatsList');
 
@@ -96,7 +100,9 @@ export const Medal = z
     design: MedalDesign.openapi({ description: 'El dibujo (replanteo 79). Sin emoji' }),
   })
   .openapi('Medal');
-export const MedalQuery = listQuery(['created_at', 'title'], { sort: 'created_at', order: 'desc' });
+export const MedalQuery = listQuery(['created_at', 'title'], { sort: 'created_at', order: 'desc' }).extend({
+  game: gameParam('Las medallas de este juego (replanteo 184). Sin esto, las de CS:S v34, con las de torneos'),
+});
 export const MedalList = Envelope(Medal).openapi('MedalList');
 
 export const TeamStint = z
@@ -110,6 +116,7 @@ export const TeamStint = z
   .openapi('TeamStint');
 export const StintQuery = listQuery(['joined_at', 'left_at', 'name'], { sort: 'joined_at', order: 'desc' }).extend({
   active: boolParam('`true` solo los equipos actuales; `false`, los anteriores'),
+  game: gameFilter(),
 });
 export const TeamStintList = Envelope(TeamStint).openapi('TeamStintList');
 
@@ -134,6 +141,7 @@ export const ActiveBan = z
     reason: z.string(),
     created_at: z.string(),
     expires_at: z.string().nullable().openapi({ description: '`null`: permanente' }),
+    game: GameOrAll,
   })
   .openapi('ActiveBan', { description: 'Baneo activo en los servidores' });
 
@@ -163,7 +171,8 @@ export const PlayerDetail = PlayerSummary.extend({
   stats: PlayerStatsDetail.nullable().openapi({ description: 'null si no jugó partidas terminadas' }),
   details: PublicDetails.nullable().openapi({ description: 'Datos personales. null si no tiene cuenta o si su perfil es privado' }),
   private: z.boolean().openapi({ description: 'true si los datos personales están ocultos por privacidad' }),
-  ban: ActiveBan.nullable().openapi({ description: 'Baneo activo en los servidores; null si no está baneado. Historial: /players/{id}/bans' }),
+  ban: ActiveBan.nullable().openapi({ description: 'Baneo activo en los servidores; null si no está baneado. Con más de uno (uno por juego), el que vence último. Historial: /players/{id}/bans' }),
+  bans: ActiveBan.array().openapi({ description: 'Todos sus baneos activos: a lo sumo uno por juego y uno de todos los juegos (replanteo 183)' }),
 }).openapi('PlayerDetail', {
   description: 'Stats por mapa, medallas, historial de equipos y partidas van en sus listados: /players/{id}/map-stats, /medals, /teams y /matches',
 });
@@ -198,10 +207,14 @@ export const PlayerMatchQuery = listQuery(['played_at', 'rating', 'kills', 'elo_
   map: z.string().max(40).optional().openapi({ description: 'Mapa (contiene)' }),
   from: dateParam('Jugadas desde'),
   to: dateParam('Jugadas hasta'),
+  game: gameFilter('Solo las de este juego (replanteo 184). Sin esto, las de todos'),
 });
 export const PlayerMatchList = Envelope(PlayerMatch).openapi('PlayerMatchList');
 
 /** Las rutas públicas de un jugador aceptan su id o su nick (sin distinguir mayúsculas). */
+/** La ficha vista en un juego: su ELO, sus estadísticas y sus equipos (replanteo 184). */
+export const PlayerGameQuery = z.object({ game: gameParam() });
+
 export const IdParam = z.object({
   id: z
     .string()
@@ -215,6 +228,7 @@ export const IdParam = z.object({
 
 export const EloHistoryQuery = listQuery(['at'], { sort: 'at', order: 'desc' }).extend({
   per: z.coerce.number().int().min(1).max(100).default(30).openapi({ description: 'Elementos por página (máximo 100)' }),
+  game: gameParam(),
 });
 export const EloPoint = z
   .object({
@@ -244,7 +258,9 @@ export const Title = z
   .openapi('Title');
 export const TitleList = Envelope(Title).openapi('TitleList');
 
-export const MedalSummaryQuery = listQuery(['count', 'last_at', 'title'], { sort: 'count', order: 'desc' });
+export const MedalSummaryQuery = listQuery(['count', 'last_at', 'title'], { sort: 'count', order: 'desc' }).extend({
+  game: gameParam('Las medallas de este juego (replanteo 184). Sin esto, las de CS:S v34, con las de torneos'),
+});
 export const MedalSummary = z
   .object({
     title: z.string(),
@@ -266,6 +282,7 @@ export const RankingPlayerQuery = listQuery(['position', 'rating', 'kd', 'matche
   q: z.string().max(60).optional().openapi({ description: 'Busca en el alias y en los equipos actuales' }),
   level: z.enum(LEVEL_RANGES).optional().openapi({ description: 'Nivel: `10`, `7-9` o `1-6`' }),
   team: z.uuid().optional().openapi({ description: 'Jugadores activos de un equipo oficial' }),
+  game: gameParam('El ranking de este juego: su ELO, sus estadísticas y sus equipos (replanteo 184). Sin esto, CS:S v34'),
   ...playerFilterShape,
 });
 export const RankingPlayer = z
@@ -296,6 +313,7 @@ export const CompareQuery = z.object({
   c: z.string().trim().min(1).max(40).optional().openapi({ description: 'Tercer jugador (VIP)' }),
   d: z.string().trim().min(1).max(40).optional().openapi({ description: 'Cuarto jugador (VIP)' }),
   e: z.string().trim().min(1).max(40).optional().openapi({ description: 'Quinto jugador (VIP)' }),
+  game: gameParam('Compara en este juego (replanteo 184). Sin esto, CS:S v34'),
 });
 export const ComparePlayer = z
   .object({
@@ -347,6 +365,7 @@ export const WidgetQuery = z
       description: 'Con `today` o sin `period`: desde cuándo cuenta "hoy". Hasta 48 horas atrás. Sin esto, las últimas 24 horas',
       example: '2026-11-10T03:00:00.000Z',
     }),
+    game: gameParam('El ELO, los puestos, el equipo y los mixes de este juego (replanteo 184). Sin esto, CS:S v34'),
   })
   .refine((q) => !q.since || !q.period || q.period === 'today', { message: '`since` solo va con `period=today` o sin `period`', path: ['since'] })
   .refine(
@@ -375,6 +394,7 @@ export const WidgetPeriodStats = z.object({
 export const WidgetData = z
   .object({
     id: z.uuid(),
+    game: Game.optional().openapi({ description: 'El juego de los datos (replanteo 184)' }),
     nick: z.string(),
     team_tag: z.string().nullable().openapi({ description: 'Sigla de su primer equipo oficial; null sin equipo o si el equipo no tiene sigla' }),
     country: z.string().nullable().openapi({ description: 'País del perfil; null si no tiene o si el perfil es privado' }),

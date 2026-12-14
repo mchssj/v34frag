@@ -152,9 +152,9 @@ describe("ReplacePage", () => {
   })
 
   it("si no puede entrar, dice por qué y no muestra el botón", async () => {
-    setup({ reason: "Tenés una sanción vigente" })
+    setup({ reason: "Tienes una sanción vigente" })
     expect(
-      await screen.findByText("No puedes entrar: Tenés una sanción vigente.")
+      await screen.findByText("No puedes entrar: Tienes una sanción vigente.")
     ).toBeInTheDocument()
     expect(
       screen.queryByRole("button", { name: /Entrar como reemplazo/ })
@@ -166,6 +166,12 @@ describe("ReplacePage", () => {
     expect(
       await screen.findByText("Ya lo tomó otro jugador.")
     ).toBeInTheDocument()
+  })
+
+  it("el modo sale con el nombre de su juego (QA 2026-12-11)", async () => {
+    setup({ mode: "csgo_5v5" })
+    expect(await screen.findByText(/CS:GO 5v5/)).toBeInTheDocument()
+    expect(screen.queryByText(/csgo_/)).toBeNull()
   })
 
   it("si otro llegó primero, vuelve a pedir la info", async () => {

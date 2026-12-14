@@ -1,3 +1,4 @@
+import { useGame } from "@/features/shell/lib/game"
 import { useQuery } from "@tanstack/react-query"
 import { useLayoutEffect, useRef, useState } from "react"
 import { cn } from "cn"
@@ -26,8 +27,10 @@ export function Summary({
   player: PlayerDetail
   onTab: (tab: Tab) => void
 }) {
-  const recent = useQuery(recentMatchesOptions(nick))
-  const adjustments = useQuery(adjustmentsOptions(nick))
+  const game = useGame()
+  const recent = useQuery(recentMatchesOptions(nick, game))
+  // (replanteo 186) Los ajustes del ELO del juego elegido.
+  const adjustments = useQuery(adjustmentsOptions(nick, game))
   const open = useOpenMatch()
   // (replanteo 86) Las visitas solo las ve el dueño, en su propio perfil.
   const own = useMine().playerId === player.id

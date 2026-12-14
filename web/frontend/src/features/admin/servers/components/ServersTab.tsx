@@ -51,6 +51,10 @@ import {
 } from "../api/queries"
 import type { AdminServer, ServerCreate, ServerToken } from "../types"
 import { MODES, serverWarnings } from "../lib/servers"
+import { InfoTip } from "@/components/brand/InfoTip"
+import { GAME_LABEL } from "@/features/matchmaking/labels"
+import { GAMES } from "@/features/shell/lib/game"
+import { useGame } from "@/features/shell/lib/game"
 
 type Mode = keyof typeof MODES
 
@@ -65,7 +69,8 @@ export function ServersTab({
   creating: boolean
   onCreatingDone: () => void
 }) {
-  const list = useQuery(serversOptions)
+  const game = useGame()
+  const list = useQuery(serversOptions(game))
   const [filter, setFilter] = useState<Filter>("all")
   const [sel, setSel] = useState<Selection>(null)
   const [secret, setSecret] = useState<{
@@ -267,7 +272,11 @@ function ServerRow({
             </span>
           )}
           <span className="text-xs text-muted-foreground">
-            {[s.mode ? MODES[s.mode] : null, s.region]
+            {[
+              s.game && s.game !== "v34" ? GAME_LABEL[s.game] : null,
+              s.mode ? MODES[s.mode] : null,
+              s.region,
+            ]
               .filter(Boolean)
               .join(" · ") || "Sin modo ni región"}
           </span>
@@ -341,6 +350,8 @@ type Draft = {
   listed: boolean
   connect_address: string
   mode: Mode | ""
+  /** (replanteo 178) Juego del servidor: solo toma salas y resultados de ese juego. */
+  game: AdminServer["game"]
   region: string
   tv_port: string
   license_date: string
@@ -354,6 +365,7 @@ const toDraft = (s: AdminServer | null): Draft => ({
   listed: s?.listed ?? true,
   connect_address: s?.connect_address ?? "",
   mode: s?.mode ?? "mix",
+  game: s?.game ?? "v34",
   region: s?.region ?? "",
   tv_port: s?.tv_port != null ? String(s.tv_port) : "",
   license_date: s?.license_expires_at?.slice(0, 10) ?? "",
@@ -376,6 +388,7 @@ function toBody(d: Draft): ServerCreate {
     license_expires_at: d.license_date ? endOfDayIso(d.license_date) : null,
     panel_server_id: text(d.panel_server_id),
     allowed_ip: text(d.allowed_ip),
+    game: d.game,
   }
 }
 
@@ -437,7 +450,13 @@ function ServerForm({
       return
     }
     update.mutate(
-      { id: server.id, body: toBody(d) },
+      {
+        id: server.id,
+        body: {
+          ...toBody(d),
+          ...(d.game !== server.game ? { game: d.game } : {}),
+        },
+      },
       { onSuccess: () => toast.success("Cambios guardados.") }
     )
   }
@@ -545,6 +564,33 @@ function ServerForm({
               {(Object.keys(MODES) as Mode[]).map((m) => (
                 <SelectItem key={m} value={m}>
                   {MODES[m]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center gap-1">
+            <Label htmlFor={`${id}-game`}>Juego</Label>
+            <InfoTip label="Para qué sirve: Juego">
+              Las salas solo toman servidores de su juego, y el servidor solo
+              acepta partidas de su juego. No se puede cambiar si ya tiene
+              partidas de otro juego o una sala abierta.
+            </InfoTip>
+          </div>
+          <Select
+            value={d.game}
+            onValueChange={(v) =>
+              setD((p) => ({ ...p, game: v as Draft["game"] }))
+            }
+          >
+            <SelectTrigger id={`${id}-game`} className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {GAMES.map((g) => (
+                <SelectItem key={g} value={g}>
+                  {GAME_LABEL[g]}
                 </SelectItem>
               ))}
             </SelectContent>

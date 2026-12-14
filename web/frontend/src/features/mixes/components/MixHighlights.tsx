@@ -86,7 +86,7 @@ function MixMvp({ room }: { room: Room }) {
 function MixClips({ matchId, map }: { matchId: string; map: string | null }) {
   const clips = useQuery(gameClipsOptions(matchId)).data?.items
   // La foto del mapa del catálogo, para el video y las tarjetas (sin ella, el degradado).
-  const maps = useQuery(mapsOptions).data
+  const maps = useQuery(mapsOptions()).data
   if (!clips?.length) return null
   const items: MmClip[] = clips.map((c) => ({
     id: c.id,

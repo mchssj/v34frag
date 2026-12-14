@@ -6,6 +6,16 @@ orden: 10
 
 Las medallas se ganan jugando. Cada una sale de una **plantilla**: un diseño de Kyan con lo que cuenta (victorias, kills con AWP, victorias en Dust2…). Tú le pones el objetivo y ajustas el dibujo. Todo está en Administración › [Medallas](/admin/medals).
 
+## Medallas de cada juego
+
+Las medallas de logros son **de un juego**: cuentan solo sus partidas. La página muestra las del juego elegido arriba y las de temporada, que llevan la marca **Todos los juegos** porque las da el cierre de cada juego. Una medalla nueva es del juego elegido.
+
+Para empezar en CS:GO sin armarlas una por una:
+
+1. Arriba, elige **CS:GO**.
+2. Toca **Copiar de CS:S v34** y confirma. Se copian como **borradores** las de logros que no están archivadas. Las que ya copiaste no se repiten.
+3. Revisa cada una (las armas y los mapas cambian: una de Dust2 puede no servir) y **actívala** cuando esté lista.
+
 ## Quién da cada medalla
 
 | Categoría | Quién la da |

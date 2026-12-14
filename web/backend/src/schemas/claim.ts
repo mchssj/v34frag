@@ -38,6 +38,7 @@ export const SteamProfile = z
     player_id: z.uuid().nullable(),
     profile: UnclaimedSummary.extend({ stats: PlayerStats.nullable() }).nullable().openapi({ description: 'Solo si no está reclamado' }),
     ban: ActiveBan.nullable().openapi({ description: 'Baneo activo del SteamID. Solo si no está reclamado (si no, va en la ficha)' }),
+    bans: ActiveBan.array().openapi({ description: 'Todos los baneos activos del SteamID, uno por juego (replanteo 183)' }),
   })
   .openapi('SteamProfile');
 

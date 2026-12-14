@@ -54,6 +54,7 @@ describe("toPost", () => {
     const p = toPost({
       id: "post",
       by: { user_id: "u1", alias: "kyan" },
+      game: "v34",
       best_of: 3,
       maps: null,
       starts_at: null,

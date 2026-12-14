@@ -91,6 +91,10 @@ function EloForm({
                 </span>
               )}
             </div>
+            <p className="text-[13px] text-muted-foreground">
+              Son las mismas para todos los juegos: cada uno tiene su ELO, pero
+              se calcula con estas reglas.
+            </p>
             <Alert>
               <InfoIcon aria-hidden />
               <AlertDescription>

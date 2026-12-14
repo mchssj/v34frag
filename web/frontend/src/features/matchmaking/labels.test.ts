@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import { eloWindow } from "./demo"
 import {
   connectCommand,
+  gameOfMode,
   fmtClock,
   maskPassword,
   secondsLeft,
@@ -59,5 +60,14 @@ describe("ventana de ELO y reconexión", () => {
     expect(reconnectDelay(0, () => 0)).toBe(1000)
     expect(reconnectDelay(3, () => 0.5)).toBe(8500)
     expect(reconnectDelay(10, () => 0)).toBe(30_000)
+  })
+})
+
+describe("gameOfMode", () => {
+  it("el juego va delante del modo; v34 no lo lleva", () => {
+    expect(gameOfMode("csgo_5v5")).toBe("csgo")
+    expect(gameOfMode("csso_2v2")).toBe("csso")
+    expect(gameOfMode("5v5")).toBe("v34")
+    expect(gameOfMode("2v2")).toBe("v34")
   })
 })

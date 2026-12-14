@@ -96,7 +96,7 @@ describe('comentarios y votos en el perfil', () => {
     const res = await makeApp().request(`/api/v1/players/${PLAYER}/wall`, {}, testEnv());
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual(WALL);
-    expect(calls).toEqual([{ fn: 'profile_wall', body: { p_player: PLAYER, p_before: null } }]);
+    expect(calls).toEqual([{ fn: 'profile_wall', body: { p_player: PLAYER, p_before: null, p_game: 'v34' } }]);
   });
 
   it('votar y comentar devuelven el muro', async () => {
@@ -105,9 +105,9 @@ describe('comentarios y votos en el perfil', () => {
     expect((await call('POST', `/api/v1/players/${PLAYER}/comments`, { body: 'grande' })).status).toBe(200);
     expect(calls).toEqual([
       { fn: 'profile_vote', body: { p_player: PLAYER, p_value: -1 } },
-      { fn: 'profile_wall', body: { p_player: PLAYER } },
+      { fn: 'profile_wall', body: { p_player: PLAYER, p_game: 'v34' } },
       { fn: 'profile_comment_add', body: { p_player: PLAYER, p_body: 'grande' } },
-      { fn: 'profile_wall', body: { p_player: PLAYER } },
+      { fn: 'profile_wall', body: { p_player: PLAYER, p_game: 'v34' } },
     ]);
   });
 
