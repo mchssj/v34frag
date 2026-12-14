@@ -42,7 +42,7 @@ do $$ begin
 end $$;
 
 create or replace function pg_temp.reemplazar(fn regprocedure, cambios text[][]) returns void language plpgsql as $$
-declare d text := pg_get_functiondef(fn); i int; a text; b text;
+declare d text := replace(pg_get_functiondef(fn), E'\r', ''); i int; a text; b text; -- sin \r: en producción hay cuerpos con CRLF
 begin
   for i in 1 .. array_length(cambios, 1) loop
     a := replace(cambios[i][1], E'\r', ''); b := replace(cambios[i][2], E'\r', '');

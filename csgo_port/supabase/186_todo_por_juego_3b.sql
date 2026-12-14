@@ -51,6 +51,7 @@ create or replace function pg_temp.guardar(fn regprocedure) returns void languag
 create or replace function pg_temp.cambiar(d text, fn text, cambios text[][]) returns text language plpgsql as $$
 declare i int; a text; b text;
 begin
+  d := replace(d, E'\r', ''); -- en producción hay cuerpos con CRLF
   for i in 1 .. array_length(cambios, 1) loop
     a := replace(cambios[i][1], E'\r', ''); b := replace(cambios[i][2], E'\r', '');
     if position(a in d) = 0 then raise exception 'replanteo 186: en % no se encontró: %', fn, left(a, 120); end if;
@@ -90,7 +91,7 @@ end $$;
 
 -- Como reemplazar, con una expresión regular que tiene que aparecer al menos una vez.
 create or replace function pg_temp.reemplazar_re(fn regprocedure, patron text, por text) returns void language plpgsql as $$
-declare d text := pg_get_functiondef(fn);
+declare d text := replace(pg_get_functiondef(fn), E'\r', '');
 begin
   if d !~ patron then raise exception 'replanteo 186: en % no se encontró: %', fn, patron; end if;
   if not exists (select 1 from public.replanteo186_respaldo where firma = fn::text) then perform pg_temp.guardar(fn); end if;
