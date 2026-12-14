@@ -10,6 +10,10 @@ Replanteo `187`, rol `elo_worker`, API y web `aa0a9f73` y `cmleague-elo.timer` e
 - Publicar el changelog 2.9.97 en Discord.
 - **Port de CS:GO:** el `178` renombra `elo_apply_match` (ya con el cambio del 187) a `elo_apply_match_base`, y el `186` sigue entrando. Antes de desplegar el port, repetir su ciclo sobre una copia de producción con el 187.
 
+## Reportes con aviso (2026-12-05): replanteo 176 aplicado el 2026-12-09
+
+La API y la web salieron el 2026-12-07 con el despliegue del 177, sin el `176` en la base: con sesión, el detalle de las partidas daba 500. Aplicado el 2026-12-09 ([bitácora](bitacora/2026-12-05-reportes-con-aviso/GUIA_IMPLEMENTACION.md)). Falta verlo en el navegador: el detalle con sesión y reportar a un jugador desde una partida.
+
 ## La dirección de los servidores solo para la sala y el staff (2026-12-06): desplegado el 2026-12-07
 
 Replanteo 177, API y web en producción (`4a57c1e2`), con los commits en las tres ramas ([bitácora](bitacora/2026-12-06-ip-solo-sala/GUIA_IMPLEMENTACION.md)). Comprobado sin sesión: no sale ninguna IP. Falta verlo con sesión: un jugador en su sala (Conectar) y un streamer (Ver en TV). Aparte, sin decidir: `setmaster disable` para sacar los servidores de "Buscar servidores".

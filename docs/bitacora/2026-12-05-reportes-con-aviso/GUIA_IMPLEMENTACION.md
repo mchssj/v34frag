@@ -29,10 +29,12 @@ Hecho el 2026-12-05 en el worktree `v34frag-reportes` (rama `feat/reportes-con-a
 | `web/frontend/src/features/legal/pages/TermsPage.tsx`, `PrivacyPage.tsx`, `lib/meta.ts`, `terms/*.html` | Términos, privacidad y fecha |
 | `docs/manual/…` | Las páginas de "Qué cambia para cada rol" |
 
-## Despliegue (pendiente)
+## Despliegue
+
+**En producción desde el 2026-12-09 (19:00 UTC).** La API y la web salieron con el despliegue del 2026-12-06 (`4a57c1e2`, replanteo 177), pero el `176` no se había aplicado: con sesión, el detalle de toda partida daba 500 (`match_report_state` no existía) del 2026-12-07 al 2026-12-09. Se aplicó en el VPS con `docker exec -i supabase-db psql` (primero en seco, con `rollback`), y como jugador de un mix `match_report_state`, `match_chat_can_write` y `can_see_match_server` responden.
 
 1. Commit en `feat/reportes-con-aviso` y merge a `main`. Cuidado con los conflictos: el trabajo sin commit de `main` (draft, arreglos de QA) toca `AdminBansPage.tsx`, `model.ts`, `schema.d.ts`, `permissions.ts`, el README de la bitácora y varias páginas del manual. Por tocar el matchmaking, la base y la API también van en `feat/frontend-fase-1` y `feat/mm-claim-en-sala` (la web no va en esta última).
-2. Base de producción (VPS): aplicar (en la local ya está) `176_reportes_con_aviso.sql` por el túnel. No depende de la `173` ni de la `175`.
+2. Base de producción (VPS), **hecho el 2026-12-09**: aplicar (en la local ya está) `176_reportes_con_aviso.sql` por el túnel. No depende de la `173` ni de la `175`.
 3. API y web: desplegar desde un árbol limpio, como siempre.
 4. No toca los servidores de juego ni el plugin.
 
