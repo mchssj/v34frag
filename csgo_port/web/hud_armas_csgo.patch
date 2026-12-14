@@ -1,0 +1,28 @@
+diff --git a/hud/relay/public/common.js b/hud/relay/public/common.js
+index 305518557..a701ad266 100644
+--- a/hud/relay/public/common.js
++++ b/hud/relay/public/common.js
+@@ -10,6 +10,11 @@ const WEAPONS = {
+   awp: "AWP", g3sg1: "G3SG1", sg550: "SG 550", m249: "M249", knife: "Cuchillo", hegrenade: "HE",
+   flashbang: "Flash", smokegrenade: "Humo", c4: "Bomba", world: "Mundo", worldspawn: "Mundo",
+   player: "Mundo", point_hurt: "Mundo", trigger_hurt: "Mundo", env_explosion: "Bomba",
++  // CS:GO (csgo_port): las clases sin "weapon_", como las manda csstv_hud con Game_WeaponClass.
++  hkp2000: "P2000", usp_silencer: "USP-S", p250: "P250", cz75a: "CZ75-Auto", tec9: "Tec-9", revolver: "R8",
++  m4a1_silencer: "M4A1-S", sg556: "SG 553", ssg08: "SSG 08", scar20: "SCAR-20", galilar: "Galil AR", mp7: "MP7",
++  mp9: "MP9", mp5sd: "MP5-SD", bizon: "PP-Bizon", mag7: "MAG-7", sawedoff: "Sawed-Off", nova: "Nova", negev: "Negev",
++  molotov: "Molotov", incgrenade: "Incendiaria", decoy: "Señuelo", taser: "Zeus",
+ };
+ 
+ // Letra de cada ícono en clientmodkillfeed.ttf (la fuente del kill feed de ClientMod; la sirve el relay).
+@@ -20,6 +25,11 @@ const KILL_GLYPHS = {
+   // En la mano (tarjeta del enfocado): no tienen ícono de kill, se usan los de equipamiento.
+   flashbang: "P", smokegrenade: "Q",
+ };
++// CS:GO: la fuente no tiene sus armas. Las que son la misma (o casi) usan el ícono de la de CS:S; las demás, la calavera.
++Object.assign(KILL_GLYPHS, {
++  usp_silencer: KILL_GLYPHS.usp, hkp2000: KILL_GLYPHS.usp, m4a1_silencer: KILL_GLYPHS.m4a1, galilar: KILL_GLYPHS.galil,
++  sg556: KILL_GLYPHS.sg552, ssg08: KILL_GLYPHS.scout, mp5sd: KILL_GLYPHS.mp5navy, revolver: KILL_GLYPHS.deagle,
++});
+ export const ICON = { skull: "C", headshot: "D", penetrated: "!", flashAssist: '"', blind: "#", smoke: "$", noscope: "%" };
+ // Equipamiento en la misma fuente. El kit de desactivación está en cs.ttf (letra "E").
+ export const EQUIP = { kevlar: "p", kevlarHelmet: "E", he: "O", flash: "P", smoke: "Q", c4: "I" };

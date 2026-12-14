@@ -1,0 +1,4 @@
+# Los parches se aplican byte a byte: sin convertir fines de línea al sacarlos (core.autocrlf los rompía).
+*.patch -text
+# Los scripts de shell, siempre con LF (bash no acepta CRLF).
+*.sh text eol=lf

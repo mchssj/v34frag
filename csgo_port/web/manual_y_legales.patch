@@ -1,0 +1,258 @@
+diff --git a/docs/manual/admin/anticheat.md b/docs/manual/admin/anticheat.md
+index 3097c0c75..d32ffbc81 100644
+--- a/docs/manual/admin/anticheat.md
++++ b/docs/manual/admin/anticheat.md
+@@ -129,7 +129,7 @@ En **Agente** cambias lo que revisa el agente y cada cuánto, sin sacar otra ver
+ 
+ - Qué revisa y cada cuánto, y qué archivos del juego.
+ - **Capturas**: cada cuántos segundos (al azar entre el mínimo y el máximo, desde 30), a los cuántos días se borran (7 por defecto) y a los cuántos el resto de la evidencia. Una sesión conservada por un caso abierto no vence.
+-- **Versión mínima**: con una versión anterior, el servidor expulsa al jugador con `AC-4`. Súbela recién cuando la mayoría ya se actualizó.
++- **Versión mínima**: con una versión anterior, el servidor expulsa al jugador con `AC-4`. Súbela recién cuando la mayoría ya se actualizó. Los servidores de CS:GO necesitan la versión que reconoce CS:GO: con una anterior, el jugador sale con `AC-2` aunque tenga el juego abierto.
+ - **Actualización**: la versión, el enlace (tiene que ser de `cmleague.lat`) y el hash del `.exe` nuevo. El agente se actualiza solo cuando no está en partida. Debajo van el enlace y el hash de la versión para Windows de 32 bits (`CMLeagueAC32.exe`), de la misma versión: si los dejas vacíos, los que usan esa versión no se actualizan solos.
+ - **Hashes permitidos**: los `.exe` oficiales del agente. Si la lista tiene alguno, cualquier otro agente queda marcado como modificado y se expulsa con `AC-4`. Cada versión nueva va acá **antes** de publicarla, con los dos hashes: el de 64 y el de 32 bits.
+ 
+diff --git a/docs/manual/admin/servidores.md b/docs/manual/admin/servidores.md
+index e8ae93f9c..833976cbc 100644
+--- a/docs/manual/admin/servidores.md
++++ b/docs/manual/admin/servidores.md
+@@ -15,6 +15,7 @@ Los servidores se manejan en Administración › [Servidores y ELO](/admin/serve
+    - **Mostrar en el inicio**: si sale en "Ahora en los servidores" de la página de inicio. Viene prendido.
+    - **Dirección para conectarse**, la que usa el botón **Conectar**. Solo la ven los jugadores de la sala o de la partida, los moderadores y los admins: el inicio no la muestra.
+    - **Modo** y **Región**.
++   - **Juego**: **CS:S v34**, **CS:S Offensive** o **CS:GO**. Una sala solo toma un servidor de su juego, y el servidor solo acepta partidas de su juego. Ver **Servidores de CS:GO**, más abajo.
+    - **Puerto de SourceTV**. El botón **Ver en TV** solo les sale al soporte, a los moderadores, a los admins y a los streamers, porque muestra la IP del servidor.
+    - **Licencia vence**: la fecha hasta la que el servidor puede subir partidas.
+ 3. Guarda. La web genera el **token** del servidor y las líneas para pegar.
+@@ -47,6 +48,14 @@ En **Usos del servidor** marcas para qué sirve cada uno:
+ 
+ Un servidor libre sirve para cualquiera de sus usos: el primero que lo pide se lo queda hasta terminar. La sección muestra si está libre, con una sala, reservado, en vivo o sin consultar.
+ 
++## Servidores de CS:GO
++
++Un servidor de CS:GO se da de alta igual que uno de v34, con **Juego › CS:GO**. En la lista, los que no son de v34 llevan el nombre de su juego.
++
++- El juego de un servidor se cambia desde su detalle. No se puede si ya tiene partidas de otro juego (para no mezclar el ELO) ni si tiene una sala abierta.
++- Los modos de CS:GO del matchmaking están apagados hasta que haya un servidor de CS:GO. Se prenden en Administración › **Matchmaking**.
++- El ELO de CS:GO es aparte del de v34, y las temporadas solo reinician el de v34.
++
+ ## HUD para streamers
+ 
+ En el detalle del servidor, **HUD para streamers** prende el HUD de OBS para ese servidor:
+diff --git a/docs/manual/admin/tienda-y-puntos.md b/docs/manual/admin/tienda-y-puntos.md
+index dfcbb9c6e..fe4489e84 100644
+--- a/docs/manual/admin/tienda-y-puntos.md
++++ b/docs/manual/admin/tienda-y-puntos.md
+@@ -43,6 +43,10 @@ En **Catálogo** buscas por nombre o id y filtras por tipo, por colección y por
+ - **Activo:** apagado, el artículo no se ve en la tienda, pero quien ya lo tiene lo sigue usando.
+ - **Lo tienen:** cuántas cuentas lo tienen.
+ 
++### Lo de CS:GO
++
++Los cuchillos, las skins y los stickers de CS:GO no aparecen en el catálogo: se ven en la pestaña **CS:GO** de la [Tienda](/shop). Por ahora sus precios se cambian pidiéndoselo al equipo técnico.
++
+ ## Códigos y sorteos
+ 
+ Para un sorteo, creas un **código** y se lo pasas al ganador. Él lo canjea en la Tienda (ver [Usar la tienda y personalizar tu perfil](/help/jugador/tienda-y-cosmeticos)). Cada código da **un** premio; para un sorteo con varios premios, crea varios códigos.
+diff --git a/docs/manual/jugador/anticheat.md b/docs/manual/jugador/anticheat.md
+index f731af736..23802b71b 100644
+--- a/docs/manual/jugador/anticheat.md
++++ b/docs/manual/jugador/anticheat.md
+@@ -46,7 +46,7 @@ Si el servidor te avisa o te saca, te da un código:
+ |---|---|
+ | `AC-0` | El servidor no pudo leer tu SteamID. Sal y vuelve a entrar |
+ | `AC-1` | Abre CMLeague Anticheat y revisa que esté vinculado y con conexión. Tiene que estar en la misma PC del juego. Si el servidor te pidió el `!claim`, vincula tu SteamID |
+-| `AC-2` | Abre el juego con ClientMod (CM Launcher) en la misma PC donde está abierto el anticheat |
++| `AC-2` | Abre el juego con ClientMod (CM Launcher) en la misma PC donde está abierto el anticheat. En un servidor de CS:GO, abre CS:GO (y ten la versión del anticheat que lo reconoce) |
+ | `AC-3` | Cierra cualquier otro juego que corra como `hl2.exe` (por ejemplo, otro Counter-Strike: Source o Garry's Mod). Este te saca siempre |
+ | `AC-4` | Actualiza CMLeague Anticheat a la última versión, bajándolo de nuevo desde la web |
+ | `AC-5` | Habla con el staff |
+diff --git a/docs/manual/jugador/comandos-en-el-servidor.md b/docs/manual/jugador/comandos-en-el-servidor.md
+index 680fde132..96626ad21 100644
+--- a/docs/manual/jugador/comandos-en-el-servidor.md
++++ b/docs/manual/jugador/comandos-en-el-servidor.md
+@@ -55,4 +55,13 @@ Para pedirle un arma a un compañero no hay comando: se hace con la **R** y la *
+ 
+ > **Ojo:** usa `!calladmin` para trampas, insultos o un problema que necesita a alguien ya. Para pedir una revisión después de la partida, usa el botón **Reportar** de la sala (ver [Baneos y sanciones](/help/jugador/baneos-y-sanciones)).
+ 
++## En los servidores de CS:GO
++
++| Comando | Qué hace |
++|---|---|
++| `!knife` | Elige tu cuchillo entre los que tienes, o vuelve al de siempre |
++| `!ws` | Elige la skin de cada arma entre las que tienes |
++
++Los cuchillos y las skins se compran en la tienda. Ver [Jugar en CS:GO](/help/jugador/jugar-en-csgo).
++
+ Los comandos del deathmatch, el retake y el 2v2 están en [Deathmatch, retake y 2v2](/help/jugador/otros-modos).
+diff --git a/docs/manual/jugador/jugar-en-csgo.md b/docs/manual/jugador/jugar-en-csgo.md
+new file mode 100644
+index 000000000..5cd3686dc
+--- /dev/null
++++ b/docs/manual/jugador/jugar-en-csgo.md
+@@ -0,0 +1,62 @@
++---
++titulo: Jugar en CS:GO
++resumen: Elegir CS:GO en Jugar, tu ELO y ranking de CS:GO, cuchillos, skins, nombre, StatTrak y stickers en la tienda, y el anticheat con CS:GO.
++orden: 26
++---
++
++Además de CS:S v34, la liga tiene servidores de **CS:GO** (la versión Legacy de Steam). Se juega igual que en v34: el mismo matchmaking, la misma sala y los mismos comandos del chat. Lo que cambia está en esta página.
++
++## Antes de empezar
++
++- Necesitas **CS:GO Legacy** instalado desde Steam. Desde [la app de escritorio](/help/jugador/launcher), al aceptar una partida de CS:GO, se abre el juego conectado al servidor.
++- Tu cuenta tiene que estar vinculada a tu SteamID, como para v34. Ver [Vincular tu SteamID](/help/jugador/vincular-steamid).
++
++## Buscar partida
++
++1. Entra a [Jugar](/play).
++2. En **Juego**, elige **CS:GO**. Solo aparece si la liga tiene modos de más de un juego.
++3. Elige el modo (por ejemplo, **5v5**) y busca partida como siempre. Ver [Buscar partida](/help/jugador/buscar-partida).
++
++Una partida de CS:GO se juega solo en un servidor de CS:GO.
++
++## Tu ELO y el ranking
++
++Tu **ELO de CS:GO es aparte** del de v34: empiezas de cero, y ganar o perder en un juego no mueve el otro. En el [Ranking](/ranking), la pestaña **CS:GO** muestra la tabla de ese juego.
++
++> **Ojo:** por ahora tu perfil, tu historial y el medidor de ELO de Jugar muestran el ELO de v34, aunque elijas CS:GO.
++
++## Cuchillos y skins
++
++En la [Tienda](/shop), la pestaña **CS:GO** tiene los cuchillos y las skins de las armas. Lo que te pones se ve en todos los servidores de CS:GO de la liga. Los cosméticos de v34 (marcos, avatares, temas…) no cambian.
++
++- **Cuchillos:** para todos, con puntos. Siendo VIP cuestan menos.
++- **Skins:** solo VIP, con puntos, una por una. Si se te termina el VIP, quedan en tu inventario pero no se ven en el juego hasta que vuelvas a ser VIP.
++- **Stickers:** solo VIP, con puntos. Hasta 4 por skin de arma (no en cuchillos). Cada sticker que compras va en un arma a la vez: puedes pasarlo de una a otra.
++
++Para comprar:
++
++1. En la pestaña **CS:GO**, elige el arma (o **Cuchillos ★**), o busca por nombre. Puedes filtrar por rareza, ordenar y ver **Solo lo que tengo**.
++2. Toca un artículo para ver su ficha. **Probar en la vista previa** te lo muestra puesto sin comprarlo.
++3. Toca **Comprar** y después **Ponérmelo**.
++
++En **Tu equipo en CS:GO** ves lo que tienes puesto. Toca algo para **Ajustar**:
++
++- el **desgaste** (de nuevo de fábrica a muy usado) y la **semilla**, que cambia el dibujo;
++- un **nombre** propio, de hasta 20 letras (gratis);
++- el **StatTrak**, que cuenta tus bajas con esa arma (gratis). Solo cuenta las bajas contra el otro equipo, fuera del calentamiento. Si lo apagas, el contador se guarda;
++- los **stickers**, en las skins de arma.
++
++Lo que cambias en la web se ve en el juego desde la ronda siguiente, sin reconectarte. Lo que cambias en el juego aparece solo en la web.
++
++## En el servidor
++
++Los comandos de siempre funcionan igual. En los servidores de CS:GO hay dos más, para elegir sin salir del juego:
++
++| Comando | Qué hace |
++|---|---|
++| `!knife` | Elige el cuchillo entre los que tienes, o vuelve al de siempre |
++| `!ws` | Elige la skin de cada arma entre las que tienes |
++
++## El anticheat
++
++Si un servidor de CS:GO exige el anticheat, tiene que estar abierto **CS:GO** (no ClientMod), con la versión nueva de la aplicación del anticheat. Ver [El anticheat](/help/jugador/anticheat).
+diff --git a/terms/privacidad.html b/terms/privacidad.html
+index 000a690d6..a23dd1e09 100644
+--- a/terms/privacidad.html
++++ b/terms/privacidad.html
+@@ -95,6 +95,7 @@
+     <li>Tu SteamID y los nicks que usas.</li>
+     <li>Tus estadísticas de cada partida: bajas, muertes, asistencias, daño, headshots, rating, ELO, jugadas
+     destacadas y resultados.</li>
++    <li>El juego de cada partida (CS:S v34 o CS:GO). Tu ELO de cada juego se calcula aparte.</li>
+     <li>La grabación de la partida (demo de SourceTV), que muestra todo lo que pasa en el juego, incluidos el chat
+     escrito y el de voz.</li>
+     <li><strong>Tu dirección IP</strong>, con la fecha, el servidor y el nick con que te conectaste, y la cantidad de
+@@ -132,6 +133,9 @@
+     bancarias</strong>. Cuando la web cobre sola, los pagos los va a procesar una plataforma de pagos y no vamos a ver los datos de tu tarjeta.</li>
+     <li>Tus compras y regalos de la tienda, lo que tienes puesto y los puntos o monedas VIP que te sume o reste un
+     administrador, con el motivo. Los puntos que ganas jugando no se guardan aparte: se calculan de tus partidas.</li>
++    <li>En CS:GO, los cuchillos, las skins y los stickers que tienes puestos, con su desgaste, su semilla, el nombre que
++    les pongas y el contador de StatTrak, que suma tus bajas con esa arma. Los ven en el juego todos los que juegan
++    contigo. Las skins y los stickers VIP solo se ven mientras eres VIP.</li>
+     <li>Los avatares y los fondos de miniperfil que subes: el archivo, cuándo lo subiste y cuánto pagaste. Quedan
+     guardados en tu cuenta, aunque no los tengas puestos, hasta que los borres. Solo el que tienes puesto se ve en
+     público: el avatar, en lugar de tu foto en toda la web; el fondo de miniperfil, en el lobby de Jugar. Los demás los ven solo tú y los administradores. Si los
+@@ -288,7 +292,7 @@
+     <li>Antes de empezar, la aplicación te pide que aceptes los términos y esta política. Si no aceptas, no recopila
+     nada, pero no vas a poder jugar las partidas que la exigen.</li>
+     <li>Mientras está abierta, cada 10 a 30 segundos envía un aviso de que sigue abierta, con su versión y su huella,
+-    si el juego está abierto, si se abrió con el anticheat de ClientMod (EAC), los puertos de red del juego y unos
++    qué juego está abierto (ClientMod, CS:GO o CS Source Offensive), si se abrió con el anticheat de ClientMod (EAC), los puertos de red del juego y unos
+     identificadores del hardware de tu PC. Esos identificadores se guardan solo como una huella cifrada que no permite
+     recuperarlos, y sirven para que una PC baneada no pueda volver con otra cuenta. Si detecta abierto un programa de
+     trampa ya conocido por la liga, esa huella y la IP de la conexión se usan para banear automáticamente la PC y la
+diff --git a/terms/terminos.html b/terms/terminos.html
+index f49caf640..3a51da2c9 100644
+--- a/terms/terminos.html
++++ b/terms/terminos.html
+@@ -352,6 +352,9 @@
+     precios y retirar artículos de la venta. Hacer trampa para ganar puntos o misiones es motivo de sanción y de
+     perder lo ganado: un administrador puede restarte puntos o quitarte un artículo, con el motivo, y lo que pagaste
+     por él no se devuelve.</li>
++    <li>Los cuchillos, las skins y los stickers de CS:GO de la Tienda son cosméticos de CMLeague: se ven solo en
++    nuestros servidores de CS:GO, no son artículos de Steam y no pasan a tu inventario de Steam. No se venden ni se
++    cambian fuera de la liga. Si dejamos de poder mostrarlos en el juego, no se devuelve lo que pagaste.</li>
+     <li>Puedes subir una <strong>portada</strong> para tu perfil, gratis. Si no respeta las reglas, el staff (soporte,
+     moderadores y administradores) la puede quitar y te avisa el motivo.</li>
+     <li>Cualquier jugador puede <strong>denunciar</strong> tu avatar, tu fondo de miniperfil o tu portada. Alguien
+diff --git a/web/frontend/src/features/legal/pages/PrivacyPage.tsx b/web/frontend/src/features/legal/pages/PrivacyPage.tsx
+index 6b18f07a3..b638dad10 100644
+--- a/web/frontend/src/features/legal/pages/PrivacyPage.tsx
++++ b/web/frontend/src/features/legal/pages/PrivacyPage.tsx
+@@ -244,6 +244,10 @@ const SECTIONS: LegalSection[] = [
+             Tus estadísticas de cada partida: bajas, muertes, asistencias, daño,
+             headshots, rating, ELO, jugadas destacadas y resultados.
+           </li>
++          <li>
++            El juego de cada partida (CS:S v34 o CS:GO). Tu ELO de cada juego
++            se calcula aparte.
++          </li>
+           <li>
+             La grabación de la partida (demo de SourceTV), que muestra todo lo
+             que pasa en el juego, incluidos el chat escrito y el de voz.
+@@ -323,6 +327,13 @@ const SECTIONS: LegalSection[] = [
+             motivo. Los puntos que ganas jugando no se guardan aparte: se
+             calculan de tus partidas.
+           </li>
++          <li>
++            En CS:GO, los cuchillos, las skins y los stickers que tienes
++            puestos, con su desgaste, su semilla, el nombre que les pongas y el
++            contador de StatTrak, que suma tus bajas con esa arma. Los ven en el
++            juego todos los que juegan contigo. Las skins y los stickers VIP
++            solo se ven mientras eres VIP.
++          </li>
+           <li>
+             Los avatares y los fondos de miniperfil que subes: el archivo,
+             cuándo lo subiste y cuánto pagaste. Quedan guardados en tu cuenta,
+@@ -555,8 +566,9 @@ const SECTIONS: LegalSection[] = [
+           </li>
+           <li>
+             Mientras está abierta, cada 10 a 30 segundos envía un aviso de que
+-            sigue abierta, con su versión y su huella, si el juego está abierto,
+-            si se abrió con el anticheat de ClientMod (EAC), los puertos de red
++            sigue abierta, con su versión y su huella, qué juego está abierto
++            (ClientMod, CS:GO o CS Source Offensive), si se abrió con el
++            anticheat de ClientMod (EAC), los puertos de red
+             del juego y unos identificadores del hardware de tu PC. Esos
+             identificadores se guardan solo como una huella cifrada que no
+             permite recuperarlos, y sirven para que una PC baneada no pueda
+diff --git a/web/frontend/src/features/legal/pages/TermsPage.tsx b/web/frontend/src/features/legal/pages/TermsPage.tsx
+index d8f86e78b..b09533c35 100644
+--- a/web/frontend/src/features/legal/pages/TermsPage.tsx
++++ b/web/frontend/src/features/legal/pages/TermsPage.tsx
+@@ -681,6 +681,13 @@ const SECTIONS: LegalSection[] = [
+             restarte puntos o quitarte un artículo, con el motivo, y lo que
+             pagaste por él no se devuelve.
+           </li>
++          <li>
++            Los cuchillos, las skins y los stickers de CS:GO de la Tienda son
++            cosméticos de CMLeague: se ven solo en nuestros servidores de CS:GO,
++            no son artículos de Steam y no pasan a tu inventario de Steam. No se
++            venden ni se cambian fuera de la liga. Si dejamos de poder
++            mostrarlos en el juego, no se devuelve lo que pagaste.
++          </li>
+           <li>
+             Puedes subir una <strong>portada</strong> para tu perfil, gratis. Si
+             no respeta las reglas, el staff (soporte, moderadores y

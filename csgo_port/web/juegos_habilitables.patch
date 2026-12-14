@@ -1,0 +1,1234 @@
+diff --git a/docs/manual/admin/servidores.md b/docs/manual/admin/servidores.md
+index bb3bd26a..44e408f9 100644
+--- a/docs/manual/admin/servidores.md
++++ b/docs/manual/admin/servidores.md
+@@ -57,6 +57,23 @@ Un servidor de CS:GO se da de alta igual que uno de v34, con **Juego › CS:GO**
+ - El ELO de CS:GO es aparte del de v34. Cada temporada cierra una tabla por juego, con su propio reinicio (ver [Temporadas](/help/admin/temporadas)).
+ - En Administración › **Servidores y ELO**, el resumen de arriba, la lista, las demos, los ajustes y los mixes por revisar son del juego elegido arriba. Ver [ELO y mixes](/help/admin/elo-y-mixes).
+ 
++## Habilitar o deshabilitar un juego
++
++En la pestaña **Juegos** prendes o apagas cada juego. **CS:S v34** siempre queda habilitado; el interruptor de **CS:GO** se puede cambiar.
++
++1. Toca el interruptor del juego.
++2. Lee lo que va a pasar y toca **Habilitar** o **Deshabilitar**.
++
++Mientras un juego está **deshabilitado**:
++
++- Sale apagado, con la marca "Deshabilitado", en el selector de juego de arriba. Quien lo tenía elegido pasa solo a CS:S v34, y vuelve a CS:GO cuando lo habilitas.
++- Nadie puede buscar partida en sus modos. Al deshabilitarlo, se saca de la cola a quien estaba buscando. Las salas y las partidas que ya empezaron siguen hasta el final.
++- Su tienda no vende, no deja poner ni ajustar cuchillos y skins, ni guardar o usar presets. La pestaña **CS:GO** de la Tienda y del Inventario sale apagada. Lo comprado se conserva.
++- Tú, como admin, lo puedes seguir eligiendo arriba para preparar sus servidores, sus modos y el matchmaking antes de abrirlo. La tienda y la cola te lo rechazan igual.
++- Los servidores de juego no se tocan.
++
++Al cambiarlo se avisa a todos en la campana y en **Pendientes** de Para ti ("Ya se puede jugar CS:GO" o "Se deshabilitó CS:GO por ahora"). Sale como máximo **un aviso de cada tipo por juego y por día**: si lo prendes y lo apagas diez veces en un día, se manda un aviso de habilitado y uno de deshabilitado. Al guardar, la web te dice si se avisó o si ese día ya se había avisado. Quien apagó las **Novedades** en sus preferencias no recibe estos avisos.
++
+ ## HUD para streamers
+ 
+ En el detalle del servidor, **HUD para streamers** prende el HUD de OBS para ese servidor:
+diff --git a/docs/manual/jugador/jugar-en-csgo.md b/docs/manual/jugador/jugar-en-csgo.md
+index a8c59790..1ea12d15 100644
+--- a/docs/manual/jugador/jugar-en-csgo.md
++++ b/docs/manual/jugador/jugar-en-csgo.md
+@@ -27,6 +27,8 @@ Arriba, junto al buscador, está el **juego**: un botón con su ícono y su nomb
+ 
+ Si no ves algo que jugaste, revisa qué juego tienes elegido arriba.
+ 
++**Si CS:GO está deshabilitado**, sale apagado en el selector, con la marca "Deshabilitado", y la web queda en CS:S v34. No se puede buscar partida en CS:GO ni usar su tienda: la pestaña **CS:GO** de la Tienda y del Inventario también sale apagada. Lo que compraste se conserva y vuelve cuando se habilite. Cuando CS:GO se habilita o se deshabilita te llega un aviso en la campana y en **Pendientes** de [Para ti](/help/jugador/para-ti).
++
+ Los puntos, las monedas VIP y el VIP son de tu cuenta: los mismos en los dos juegos.
+ 
+ ## Buscar partida
+diff --git a/docs/manual/jugador/notificaciones.md b/docs/manual/jugador/notificaciones.md
+index 98410ecc..404ee375 100644
+--- a/docs/manual/jugador/notificaciones.md
++++ b/docs/manual/jugador/notificaciones.md
+@@ -34,7 +34,7 @@ En **Mi perfil** › [Preferencias](/profile/preferences), en **Notificaciones**
+ | **Temporadas** | Tu puesto, el cierre de la temporada y las medallas nuevas, con su dibujo |
+ | **Amigos** | Solicitudes de amistad y cuando alguien acepta la tuya ([Amigos](/help/jugador/amigos)); comentarios y me gusta en tu perfil y en tus [tierlists](/help/jugador/tierlists), y respuestas a tus comentarios de tierlists |
+ | **Cuenta** | SteamID vinculados, cambios de alias y de rol |
+-| **Novedades** | Torneos nuevos y temporadas nuevas. Viene apagada: préndela si quieres enterarte |
++| **Novedades** | Torneos nuevos, temporadas nuevas y juegos que se habilitan o deshabilitan. Viene apagada para torneos y temporadas: préndela si quieres enterarte. Los avisos de juegos llegan aunque no la hayas prendido; si la apagas a propósito, dejan de llegar. De cada juego llega como máximo un aviso de habilitado y uno de deshabilitado por día |
+ 
+ Algunos avisos llegan siempre, aunque apagues su tipo: las invitaciones a un equipo, los pedidos para entrar al tuyo, las solicitudes de amistad, los cambios que hace la moderación en tu equipo y el aviso de cambio de contraseña.
+ 
+diff --git a/docs/manual/jugador/para-ti.md b/docs/manual/jugador/para-ti.md
+index c0eb754e..33ae2be4 100644
+--- a/docs/manual/jugador/para-ti.md
++++ b/docs/manual/jugador/para-ti.md
+@@ -20,7 +20,7 @@ Lo que necesita una respuesta tuya, lo más urgente primero:
+ 2. Tu turno en un veto y el servidor listo para conectarte.
+ 3. Las invitaciones a un grupo: **Unirme** o **Rechazar**.
+ 4. Las invitaciones a un equipo y, si eres líder, las solicitudes para entrar: **Aceptar** o **Rechazar**.
+-5. Los avisos que no leíste, como una medalla nueva o un cambio de nivel.
++5. Los avisos que no leíste, como una medalla nueva, un cambio de nivel o que se habilitó o deshabilitó un juego (por ejemplo, "Ya se puede jugar CS:GO").
+ 
+ Se ven hasta 5. Lo mismo, completo, está en la campana: mira [Notificaciones](/help/jugador/notificaciones).
+ 
+diff --git a/terms/terminos.html b/terms/terminos.html
+index 6f7f4271..3f351af7 100644
+--- a/terms/terminos.html
++++ b/terms/terminos.html
+@@ -359,6 +359,10 @@
+     <li>Siendo VIP, puedes guardar hasta 10 presets de CS:GO: lo que tiene puesto otro jugador que no ocultó su inventario,
+     o lo tuyo. Copiar un preset no te da los artículos: al usarlo se pone lo que tienes y lo demás se compra aparte,
+     al precio de la Tienda. Si se te termina el VIP, tus presets quedan guardados y los puedes borrar, pero no usar.</li>
++    <li>Un administrador puede deshabilitar CS:GO por un tiempo. Mientras tanto no se puede buscar partida en CS:GO ni
++    comprar, poner o ajustar sus cosméticos, ni usar presets. Lo que compraste se conserva y vuelve cuando se habilita;
++    deshabilitarlo no da derecho a una devolución. Las partidas que ya empezaron siguen hasta el final. Te avisamos en
++    la campana cuando se habilita o se deshabilita.</li>
+     <li>Puedes subir una <strong>portada</strong> para tu perfil, gratis. Si no respeta las reglas, el staff (soporte,
+     moderadores y administradores) la puede quitar y te avisa el motivo.</li>
+     <li>Cualquier jugador puede <strong>denunciar</strong> tu avatar, tu fondo de miniperfil o tu portada. Alguien
+diff --git a/web/backend/src/app.ts b/web/backend/src/app.ts
+index 94c81004..2e7ffd99 100644
+--- a/web/backend/src/app.ts
++++ b/web/backend/src/app.ts
+@@ -36,6 +36,7 @@ import { vip } from './routes/vip';
+ import { vipExtras } from './routes/vip-extras';
+ import { shop } from './routes/shop';
+ import { shopCsgo } from './routes/shop-csgo';
++import { games } from './routes/games';
+ import { codes } from './routes/codes';
+ import { hud } from './routes/hud';
+ import { elo } from './routes/elo';
+@@ -136,6 +137,7 @@ export function createApp(options: AppOptions = {}) {
+   app.route('/', vip);
+   app.route('/', shop);
+   app.route('/', shopCsgo);
++  app.route('/', games); // (replanteo 189) juegos habilitables
+   app.route('/', codes);
+   app.route('/', custom); // (replanteo 113) avatar y fondo propios y denuncias de imágenes del perfil
+   app.route('/', mm);
+diff --git a/web/backend/src/db/types.ts b/web/backend/src/db/types.ts
+index 9a8bf5b0..0e0563c7 100644
+--- a/web/backend/src/db/types.ts
++++ b/web/backend/src/db/types.ts
+@@ -2821,13 +2821,13 @@ isOneToOne: false
+                   ]
+                 },"games": {
+                   Row: {
+-                    "code": string,"name": string,"sort": number
++                    "code": string,"enabled": boolean,"enabled_changed_at": string | null,"enabled_changed_by": string | null,"name": string,"sort": number
+                   }
+                   Insert: {
+-                    "code": string,"name": string,"sort"?: number
++                    "code": string,"enabled"?: boolean,"enabled_changed_at"?: string | null,"enabled_changed_by"?: string | null,"name": string,"sort"?: number
+                   }
+                   Update: {
+-                    "code"?: string,"name"?: string,"sort"?: number
++                    "code"?: string,"enabled"?: boolean,"enabled_changed_at"?: string | null,"enabled_changed_by"?: string | null,"name"?: string,"sort"?: number
+                   }
+                   Relationships: [
+                     
+@@ -16602,6 +16602,12 @@ isOneToOne: false
+ "my_item_mods":
+ { Args: { "p_game": string }; Returns: Json
+                            },
++"admin_set_game_enabled":
++{ Args: { "p_game": string,"p_enabled": boolean }; Returns: Json
++                           },
++"game_enabled":
++{ Args: { "p_game": string }; Returns: boolean
++                           },
+ "csgo_preset_apply":
+ { Args: { "p_id": string }; Returns: Json
+                            },
+diff --git a/web/backend/src/routes/games.ts b/web/backend/src/routes/games.ts
+new file mode 100644
+index 00000000..aead6283
+--- /dev/null
++++ b/web/backend/src/routes/games.ts
+@@ -0,0 +1,76 @@
++import { createRoute, z } from '@hono/zod-openapi';
++import { optionalUser, requireAdmin, requireUser } from '../lib/auth';
++import { mustHave } from '../lib/db';
++import { createRouter } from '../lib/router';
++import { bearer, errorResponses, json } from '../schemas/common';
++
++// Juegos habilitables (replanteo 189, bitácora docs/bitacora/2026-12-14-juegos-habilitables). Un juego deshabilitado no se
++// elige en la web (salvo un admin) y la base rechaza su matchmaking y su tienda. CS:S v34 siempre queda habilitado.
++
++const Game = z
++  .object({
++    code: z.string(),
++    name: z.string(),
++    enabled: z.boolean().openapi({ description: 'Se puede jugar. false: la web no lo deja elegir y la base rechaza su cola y su tienda' }),
++    changed_at: z.string().nullable().openapi({ description: 'Cuándo se habilitó o deshabilitó por última vez' }),
++  })
++  .openapi('Game');
++const GameList = z
++  .object({ items: z.array(Game), total: z.number().int(), page: z.number().int(), per: z.number().int() })
++  .openapi('GameList');
++const GameListQuery = z.object({
++  enabled: z.enum(['true', 'false']).optional().openapi({ description: 'Solo los habilitados (`true`) o los deshabilitados' }),
++  page: z.coerce.number().int().min(1).max(100).default(1),
++  per: z.coerce.number().int().min(1).max(50).default(20),
++});
++const GameParams = z.object({
++  code: z.string().regex(/^[a-z0-9]{2,8}$/, 'Juego inválido').openapi({ param: { name: 'code', in: 'path' } }),
++});
++const GamePut = z.object({ enabled: z.boolean() }).openapi('GamePut');
++const GameChanged = Game.extend({
++  notified: z.boolean().openapi({ description: 'Se avisó a todos (como máximo un aviso de cada tipo por juego y por día)' }),
++}).openapi('GameChanged');
++
++const list = createRoute({
++  method: 'get', path: '/api/v1/games', tags: ['Juegos'], middleware: [optionalUser] as const,
++  summary: 'Los juegos de la liga',
++  description: 'Con si está habilitado. Público. En el orden del menú.',
++  request: { query: GameListQuery },
++  responses: { 200: { description: 'Juegos', ...json(GameList) }, ...errorResponses(400) },
++});
++const put = createRoute({
++  method: 'put', path: '/api/v1/admin/games/{code}', tags: ['Admin'], security: bearer,
++  middleware: [requireUser, requireAdmin] as const,
++  summary: 'Habilitar o deshabilitar un juego',
++  description:
++    'Solo admin. CS:S v34 no se deshabilita. Deshabilitar saca de la cola a quien buscaba partida en ese juego (las salas en ' +
++    'curso siguen). Avisa a todos con una notificación, como máximo una de cada tipo por juego y por día.',
++  request: { params: GameParams, body: { content: { 'application/json': { schema: GamePut } }, required: true } },
++  responses: { 200: { description: 'Cómo quedó', ...json(GameChanged) }, ...errorResponses(400, 401, 403, 404) },
++});
++
++type Row = { code: string; name: string; enabled: boolean; enabled_changed_at: string | null };
++
++export const games = createRouter()
++  .openapi(list, async (c) => {
++    const q = c.req.valid('query');
++    let s = c.var.sb.from('games').select('code, name, enabled, enabled_changed_at', { count: 'exact' });
++    if (q.enabled) s = s.eq('enabled', q.enabled === 'true');
++    const from = (q.page - 1) * q.per;
++    const res = await s.order('sort').order('code').range(from, from + q.per - 1);
++    const rows = mustHave(res) as unknown as Row[];
++    return c.json(
++      {
++        items: rows.map((r) => ({ code: r.code, name: r.name, enabled: r.enabled, changed_at: r.enabled_changed_at })),
++        total: res.count ?? rows.length, page: q.page, per: q.per,
++      },
++      200,
++    );
++  })
++  .openapi(put, async (c) => {
++    const { code } = c.req.valid('param');
++    const r = mustHave(
++      await c.var.sb.rpc('admin_set_game_enabled', { p_game: code, p_enabled: c.req.valid('json').enabled }),
++    ) as unknown as z.infer<typeof GameChanged>;
++    return c.json(r, 200);
++  });
+diff --git a/web/backend/test/unit/games-routes.test.ts b/web/backend/test/unit/games-routes.test.ts
+new file mode 100644
+index 00000000..54cc5813
+--- /dev/null
++++ b/web/backend/test/unit/games-routes.test.ts
+@@ -0,0 +1,96 @@
++import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
++import { makeApp, testEnv } from '../helpers';
++import { makeKey, signToken, userClaims, type TestKey } from '../jwt';
++
++// Juegos habilitables (replanteo 189) con PostgREST simulado. Las reglas (solo admin, v34 fijo, el tope de un aviso por
++// día, los bloqueos) las prueba la base: docs/bitacora/2026-12-14-juegos-habilitables/pruebas/prueba_189.sql.
++const USER = '77777777-7777-4777-8777-777777777777';
++let key: TestKey;
++beforeAll(async () => {
++  key = await makeKey();
++});
++afterEach(() => {
++  vi.unstubAllGlobals();
++  vi.restoreAllMocks();
++});
++
++type Call = { method: string; url: string; body: string | null };
++function postgrest(handler: (url: URL) => Response | undefined) {
++  const calls: Call[] = [];
++  vi.stubGlobal(
++    'fetch',
++    vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}) => {
++      const raw = String(input instanceof Request ? input.url : input);
++      const method = (input instanceof Request ? input.method : init.method) ?? 'GET';
++      calls.push({ method, url: decodeURIComponent(raw), body: typeof init.body === 'string' ? init.body : null });
++      if (raw.endsWith('/auth/v1/.well-known/jwks.json')) return Response.json({ keys: [key.jwk] });
++      return handler(new URL(raw)) ?? new Response('no simulado: ' + raw, { status: 599 });
++    }),
++  );
++  return calls;
++}
++const role = (r: string) => (u: URL) => (u.pathname.endsWith('/profiles') ? Response.json({ role: r }) : undefined);
++async function call(method: string, path: string, body?: unknown, auth = true) {
++  const headers: Record<string, string> = {};
++  if (auth) headers.Authorization = `Bearer ${await signToken(key, userClaims(USER))}`;
++  if (body !== undefined) headers['Content-Type'] = 'application/json';
++  return makeApp().request(path, { method, headers, ...(body !== undefined ? { body: JSON.stringify(body) } : {}) }, testEnv());
++}
++
++describe('GET /api/v1/games', () => {
++  it('sin sesión: pagina, filtra y ordena en la base', async () => {
++    const calls = postgrest((u) =>
++      u.pathname.endsWith('/games')
++        ? new Response(JSON.stringify([{ code: 'csgo', name: 'CS:GO', enabled: false, enabled_changed_at: '2026-12-14T10:00:00Z' }]), {
++            status: 200, headers: { 'Content-Type': 'application/json', 'Content-Range': '0-0/1' },
++          })
++        : undefined,
++    );
++    const res = await call('GET', '/api/v1/games?enabled=false&page=1&per=5', undefined, false);
++    expect(res.status).toBe(200);
++    expect(await res.json()).toEqual({
++      items: [{ code: 'csgo', name: 'CS:GO', enabled: false, changed_at: '2026-12-14T10:00:00Z' }], total: 1, page: 1, per: 5,
++    });
++    const url = calls.find((c) => c.url.includes('/games'))!.url;
++    expect(url).toContain('enabled=eq.false');
++    expect(url).toContain('order=sort.asc,code.asc');
++    expect(url).toContain('offset=0');
++    expect(url).toContain('limit=5');
++  });
++  it('rechaza un per fuera de rango', async () => {
++    postgrest(() => undefined);
++    expect((await call('GET', '/api/v1/games?per=500', undefined, false)).status).toBe(400);
++  });
++});
++
++describe('PUT /api/v1/admin/games/{code}', () => {
++  it('admin: llama a la base y devuelve si avisó', async () => {
++    const r = { code: 'csgo', name: 'CS:GO', enabled: true, changed_at: '2026-12-14T10:00:00Z', notified: true };
++    const calls = postgrest((u) => role('admin')(u) ?? (u.pathname.endsWith('/rpc/admin_set_game_enabled') ? Response.json(r) : undefined));
++    const res = await call('PUT', '/api/v1/admin/games/csgo', { enabled: true });
++    expect(res.status).toBe(200);
++    expect(await res.json()).toEqual(r);
++    expect(JSON.parse(calls.find((c) => c.url.includes('/rpc/admin_set_game_enabled'))!.body!)).toEqual({ p_game: 'csgo', p_enabled: true });
++  });
++  it('sin sesión 401, sin ser admin 403', async () => {
++    postgrest(role('moderator'));
++    expect((await call('PUT', '/api/v1/admin/games/csgo', { enabled: false }, false)).status).toBe(401);
++    expect((await call('PUT', '/api/v1/admin/games/csgo', { enabled: false })).status).toBe(403);
++  });
++  it('la regla de la base (v34 fijo) llega como 400', async () => {
++    postgrest((u) =>
++      role('admin')(u) ??
++      (u.pathname.endsWith('/rpc/admin_set_game_enabled')
++        ? Response.json({ code: 'P0001', message: 'CS:S v34 siempre queda habilitado' }, { status: 400 })
++        : undefined),
++    );
++    const res = await call('PUT', '/api/v1/admin/games/v34', { enabled: false });
++    expect(res.status).toBe(400);
++    expect(JSON.stringify(await res.json())).toContain('CS:S v34 siempre queda habilitado');
++  });
++  it('valida el cuerpo y el código', async () => {
++    postgrest(role('admin'));
++    expect((await call('PUT', '/api/v1/admin/games/csgo', { enabled: 'si' })).status).toBe(400);
++    expect((await call('PUT', '/api/v1/admin/games/CS%20GO', { enabled: true })).status).toBe(400);
++  });
++});
+diff --git a/web/frontend/src/api/schema.d.ts b/web/frontend/src/api/schema.d.ts
+index bb62898c..b9e90b0d 100644
+--- a/web/frontend/src/api/schema.d.ts
++++ b/web/frontend/src/api/schema.d.ts
+@@ -18422,6 +18422,140 @@ export interface paths {
+         patch?: never;
+         trace?: never;
+     };
++    "/api/v1/games": {
++        parameters: {
++            query?: never;
++            header?: never;
++            path?: never;
++            cookie?: never;
++        };
++        /**
++         * Los juegos de la liga
++         * @description Con si está habilitado. Público. En el orden del menú.
++         */
++        get: {
++            parameters: {
++                query?: {
++                    /** @description Solo los habilitados (`true`) o los deshabilitados */
++                    enabled?: "true" | "false";
++                    page?: number;
++                    per?: number;
++                };
++                header?: never;
++                path?: never;
++                cookie?: never;
++            };
++            requestBody?: never;
++            responses: {
++                /** @description Juegos */
++                200: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["GameList"];
++                    };
++                };
++                /** @description Datos inválidos */
++                400: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++            };
++        };
++        put?: never;
++        post?: never;
++        delete?: never;
++        options?: never;
++        head?: never;
++        patch?: never;
++        trace?: never;
++    };
++    "/api/v1/admin/games/{code}": {
++        parameters: {
++            query?: never;
++            header?: never;
++            path?: never;
++            cookie?: never;
++        };
++        get?: never;
++        /**
++         * Habilitar o deshabilitar un juego
++         * @description Solo admin. CS:S v34 no se deshabilita. Deshabilitar saca de la cola a quien buscaba partida en ese juego (las salas en curso siguen). Avisa a todos con una notificación, como máximo una de cada tipo por juego y por día.
++         */
++        put: {
++            parameters: {
++                query?: never;
++                header?: never;
++                path: {
++                    code: string;
++                };
++                cookie?: never;
++            };
++            requestBody: {
++                content: {
++                    "application/json": components["schemas"]["GamePut"];
++                };
++            };
++            responses: {
++                /** @description Cómo quedó */
++                200: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["GameChanged"];
++                    };
++                };
++                /** @description Datos inválidos */
++                400: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++                /** @description Sin sesión o sesión vencida */
++                401: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++                /** @description Sin permiso */
++                403: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++                /** @description No existe */
++                404: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++            };
++        };
++        post?: never;
++        delete?: never;
++        options?: never;
++        head?: never;
++        patch?: never;
++        trace?: never;
++    };
+     "/api/v1/me/redeem": {
+         parameters: {
+             query?: never;
+@@ -41399,6 +41533,27 @@ export interface components {
+             missing: components["schemas"]["CsgoPresetItem"][];
+             loadout: components["schemas"]["Loadout"];
+         };
++        GameList: {
++            items: components["schemas"]["Game"][];
++            total: number;
++            page: number;
++            per: number;
++        };
++        Game: {
++            code: string;
++            name: string;
++            /** @description Se puede jugar. false: la web no lo deja elegir y la base rechaza su cola y su tienda */
++            enabled: boolean;
++            /** @description Cuándo se habilitó o deshabilitó por última vez */
++            changed_at: string | null;
++        };
++        GameChanged: components["schemas"]["Game"] & {
++            /** @description Se avisó a todos (como máximo un aviso de cada tipo por juego y por día) */
++            notified: boolean;
++        };
++        GamePut: {
++            enabled: boolean;
++        };
+         RedeemResult: components["schemas"]["CodePrize"] & {
+             /** @description Hasta cuándo le dura (artículo temporal o VIP); null si es para siempre */
+             until: string | null;
+diff --git a/web/frontend/src/features/admin/servers/components/GamesTab.test.tsx b/web/frontend/src/features/admin/servers/components/GamesTab.test.tsx
+new file mode 100644
+index 00000000..fbe33de6
+--- /dev/null
++++ b/web/frontend/src/features/admin/servers/components/GamesTab.test.tsx
+@@ -0,0 +1,138 @@
++import { screen, waitFor, within } from "@testing-library/react"
++import userEvent from "@testing-library/user-event"
++import { http, HttpResponse } from "msw"
++import { setupServer } from "msw/node"
++import { toast } from "sonner"
++import {
++  afterAll,
++  afterEach,
++  beforeAll,
++  describe,
++  expect,
++  it,
++  vi,
++} from "vitest"
++
++import { tokenStore } from "@/auth/tokenStore"
++import { TooltipProvider } from "@/components/ui/tooltip"
++import { session } from "@/test/fakes"
++import { renderWithRouter } from "@/test/renderWithRouter"
++
++import { GamesTab } from "./GamesTab"
++
++// Administración › Servidores › Juegos (replanteo 189).
++vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
++const API = "http://api.test"
++let csgo = true
++let notified = true
++const puts: unknown[] = []
++const server = setupServer(
++  http.get(`${API}/api/v1/games`, () =>
++    HttpResponse.json({
++      items: [
++        { code: "v34", name: "CS:S v34", enabled: true, changed_at: null },
++        { code: "csso", name: "CSSO", enabled: true, changed_at: null },
++        {
++          code: "csgo",
++          name: "CS:GO",
++          enabled: csgo,
++          changed_at: "2026-12-14T10:00:00Z",
++        },
++      ],
++      total: 3,
++      page: 1,
++      per: 50,
++    })
++  ),
++  http.put(`${API}/api/v1/admin/games/:code`, async ({ params, request }) => {
++    const body = (await request.json()) as { enabled: boolean }
++    puts.push({ code: params.code, ...body })
++    csgo = body.enabled
++    return HttpResponse.json({
++      code: params.code,
++      name: "CS:GO",
++      enabled: body.enabled,
++      changed_at: "2026-12-14T11:00:00Z",
++      notified,
++    })
++  })
++)
++beforeAll(() => {
++  server.listen({ onUnhandledRequest: "bypass" })
++  tokenStore.setSession(session(1))
++})
++afterEach(() => {
++  server.resetHandlers()
++  vi.clearAllMocks()
++  csgo = true
++  notified = true
++  puts.length = 0
++})
++afterAll(() => {
++  tokenStore.logout()
++  server.close()
++})
++
++const show = () =>
++  renderWithRouter(
++    <TooltipProvider>
++      <GamesTab />
++    </TooltipProvider>
++  )
++
++describe("Administración › Servidores › Juegos", () => {
++  it("lista los juegos del menú; v34 queda fijo", async () => {
++    await show()
++    const v34 = await screen.findByRole("switch", {
++      name: "CS:S v34 habilitado",
++    })
++    expect(v34).toBeDisabled()
++    expect(
++      screen.getByRole("switch", { name: "CS:GO habilitado" })
++    ).toBeEnabled()
++    expect(screen.queryByText("CSSO")).not.toBeInTheDocument()
++  })
++
++  it("deshabilitar pide confirmación, avisa y cuenta si se notificó", async () => {
++    const user = userEvent.setup()
++    await show()
++    await user.click(
++      await screen.findByRole("switch", { name: "CS:GO habilitado" })
++    )
++    const dialog = await screen.findByRole("alertdialog")
++    expect(within(dialog).getByText(/se saca de la cola/)).toBeInTheDocument()
++    await user.click(
++      within(dialog).getByRole("button", { name: "Deshabilitar" })
++    )
++    await waitFor(() =>
++      expect(puts).toEqual([{ code: "csgo", enabled: false }])
++    )
++    await waitFor(() =>
++      expect(toast.success).toHaveBeenCalledWith("CS:GO deshabilitado", {
++        description: "Se avisó a todos.",
++      })
++    )
++    expect(await screen.findByText("Deshabilitado")).toBeInTheDocument()
++  })
++
++  it("si hoy ya se avisó, lo dice", async () => {
++    notified = false
++    csgo = false
++    const user = userEvent.setup()
++    await show()
++    await user.click(
++      await screen.findByRole("switch", { name: "CS:GO habilitado" })
++    )
++    await user.click(
++      within(await screen.findByRole("alertdialog")).getByRole("button", {
++        name: "Habilitar",
++      })
++    )
++    await waitFor(() =>
++      expect(toast.success).toHaveBeenCalledWith("CS:GO habilitado", {
++        description:
++          "Hoy ya se había avisado: esta vez no se manda otro aviso.",
++      })
++    )
++  })
++})
+diff --git a/web/frontend/src/features/admin/servers/components/GamesTab.tsx b/web/frontend/src/features/admin/servers/components/GamesTab.tsx
+new file mode 100644
+index 00000000..293a940b
+--- /dev/null
++++ b/web/frontend/src/features/admin/servers/components/GamesTab.tsx
+@@ -0,0 +1,152 @@
++import { useQuery } from "@tanstack/react-query"
++import { useState } from "react"
++import { toast } from "sonner"
++
++import { errorMessage } from "@/api/errors"
++import { InfoTip } from "@/components/brand/InfoTip"
++import { Alert, AlertDescription } from "@/components/ui/alert"
++import {
++  AlertDialog,
++  AlertDialogAction,
++  AlertDialogCancel,
++  AlertDialogContent,
++  AlertDialogDescription,
++  AlertDialogFooter,
++  AlertDialogHeader,
++  AlertDialogTitle,
++} from "@/components/ui/alert-dialog"
++import { Skeleton } from "@/components/ui/skeleton"
++import { Switch } from "@/components/ui/switch"
++import {
++  gamesOptions,
++  useSetGameEnabled,
++  type GameStatus,
++} from "@/features/shell/api/games"
++import { GAMES, gameLabel } from "@/features/shell/lib/game"
++import { QueryError, TableBox } from "../../components/ui"
++
++const when = (iso: string | null) =>
++  iso
++    ? new Date(iso).toLocaleString("es", {
++        dateStyle: "medium",
++        timeStyle: "short",
++      })
++    : "Nunca"
++
++/**
++ * Juegos habilitables (replanteo 189). Deshabilitado, un juego sale apagado en el selector de arriba (un admin lo puede
++ * seguir eligiendo para prepararlo) y la base rechaza su matchmaking y su tienda. CS:S v34 siempre queda habilitado.
++ */
++export function GamesTab() {
++  const games = useQuery(gamesOptions)
++  const save = useSetGameEnabled()
++  const [next, setNext] = useState<GameStatus | null>(null)
++
++  if (games.isPending) return <Skeleton className="h-40 rounded-lg" />
++  if (games.isError)
++    return <QueryError error={games.error} onRetry={() => games.refetch()} />
++  // Solo los del menú de arriba (CSSO todavía no tiene web).
++  const rows = (games.data.items ?? []).filter((g) =>
++    (GAMES as readonly string[]).includes(g.code)
++  )
++
++  return (
++    <div className="flex flex-col gap-3">
++      <p className="text-sm text-muted-foreground">
++        Un juego deshabilitado sale apagado en el selector de arriba y nadie
++        puede buscar partida ni usar su tienda. Lo comprado se conserva y las
++        partidas en curso siguen. Al cambiarlo se avisa a todos, como máximo una
++        vez por día de cada tipo.
++      </p>
++      <TableBox>
++        <ul className="flex flex-col">
++          {rows.map((g) => {
++            const fixed = g.code === "v34"
++            return (
++              <li
++                key={g.code}
++                className="flex flex-wrap items-center gap-3 border-t px-4 py-3 first:border-t-0"
++              >
++                <div className="flex min-w-0 flex-1 flex-col">
++                  <span className="font-medium">{gameLabel(g.code)}</span>
++                  <span className="text-xs text-muted-foreground">
++                    {fixed
++                      ? "Es el juego principal: siempre queda habilitado."
++                      : `Último cambio: ${when(g.changed_at)}`}
++                  </span>
++                </div>
++                <label className="flex items-center gap-2 text-sm">
++                  <Switch
++                    checked={g.enabled}
++                    disabled={fixed || save.isPending}
++                    onCheckedChange={() => setNext(g)}
++                    aria-label={`${gameLabel(g.code)} habilitado`}
++                  />
++                  {g.enabled ? "Habilitado" : "Deshabilitado"}
++                  <InfoTip
++                    label={`Para qué sirve habilitar ${gameLabel(g.code)}`}
++                  >
++                    {fixed
++                      ? "CS:S v34 no se puede deshabilitar."
++                      : "Habilitado: se elige arriba, tiene matchmaking y tienda. Deshabilitado: sale apagado y la base rechaza su cola y su tienda."}
++                  </InfoTip>
++                </label>
++              </li>
++            )
++          })}
++        </ul>
++      </TableBox>
++      {save.isError && (
++        <Alert variant="destructive">
++          <AlertDescription>{errorMessage(save.error)}</AlertDescription>
++        </Alert>
++      )}
++
++      <AlertDialog open={!!next} onOpenChange={(o) => !o && setNext(null)}>
++        <AlertDialogContent>
++          <AlertDialogHeader>
++            <AlertDialogTitle>
++              {next?.enabled ? "¿Deshabilitar" : "¿Habilitar"}{" "}
++              {gameLabel(next?.code ?? "")}?
++            </AlertDialogTitle>
++            <AlertDialogDescription>
++              {next?.enabled
++                ? "Sale apagado en el selector, se saca de la cola a quien buscaba partida y su tienda deja de vender y de equipar. Las partidas en curso siguen."
++                : "Vuelve al selector de arriba, con su matchmaking y su tienda."}{" "}
++              Se avisa a todos en la campana y en Para ti, si todavía no se
++              avisó hoy.
++            </AlertDialogDescription>
++          </AlertDialogHeader>
++          <AlertDialogFooter>
++            <AlertDialogCancel disabled={save.isPending}>
++              Cancelar
++            </AlertDialogCancel>
++            <AlertDialogAction
++              disabled={save.isPending}
++              onClick={() => {
++                if (!next) return
++                save.mutate(
++                  { code: next.code, enabled: !next.enabled },
++                  {
++                    onSuccess: (r) =>
++                      toast.success(
++                        `${gameLabel(r.code)} ${r.enabled ? "habilitado" : "deshabilitado"}`,
++                        {
++                          description: r.notified
++                            ? "Se avisó a todos."
++                            : "Hoy ya se había avisado: esta vez no se manda otro aviso.",
++                        }
++                      ),
++                  }
++                )
++                setNext(null)
++              }}
++            >
++              {next?.enabled ? "Deshabilitar" : "Habilitar"}
++            </AlertDialogAction>
++          </AlertDialogFooter>
++        </AlertDialogContent>
++      </AlertDialog>
++    </div>
++  )
++}
+diff --git a/web/frontend/src/features/admin/servers/pages/AdminServersPage.tsx b/web/frontend/src/features/admin/servers/pages/AdminServersPage.tsx
+index afe6a529..d727e930 100644
+--- a/web/frontend/src/features/admin/servers/pages/AdminServersPage.tsx
++++ b/web/frontend/src/features/admin/servers/pages/AdminServersPage.tsx
+@@ -7,6 +7,7 @@ import { AdminHeader, AdminTabs, StatTile } from "../../components/ui"
+ import { AdjustmentsTab } from "../components/AdjustmentsTab"
+ import { DemosTab } from "../components/DemosTab"
+ import { EloRulesTab } from "../components/EloRulesTab"
++import { GamesTab } from "../components/GamesTab"
+ import {
+   demoSummaryOptions,
+   pendingMixesOptions,
+@@ -23,6 +24,7 @@ export const SERVER_TABS = [
+   "elo",
+   "adjustments",
+   "review",
++  "games",
+ ] as const
+ export type ServerTab = (typeof SERVER_TABS)[number]
+ 
+@@ -124,6 +126,7 @@ export function AdminServersPage({
+           { key: "elo", label: "Reglas del ELO" },
+           { key: "adjustments", label: "Ajustes manuales" },
+           { key: "review", label: "Mixes por revisar", badge: reviewN },
++          { key: "games", label: "Juegos" },
+         ]}
+       />
+ 
+@@ -137,6 +140,7 @@ export function AdminServersPage({
+       {tab === "elo" && <EloRulesTab />}
+       {tab === "adjustments" && <AdjustmentsTab key={game} />}
+       {tab === "review" && <ReviewTab />}
++      {tab === "games" && <GamesTab />}
+     </section>
+   )
+ }
+diff --git a/web/frontend/src/features/legal/pages/TermsPage.tsx b/web/frontend/src/features/legal/pages/TermsPage.tsx
+index 84bce693..5c8943df 100644
+--- a/web/frontend/src/features/legal/pages/TermsPage.tsx
++++ b/web/frontend/src/features/legal/pages/TermsPage.tsx
+@@ -700,6 +700,14 @@ const SECTIONS: LegalSection[] = [
+             el VIP, tus presets quedan guardados y los puedes borrar, pero no
+             usar.
+           </li>
++          <li>
++            Un administrador puede deshabilitar CS:GO por un tiempo. Mientras
++            tanto no se puede buscar partida en CS:GO ni comprar, poner o
++            ajustar sus cosméticos, ni usar presets. Lo que compraste se
++            conserva y vuelve cuando se habilita; deshabilitarlo no da derecho a
++            una devolución. Las partidas que ya empezaron siguen hasta el final.
++            Te avisamos en la campana cuando se habilita o se deshabilita.
++          </li>
+           <li>
+             Puedes subir una <strong>portada</strong> para tu perfil, gratis. Si
+             no respeta las reglas, el staff (soporte, moderadores y
+diff --git a/web/frontend/src/features/profile/components/NotificationPrefsCard.tsx b/web/frontend/src/features/profile/components/NotificationPrefsCard.tsx
+index 085be194..5c7be605 100644
+--- a/web/frontend/src/features/profile/components/NotificationPrefsCard.tsx
++++ b/web/frontend/src/features/profile/components/NotificationPrefsCard.tsx
+@@ -65,7 +65,8 @@ const CATEGORIES: {
+   {
+     key: "news",
+     title: "Novedades",
+-    description: "Torneo nuevo y temporada nueva.",
++    description:
++      "Torneo nuevo, temporada nueva y juego habilitado o deshabilitado (estos llegan salvo que la apagues).",
+   },
+   {
+     key: "admin",
+diff --git a/web/frontend/src/features/shell/api/games.ts b/web/frontend/src/features/shell/api/games.ts
+new file mode 100644
+index 00000000..5b826460
+--- /dev/null
++++ b/web/frontend/src/features/shell/api/games.ts
+@@ -0,0 +1,73 @@
++import {
++  queryOptions,
++  useMutation,
++  useQuery,
++  useQueryClient,
++} from "@tanstack/react-query"
++import { useEffect } from "react"
++
++import { api, unwrap, type Schemas } from "@/api/client"
++import { useMe } from "@/auth/queries"
++import { currentGame, GAMES, setBlockedGames, type Game } from "../lib/game"
++
++export type GameStatus = Schemas["Game"]
++
++export const gamesKeys = { all: ["games"] as const }
++
++/** Los juegos con si están habilitados (replanteo 189). Pocos: una página alcanza. */
++export const gamesOptions = queryOptions({
++  queryKey: gamesKeys.all,
++  queryFn: ({ signal }) =>
++    unwrap(
++      api.GET("/api/v1/games", { params: { query: { per: 50 } }, signal })
++    ),
++  staleTime: 60_000,
++  refetchOnWindowFocus: true,
++})
++
++/** Los juegos del menú deshabilitados. Mientras no se sabe, ninguno. */
++export function disabledGames(list: GameStatus[] | undefined): Game[] {
++  return GAMES.filter((g) => list?.some((s) => s.code === g && !s.enabled))
++}
++
++/** Si el juego está habilitado (v34 siempre). Mientras no se sabe, sí: la base igual rechaza lo que no se puede. */
++export function useGameEnabled(game: string) {
++  const list = useQuery(gamesOptions).data?.items
++  return game === "v34" || !list?.some((s) => s.code === game && !s.enabled)
++}
++
++/**
++ * Lleva a la web lo que dice la base: quien tenía elegido un juego deshabilitado pasa a CS:S v34 (sin perder su
++ * elección: vuelve sola cuando se habilita). Un admin puede seguir en él para prepararlo.
++ */
++export function useGameGuard() {
++  const list = useQuery(gamesOptions).data?.items
++  const admin = useMe().data?.role === "admin"
++  const key = admin ? "" : disabledGames(list).join(",")
++  const qc = useQueryClient()
++  useEffect(() => {
++    const before = currentGame()
++    setBlockedGames(key ? (key.split(",") as Game[]) : [])
++    // Pasó a otro juego: lo de la cola no lleva el juego en la clave (igual que al elegirlo arriba).
++    if (currentGame() !== before)
++      void qc.invalidateQueries({
++        queryKey: ["mm"],
++        predicate: (q) => q.queryKey[1] !== "admin",
++      })
++  }, [key, qc])
++}
++
++/** Habilitar o deshabilitar un juego (solo admin). */
++export function useSetGameEnabled() {
++  const qc = useQueryClient()
++  return useMutation({
++    mutationFn: ({ code, enabled }: { code: string; enabled: boolean }) =>
++      unwrap(
++        api.PUT("/api/v1/admin/games/{code}", {
++          params: { path: { code } },
++          body: { enabled },
++        })
++      ),
++    onSuccess: () => qc.invalidateQueries({ queryKey: gamesKeys.all }),
++  })
++}
+diff --git a/web/frontend/src/features/shell/components/Topbar.tsx b/web/frontend/src/features/shell/components/Topbar.tsx
+index 026e4475..5d518266 100644
+--- a/web/frontend/src/features/shell/components/Topbar.tsx
++++ b/web/frontend/src/features/shell/components/Topbar.tsx
+@@ -1,4 +1,4 @@
+-import { useQueryClient } from "@tanstack/react-query"
++import { useQuery, useQueryClient } from "@tanstack/react-query"
+ import { Link, useRouterState } from "@tanstack/react-router"
+ import { cn } from "cn"
+ import { ChevronDownIcon, SearchIcon } from "lucide-react"
+@@ -26,6 +26,8 @@ import { Kbd } from "@/components/ui/kbd"
+ import { Separator } from "@/components/ui/separator"
+ import { SidebarTrigger } from "@/components/ui/sidebar"
+ import { SearchingPill } from "@/features/matchmaking/MatchAlerts"
++import { useMe } from "@/auth/queries"
++import { gamesOptions, useGameGuard } from "../api/games"
+ import { GAMES, gameLabel, setGame, useGame, type Game } from "../lib/game"
+ import { breadcrumbsFor } from "../lib/nav"
+ import { NotificationsMenu } from "../notifications/components/NotificationsMenu"
+@@ -148,6 +150,11 @@ export function GameMark({
+ function GameMenu() {
+   const game = useGame()
+   const queryClient = useQueryClient()
++  // (replanteo 189) Un juego deshabilitado sale apagado; un admin lo puede elegir para prepararlo.
++  useGameGuard()
++  const games = useQuery(gamesOptions).data?.items
++  const off = (g: string) => !!games?.some((s) => s.code === g && !s.enabled)
++  const admin = useMe().data?.role === "admin"
+   return (
+     <DropdownMenu>
+       <DropdownMenuTrigger asChild>
+@@ -180,9 +187,19 @@ function GameMenu() {
+           }}
+         >
+           {GAMES.map((g) => (
+-            <DropdownMenuRadioItem key={g} value={g} className="gap-2">
++            <DropdownMenuRadioItem
++              key={g}
++              value={g}
++              className="gap-2"
++              disabled={off(g) && !admin}
++            >
+               <GameMark game={g} />
+               {gameLabel(g)}
++              {off(g) && (
++                <span className="ml-auto text-[11px] text-muted-foreground">
++                  Deshabilitado
++                </span>
++              )}
+             </DropdownMenuRadioItem>
+           ))}
+         </DropdownMenuRadioGroup>
+diff --git a/web/frontend/src/features/shell/lib/game.test.ts b/web/frontend/src/features/shell/lib/game.test.ts
+index d2848fee..fbb2acad 100644
+--- a/web/frontend/src/features/shell/lib/game.test.ts
++++ b/web/frontend/src/features/shell/lib/game.test.ts
+@@ -1,7 +1,16 @@
+ import { act, renderHook } from "@testing-library/react"
+ import { afterEach, describe, expect, it } from "vitest"
+ 
+-import { inGame, inScope, scopeLabel, setGame, teamsOf, useGame } from "./game"
++import {
++  currentGame,
++  inGame,
++  inScope,
++  scopeLabel,
++  setBlockedGames,
++  setGame,
++  teamsOf,
++  useGame,
++} from "./game"
+ 
+ describe("juego elegido arriba", () => {
+   afterEach(() => localStorage.clear())
+@@ -14,6 +23,20 @@ describe("juego elegido arriba", () => {
+     expect(localStorage.getItem("csstv.game")).toBe("csgo")
+   })
+ 
++  // (replanteo 189)
++  it("un juego deshabilitado muestra v34 sin borrar la elección, y vuelve al habilitarse", () => {
++    setGame("csgo")
++    const { result } = renderHook(() => useGame())
++    act(() => setBlockedGames(["csgo"]))
++    expect(result.current).toBe("v34")
++    expect(currentGame()).toBe("v34")
++    expect(localStorage.getItem("csstv.game")).toBe("csgo")
++    act(() => setGame("csgo")) // No se elige mientras está deshabilitado.
++    expect(result.current).toBe("v34")
++    act(() => setBlockedGames([]))
++    expect(result.current).toBe("csgo")
++  })
++
+   it("un valor que no es un juego vuelve a v34", () => {
+     localStorage.setItem("csstv.game", "cs2")
+     const { result } = renderHook(() => useGame())
+diff --git a/web/frontend/src/features/shell/lib/game.ts b/web/frontend/src/features/shell/lib/game.ts
+index 032ec123..6488b4fb 100644
+--- a/web/frontend/src/features/shell/lib/game.ts
++++ b/web/frontend/src/features/shell/lib/game.ts
+@@ -9,15 +9,33 @@ export type Game = (typeof GAMES)[number]
+ const KEY = "csstv.game"
+ const listeners = new Set<() => void>()
+ 
++// (replanteo 189) Los juegos deshabilitados, salvo para un admin (los pone useGameGuard). Elegido uno de estos, la web
++// muestra CS:S v34, sin borrar la elección: vuelve sola cuando se habilita.
++let blocked: readonly Game[] = []
++
+ function read(): Game {
+   try {
+     const v = localStorage.getItem(KEY)
+-    return (GAMES as readonly string[]).includes(v ?? "") ? (v as Game) : "v34"
++    const g = (GAMES as readonly string[]).includes(v ?? "")
++      ? (v as Game)
++      : "v34"
++    return blocked.includes(g) ? "v34" : g
+   } catch {
+     return "v34" // Sin localStorage (modo privado estricto): el de siempre.
+   }
+ }
+ 
++/** Los juegos que no se pueden elegir (replanteo 189). */
++export function setBlockedGames(games: readonly Game[]) {
++  if (games.join() === blocked.join()) return
++  blocked = games
++  listeners.forEach((l) => l())
++}
++
++/** Si el juego se puede elegir arriba. */
++export const isBlocked = (g: string) =>
++  (blocked as readonly string[]).includes(g)
++
+ function subscribe(cb: () => void) {
+   listeners.add(cb)
+   const other = (e: StorageEvent) => e.key === KEY && cb() // Otra pestaña.
+@@ -33,6 +51,7 @@ export const useGame = (): Game =>
+   useSyncExternalStore(subscribe, read, (): Game => "v34")
+ 
+ export function setGame(g: Game) {
++  if (isBlocked(g)) return // (replanteo 189) Deshabilitado: no se elige (un aviso de ese juego no cambia la web).
+   try {
+     localStorage.setItem(KEY, g)
+   } catch {
+diff --git a/web/frontend/src/features/shell/notifications/lib/model.test.ts b/web/frontend/src/features/shell/notifications/lib/model.test.ts
+index 5c65d96c..4f7ac65b 100644
+--- a/web/frontend/src/features/shell/notifications/lib/model.test.ts
++++ b/web/frontend/src/features/shell/notifications/lib/model.test.ts
+@@ -87,6 +87,8 @@ const TYPES: [string, Notification["category"]][] = [
+   ["custom_removed", "account"],
+   ["event_new", "news"],
+   ["season_started", "news"],
++  ["game_enabled", "news"],
++  ["game_disabled", "news"],
+   ["admin_steam_request", "admin"],
+   ["admin_team_request", "admin"],
+   ["admin_mix_review", "admin"],
+@@ -112,6 +114,24 @@ const match = {
+ }
+ 
+ group("notificaciones", () => {
++  // (replanteo 189)
++  it("juego habilitado lleva a Jugar; deshabilitado, sin link", () => {
++    const on = describe(
++      base({
++        type: "game_enabled",
++        category: "news",
++        data: { game: "csgo", name: "CS:GO" },
++      })
++    )
++    expect(on.title).toBe("Ya se puede jugar CS:GO")
++    expect(on.link).toEqual({ to: "/play" })
++    const off = describe(
++      base({ type: "game_disabled", category: "news", data: { game: "csgo" } })
++    )
++    expect(off.title).toBe("Se deshabilitó CS:GO por ahora")
++    expect(off.link).toBeUndefined()
++  })
++
+   it("cada tipo tiene un texto propio, sin huecos, aun con data vacía", () => {
+     for (const [type, category] of TYPES) {
+       const d = describe(base({ type, category }))
+diff --git a/web/frontend/src/features/shell/notifications/lib/model.ts b/web/frontend/src/features/shell/notifications/lib/model.ts
+index 8be33603..a8d50996 100644
+--- a/web/frontend/src/features/shell/notifications/lib/model.ts
++++ b/web/frontend/src/features/shell/notifications/lib/model.ts
+@@ -123,6 +123,10 @@ const nameOf = (v: unknown, fallback = "") =>
+ const idOf = (v: unknown) => str(obj(v).id)
+ const signed = (n: number) =>
+   n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "0"
++/** El juego de un aviso de juego habilitado o deshabilitado (replanteo 189). */
++const gameName = (d: Record<string, unknown>) =>
++  (str(d.game) && gameLabel(str(d.game))) || str(d.name) || "un juego"
++
+ const day = (iso: unknown) => {
+   const v = str(iso)
+   return v ? format(parseISO(v), "EEE d 'de' MMM, HH:mm", { locale: es }) : ""
+@@ -1086,6 +1090,21 @@ export function describe(n: Notification, me?: string | null): Described {
+         link: { to: "/ranking" },
+       }
+ 
++    // (replanteo 189) Un juego habilitado o deshabilitado: a todos, uno de cada tipo por juego y por día.
++    case "game_enabled":
++      return {
++        kind: "news",
++        title: `Ya se puede jugar ${gameName(d)}`,
++        body: "Elígelo arriba para buscar partida, ver su ranking y su tienda.",
++        link: { to: "/play" },
++      }
++    case "game_disabled":
++      return {
++        kind: "news",
++        title: `Se deshabilitó ${gameName(d)} por ahora`,
++        body: "Su matchmaking y su tienda vuelven cuando se habilite. Lo que compraste se conserva.",
++      }
++
+     // ---------- administración ----------
+     case "admin_steam_request":
+       return {
+diff --git a/web/frontend/src/features/shop/ShopPage.tsx b/web/frontend/src/features/shop/ShopPage.tsx
+index 7fb58fcb..d16ad1e9 100644
+--- a/web/frontend/src/features/shop/ShopPage.tsx
++++ b/web/frontend/src/features/shop/ShopPage.tsx
+@@ -1,4 +1,5 @@
+ import { useQuery } from "@tanstack/react-query"
++import { useGameEnabled } from "@/features/shell/api/games"
+ import { useGame } from "@/features/shell/lib/game"
+ import { Link } from "@tanstack/react-router"
+ import { cn } from "cn"
+@@ -175,7 +176,10 @@ export function ShopPage({
+   // Cuchillos y skins de CS:GO (replanteo 179): su propia pestaña, con su catálogo.
+   // La pestaña CS:GO arranca abierta si ese es el juego elegido arriba, y lo sigue si cambia.
+   const top = useGame()
+-  const [csgo, setCsgo] = useState(top === "csgo")
++  // (replanteo 189) Con CS:GO deshabilitado, su pestaña sale apagada (también para un admin: la base no vende ni deja poner).
++  const csgoOn = useGameEnabled("csgo")
++  const [csgoPick, setCsgo] = useState(top === "csgo")
++  const csgo = csgoPick && csgoOn
+   const [seenTop, setSeenTop] = useState(top)
+   if (seenTop !== top) {
+     setSeenTop(top)
+@@ -637,11 +641,18 @@ export function ShopPage({
+             <button
+               type="button"
+               aria-pressed={csgo}
+-              className={cn(seg, csgo && segOn)}
++              className={cn(seg, csgo && segOn, !csgoOn && "opacity-50")}
+               onClick={() => setCsgo(true)}
++              disabled={!csgoOn}
++              title={csgoOn ? undefined : "CS:GO está deshabilitado por ahora"}
+             >
+               <CrosshairIcon aria-hidden className="size-3.5" />
+               CS:GO
++              {!csgoOn && (
++                <span className="text-[11px] font-medium text-muted-foreground">
++                  Deshabilitado
++                </span>
++              )}
+             </button>
+           </nav>
+           {!csgo && (
+diff --git a/web/frontend/src/features/shop/csgo.test.tsx b/web/frontend/src/features/shop/csgo.test.tsx
+index b98433d8..b3f20155 100644
+--- a/web/frontend/src/features/shop/csgo.test.tsx
++++ b/web/frontend/src/features/shop/csgo.test.tsx
+@@ -241,6 +241,27 @@ afterAll(() => {
+ })
+ 
+ describe("Tienda › CS:GO", () => {
++  // (replanteo 189)
++  it("con CS:GO deshabilitado, la pestaña sale apagada", async () => {
++    server.use(
++      http.get(`${API}/api/v1/games`, () =>
++        HttpResponse.json({
++          items: [
++            { code: "v34", name: "CS:S v34", enabled: true, changed_at: null },
++            { code: "csgo", name: "CS:GO", enabled: false, changed_at: null },
++          ],
++          total: 2,
++          page: 1,
++          per: 50,
++        })
++      )
++    )
++    await renderWithRouter(<ShopPage />)
++    const tab = await screen.findByRole("button", { name: /CS:GO/ })
++    await waitFor(() => expect(tab).toBeDisabled())
++    expect(tab).toHaveTextContent("Deshabilitado")
++  })
++
+   it("el catálogo va de a 60 por página, con Anterior y Siguiente (Daniel, 2026-12-13)", async () => {
+     server.use(
+       http.get(`${API}/api/v1/shop/csgo`, ({ request }) => {

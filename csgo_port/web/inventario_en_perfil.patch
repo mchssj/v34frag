@@ -1,0 +1,3553 @@
+diff --git a/docs/manual/jugador/jugar-en-csgo.md b/docs/manual/jugador/jugar-en-csgo.md
+index d1fdb27c..a8c59790 100644
+--- a/docs/manual/jugador/jugar-en-csgo.md
++++ b/docs/manual/jugador/jugar-en-csgo.md
+@@ -1,6 +1,6 @@
+ ---
+ titulo: Jugar en CS:GO
+-resumen: Elegir CS:GO arriba, tu ELO, ranking, perfil, temporadas y medallas de CS:GO, torneos, draft y PCW de CS:GO, cuchillos, skins, nombre, StatTrak y stickers en la tienda, y el anticheat con CS:GO.
++resumen: Elegir CS:GO arriba, tu ELO, ranking, perfil, temporadas y medallas de CS:GO, torneos, draft y PCW de CS:GO, cuchillos, skins, nombre, StatTrak y stickers en la tienda, tu inventario en el perfil, los presets (VIP) y el anticheat con CS:GO.
+ orden: 26
+ ---
+ 
+@@ -18,7 +18,7 @@ Arriba, junto al buscador, está el **juego**: un botón con su ícono y su nomb
+ - **Jugar** muestra los modos de CS:GO y sus servidores libres. Tu grupo, tus amigos y tu tarjeta muestran el ELO de CS:GO.
+ - **Partidas** muestra solo las de CS:GO (mixes, PCW y partidos de torneo), con sus números arriba y las que se están jugando.
+ - **Ranking** muestra la tabla de CS:GO: la de la temporada y el **Histórico**, con todos sus filtros. El de equipos muestra los de CS:GO.
+-- El **perfil** de cada jugador (también el tuyo) muestra su nivel, su ELO, sus estadísticas, su historial, sus mapas, sus temporadas y sus medallas de CS:GO. **Comparar** compara en CS:GO. El [Desglose de tu ELO](/elo) muestra tus mixes de CS:GO.
++- El **perfil** de cada jugador (también el tuyo) muestra su nivel, su ELO, sus estadísticas, su historial, sus mapas, sus temporadas, sus medallas y su **Inventario** de CS:GO (ver "Tu inventario en el perfil y los presets", más abajo). **Comparar** compara en CS:GO. El [Desglose de tu ELO](/elo) muestra tus mixes de CS:GO.
+ - **Inicio** muestra tu nivel, tus últimas partidas y el **Top jugadores** de CS:GO.
+ - **Mi equipo** muestra tus equipos de CS:GO: son aparte de los de v34. Ver [Unirte a un equipo o crear uno](/help/jugador/equipo).
+ - **Torneos** y **PCW** muestran los de CS:GO. Ver "Torneos, draft y PCW de CS:GO", más abajo.
+@@ -92,6 +92,37 @@ En **Tu equipo en CS:GO** ves lo que tienes puesto. Toca algo para **Ajustar**.
+ 
+ Lo que cambias en la web se ve en el juego desde la ronda siguiente, sin reconectarte. Lo que cambias en el juego aparece solo en la web.
+ 
++## Tu inventario en el perfil y los presets
++
++Con **CS:GO** elegido arriba, el perfil de cada jugador tiene la pestaña **Inventario**:
++
++- **Lo que tiene puesto:** su cuchillo y la skin de cada arma, con sus stickers, su nombre y su StatTrak, como se ve en los servidores. Lo que no puede usar (por ejemplo, una skin sin VIP) no aparece.
++- **Todo lo que compró:** sus **Skins**, sus **Cuchillos** y sus **Stickers**, de lo más raro a lo menos, de a 30. **Puesto** marca lo que tiene puesto.
++
++Lo ve cualquiera, también sin iniciar sesión. Un jugador sin cuenta en la web no tiene inventario y no muestra la pestaña.
++
++### Ocultar el tuyo
++
++En tu perfil, pestaña **Inventario**, apaga **Mostrar mi inventario en el perfil**. Oculto, los demás ven "Inventario oculto" y nadie puede copiar tu equipo; tú lo sigues viendo. Vuelve a encenderlo cuando quieras.
++
++### Copiar un equipo como preset (VIP)
++
++Un **preset** es un equipo guardado: el cuchillo y las skins, con su desgaste, su semilla, sus stickers y su nombre. El StatTrak no se copia: el contador es de cada uno.
++
++1. Abre el perfil del jugador, con **CS:GO** elegido arriba, y entra a **Inventario**.
++2. Toca **Copiar como preset** (en tu perfil dice **Guardar como preset**). Sin VIP dice **Hazte VIP para copiarlo**.
++3. Ponle un nombre (hasta 40 letras) y toca **Guardar**.
++
++Puedes tener hasta **10 presets**. Para guardar otro, borra uno.
++
++### Usar un preset
++
++1. Entra a [Inventario](/inventory), con **CS:GO** elegido arriba. Tus presets están en **Presets**, arriba: cada uno dice de quién lo copiaste y cuánto de él tienes (lo que no tienes se ve apagado, con un candado).
++2. Toca **Usar**. Se pone lo que tienes, con su desgaste, su semilla, sus stickers y su nombre. Las armas que el preset no trae quedan como estaban.
++3. Si te falta algo, se abre **Lo que te falta de este preset**, con el precio de cada cosa. **Copiar un preset no te da los artículos:** toca el precio para comprar cada uno y, al terminar, **Usar otra vez**.
++
++En **Presets** también puedes **Guardar lo que tengo puesto**, **Renombrar** y **Borrar**. Si se te termina el VIP, tus presets quedan guardados: los puedes borrar, pero no usar ni guardar otros hasta que vuelvas a ser VIP.
++
+ ## En el servidor
+ 
+ Los comandos de siempre funcionan igual. En los servidores de CS:GO hay dos más, para elegir sin salir del juego:
+diff --git a/terms/privacidad.html b/terms/privacidad.html
+index 7df1ccb0..e61acc70 100644
+--- a/terms/privacidad.html
++++ b/terms/privacidad.html
+@@ -26,7 +26,7 @@
+ <body>
+ <main>
+   <h1>Política de privacidad</h1>
+-  <p class="muted">CMLeague · Última actualización: 12 de diciembre de 2026</p>
++  <p class="muted">CMLeague · Última actualización: 14 de diciembre de 2026</p>
+ 
+   <p>CMLeague es una liga comunitaria de Counter-Strike: Source v34. Esta política explica qué datos tuyos usamos,
+   para qué, quién los ve, cuánto tiempo los guardamos y cómo pedir que los corrijamos o los borremos. Vale para la web
+@@ -136,6 +136,13 @@
+     <li>En CS:GO, los cuchillos, las skins y los stickers que tienes puestos, con su desgaste, su semilla, el nombre que
+     les pongas y el contador de StatTrak, que suma tus bajas con esa arma. Los ven en el juego todos los que juegan
+     contigo. Las skins y los stickers VIP solo se ven mientras eres VIP.</li>
++    <li>En CS:GO, tu inventario (lo que tienes puesto y todo lo que compraste: cuchillos, skins y stickers, con su nombre,
++    su StatTrak y sus stickers) se ve en tu perfil, para cualquiera, también sin sesión, y quien es VIP puede copiar
++    lo que tienes puesto como preset. Lo puedes ocultar en tu perfil, en la pestaña Inventario con CS:GO elegido
++    arriba: oculto, solo lo ves tú y nadie lo copia.</li>
++    <li>Los presets de CS:GO que guardas siendo VIP: su nombre, lo que guardan (cuchillo, skins, desgaste, semilla, stickers
++    y nombre) y de qué jugador los copiaste. Solo los ves tú; quien te copió no ve tus presets ni sabe que lo
++    copiaste, y tú tampoco lo sabes de otros.</li>
+     <li>Los avatares y los fondos de miniperfil que subes: el archivo, cuándo lo subiste y cuánto pagaste. Quedan
+     guardados en tu cuenta, aunque no los tengas puestos, hasta que los borres. Solo el que tienes puesto se ve en
+     público: el avatar, en lugar de tu foto en toda la web; el fondo de miniperfil, en el lobby de Jugar. Los demás los ven solo tú y los administradores. Si los
+diff --git a/terms/terminos.html b/terms/terminos.html
+index 26d40e09..6f7f4271 100644
+--- a/terms/terminos.html
++++ b/terms/terminos.html
+@@ -21,7 +21,7 @@
+ <body>
+ <main>
+   <h1>Términos y condiciones</h1>
+-  <p class="muted">CMLeague · Última actualización: 12 de diciembre de 2026</p>
++  <p class="muted">CMLeague · Última actualización: 14 de diciembre de 2026</p>
+ 
+   <p>Estos términos son las reglas para usar CMLeague: la web <a href="https://cmleague.lat">cmleague.lat</a>, los
+   servidores de Counter-Strike: Source v34 de la liga, sus plugins, el Discord, la aplicación CMLeague Anticheat y todo
+@@ -356,6 +356,9 @@
+     <li>Los cuchillos, las skins y los stickers de CS:GO de la Tienda son cosméticos de CMLeague: se ven solo en
+     nuestros servidores de CS:GO, no son artículos de Steam y no pasan a tu inventario de Steam. No se venden ni se
+     cambian fuera de la liga. Si dejamos de poder mostrarlos en el juego, no se devuelve lo que pagaste.</li>
++    <li>Siendo VIP, puedes guardar hasta 10 presets de CS:GO: lo que tiene puesto otro jugador que no ocultó su inventario,
++    o lo tuyo. Copiar un preset no te da los artículos: al usarlo se pone lo que tienes y lo demás se compra aparte,
++    al precio de la Tienda. Si se te termina el VIP, tus presets quedan guardados y los puedes borrar, pero no usar.</li>
+     <li>Puedes subir una <strong>portada</strong> para tu perfil, gratis. Si no respeta las reglas, el staff (soporte,
+     moderadores y administradores) la puede quitar y te avisa el motivo.</li>
+     <li>Cualquier jugador puede <strong>denunciar</strong> tu avatar, tu fondo de miniperfil o tu portada. Alguien
+diff --git a/web/backend/src/db/types.ts b/web/backend/src/db/types.ts
+index 46876870..9a8bf5b0 100644
+--- a/web/backend/src/db/types.ts
++++ b/web/backend/src/db/types.ts
+@@ -16602,6 +16602,27 @@ isOneToOne: false
+ "my_item_mods":
+ { Args: { "p_game": string }; Returns: Json
+                            },
++"csgo_preset_apply":
++{ Args: { "p_id": string }; Returns: Json
++                           },
++"csgo_preset_delete":
++{ Args: { "p_id": string }; Returns: undefined
++                           },
++"csgo_preset_rename":
++{ Args: { "p_id": string,"p_name": string }; Returns: Json
++                           },
++"csgo_preset_save":
++{ Args: { "p_player": string | null,"p_name": string }; Returns: Json
++                           },
++"csgo_presets":
++{ Args: { "p_sort"?: string,"p_page"?: number,"p_per"?: number }; Returns: Json
++                           },
++"player_csgo_inventory":
++{ Args: { "p_player": string,"p_kind"?: string,"p_page"?: number,"p_per"?: number }; Returns: Json
++                           },
++"set_my_csgo_inventory_public":
++{ Args: { "p_public": boolean }; Returns: boolean
++                           },
+ "my_loadout":
+ { Args: { "p_game": string }; Returns: Json
+                            },
+diff --git a/web/backend/src/routes/shop-csgo.ts b/web/backend/src/routes/shop-csgo.ts
+index eaf4b503..98799ffc 100644
+--- a/web/backend/src/routes/shop-csgo.ts
++++ b/web/backend/src/routes/shop-csgo.ts
+@@ -2,11 +2,13 @@ import { createRoute } from '@hono/zod-openapi';
+ import type { z } from '@hono/zod-openapi';
+ import { currentUser, optionalUser, requireUser } from '../lib/auth';
+ import { mustHave } from '../lib/db';
+-import { AppError } from '../lib/errors';
++import { AppError, fromPostgrest } from '../lib/errors';
+ import { createRouter } from '../lib/router';
+ import { bearer, errorResponses, json } from '../schemas/common';
+ import {
+-  GameItemList, GameItemQuery, ItemModsList, ItemModsPut, ItemParams, ItemStickersPut, Loadout, LoadoutEntry, LoadoutPut,
++  GameItemList, GameItemQuery, InventoryVisibility, ItemModsList, ItemModsPut, ItemParams, ItemStickersPut, Loadout, LoadoutEntry,
++  LoadoutPut, PlayerIdParams, PlayerInventory, PlayerInventoryQuery, Preset, PresetApplied, PresetCreate, PresetList, PresetListQuery,
++  PresetParams, PresetRename, PRESET_MAX,
+ } from '../schemas/skins';
+ import { mine } from './shop';
+ 
+@@ -107,6 +109,61 @@ const stickersPut = createRoute({
+   responses: { 200: { description: 'Lo puesto', ...json(Loadout) }, ...errorResponses(400, 401, 403) },
+ });
+ 
++// El inventario en el perfil y los presets (replanteo 188, bitácora docs/bitacora/2026-12-14-csgo-inventario-en-perfil).
++const inventory = createRoute({
++  method: 'get', path: '/api/v1/players/{id}/csgo/inventory', tags: ['Jugadores'], middleware: [optionalUser] as const,
++  summary: 'El inventario de CS:GO de un jugador',
++  description:
++    'Lo que tiene puesto (lo que se le ve hoy en el juego) y una página de lo que compró, del tipo `kind`. Público, también sin ' +
++    'sesión, salvo que el dueño lo haya ocultado (`hidden`). Una ficha sin cuenta no tiene inventario (`account` false).',
++  request: { params: PlayerIdParams, query: PlayerInventoryQuery },
++  responses: { 200: { description: 'El inventario', ...json(PlayerInventory) }, ...errorResponses(400, 404) },
++});
++const visibility = createRoute({
++  method: 'put', path: '/api/v1/shop/csgo/inventory/visibility', tags, security: bearer, middleware: [requireUser] as const,
++  summary: 'Mostrar u ocultar tu inventario de CS:GO en el perfil',
++  description: 'Oculto, nadie más lo ve en tu perfil ni lo puede copiar como preset. Por defecto se ve.',
++  request: { body: { content: { 'application/json': { schema: InventoryVisibility } }, required: true } },
++  responses: { 200: { description: 'Cómo quedó', ...json(InventoryVisibility) }, ...errorResponses(400, 401) },
++});
++const presets = createRoute({
++  method: 'get', path: '/api/v1/shop/csgo/presets', tags, security: bearer, middleware: [requireUser] as const,
++  summary: 'Tus presets de CS:GO',
++  description: `Hasta ${PRESET_MAX}. Cada lugar trae su artículo con lo que te cuesta y si ya lo tienes. Sin VIP, solo se pueden borrar.`,
++  request: { query: PresetListQuery },
++  responses: { 200: { description: 'Tus presets', ...json(PresetList) }, ...errorResponses(400, 401) },
++});
++const presetCreate = createRoute({
++  method: 'post', path: '/api/v1/shop/csgo/presets', tags, security: bearer, middleware: [requireUser] as const,
++  summary: 'Guardar un preset',
++  description:
++    `Siendo VIP, hasta ${PRESET_MAX}. Copia lo puesto de \`player\` (si su inventario se ve) o, sin él, lo tuyo: cuchillo, skins, ` +
++    'desgaste, semilla, stickers y nombre. El StatTrak no se copia. Copiar no te da los artículos: se compran aparte.',
++  request: { body: { content: { 'application/json': { schema: PresetCreate } }, required: true } },
++  responses: { 201: { description: 'El preset', ...json(Preset) }, ...errorResponses(400, 401, 403, 404) },
++});
++const presetRename = createRoute({
++  method: 'patch', path: '/api/v1/shop/csgo/presets/{id}', tags, security: bearer, middleware: [requireUser] as const,
++  summary: 'Renombrar un preset', description: 'Siendo VIP.',
++  request: { params: PresetParams, body: { content: { 'application/json': { schema: PresetRename } }, required: true } },
++  responses: { 200: { description: 'El preset', ...json(Preset) }, ...errorResponses(400, 401, 403, 404) },
++});
++const presetDelete = createRoute({
++  method: 'delete', path: '/api/v1/shop/csgo/presets/{id}', tags, security: bearer, middleware: [requireUser] as const,
++  summary: 'Borrar un preset', description: 'También sin VIP.',
++  request: { params: PresetParams },
++  responses: { 204: { description: 'Borrado' }, ...errorResponses(401, 404) },
++});
++const presetApply = createRoute({
++  method: 'post', path: '/api/v1/shop/csgo/presets/{id}/apply', tags, security: bearer, middleware: [requireUser] as const,
++  summary: 'Usar un preset',
++  description:
++    'Siendo VIP. En cada lugar que trae el preset pone lo que tienes y puedes usar (con su desgaste y semilla, sus stickers y su ' +
++    'nombre); las demás armas no cambian. Devuelve lo que falta, con su precio, para comprarlo. Se ve desde la próxima ronda.',
++  request: { params: PresetParams },
++  responses: { 200: { description: 'Lo puesto y lo que falta', ...json(PresetApplied) }, ...errorResponses(401, 403, 404) },
++});
++
+ const toLoadout = (r: unknown) => ({ items: (r ?? []) as z.infer<typeof LoadoutEntry>[] });
+ 
+ export const shopCsgo = createRouter()
+@@ -221,4 +278,44 @@ export const shopCsgo = createRouter()
+     const b = c.req.valid('json');
+     const r = mustHave(await c.var.sb.rpc('set_my_item_stickers', { p_item: id, p_stickers: b.stickers.map((s) => s ?? '') }));
+     return c.json(toLoadout(r), 200);
++  })
++  .openapi(inventory, async (c) => {
++    const { id } = c.req.valid('param');
++    const q = c.req.valid('query');
++    const r = mustHave(
++      await c.var.sb.rpc('player_csgo_inventory', { p_player: id, p_kind: q.kind, p_page: q.page, p_per: q.per }),
++    ) as unknown as Omit<z.infer<typeof PlayerInventory>, 'page' | 'per'>;
++    return c.json({ ...r, page: q.page, per: q.per }, 200);
++  })
++  .openapi(visibility, async (c) => {
++    const pub = mustHave(await c.var.sb.rpc('set_my_csgo_inventory_public', { p_public: c.req.valid('json').public }));
++    return c.json({ public: !!pub }, 200);
++  })
++  .openapi(presets, async (c) => {
++    const q = c.req.valid('query');
++    const r = mustHave(await c.var.sb.rpc('csgo_presets', { p_sort: q.sort, p_page: q.page, p_per: q.per })) as unknown as
++      { items: z.infer<typeof Preset>[]; total: number; vip: boolean };
++    return c.json({ ...r, page: q.page, per: q.per, max: PRESET_MAX }, 200);
++  })
++  .openapi(presetCreate, async (c) => {
++    const b = c.req.valid('json');
++    const r = mustHave(await c.var.sb.rpc('csgo_preset_save', { p_player: b.player ?? null, p_name: b.name }));
++    return c.json(r as unknown as z.infer<typeof Preset>, 201);
++  })
++  .openapi(presetRename, async (c) => {
++    const { id } = c.req.valid('param');
++    const r = mustHave(await c.var.sb.rpc('csgo_preset_rename', { p_id: id, p_name: c.req.valid('json').name }));
++    return c.json(r as unknown as z.infer<typeof Preset>, 200);
++  })
++  .openapi(presetDelete, async (c) => {
++    const { id } = c.req.valid('param');
++    const { error } = await c.var.sb.rpc('csgo_preset_delete', { p_id: id });
++    if (error) throw fromPostgrest(error);
++    return c.body(null, 204);
++  })
++  .openapi(presetApply, async (c) => {
++    const { id } = c.req.valid('param');
++    const r = mustHave(await c.var.sb.rpc('csgo_preset_apply', { p_id: id })) as unknown as
++      { applied: number; missing: z.infer<typeof PresetApplied>['missing']; loadout: unknown };
++    return c.json({ applied: r.applied, missing: r.missing, loadout: toLoadout(r.loadout) }, 200);
+   });
+diff --git a/web/backend/src/schemas/skins.ts b/web/backend/src/schemas/skins.ts
+index 5e012d1f..54d3befe 100644
+--- a/web/backend/src/schemas/skins.ts
++++ b/web/backend/src/schemas/skins.ts
+@@ -127,3 +127,115 @@ export const ItemStickersPut = z
+   .object({ stickers: z.array(ItemId.nullable()).max(4) })
+   .openapi('ItemStickersPut');
+ export const ItemParams = z.object({ id: ItemId.openapi({ param: { name: 'id', in: 'path' } }) });
++
++// El inventario de CS:GO en el perfil y los presets (replanteo 188, bitácora docs/bitacora/2026-12-14-csgo-inventario-en-perfil).
++// El perfil muestra lo puesto que se ve en el juego y todo lo comprado; el dueño lo puede ocultar. Los presets son de VIP.
++export const PlayerIdParams = z.object({ id: z.guid().openapi({ param: { name: 'id', in: 'path' }, description: 'La ficha del jugador' }) });
++export const PlayerInventoryQuery = z.object({
++  kind: GameKind.default('skin'),
++  page: z.coerce.number().int().min(1).max(1000).default(1).openapi({ description: 'Página, desde 1' }),
++  per: z.coerce.number().int().min(1).max(100).default(30).openapi({ description: 'Cuántos por página (hasta 100)' }),
++});
++export const InventoryItem = z
++  .object({
++    id: z.string(),
++    kind: GameKind,
++    name: z.string(),
++    weapon: z.string().openapi({ description: 'Clase del arma; vacío en un sticker' }),
++    def_index: z.number().int().nullable(),
++    paint_kit: z.number().int().nullable(),
++    rarity: z.string().nullable(),
++    sticker_kit: z.number().int().nullable(),
++    usable: z.boolean().openapi({ description: 'Se ve hoy en el juego (una skin, mientras dura el VIP)' }),
++    equipped: z.boolean().openapi({ description: 'Lo tiene puesto' }),
++    name_tag: z.string().nullable(),
++    stattrak: z.boolean(),
++    kills: z.number().int(),
++    stickers: z.array(StickerOn),
++  })
++  .openapi('CsgoInventoryItem');
++export const PlayerInventory = z
++  .object({
++    account: z.boolean().openapi({ description: 'false: la ficha no tiene cuenta (no tiene inventario)' }),
++    hidden: z.boolean().openapi({ description: 'El dueño lo ocultó: no viene nada más' }),
++    mine: z.boolean().openapi({ description: 'Es tu ficha' }),
++    public: z.boolean().openapi({ description: 'Está a la vista de todos' }),
++    loadout: z.array(LoadoutEntry).openapi({ description: 'Lo puesto que se le ve hoy en el juego' }),
++    items: z.array(InventoryItem).openapi({ description: 'Una página de lo que tiene del tipo pedido, de lo más raro a lo menos' }),
++    total: z.number().int(),
++    page: z.number().int(),
++    per: z.number().int(),
++    counts: z.record(z.string(), z.number().int()).openapi({ description: 'Cuántos tiene de cada tipo (knife, skin, sticker)' }),
++  })
++  .openapi('PlayerCsgoInventory');
++export const InventoryVisibility = z
++  .object({ public: z.boolean().openapi({ description: 'true: se ve en tu perfil; false: oculto (nadie lo ve ni lo copia)' }) })
++  .openapi('CsgoInventoryVisibility');
++
++export const PRESET_MAX = 10;
++export const PresetItem = z
++  .object({
++    id: z.string(),
++    kind: GameKind,
++    name: z.string(),
++    weapon: z.string(),
++    def_index: z.number().int().nullable(),
++    paint_kit: z.number().int().nullable(),
++    rarity: z.string().nullable(),
++    sticker_kit: z.number().int().nullable(),
++    vip_only: z.boolean(),
++    owned: z.boolean().openapi({ description: 'Lo tienes' }),
++    usable: z.boolean().openapi({ description: 'Lo puedes usar hoy' }),
++    cost: z.number().int().nullable().openapi({ description: 'Lo que te cuesta en puntos; null si ya no está a la venta' }),
++  })
++  .openapi('CsgoPresetItem');
++export const Preset = z
++  .object({
++    id: z.string(),
++    name: z.string(),
++    created_at: z.string(),
++    updated_at: z.string(),
++    source: z.object({ id: z.string(), nick: z.string() }).nullable().openapi({ description: 'El jugador de donde se copió; null: el tuyo' }),
++    items: z.array(
++      z.object({
++        slot: z.string(),
++        wear: z.number(),
++        seed: z.number().int(),
++        name_tag: z.string().nullable(),
++        item: PresetItem,
++        stickers: z.array(z.object({ pos: z.number().int(), item: PresetItem })),
++      }),
++    ),
++  })
++  .openapi('CsgoPreset');
++export const PresetListQuery = z.object({
++  sort: z.enum(['recent', 'name']).default('recent').openapi({ description: '`recent` (los últimos primero) o `name`' }),
++  page: z.coerce.number().int().min(1).max(100).default(1),
++  per: z.coerce.number().int().min(1).max(50).default(10),
++});
++export const PresetList = z
++  .object({
++    items: z.array(Preset),
++    total: z.number().int(),
++    page: z.number().int(),
++    per: z.number().int(),
++    max: z.number().int().openapi({ description: 'Cuántos se pueden guardar' }),
++    vip: z.boolean().openapi({ description: 'Si la cuenta es VIP hoy (sin VIP solo se pueden borrar)' }),
++  })
++  .openapi('CsgoPresetList');
++const PresetName = z.string().trim().min(1, 'Ponle un nombre.').max(40, 'El nombre va hasta 40 caracteres.');
++export const PresetCreate = z
++  .object({
++    name: PresetName,
++    player: z.guid().nullable().optional().openapi({ description: 'La ficha de quien copias lo puesto; sin ella, lo tuyo' }),
++  })
++  .openapi('CsgoPresetCreate');
++export const PresetRename = z.object({ name: PresetName }).openapi('CsgoPresetRename');
++export const PresetParams = z.object({ id: z.uuid().openapi({ param: { name: 'id', in: 'path' } }) });
++export const PresetApplied = z
++  .object({
++    applied: z.number().int().openapi({ description: 'Cuántos lugares se pusieron' }),
++    missing: z.array(PresetItem).openapi({ description: 'Lo que no tienes (o no puedes usar), con su precio' }),
++    loadout: Loadout,
++  })
++  .openapi('CsgoPresetApplied');
+diff --git a/web/backend/test/unit/csgo-inventory-routes.test.ts b/web/backend/test/unit/csgo-inventory-routes.test.ts
+new file mode 100644
+index 00000000..2102b542
+--- /dev/null
++++ b/web/backend/test/unit/csgo-inventory-routes.test.ts
+@@ -0,0 +1,174 @@
++import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
++import { PresetCreate } from '../../src/schemas/skins';
++import { makeApp, testEnv } from '../helpers';
++import { makeKey, signToken, userClaims, type TestKey } from '../jwt';
++
++// El inventario de CS:GO en el perfil y los presets (replanteo 188) con PostgREST simulado. Las reglas (VIP, el tope de 10, lo
++// oculto, lo que falta) las prueba la base: docs/bitacora/2026-12-14-csgo-inventario-en-perfil/pruebas/prueba_188.sql.
++const USER = '77777777-7777-4777-8777-777777777777';
++const PLAYER = '00000000-0000-4000-8000-0000000ccca1';
++const PRESET = '00000000-0000-4000-8000-00000000aaaa';
++let key: TestKey;
++beforeAll(async () => {
++  key = await makeKey();
++});
++afterEach(() => {
++  vi.unstubAllGlobals();
++  vi.restoreAllMocks();
++});
++
++type Call = { method: string; url: string; body: string | null };
++function postgrest(handler: (url: URL) => Response | undefined) {
++  const calls: Call[] = [];
++  vi.stubGlobal(
++    'fetch',
++    vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}) => {
++      const raw = String(input instanceof Request ? input.url : input);
++      const method = (input instanceof Request ? input.method : init.method) ?? 'GET';
++      calls.push({ method, url: decodeURIComponent(raw), body: typeof init.body === 'string' ? init.body : null });
++      if (raw.endsWith('/auth/v1/.well-known/jwks.json')) return Response.json({ keys: [key.jwk] });
++      return handler(new URL(raw)) ?? new Response('no simulado: ' + raw, { status: 599 });
++    }),
++  );
++  return calls;
++}
++const rpcBody = (calls: Call[], fn: string) => JSON.parse(calls.find((c) => c.url.includes(`/rpc/${fn}`))!.body!);
++async function call(method: string, path: string, body?: unknown, auth = true) {
++  const headers: Record<string, string> = {};
++  if (auth) headers.Authorization = `Bearer ${await signToken(key, userClaims(USER))}`;
++  if (body !== undefined) headers['Content-Type'] = 'application/json';
++  return makeApp().request(path, { method, headers, ...(body !== undefined ? { body: JSON.stringify(body) } : {}) }, testEnv());
++}
++
++const item = {
++  id: 'csgo-skin-ak47-801', kind: 'skin', name: 'AK-47 | Asiimov', weapon: 'weapon_ak47', def_index: null, paint_kit: 801,
++  rarity: 'ancient', sticker_kit: null, vip_only: true, owned: false, usable: false, cost: 3600,
++};
++const preset = {
++  id: PRESET, name: 'El de A', created_at: '2026-12-14T00:00:00Z', updated_at: '2026-12-14T00:00:00Z',
++  source: { id: PLAYER, nick: 'inv_a' },
++  items: [{ slot: 'weapon_ak47', wear: 0.05, seed: 321, name_tag: 'La de A', item, stickers: [] }],
++};
++
++describe('GET /api/v1/players/{id}/csgo/inventory', () => {
++  const inv = {
++    account: true, hidden: false, mine: false, public: true, loadout: [], total: 0, counts: { skin: 3 },
++    items: [],
++  };
++  it('sin sesión: pide la página y el tipo a la base y devuelve page y per', async () => {
++    const calls = postgrest((u) => (u.pathname.endsWith('/rpc/player_csgo_inventory') ? Response.json(inv) : undefined));
++    const res = await call('GET', `/api/v1/players/${PLAYER}/csgo/inventory?kind=sticker&page=2&per=12`, undefined, false);
++    expect(res.status).toBe(200);
++    expect(await res.json()).toEqual({ ...inv, page: 2, per: 12 });
++    expect(rpcBody(calls, 'player_csgo_inventory')).toEqual({ p_player: PLAYER, p_kind: 'sticker', p_page: 2, p_per: 12 });
++  });
++  it('por defecto: skins, página 1, de a 30', async () => {
++    const calls = postgrest((u) => (u.pathname.endsWith('/rpc/player_csgo_inventory') ? Response.json(inv) : undefined));
++    expect((await call('GET', `/api/v1/players/${PLAYER}/csgo/inventory`, undefined, false)).status).toBe(200);
++    expect(rpcBody(calls, 'player_csgo_inventory')).toEqual({ p_player: PLAYER, p_kind: 'skin', p_page: 1, p_per: 30 });
++  });
++  it('un id que no es uuid, un tipo raro o más de 100 por página no llegan a la base', async () => {
++    const calls = postgrest(() => undefined);
++    for (const q of ['x/csgo/inventory', `${PLAYER}/csgo/inventory?kind=gorra`, `${PLAYER}/csgo/inventory?per=101`])
++      expect((await call('GET', `/api/v1/players/${q}`, undefined, false)).status).toBe(400);
++    expect(calls.some((c) => c.url.includes('/rpc/'))).toBe(false);
++  });
++  it('la ficha que no existe: 404', async () => {
++    postgrest((u) =>
++      u.pathname.endsWith('/rpc/player_csgo_inventory')
++        ? Response.json({ code: 'P0002', message: 'No existe ese jugador' }, { status: 404 })
++        : undefined,
++    );
++    expect((await call('GET', `/api/v1/players/${PLAYER}/csgo/inventory`, undefined, false)).status).toBe(404);
++  });
++});
++
++describe('PUT /api/v1/shop/csgo/inventory/visibility', () => {
++  it('oculta el inventario', async () => {
++    const calls = postgrest((u) => (u.pathname.endsWith('/rpc/set_my_csgo_inventory_public') ? Response.json(false) : undefined));
++    const res = await call('PUT', '/api/v1/shop/csgo/inventory/visibility', { public: false });
++    expect(res.status).toBe(200);
++    expect(await res.json()).toEqual({ public: false });
++    expect(rpcBody(calls, 'set_my_csgo_inventory_public')).toEqual({ p_public: false });
++  });
++  it('sin sesión: 401', async () => {
++    postgrest(() => undefined);
++    expect((await call('PUT', '/api/v1/shop/csgo/inventory/visibility', { public: true }, false)).status).toBe(401);
++  });
++});
++
++describe('presets', () => {
++  it('el nombre: se recorta, de 1 a 40; el jugador es opcional', () => {
++    expect(PresetCreate.parse({ name: '  Mío  ' })).toEqual({ name: 'Mío' });
++    expect(PresetCreate.safeParse({ name: '   ' }).success).toBe(false);
++    expect(PresetCreate.safeParse({ name: 'x'.repeat(41) }).success).toBe(false);
++    expect(PresetCreate.safeParse({ name: 'x', player: 'no' }).success).toBe(false);
++  });
++  it('GET: orden, página y el tope', async () => {
++    const calls = postgrest((u) =>
++      u.pathname.endsWith('/rpc/csgo_presets') ? Response.json({ items: [preset], total: 1, vip: true }) : undefined,
++    );
++    const res = await call('GET', '/api/v1/shop/csgo/presets?sort=name');
++    expect(res.status).toBe(200);
++    expect(await res.json()).toEqual({ items: [preset], total: 1, vip: true, page: 1, per: 10, max: 10 });
++    expect(rpcBody(calls, 'csgo_presets')).toEqual({ p_sort: 'name', p_page: 1, p_per: 10 });
++  });
++  it('POST copiando de un jugador: 201', async () => {
++    const calls = postgrest((u) => (u.pathname.endsWith('/rpc/csgo_preset_save') ? Response.json(preset) : undefined));
++    const res = await call('POST', '/api/v1/shop/csgo/presets', { name: 'El de A', player: PLAYER });
++    expect(res.status).toBe(201);
++    expect(await res.json()).toEqual(preset);
++    expect(rpcBody(calls, 'csgo_preset_save')).toEqual({ p_player: PLAYER, p_name: 'El de A' });
++  });
++  it('POST sin jugador guarda lo tuyo; sin VIP, 403 con el motivo', async () => {
++    const calls = postgrest((u) =>
++      u.pathname.endsWith('/rpc/csgo_preset_save')
++        ? Response.json({ code: '42501', message: 'Los presets son para VIP' }, { status: 403 })
++        : undefined,
++    );
++    const res = await call('POST', '/api/v1/shop/csgo/presets', { name: 'Mío' });
++    expect(res.status).toBe(403);
++    expect(JSON.stringify(await res.json())).toContain('Los presets son para VIP');
++    expect(rpcBody(calls, 'csgo_preset_save')).toEqual({ p_player: null, p_name: 'Mío' });
++  });
++  it('POST con el tope lleno: 400 con el motivo', async () => {
++    postgrest((u) =>
++      u.pathname.endsWith('/rpc/csgo_preset_save')
++        ? Response.json({ code: 'P0001', message: 'Ya tienes 10 presets: borra uno para guardar otro' }, { status: 400 })
++        : undefined,
++    );
++    const res = await call('POST', '/api/v1/shop/csgo/presets', { name: 'Once' });
++    expect(res.status).toBe(400);
++    expect(JSON.stringify(await res.json())).toContain('Ya tienes 10 presets');
++  });
++  it('PATCH renombra', async () => {
++    const calls = postgrest((u) => (u.pathname.endsWith('/rpc/csgo_preset_rename') ? Response.json(preset) : undefined));
++    expect((await call('PATCH', `/api/v1/shop/csgo/presets/${PRESET}`, { name: 'Otro' })).status).toBe(200);
++    expect(rpcBody(calls, 'csgo_preset_rename')).toEqual({ p_id: PRESET, p_name: 'Otro' });
++  });
++  it('DELETE: 204; el que no existe, 404', async () => {
++    let calls = postgrest((u) => (u.pathname.endsWith('/rpc/csgo_preset_delete') ? new Response(null, { status: 204 }) : undefined));
++    expect((await call('DELETE', `/api/v1/shop/csgo/presets/${PRESET}`)).status).toBe(204);
++    expect(rpcBody(calls, 'csgo_preset_delete')).toEqual({ p_id: PRESET });
++    calls = postgrest((u) =>
++      u.pathname.endsWith('/rpc/csgo_preset_delete')
++        ? Response.json({ code: 'P0002', message: 'No existe ese preset' }, { status: 404 })
++        : undefined,
++    );
++    expect((await call('DELETE', `/api/v1/shop/csgo/presets/${PRESET}`)).status).toBe(404);
++  });
++  it('apply: lo que se puso, lo que falta y lo puesto como Loadout', async () => {
++    postgrest((u) =>
++      u.pathname.endsWith('/rpc/csgo_preset_apply') ? Response.json({ applied: 1, missing: [item], loadout: [] }) : undefined,
++    );
++    const res = await call('POST', `/api/v1/shop/csgo/presets/${PRESET}/apply`);
++    expect(res.status).toBe(200);
++    expect(await res.json()).toEqual({ applied: 1, missing: [item], loadout: { items: [] } });
++  });
++  it('sin sesión: 401; un id que no es uuid no llega a la base', async () => {
++    const calls = postgrest(() => undefined);
++    expect((await call('GET', '/api/v1/shop/csgo/presets', undefined, false)).status).toBe(401);
++    expect((await call('POST', '/api/v1/shop/csgo/presets/xx/apply')).status).toBe(400);
++    expect(calls.some((c) => c.url.includes('/rpc/'))).toBe(false);
++  });
++});
+diff --git a/web/frontend/src/api/schema.d.ts b/web/frontend/src/api/schema.d.ts
+index 0b12a3ce..bb62898c 100644
+--- a/web/frontend/src/api/schema.d.ts
++++ b/web/frontend/src/api/schema.d.ts
+@@ -17979,6 +17979,449 @@ export interface paths {
+         patch?: never;
+         trace?: never;
+     };
++    "/api/v1/players/{id}/csgo/inventory": {
++        parameters: {
++            query?: never;
++            header?: never;
++            path?: never;
++            cookie?: never;
++        };
++        /**
++         * El inventario de CS:GO de un jugador
++         * @description Lo que tiene puesto (lo que se le ve hoy en el juego) y una página de lo que compró, del tipo `kind`. Público, también sin sesión, salvo que el dueño lo haya ocultado (`hidden`). Una ficha sin cuenta no tiene inventario (`account` false).
++         */
++        get: {
++            parameters: {
++                query?: {
++                    /** @description `knife` (cuchillo, con puntos), `skin` (solo VIP, con puntos) o `sticker` (de arma, solo VIP, con puntos; replanteo 182) */
++                    kind?: "knife" | "skin" | "sticker";
++                    /** @description Página, desde 1 */
++                    page?: number;
++                    /** @description Cuántos por página (hasta 100) */
++                    per?: number;
++                };
++                header?: never;
++                path: {
++                    /** @description La ficha del jugador */
++                    id: string;
++                };
++                cookie?: never;
++            };
++            requestBody?: never;
++            responses: {
++                /** @description El inventario */
++                200: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["PlayerCsgoInventory"];
++                    };
++                };
++                /** @description Datos inválidos */
++                400: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++                /** @description No existe */
++                404: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++            };
++        };
++        put?: never;
++        post?: never;
++        delete?: never;
++        options?: never;
++        head?: never;
++        patch?: never;
++        trace?: never;
++    };
++    "/api/v1/shop/csgo/inventory/visibility": {
++        parameters: {
++            query?: never;
++            header?: never;
++            path?: never;
++            cookie?: never;
++        };
++        get?: never;
++        /**
++         * Mostrar u ocultar tu inventario de CS:GO en el perfil
++         * @description Oculto, nadie más lo ve en tu perfil ni lo puede copiar como preset. Por defecto se ve.
++         */
++        put: {
++            parameters: {
++                query?: never;
++                header?: never;
++                path?: never;
++                cookie?: never;
++            };
++            requestBody: {
++                content: {
++                    "application/json": components["schemas"]["CsgoInventoryVisibility"];
++                };
++            };
++            responses: {
++                /** @description Cómo quedó */
++                200: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["CsgoInventoryVisibility"];
++                    };
++                };
++                /** @description Datos inválidos */
++                400: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++                /** @description Sin sesión o sesión vencida */
++                401: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++            };
++        };
++        post?: never;
++        delete?: never;
++        options?: never;
++        head?: never;
++        patch?: never;
++        trace?: never;
++    };
++    "/api/v1/shop/csgo/presets": {
++        parameters: {
++            query?: never;
++            header?: never;
++            path?: never;
++            cookie?: never;
++        };
++        /**
++         * Tus presets de CS:GO
++         * @description Hasta 10. Cada lugar trae su artículo con lo que te cuesta y si ya lo tienes. Sin VIP, solo se pueden borrar.
++         */
++        get: {
++            parameters: {
++                query?: {
++                    /** @description `recent` (los últimos primero) o `name` */
++                    sort?: "recent" | "name";
++                    page?: number;
++                    per?: number;
++                };
++                header?: never;
++                path?: never;
++                cookie?: never;
++            };
++            requestBody?: never;
++            responses: {
++                /** @description Tus presets */
++                200: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["CsgoPresetList"];
++                    };
++                };
++                /** @description Datos inválidos */
++                400: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++                /** @description Sin sesión o sesión vencida */
++                401: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++            };
++        };
++        put?: never;
++        /**
++         * Guardar un preset
++         * @description Siendo VIP, hasta 10. Copia lo puesto de `player` (si su inventario se ve) o, sin él, lo tuyo: cuchillo, skins, desgaste, semilla, stickers y nombre. El StatTrak no se copia. Copiar no te da los artículos: se compran aparte.
++         */
++        post: {
++            parameters: {
++                query?: never;
++                header?: never;
++                path?: never;
++                cookie?: never;
++            };
++            requestBody: {
++                content: {
++                    "application/json": components["schemas"]["CsgoPresetCreate"];
++                };
++            };
++            responses: {
++                /** @description El preset */
++                201: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["CsgoPreset"];
++                    };
++                };
++                /** @description Datos inválidos */
++                400: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++                /** @description Sin sesión o sesión vencida */
++                401: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++                /** @description Sin permiso */
++                403: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++                /** @description No existe */
++                404: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++            };
++        };
++        delete?: never;
++        options?: never;
++        head?: never;
++        patch?: never;
++        trace?: never;
++    };
++    "/api/v1/shop/csgo/presets/{id}": {
++        parameters: {
++            query?: never;
++            header?: never;
++            path?: never;
++            cookie?: never;
++        };
++        get?: never;
++        put?: never;
++        post?: never;
++        /**
++         * Borrar un preset
++         * @description También sin VIP.
++         */
++        delete: {
++            parameters: {
++                query?: never;
++                header?: never;
++                path: {
++                    id: string;
++                };
++                cookie?: never;
++            };
++            requestBody?: never;
++            responses: {
++                /** @description Borrado */
++                204: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content?: never;
++                };
++                /** @description Sin sesión o sesión vencida */
++                401: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++                /** @description No existe */
++                404: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++            };
++        };
++        options?: never;
++        head?: never;
++        /**
++         * Renombrar un preset
++         * @description Siendo VIP.
++         */
++        patch: {
++            parameters: {
++                query?: never;
++                header?: never;
++                path: {
++                    id: string;
++                };
++                cookie?: never;
++            };
++            requestBody: {
++                content: {
++                    "application/json": components["schemas"]["CsgoPresetRename"];
++                };
++            };
++            responses: {
++                /** @description El preset */
++                200: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["CsgoPreset"];
++                    };
++                };
++                /** @description Datos inválidos */
++                400: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++                /** @description Sin sesión o sesión vencida */
++                401: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++                /** @description Sin permiso */
++                403: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++                /** @description No existe */
++                404: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++            };
++        };
++        trace?: never;
++    };
++    "/api/v1/shop/csgo/presets/{id}/apply": {
++        parameters: {
++            query?: never;
++            header?: never;
++            path?: never;
++            cookie?: never;
++        };
++        get?: never;
++        put?: never;
++        /**
++         * Usar un preset
++         * @description Siendo VIP. En cada lugar que trae el preset pone lo que tienes y puedes usar (con su desgaste y semilla, sus stickers y su nombre); las demás armas no cambian. Devuelve lo que falta, con su precio, para comprarlo. Se ve desde la próxima ronda.
++         */
++        post: {
++            parameters: {
++                query?: never;
++                header?: never;
++                path: {
++                    id: string;
++                };
++                cookie?: never;
++            };
++            requestBody?: never;
++            responses: {
++                /** @description Lo puesto y lo que falta */
++                200: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["CsgoPresetApplied"];
++                    };
++                };
++                /** @description Sin sesión o sesión vencida */
++                401: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++                /** @description Sin permiso */
++                403: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++                /** @description No existe */
++                404: {
++                    headers: {
++                        [name: string]: unknown;
++                    };
++                    content: {
++                        "application/json": components["schemas"]["Error"];
++                    };
++                };
++            };
++        };
++        delete?: never;
++        options?: never;
++        head?: never;
++        patch?: never;
++        trace?: never;
++    };
+     "/api/v1/me/redeem": {
+         parameters: {
+             query?: never;
+@@ -40831,6 +41274,131 @@ export interface components {
+         ItemStickersPut: {
+             stickers: (string | null)[];
+         };
++        PlayerCsgoInventory: {
++            /** @description false: la ficha no tiene cuenta (no tiene inventario) */
++            account: boolean;
++            /** @description El dueño lo ocultó: no viene nada más */
++            hidden: boolean;
++            /** @description Es tu ficha */
++            mine: boolean;
++            /** @description Está a la vista de todos */
++            public: boolean;
++            /** @description Lo puesto que se le ve hoy en el juego */
++            loadout: components["schemas"]["LoadoutEntry"][];
++            /** @description Una página de lo que tiene del tipo pedido, de lo más raro a lo menos */
++            items: components["schemas"]["CsgoInventoryItem"][];
++            total: number;
++            page: number;
++            per: number;
++            /** @description Cuántos tiene de cada tipo (knife, skin, sticker) */
++            counts: {
++                [key: string]: number;
++            };
++        };
++        CsgoInventoryItem: {
++            id: string;
++            /**
++             * @description `knife` (cuchillo, con puntos), `skin` (solo VIP, con puntos) o `sticker` (de arma, solo VIP, con puntos; replanteo 182)
++             * @enum {string}
++             */
++            kind: "knife" | "skin" | "sticker";
++            name: string;
++            /** @description Clase del arma; vacío en un sticker */
++            weapon: string;
++            def_index: number | null;
++            paint_kit: number | null;
++            rarity: string | null;
++            sticker_kit: number | null;
++            /** @description Se ve hoy en el juego (una skin, mientras dura el VIP) */
++            usable: boolean;
++            /** @description Lo tiene puesto */
++            equipped: boolean;
++            name_tag: string | null;
++            stattrak: boolean;
++            kills: number;
++            stickers: {
++                pos: number;
++                id: string;
++                name: string;
++                sticker_kit: number;
++                rarity: string | null;
++            }[];
++        };
++        CsgoInventoryVisibility: {
++            /** @description true: se ve en tu perfil; false: oculto (nadie lo ve ni lo copia) */
++            public: boolean;
++        };
++        CsgoPresetList: {
++            items: components["schemas"]["CsgoPreset"][];
++            total: number;
++            page: number;
++            per: number;
++            /** @description Cuántos se pueden guardar */
++            max: number;
++            /** @description Si la cuenta es VIP hoy (sin VIP solo se pueden borrar) */
++            vip: boolean;
++        };
++        CsgoPreset: {
++            id: string;
++            name: string;
++            created_at: string;
++            updated_at: string;
++            /** @description El jugador de donde se copió; null: el tuyo */
++            source: {
++                id: string;
++                nick: string;
++            } | null;
++            items: {
++                slot: string;
++                wear: number;
++                seed: number;
++                name_tag: string | null;
++                item: components["schemas"]["CsgoPresetItem"];
++                stickers: {
++                    pos: number;
++                    item: components["schemas"]["CsgoPresetItem"];
++                }[];
++            }[];
++        };
++        CsgoPresetItem: {
++            id: string;
++            /**
++             * @description `knife` (cuchillo, con puntos), `skin` (solo VIP, con puntos) o `sticker` (de arma, solo VIP, con puntos; replanteo 182)
++             * @enum {string}
++             */
++            kind: "knife" | "skin" | "sticker";
++            name: string;
++            weapon: string;
++            def_index: number | null;
++            paint_kit: number | null;
++            rarity: string | null;
++            sticker_kit: number | null;
++            vip_only: boolean;
++            /** @description Lo tienes */
++            owned: boolean;
++            /** @description Lo puedes usar hoy */
++            usable: boolean;
++            /** @description Lo que te cuesta en puntos; null si ya no está a la venta */
++            cost: number | null;
++        };
++        CsgoPresetCreate: {
++            name: string;
++            /**
++             * Format: uuid
++             * @description La ficha de quien copias lo puesto; sin ella, lo tuyo
++             */
++            player?: string | null;
++        };
++        CsgoPresetRename: {
++            name: string;
++        };
++        CsgoPresetApplied: {
++            /** @description Cuántos lugares se pusieron */
++            applied: number;
++            /** @description Lo que no tienes (o no puedes usar), con su precio */
++            missing: components["schemas"]["CsgoPresetItem"][];
++            loadout: components["schemas"]["Loadout"];
++        };
+         RedeemResult: components["schemas"]["CodePrize"] & {
+             /** @description Hasta cuándo le dura (artículo temporal o VIP); null si es para siempre */
+             until: string | null;
+diff --git a/web/frontend/src/features/legal/lib/meta.ts b/web/frontend/src/features/legal/lib/meta.ts
+index 8961ac32..b32361d1 100644
+--- a/web/frontend/src/features/legal/lib/meta.ts
++++ b/web/frontend/src/features/legal/lib/meta.ts
+@@ -1,2 +1,2 @@
+ /** Fecha de la última versión de los términos y la privacidad (igual que en terms/terminos.html y terms/privacidad.html). */
+-export const LEGAL_UPDATED = "12 de diciembre de 2026"
++export const LEGAL_UPDATED = "14 de diciembre de 2026"
+diff --git a/web/frontend/src/features/legal/pages/PrivacyPage.tsx b/web/frontend/src/features/legal/pages/PrivacyPage.tsx
+index cf62ebf9..f4c942e0 100644
+--- a/web/frontend/src/features/legal/pages/PrivacyPage.tsx
++++ b/web/frontend/src/features/legal/pages/PrivacyPage.tsx
+@@ -334,6 +334,20 @@ const SECTIONS: LegalSection[] = [
+             juego todos los que juegan contigo. Las skins y los stickers VIP
+             solo se ven mientras eres VIP.
+           </li>
++          <li>
++            En CS:GO, tu inventario (lo que tienes puesto y todo lo que
++            compraste: cuchillos, skins y stickers, con su nombre, su StatTrak y
++            sus stickers) se ve en tu perfil, para cualquiera, también sin
++            sesión, y quien es VIP puede copiar lo que tienes puesto como
++            preset. Lo puedes ocultar en tu perfil, en la pestaña Inventario con
++            CS:GO elegido arriba: oculto, solo lo ves tú y nadie lo copia.
++          </li>
++          <li>
++            Los presets de CS:GO que guardas siendo VIP: su nombre, lo que
++            guardan (cuchillo, skins, desgaste, semilla, stickers y nombre) y de
++            qué jugador los copiaste. Solo los ves tú; quien te copió no ve tus
++            presets ni sabe que lo copiaste, y tú tampoco lo sabes de otros.
++          </li>
+           <li>
+             Los avatares y los fondos de miniperfil que subes: el archivo,
+             cuándo lo subiste y cuánto pagaste. Quedan guardados en tu cuenta,
+diff --git a/web/frontend/src/features/legal/pages/TermsPage.tsx b/web/frontend/src/features/legal/pages/TermsPage.tsx
+index c443bbe3..84bce693 100644
+--- a/web/frontend/src/features/legal/pages/TermsPage.tsx
++++ b/web/frontend/src/features/legal/pages/TermsPage.tsx
+@@ -692,6 +692,14 @@ const SECTIONS: LegalSection[] = [
+             venden ni se cambian fuera de la liga. Si dejamos de poder
+             mostrarlos en el juego, no se devuelve lo que pagaste.
+           </li>
++          <li>
++            Siendo VIP, puedes guardar hasta 10 presets de CS:GO: lo que tiene
++            puesto otro jugador que no ocultó su inventario, o lo tuyo. Copiar
++            un preset no te da los artículos: al usarlo se pone lo que tienes y
++            lo demás se compra aparte, al precio de la Tienda. Si se te termina
++            el VIP, tus presets quedan guardados y los puedes borrar, pero no
++            usar.
++          </li>
+           <li>
+             Puedes subir una <strong>portada</strong> para tu perfil, gratis. Si
+             no respeta las reglas, el staff (soporte, moderadores y
+diff --git a/web/frontend/src/features/player/components/PlayerTabs.tsx b/web/frontend/src/features/player/components/PlayerTabs.tsx
+index eb0673ee..573d1a63 100644
+--- a/web/frontend/src/features/player/components/PlayerTabs.tsx
++++ b/web/frontend/src/features/player/components/PlayerTabs.tsx
+@@ -29,6 +29,8 @@ import { showcaseOptions } from "@/features/pins/api"
+ import { ProfileWall, wallOptions } from "./ProfileWall"
+ import { Tierlists } from "./tabs/TierlistsTab"
+ import { tierlistsOfOptions } from "@/features/tierlists/api/queries"
++import { playerInventoryOptions } from "@/features/shop/csgo"
++import { CsgoInventory } from "./tabs/CsgoInventoryTab"
+ 
+ const LABELS: Record<Tab, string> = {
+   resumen: "Resumen",
+@@ -41,6 +43,7 @@ const LABELS: Record<Tab, string> = {
+   temporadas: "Temporadas",
+   bio: "Bio y torneos",
+   tierlists: "Tierlists",
++  inventario: "Inventario",
+   comentarios: "Comentarios",
+ }
+ 
+@@ -66,6 +69,11 @@ function useTabCounts(
+   const wall = useQuery(wallOptions(playerId, game)).data
+   const showcase = useQuery(showcaseOptions(nick)).data
+   const tierlists = useQuery(tierlistsOfOptions(playerId, game)).data
++  // (replanteo 188) El inventario de CS:GO: cuántas cosas tiene (si se ve).
++  const inv = useQuery({
++    ...playerInventoryOptions(playerId),
++    enabled: game === "csgo",
++  }).data
+   return {
+     // (replanteo 186) Los videos son de v34: en otro juego no hay clips.
+     clips: game === "v34" ? clips?.length : 0,
+@@ -77,6 +85,10 @@ function useTabCounts(
+     equipos: teams?.length,
+     temporadas: seasons?.length,
+     tierlists: tierlists?.items.length,
++    inventario:
++      inv && inv.account && !inv.hidden
++        ? Object.values(inv.counts).reduce((n, c) => n + c, 0)
++        : undefined,
+     comentarios: wall?.comments_open ? wall.total : undefined,
+   }
+ }
+@@ -116,15 +128,22 @@ function useTabRow(tab: Tab) {
+ 
+ export function PlayerTabs({ nick, player, search, onTab, onChange }: Props) {
+   // (replanteo 186) Los clips son de v34: en otro juego la pestaña no existe y la URL que la pide abre el resumen.
+-  const clipsGame = useGame() === "v34"
++  const game = useGame()
++  const clipsGame = game === "v34"
++  // (replanteo 188) El inventario es de CS:GO: en otro juego la pestaña no existe y la URL que la pide abre el resumen.
++  const csgo = game === "csgo"
+   const tab =
+-    search.tab === "clips" && !clipsGame ? "resumen" : (search.tab ?? "resumen")
++    (search.tab === "clips" && !clipsGame) ||
++    (search.tab === "inventario" && !csgo)
++      ? "resumen"
++      : (search.tab ?? "resumen")
+   const counts = useTabCounts(nick, player.id)
+   // (replanteo 76) Sin destacados, la pestaña Clips no aparece; si la URL la pide, se ve el aviso vacío.
+   const tabs = TABS.filter(
+     (t) =>
+-      t !== "clips" ||
+-      (clipsGame && ((counts.clips ?? 0) > 0 || tab === "clips"))
++      (t !== "clips" ||
++        (clipsGame && ((counts.clips ?? 0) > 0 || tab === "clips"))) &&
++      (t !== "inventario" || (csgo && player.has_account))
+   )
+   const owner = useMine().playerId === player.id
+   const { ref: rowRef, more } = useTabRow(tab)
+@@ -186,6 +205,9 @@ export function PlayerTabs({ nick, player, search, onTab, onChange }: Props) {
+         {tab === "tierlists" && (
+           <Tierlists playerId={player.id} owner={owner} />
+         )}
++        {tab === "inventario" && (
++          <CsgoInventory playerId={player.id} alias={player.alias} />
++        )}
+         {tab === "comentarios" && <ProfileWall playerId={player.id} />}
+       </TabsContent>
+     </Tabs>
+diff --git a/web/frontend/src/features/player/components/tabs/CsgoInventoryTab.test.tsx b/web/frontend/src/features/player/components/tabs/CsgoInventoryTab.test.tsx
+new file mode 100644
+index 00000000..c2b2c27a
+--- /dev/null
++++ b/web/frontend/src/features/player/components/tabs/CsgoInventoryTab.test.tsx
+@@ -0,0 +1,244 @@
++import { screen, waitFor, within } from "@testing-library/react"
++import { http, HttpResponse } from "msw"
++import { setupServer } from "msw/node"
++import { toast } from "sonner"
++import {
++  afterAll,
++  afterEach,
++  beforeAll,
++  describe,
++  expect,
++  it,
++  vi,
++} from "vitest"
++
++import { tokenStore } from "@/auth/tokenStore"
++import { TooltipProvider } from "@/components/ui/tooltip"
++import type { PlayerInventory } from "@/features/shop/csgo"
++import { session } from "@/test/fakes"
++import { renderWithRouter } from "@/test/renderWithRouter"
++
++import { CsgoInventory } from "./CsgoInventoryTab"
++
++// La pestaña Inventario del perfil con CS:GO elegido (replanteo 188).
++vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
++const API = "http://api.test"
++const PLAYER = "00000000-0000-4000-8000-0000000ccca1"
++const ak = {
++  slot: "weapon_ak47",
++  item_id: "csgo-skin-ak47-801",
++  kind: "skin" as const,
++  name: "AK-47 | Asiimov",
++  weapon: "weapon_ak47",
++  def_index: null,
++  paint_kit: 801,
++  rarity: "ancient",
++  wear: 0.05,
++  seed: 321,
++  usable: true,
++  name_tag: "La de A",
++  stattrak: true,
++  kills: 12,
++  stickers: [
++    {
++      pos: 0,
++      id: "csgo-sticker-13",
++      name: "Lucky 13",
++      sticker_kit: 13,
++      rarity: "rare",
++    },
++  ],
++}
++const inv = (o: Partial<PlayerInventory> = {}): PlayerInventory => ({
++  account: true,
++  hidden: false,
++  mine: false,
++  public: true,
++  loadout: [ak],
++  items: [
++    {
++      id: ak.item_id,
++      kind: "skin",
++      name: ak.name,
++      weapon: ak.weapon,
++      def_index: null,
++      paint_kit: 801,
++      rarity: "ancient",
++      sticker_kit: null,
++      usable: true,
++      equipped: true,
++      name_tag: ak.name_tag,
++      stattrak: true,
++      kills: 12,
++      stickers: ak.stickers,
++    },
++  ],
++  total: 31,
++  page: 1,
++  per: 30,
++  counts: { skin: 31, knife: 1, sticker: 2 },
++  ...o,
++})
++let current = inv()
++let vip = true
++const calls: {
++  pages: URLSearchParams[]
++  saved: unknown[]
++  visibility: unknown[]
++} = {
++  pages: [],
++  saved: [],
++  visibility: [],
++}
++
++const server = setupServer(
++  http.get(`${API}/auth/me`, () =>
++    HttpResponse.json({ id: "u1", tag: "kyan", role: "user" })
++  ),
++  http.get(`${API}/api/v1/players/:id/csgo/inventory`, ({ request }) => {
++    calls.pages.push(new URL(request.url).searchParams)
++    return HttpResponse.json(current)
++  }),
++  http.get(`${API}/api/v1/shop/csgo/presets`, () =>
++    HttpResponse.json({
++      items: [],
++      total: 0,
++      page: 1,
++      per: 10,
++      max: 10,
++      vip,
++    })
++  ),
++  http.post(`${API}/api/v1/shop/csgo/presets`, async ({ request }) => {
++    calls.saved.push(await request.json())
++    return HttpResponse.json(
++      {
++        id: "p1",
++        name: "El de inv_a",
++        created_at: "x",
++        updated_at: "x",
++        source: null,
++        items: [],
++      },
++      { status: 201 }
++    )
++  }),
++  http.put(
++    `${API}/api/v1/shop/csgo/inventory/visibility`,
++    async ({ request }) => {
++      const b = (await request.json()) as { public: boolean }
++      calls.visibility.push(b)
++      return HttpResponse.json(b)
++    }
++  )
++)
++beforeAll(() => {
++  server.listen({ onUnhandledRequest: "bypass" })
++  tokenStore.setSession(session(1))
++})
++afterEach(() => {
++  server.resetHandlers()
++  vi.clearAllMocks()
++  current = inv()
++  vip = true
++  calls.pages = []
++  calls.saved = []
++  calls.visibility = []
++})
++afterAll(() => {
++  tokenStore.logout()
++  server.close()
++})
++
++const show = () =>
++  renderWithRouter(
++    <TooltipProvider>
++      <CsgoInventory playerId={PLAYER} alias="inv_a" />
++    </TooltipProvider>
++  )
++
++describe("Perfil › Inventario (CS:GO)", () => {
++  it("muestra lo puesto (con stickers, nombre y StatTrak) y el inventario de a 30", async () => {
++    const { user } = await show()
++    const equipo = await screen.findByRole("list", {
++      name: "El equipo de inv_a",
++    })
++    expect(within(equipo).getByText("Asiimov")).toBeInTheDocument()
++    expect(screen.getAllByText("StatTrak™ 12").length).toBeGreaterThan(0)
++    expect(screen.getAllByText("“La de A”").length).toBeGreaterThan(0)
++    const lista = screen.getByRole("list", { name: "Lo que tiene" })
++    expect(within(lista).getByText("Puesto")).toBeInTheDocument()
++    expect(screen.getByRole("radio", { name: "Skins (31)" })).toBeChecked()
++    // 31 skins: dos páginas.
++    expect(screen.getByText("Página 1 de 2")).toBeInTheDocument()
++    await user.click(screen.getByRole("button", { name: "Siguiente" }))
++    await screen.findByText("Página 2 de 2")
++    expect(calls.pages.at(-1)?.get("page")).toBe("2")
++    await user.click(screen.getByRole("radio", { name: "Stickers (2)" }))
++    await screen.findByText("Página 1 de 2")
++    expect(calls.pages.at(-1)?.get("kind")).toBe("sticker")
++    expect(calls.pages.at(-1)?.get("page")).toBe("1")
++    // No es tuyo: sin el interruptor.
++    expect(screen.queryByRole("switch")).toBeNull()
++  })
++
++  it("un VIP lo copia como preset con un nombre", async () => {
++    const { user } = await show()
++    await user.click(
++      await screen.findByRole("button", { name: /Copiar como preset/ })
++    )
++    const nombre = await screen.findByRole("textbox", {
++      name: /Nombre del preset/,
++    })
++    expect(nombre).toHaveValue("El de inv_a")
++    await user.clear(nombre)
++    await user.type(nombre, "AK con Lucky")
++    await user.click(screen.getByRole("button", { name: "Guardar" }))
++    await waitFor(() =>
++      expect(toast.success).toHaveBeenCalledWith(
++        "Guardado en tus presets",
++        expect.anything()
++      )
++    )
++    expect(calls.saved).toEqual([{ name: "AK con Lucky", player: PLAYER }])
++  })
++
++  it("sin VIP: Hazte VIP en lugar de copiar", async () => {
++    vip = false
++    await show()
++    expect(
++      await screen.findByRole("button", { name: "Hazte VIP para copiarlo" })
++    ).toBeInTheDocument()
++    expect(
++      screen.queryByRole("button", { name: /Copiar como preset/ })
++    ).toBeNull()
++  })
++
++  it("el tuyo: el interruptor lo oculta y se guarda lo tuyo, sin jugador", async () => {
++    current = inv({ mine: true })
++    const { user } = await show()
++    const sw = await screen.findByRole("switch")
++    expect(sw).toBeChecked()
++    await user.click(sw)
++    await waitFor(() =>
++      expect(toast.success).toHaveBeenCalledWith("Ocultaste tu inventario")
++    )
++    expect(calls.visibility).toEqual([{ public: false }])
++    await user.click(
++      screen.getByRole("button", { name: /Guardar como preset/ })
++    )
++    await user.click(await screen.findByRole("button", { name: "Guardar" }))
++    await waitFor(() => expect(calls.saved).toEqual([{ name: "Mi equipo" }]))
++  })
++
++  it("oculto o sin cuenta: lo dice y no muestra nada más", async () => {
++    current = inv({ hidden: true, loadout: [], items: [], counts: {} })
++    const { unmount } = await show()
++    expect(await screen.findByText("Inventario oculto")).toBeInTheDocument()
++    expect(screen.queryByRole("list")).toBeNull()
++    unmount()
++    current = inv({ account: false, loadout: [], items: [], counts: {} })
++    await show()
++    expect(await screen.findByText("Sin inventario")).toBeInTheDocument()
++  })
++})
+diff --git a/web/frontend/src/features/player/components/tabs/CsgoInventoryTab.tsx b/web/frontend/src/features/player/components/tabs/CsgoInventoryTab.tsx
+new file mode 100644
+index 00000000..944b1898
+--- /dev/null
++++ b/web/frontend/src/features/player/components/tabs/CsgoInventoryTab.tsx
+@@ -0,0 +1,367 @@
++import { useQuery } from "@tanstack/react-query"
++import { Link, useNavigate } from "@tanstack/react-router"
++import { cn } from "cn"
++import { BookmarkPlusIcon, EyeOffIcon, PackageIcon } from "lucide-react"
++import { useState } from "react"
++import { toast } from "sonner"
++
++import { errorMessage } from "@/api/errors"
++import { useMe } from "@/auth/queries"
++import { EmptyState } from "@/components/brand/EmptyState"
++import { InfoTip } from "@/components/brand/InfoTip"
++import { Segmented } from "@/components/brand/Segmented"
++import { Button, buttonVariants } from "@/components/ui/button"
++import { Skeleton } from "@/components/ui/skeleton"
++import { Switch } from "@/components/ui/switch"
++import {
++  GameImage,
++  LoadoutShowcase,
++  Pager,
++  num,
++  rowOf,
++  stage,
++} from "@/features/shop/CsgoParts"
++import { PresetNameDialog } from "@/features/shop/CsgoPresets"
++import {
++  RARITY,
++  STICKER_RARITY,
++  isKnifeClass,
++  playerInventoryOptions,
++  presetsOptions,
++  rarityColor,
++  splitName,
++  useSavePreset,
++  useSetInventoryVisibility,
++  type GameKind,
++  type InventoryItem,
++} from "@/features/shop/csgo"
++import { VipDialog } from "@/features/vip/VipDialog"
++
++// Pestaña Inventario del perfil, solo con el juego CS:GO elegido (replanteo 188, bitácora
++// 2026-12-14-csgo-inventario-en-perfil): lo que tiene puesto (lo que se le ve en el juego) y todo lo que compró, de a
++// páginas. Los VIP lo copian como preset; el dueño lo puede ocultar.
++
++const PER = 30
++const KINDS: { value: GameKind; label: string }[] = [
++  { value: "skin", label: "Skins" },
++  { value: "knife", label: "Cuchillos" },
++  { value: "sticker", label: "Stickers" },
++]
++
++function ItemCard({ i }: { i: InventoryItem }) {
++  const knife = i.kind === "knife" || isKnifeClass(i.weapon)
++  const c = rarityColor(i.rarity, knife)
++  const label =
++    i.kind === "sticker"
++      ? STICKER_RARITY[i.rarity ?? ""]
++      : i.rarity
++        ? RARITY[i.rarity]?.label
++        : "★ Cuchillo"
++  const [base, skin] = splitName(i.name)
++  return (
++    <li
++      className={cn(
++        "relative flex flex-col overflow-hidden rounded-lg border bg-card/70",
++        !i.usable && "opacity-60"
++      )}
++      style={{ boxShadow: `inset 0 -2px 0 ${c}` }}
++    >
++      <div className="relative aspect-[4/3]" style={stage(c)}>
++        <GameImage
++          id={i.id}
++          weapon={i.weapon || null}
++          alt={i.name}
++          className="absolute inset-0 h-full w-full p-2"
++        />
++        <div className="absolute top-1.5 left-1.5 flex flex-col items-start gap-1">
++          {i.equipped && (
++            <span className="rounded bg-primary px-1.5 py-0.5 text-[10px] font-bold text-primary-foreground">
++              Puesto
++            </span>
++          )}
++          {i.stattrak && (
++            <span className="rounded bg-[#cf6a32] px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
++              StatTrak™ {num(i.kills)}
++            </span>
++          )}
++        </div>
++        {i.stickers.length > 0 && (
++          <ul
++            aria-label="Stickers"
++            className="absolute right-1.5 bottom-1.5 flex gap-0.5"
++          >
++            {i.stickers.map((st) => (
++              <li
++                key={st.pos}
++                title={st.name}
++                className="size-6 rounded bg-background/55 p-0.5"
++              >
++                <GameImage
++                  id={st.id}
++                  weapon={null}
++                  alt={st.name}
++                  className="h-full w-full"
++                />
++              </li>
++            ))}
++          </ul>
++        )}
++      </div>
++      <div className="flex min-w-0 flex-col gap-0.5 p-2">
++        <p className="truncate text-[11px]" style={{ color: c }}>
++          {label ?? ""}
++        </p>
++        <p className="truncate text-[13px] font-semibold" title={i.name}>
++          {i.kind === "sticker" ? i.name : (skin ?? base)}
++        </p>
++        <p className="truncate text-[11px] text-muted-foreground">
++          {i.name_tag
++            ? `“${i.name_tag}”`
++            : i.kind === "skin"
++              ? knife
++                ? `★ ${base}`
++                : base
++              : " "}
++        </p>
++        {!i.usable && (
++          <p className="text-[10px] text-muted-foreground">
++            Sin VIP no se ve en el juego
++          </p>
++        )}
++      </div>
++    </li>
++  )
++}
++
++export function CsgoInventory({
++  playerId,
++  alias,
++}: {
++  playerId: string
++  alias: string
++}) {
++  const me = useMe().data
++  const navigate = useNavigate()
++  const [kind, setKind] = useState<GameKind>("skin")
++  const [page, setPage] = useState(1)
++  const q = useQuery(playerInventoryOptions(playerId, kind, page, PER))
++  const presets = useQuery({ ...presetsOptions(), enabled: !!me })
++  const visibility = useSetInventoryVisibility()
++  const save = useSavePreset()
++  const [naming, setNaming] = useState(false)
++  const [vipOpen, setVipOpen] = useState(false)
++
++  if (q.isPending)
++    return (
++      <div aria-busy className="flex flex-col gap-4 pt-4">
++        <Skeleton className="h-[240px] rounded-xl" />
++        <Skeleton className="h-[320px] rounded-xl" />
++      </div>
++    )
++  if (q.isError)
++    return (
++      <p className="pt-4 text-sm text-muted-foreground">
++        {errorMessage(q.error)}
++      </p>
++    )
++  const inv = q.data
++  if (!inv.account)
++    return (
++      <EmptyState icon={PackageIcon} title="Sin inventario" className="mt-4">
++        Este jugador no tiene una cuenta en la web, así que no tiene inventario
++        de CS:GO.
++      </EmptyState>
++    )
++  if (inv.hidden)
++    return (
++      <EmptyState icon={EyeOffIcon} title="Inventario oculto" className="mt-4">
++        {alias} ocultó su inventario de CS:GO.
++      </EmptyState>
++    )
++
++  const rows = inv.loadout.map(rowOf)
++  const pages = Math.max(1, Math.ceil(inv.total / PER))
++  const vip = !!presets.data?.vip
++  const full = !!presets.data && presets.data.total >= presets.data.max
++  const name = inv.mine ? "Mi equipo" : `El de ${alias}`.slice(0, 40)
++
++  return (
++    <div className="flex flex-col gap-4 pt-4">
++      {inv.mine && (
++        <label className="flex items-center gap-3 rounded-xl border p-3 text-sm">
++          <Switch
++            checked={inv.public}
++            disabled={visibility.isPending}
++            onCheckedChange={(on) =>
++              visibility.mutate(
++                { public: on },
++                {
++                  onSuccess: () =>
++                    toast.success(
++                      on
++                        ? "Tu inventario se ve en tu perfil"
++                        : "Ocultaste tu inventario"
++                    ),
++                  onError: (e) => toast.error(errorMessage(e)),
++                }
++              )
++            }
++          />
++          <span className="flex-1">Mostrar mi inventario en el perfil</span>
++          <InfoTip>
++            Encendido, cualquiera (también sin sesión) ve lo que tienes puesto y
++            lo que compraste de CS:GO, y los VIP pueden copiar tu equipo como
++            preset. Apagado, solo lo ves tú.
++          </InfoTip>
++        </label>
++      )}
++
++      <section
++        aria-labelledby="inv-puesto"
++        className="flex flex-col gap-3 rounded-xl border p-4"
++      >
++        <div className="flex flex-wrap items-center gap-2">
++          <h3 id="inv-puesto" className="text-sm font-semibold">
++            {inv.mine ? "Lo que tienes puesto" : "Lo que tiene puesto"}
++          </h3>
++          <span className="text-xs text-muted-foreground">
++            Como se ve en los servidores de CS:GO
++          </span>
++          {me && rows.length > 0 && (
++            <div className="ml-auto">
++              {!presets.data ? null : vip ? (
++                <Button
++                  size="sm"
++                  disabled={full || save.isPending}
++                  title={
++                    full
++                      ? "Ya tienes 10: borra uno para guardar otro"
++                      : undefined
++                  }
++                  onClick={() => setNaming(true)}
++                >
++                  <BookmarkPlusIcon aria-hidden className="size-3.5" />
++                  {inv.mine ? "Guardar como preset" : "Copiar como preset"}
++                </Button>
++              ) : (
++                <Button
++                  size="sm"
++                  variant="outline"
++                  onClick={() => setVipOpen(true)}
++                >
++                  Hazte VIP para copiarlo
++                </Button>
++              )}
++            </div>
++          )}
++        </div>
++        <LoadoutShowcase
++          rows={rows}
++          empty={
++            inv.mine
++              ? "No tienes nada puesto en CS:GO."
++              : "No tiene nada puesto en CS:GO: juega con el cuchillo y las armas de siempre."
++          }
++          title="Equipo"
++          listLabel={inv.mine ? "Tu equipo" : `El equipo de ${alias}`}
++          limit={rows.length}
++        />
++      </section>
++
++      <section
++        aria-labelledby="inv-todo"
++        className="flex flex-col gap-3 rounded-xl border p-4"
++      >
++        <div className="flex flex-wrap items-center gap-2">
++          <h3 id="inv-todo" className="text-sm font-semibold">
++            Inventario
++          </h3>
++          <Segmented
++            label="Qué mostrar"
++            size="sm"
++            value={kind}
++            options={KINDS.map((k) => ({
++              value: k.value,
++              label: `${k.label} (${num(inv.counts[k.value] ?? 0)})`,
++            }))}
++            onChange={(k) => {
++              setKind(k)
++              setPage(1)
++            }}
++            className="ml-auto"
++          />
++        </div>
++        {inv.items.length === 0 ? (
++          <p className="rounded-lg border border-dashed p-4 text-xs text-muted-foreground">
++            {kind === "skin"
++              ? "No tiene skins."
++              : kind === "knife"
++                ? "No tiene cuchillos."
++                : "No tiene stickers."}
++          </p>
++        ) : (
++          <ul
++            aria-label="Lo que tiene"
++            className={cn(
++              "grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5",
++              q.isPlaceholderData && "opacity-60"
++            )}
++          >
++            {inv.items.map((i) => (
++              <ItemCard key={i.id} i={i} />
++            ))}
++          </ul>
++        )}
++        {pages > 1 && (
++          <Pager
++            page={page}
++            pages={pages}
++            busy={q.isFetching}
++            onPage={setPage}
++            className="justify-center"
++          />
++        )}
++      </section>
++
++      <PresetNameDialog
++        open={naming}
++        onOpenChange={setNaming}
++        title={inv.mine ? "Guardar tu equipo" : `Copiar el equipo de ${alias}`}
++        description="Se guarda el cuchillo y las skins (con desgaste, semilla, stickers y nombre), sin el StatTrak. Copiar no te da los artículos: al usarlo se pone lo que tienes y ves lo que falta, con su precio."
++        initial={name}
++        busy={save.isPending}
++        submit="Guardar"
++        onSubmit={(n) =>
++          save.mutate(
++            { name: n, ...(inv.mine ? {} : { player: playerId }) },
++            {
++              onSuccess: () => {
++                setNaming(false)
++                toast.success("Guardado en tus presets", {
++                  description: "Úsalo en Inventario, con CS:GO elegido arriba.",
++                  action: {
++                    label: "Ir",
++                    onClick: () => void navigate({ to: "/inventory" }),
++                  },
++                })
++              },
++              onError: (e) => toast.error(errorMessage(e)),
++            }
++          )
++        }
++      />
++      <VipDialog open={vipOpen} onOpenChange={setVipOpen} />
++      {!me && rows.length > 0 && (
++        <p className="text-xs text-muted-foreground">
++          <Link
++            to="/login"
++            className={cn(buttonVariants({ variant: "link" }), "h-auto p-0")}
++          >
++            Inicia sesión
++          </Link>{" "}
++          para copiar este equipo como preset (siendo VIP).
++        </p>
++      )}
++    </div>
++  )
++}
+diff --git a/web/frontend/src/features/player/lib/search.ts b/web/frontend/src/features/player/lib/search.ts
+index 80f37849..9a0ab5eb 100644
+--- a/web/frontend/src/features/player/lib/search.ts
++++ b/web/frontend/src/features/player/lib/search.ts
+@@ -14,6 +14,8 @@ export const TABS = [
+   "temporadas",
+   "bio",
+   "tierlists",
++  // (replanteo 188) Solo con el juego CS:GO elegido.
++  "inventario",
+   "comentarios",
+ ] as const
+ export type Tab = (typeof TABS)[number]
+diff --git a/web/frontend/src/features/shop/CsgoPanel.tsx b/web/frontend/src/features/shop/CsgoPanel.tsx
+index adca6f72..99b6d9a5 100644
+--- a/web/frontend/src/features/shop/CsgoPanel.tsx
++++ b/web/frontend/src/features/shop/CsgoPanel.tsx
+@@ -51,7 +51,6 @@ import {
+   csgoCatalogOptions,
+   groupOf,
+   isKnifeClass,
+-  itemImage,
+   itemModsOptions,
+   loadoutOptions,
+   rarityColor,
+@@ -67,6 +66,16 @@ import {
+   type ItemMods,
+   type LoadoutEntry,
+ } from "./csgo"
++import {
++  GameImage,
++  LoadoutShowcase,
++  Pager,
++  num,
++  rowOf,
++  stage,
++  type PreviewRow,
++} from "./CsgoParts"
++import { CsgoPresets } from "./CsgoPresets"
+ import type { Points } from "./types"
+ 
+ // Pestaña "CS:GO" de la tienda y del inventario (replanteo 179): cuchillos con puntos (el VIP paga menos) y
+@@ -96,7 +105,6 @@ const seg =
+   "inline-flex h-[30px] shrink-0 items-center gap-1.5 rounded-[calc(var(--radius)-4px)] px-3 text-[13px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
+ const segOn = "bg-background text-foreground shadow-[0_1px_2px_rgb(0_0_0/.1)]"
+ const GOLD = "#e8b53a"
+-const num = (n: number) => n.toLocaleString("es")
+ 
+ type Sort = "rarity" | "price_asc" | "price_desc" | "name"
+ const SORTS: Record<Sort, string> = {
+@@ -142,44 +150,6 @@ const entryOf = (i: GameItem, m: ItemMods | undefined): LoadoutEntry => ({
+   kills: m?.kills ?? 0,
+   stickers: m?.stickers ?? [],
+ })
+-/** El fondo de una imagen: el color de la rareza desde abajo, como en el inventario del juego. */
+-const stage = (color: string): CSSProperties => ({
+-  background: `radial-gradient(120% 95% at 50% 115%, ${color}55 0%, ${color}14 45%, transparent 75%), linear-gradient(180deg, rgb(255 255 255 / .02), rgb(255 255 255 / 0))`,
+-})
+-
+-/** Imagen del juego; si falta, el arma sin skin y, si tampoco está, nada. */
+-function GameImage({
+-  id,
+-  weapon,
+-  alt,
+-  className,
+-  eager,
+-}: {
+-  id: string
+-  weapon: string | null
+-  alt: string
+-  className?: string
+-  eager?: boolean
+-}) {
+-  const [src, setSrc] = useState(itemImage(id))
+-  const [gone, setGone] = useState(false)
+-  if (gone) return <div className={className} aria-hidden />
+-  return (
+-    <img
+-      src={src}
+-      alt={alt}
+-      loading={eager ? "eager" : "lazy"}
+-      decoding="async"
+-      draggable={false}
+-      className={cn("object-contain select-none", className)}
+-      onError={() => {
+-        const fallback = weapon ? weaponImage(weapon) : null
+-        if (fallback && src !== fallback) setSrc(fallback)
+-        else setGone(true)
+-      }}
+-    />
+-  )
+-}
+ 
+ export function CsgoPanel({
+   inventory,
+@@ -493,6 +463,9 @@ export function CsgoPanel({
+         </div>
+       </header>
+ 
++      {/* Los presets (replanteo 188): en el inventario, que es donde está lo tuyo. */}
++      {inventory && <CsgoPresets points={points} onVip={onVip} />}
++
+       {/* Lo puesto */}
+       {me && worn.length > 0 && (
+         <section
+@@ -1227,50 +1200,6 @@ function Detail({
+ }
+ 
+ /** Anterior / Página N de M / Siguiente (la API pagina; Daniel, 2026-12-13). */
+-function Pager({
+-  page,
+-  pages,
+-  busy,
+-  onPage,
+-  className,
+-}: {
+-  page: number
+-  pages: number
+-  busy: boolean
+-  onPage: (p: number) => void
+-  className?: string
+-}) {
+-  return (
+-    <nav
+-      aria-label="Páginas"
+-      className={cn(
+-        "flex items-center gap-2 text-xs text-muted-foreground",
+-        className
+-      )}
+-    >
+-      <Button
+-        size="sm"
+-        variant="outline"
+-        disabled={busy || page <= 1}
+-        onClick={() => onPage(page - 1)}
+-      >
+-        Anterior
+-      </Button>
+-      <span className="tabular-nums">
+-        Página {num(page)} de {num(pages)}
+-      </span>
+-      <Button
+-        size="sm"
+-        variant="outline"
+-        disabled={busy || page >= pages}
+-        onClick={() => onPage(page + 1)}
+-      >
+-        Siguiente
+-      </Button>
+-    </nav>
+-  )
+-}
+-
+ /** Marcas del desgaste, como en el juego. */
+ const WEAR_STOPS = [0, 0.07, 0.15, 0.38, 0.45, 1]
+ 
+@@ -1749,21 +1678,6 @@ function WornEditorBody({
+   )
+ }
+ 
+-type PreviewRow = {
+-  slot: string
+-  id: string
+-  name: string
+-  weapon: string | null
+-  rarity: string | null
+-  knife: boolean
+-  trying: boolean
+-  wear: number | null
+-  name_tag: string | null
+-  stattrak: boolean
+-  kills: number
+-  stickers: LoadoutEntry["stickers"]
+-}
+-
+ /**
+  * La vista previa de la página en la pestaña CS:GO: lo que pruebas (o tu cuchillo) en grande y tu equipo, con lo
+  * que pruebas en su lugar. Un cuchillo se ve con la skin que tienes puesta para él.
+@@ -1777,20 +1691,7 @@ export function CsgoPreview({
+ }) {
+   const me = useMe().data
+   const loadout = useQuery({ ...loadoutOptions, enabled: !!me })
+-  const rows: PreviewRow[] = (loadout.data?.items ?? []).map((w) => ({
+-    slot: w.slot,
+-    id: w.item_id,
+-    name: w.name,
+-    weapon: w.weapon,
+-    rarity: w.rarity,
+-    knife: w.kind === "knife" || isKnifeClass(w.weapon ?? ""),
+-    trying: false,
+-    wear: w.kind === "skin" ? w.wear : null,
+-    name_tag: w.name_tag,
+-    stattrak: w.stattrak,
+-    kills: w.kills,
+-    stickers: w.stickers,
+-  }))
++  const rows: PreviewRow[] = (loadout.data?.items ?? []).map(rowOf)
+   if (trying) {
+     const row: PreviewRow = {
+       slot: slotOf(trying),
+@@ -1810,193 +1711,17 @@ export function CsgoPreview({
+     if (at >= 0) rows[at] = row
+     else rows.push(row)
+   }
+-  const knifeRow = rows.find((r) => r.slot === "knife") ?? null
+-  // Primero el cuchillo, después su skin y después las armas.
+-  const rank = (r: PreviewRow) =>
+-    r.slot === "knife" ? 0 : r.knife ? 1 : r.trying ? 2 : 3
+-  rows.sort((a, b) => rank(a) - rank(b))
+-
+-  const hero = rows.find((r) => r.trying) ?? knifeRow ?? rows[0] ?? null
+-  // El cuchillo con la skin que le tienes puesta.
+-  const shown =
+-    hero?.slot === "knife"
+-      ? (rows.find((r) => r.slot === hero.weapon) ?? hero)
+-      : hero
+-  // Una skin de cuchillo se ve solo con ese cuchillo puesto.
+-  const needKnife =
+-    !!shown &&
+-    shown.slot !== "knife" &&
+-    shown.knife &&
+-    knifeRow?.weapon !== shown.weapon
+-  const color = shown ? rarityColor(shown.rarity, shown.knife) : "#8a8f98"
+-  const r = shown?.rarity ? RARITY[shown.rarity] : undefined
+-  const [base, skin] = shown ? splitName(shown.name) : ["", undefined]
+-
+   return (
+-    <div className="grid flex-1 gap-4 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+-      <div
+-        className="relative min-h-[220px] overflow-hidden rounded-xl border"
+-        style={stage(color)}
+-      >
+-        {shown ? (
+-          <>
+-            <GameImage
+-              key={shown.id}
+-              id={shown.id}
+-              weapon={shown.weapon}
+-              alt={shown.name}
+-              eager
+-              className="absolute inset-0 m-auto h-full w-full p-5 pb-16 drop-shadow-[0_18px_22px_rgb(0_0_0/.55)] motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:fade-in"
+-            />
+-            {(shown.stattrak || shown.name_tag) && (
+-              <div className="absolute top-2.5 left-2.5 flex flex-col items-start gap-1">
+-                {shown.stattrak && (
+-                  <span className="rounded bg-[#cf6a32] px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
+-                    StatTrak™ {num(shown.kills)}
+-                  </span>
+-                )}
+-                {shown.name_tag && (
+-                  <span className="rounded bg-background/80 px-1.5 py-0.5 text-xs font-semibold">
+-                    “{shown.name_tag}”
+-                  </span>
+-                )}
+-              </div>
+-            )}
+-            {shown.stickers.length > 0 && (
+-              <ul
+-                aria-label="Stickers"
+-                className="absolute top-2.5 right-2.5 flex gap-1"
+-              >
+-                {shown.stickers.map((st) => (
+-                  <li
+-                    key={st.pos}
+-                    title={st.name}
+-                    className="size-10 rounded-md bg-background/55 p-0.5 backdrop-blur-sm"
+-                  >
+-                    <GameImage
+-                      id={st.id}
+-                      weapon={null}
+-                      alt={st.name}
+-                      eager
+-                      className="h-full w-full"
+-                    />
+-                  </li>
+-                ))}
+-              </ul>
+-            )}
+-            <div
+-              className="absolute inset-x-0 bottom-0 flex flex-col gap-0.5 p-3"
+-              style={{
+-                background:
+-                  "linear-gradient(0deg, var(--card) 15%, transparent)",
+-              }}
+-            >
+-              <p className="flex flex-wrap items-center gap-1.5 text-[11px]">
+-                <span
+-                  className="rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wide uppercase"
+-                  style={{ background: `${color}2e`, color }}
+-                >
+-                  {r?.label ?? "★ Cuchillo"}
+-                </span>
+-                <span className="text-muted-foreground">
+-                  {shown.knife ? `★ ${base}` : base}
+-                </span>
+-              </p>
+-              <p className="truncate text-lg font-bold tracking-tight">
+-                {skin ?? base}
+-              </p>
+-              {needKnife && (
+-                <p className="text-[11px] text-muted-foreground">
+-                  Se ve con el {base} puesto.
+-                </p>
+-              )}
+-            </div>
+-          </>
+-        ) : (
+-          <p className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-muted-foreground">
+-            {me
+-              ? "Todavía no tienes nada puesto en CS:GO. Abre un cuchillo o una skin y toca «Probar en la vista previa»."
+-              : "Inicia sesión para ver tu equipo de CS:GO."}
+-          </p>
+-        )}
+-      </div>
+-
+-      <div className="flex min-w-0 flex-col gap-2">
+-        <p className="text-xs font-semibold text-muted-foreground">
+-          Tu equipo en CS:GO
+-        </p>
+-        {rows.length === 0 ? (
+-          <p className="rounded-lg border border-dashed p-4 text-xs text-muted-foreground">
+-            El cuchillo y las armas de siempre.
+-          </p>
+-        ) : (
+-          <ul
+-            aria-label="Tu equipo en la vista previa"
+-            className="flex flex-col gap-1.5"
+-          >
+-            {rows.slice(0, 6).map((row) => {
+-              const c = rarityColor(row.rarity, row.knife)
+-              const [b, s] = splitName(row.name)
+-              return (
+-                <li
+-                  key={row.slot}
+-                  className={cn(
+-                    "flex items-center gap-2.5 rounded-lg border bg-card/70 p-1.5 pr-2.5",
+-                    row.trying && "border-primary bg-primary/10"
+-                  )}
+-                  style={{ boxShadow: `inset 2px 0 0 ${c}` }}
+-                >
+-                  <div
+-                    className="relative h-[42px] w-[56px] shrink-0 rounded-md"
+-                    style={stage(c)}
+-                  >
+-                    <GameImage
+-                      key={row.id}
+-                      id={row.id}
+-                      weapon={row.weapon}
+-                      alt=""
+-                      eager
+-                      className="absolute inset-0 h-full w-full p-0.5"
+-                    />
+-                  </div>
+-                  <div className="min-w-0 flex-1">
+-                    <p className="truncate text-[11px] text-muted-foreground">
+-                      {row.slot === "knife"
+-                        ? "Cuchillo"
+-                        : row.knife
+-                          ? `★ ${b}`
+-                          : b}
+-                    </p>
+-                    <p className="truncate text-[13px] font-semibold">
+-                      {s ?? b}
+-                    </p>
+-                  </div>
+-                  {row.trying ? (
+-                    <button
+-                      type="button"
+-                      onClick={onClear}
+-                      className="shrink-0 rounded bg-primary px-1.5 py-0.5 text-[10px] font-bold text-primary-foreground"
+-                    >
+-                      Probando
+-                    </button>
+-                  ) : (
+-                    row.wear != null && (
+-                      <span className="shrink-0 font-mono text-[10px] text-muted-foreground tabular-nums">
+-                        {row.wear.toFixed(3)}
+-                      </span>
+-                    )
+-                  )}
+-                </li>
+-              )
+-            })}
+-            {rows.length > 6 && (
+-              <li className="text-[11px] text-muted-foreground">
+-                y {rows.length - 6} más
+-              </li>
+-            )}
+-          </ul>
+-        )}
+-      </div>
+-    </div>
++    <LoadoutShowcase
++      rows={rows}
++      onClear={onClear}
++      empty={
++        me
++          ? "Todavía no tienes nada puesto en CS:GO. Abre un cuchillo o una skin y toca «Probar en la vista previa»."
++          : "Inicia sesión para ver tu equipo de CS:GO."
++      }
++      title="Tu equipo en CS:GO"
++      listLabel="Tu equipo en la vista previa"
++    />
+   )
+ }
+diff --git a/web/frontend/src/features/shop/CsgoParts.tsx b/web/frontend/src/features/shop/CsgoParts.tsx
+new file mode 100644
+index 00000000..77df79b0
+--- /dev/null
++++ b/web/frontend/src/features/shop/CsgoParts.tsx
+@@ -0,0 +1,336 @@
++import { cn } from "cn"
++import { useState, type CSSProperties, type ReactNode } from "react"
++
++import { Button } from "@/components/ui/button"
++
++import {
++  RARITY,
++  isKnifeClass,
++  itemImage,
++  rarityColor,
++  splitName,
++  weaponImage,
++  type LoadoutEntry,
++} from "./csgo"
++
++// Lo que comparten la tienda de CS:GO y el inventario del perfil (replanteo 188): la imagen de un artículo, el paginador
++// y la vista de un equipo.
++
++export const num = (n: number) => n.toLocaleString("es")
++
++/** El fondo de una imagen: el color de la rareza desde abajo, como en el inventario del juego. */
++export const stage = (color: string): CSSProperties => ({
++  background: `radial-gradient(120% 95% at 50% 115%, ${color}55 0%, ${color}14 45%, transparent 75%), linear-gradient(180deg, rgb(255 255 255 / .02), rgb(255 255 255 / 0))`,
++})
++
++/** Imagen del juego; si falta, el arma sin skin y, si tampoco está, nada. */
++export function GameImage({
++  id,
++  weapon,
++  alt,
++  className,
++  eager,
++}: {
++  id: string
++  weapon: string | null
++  alt: string
++  className?: string
++  eager?: boolean
++}) {
++  const [src, setSrc] = useState(itemImage(id))
++  const [gone, setGone] = useState(false)
++  if (gone) return <div className={className} aria-hidden />
++  return (
++    <img
++      src={src}
++      alt={alt}
++      loading={eager ? "eager" : "lazy"}
++      decoding="async"
++      draggable={false}
++      className={cn("object-contain select-none", className)}
++      onError={() => {
++        const fallback = weapon ? weaponImage(weapon) : null
++        if (fallback && src !== fallback) setSrc(fallback)
++        else setGone(true)
++      }}
++    />
++  )
++}
++
++export function Pager({
++  page,
++  pages,
++  busy,
++  onPage,
++  className,
++}: {
++  page: number
++  pages: number
++  busy: boolean
++  onPage: (p: number) => void
++  className?: string
++}) {
++  return (
++    <nav
++      aria-label="Páginas"
++      className={cn(
++        "flex items-center gap-2 text-xs text-muted-foreground",
++        className
++      )}
++    >
++      <Button
++        size="sm"
++        variant="outline"
++        disabled={busy || page <= 1}
++        onClick={() => onPage(page - 1)}
++      >
++        Anterior
++      </Button>
++      <span className="tabular-nums">
++        Página {num(page)} de {num(pages)}
++      </span>
++      <Button
++        size="sm"
++        variant="outline"
++        disabled={busy || page >= pages}
++        onClick={() => onPage(page + 1)}
++      >
++        Siguiente
++      </Button>
++    </nav>
++  )
++}
++
++export type PreviewRow = {
++  slot: string
++  id: string
++  name: string
++  weapon: string | null
++  rarity: string | null
++  knife: boolean
++  trying: boolean
++  wear: number | null
++  name_tag: string | null
++  stattrak: boolean
++  kills: number
++  stickers: LoadoutEntry["stickers"]
++}
++
++/** Lo puesto, como fila de la vista. */
++export const rowOf = (w: LoadoutEntry): PreviewRow => ({
++  slot: w.slot,
++  id: w.item_id,
++  name: w.name,
++  weapon: w.weapon,
++  rarity: w.rarity,
++  knife: w.kind === "knife" || isKnifeClass(w.weapon ?? ""),
++  trying: false,
++  wear: w.kind === "skin" ? w.wear : null,
++  name_tag: w.name_tag,
++  stattrak: w.stattrak,
++  kills: w.kills,
++  stickers: w.stickers,
++})
++
++/**
++ * Un equipo de CS:GO: lo que se prueba (o el cuchillo) en grande, con su skin, stickers, nombre y StatTrak, y la lista de
++ * lo puesto. Lo usan la vista previa de la tienda y el inventario del perfil (replanteo 188).
++ */
++export function LoadoutShowcase({
++  rows,
++  empty,
++  title,
++  listLabel,
++  onClear,
++  limit = 6,
++}: {
++  rows: PreviewRow[]
++  empty: ReactNode
++  title: string
++  listLabel: string
++  onClear?: () => void
++  limit?: number
++}) {
++  const knifeRow = rows.find((r) => r.slot === "knife") ?? null
++  // Primero el cuchillo, después su skin y después las armas.
++  const rank = (r: PreviewRow) =>
++    r.slot === "knife" ? 0 : r.knife ? 1 : r.trying ? 2 : 3
++  rows.sort((a, b) => rank(a) - rank(b))
++
++  const hero = rows.find((r) => r.trying) ?? knifeRow ?? rows[0] ?? null
++  // El cuchillo con la skin que le tienes puesta.
++  const shown =
++    hero?.slot === "knife"
++      ? (rows.find((r) => r.slot === hero.weapon) ?? hero)
++      : hero
++  // Una skin de cuchillo se ve solo con ese cuchillo puesto.
++  const needKnife =
++    !!shown &&
++    shown.slot !== "knife" &&
++    shown.knife &&
++    knifeRow?.weapon !== shown.weapon
++  const color = shown ? rarityColor(shown.rarity, shown.knife) : "#8a8f98"
++  const r = shown?.rarity ? RARITY[shown.rarity] : undefined
++  const [base, skin] = shown ? splitName(shown.name) : ["", undefined]
++
++  return (
++    <div className="grid flex-1 gap-4 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
++      <div
++        className="relative min-h-[220px] overflow-hidden rounded-xl border"
++        style={stage(color)}
++      >
++        {shown ? (
++          <>
++            <GameImage
++              key={shown.id}
++              id={shown.id}
++              weapon={shown.weapon}
++              alt={shown.name}
++              eager
++              className="absolute inset-0 m-auto h-full w-full p-5 pb-16 drop-shadow-[0_18px_22px_rgb(0_0_0/.55)] motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:fade-in"
++            />
++            {(shown.stattrak || shown.name_tag) && (
++              <div className="absolute top-2.5 left-2.5 flex flex-col items-start gap-1">
++                {shown.stattrak && (
++                  <span className="rounded bg-[#cf6a32] px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
++                    StatTrak™ {num(shown.kills)}
++                  </span>
++                )}
++                {shown.name_tag && (
++                  <span className="rounded bg-background/80 px-1.5 py-0.5 text-xs font-semibold">
++                    “{shown.name_tag}”
++                  </span>
++                )}
++              </div>
++            )}
++            {shown.stickers.length > 0 && (
++              <ul
++                aria-label="Stickers"
++                className="absolute top-2.5 right-2.5 flex gap-1"
++              >
++                {shown.stickers.map((st) => (
++                  <li
++                    key={st.pos}
++                    title={st.name}
++                    className="size-10 rounded-md bg-background/55 p-0.5 backdrop-blur-sm"
++                  >
++                    <GameImage
++                      id={st.id}
++                      weapon={null}
++                      alt={st.name}
++                      eager
++                      className="h-full w-full"
++                    />
++                  </li>
++                ))}
++              </ul>
++            )}
++            <div
++              className="absolute inset-x-0 bottom-0 flex flex-col gap-0.5 p-3"
++              style={{
++                background:
++                  "linear-gradient(0deg, var(--card) 15%, transparent)",
++              }}
++            >
++              <p className="flex flex-wrap items-center gap-1.5 text-[11px]">
++                <span
++                  className="rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wide uppercase"
++                  style={{ background: `${color}2e`, color }}
++                >
++                  {r?.label ?? "★ Cuchillo"}
++                </span>
++                <span className="text-muted-foreground">
++                  {shown.knife ? `★ ${base}` : base}
++                </span>
++              </p>
++              <p className="truncate text-lg font-bold tracking-tight">
++                {skin ?? base}
++              </p>
++              {needKnife && (
++                <p className="text-[11px] text-muted-foreground">
++                  Se ve con el {base} puesto.
++                </p>
++              )}
++            </div>
++          </>
++        ) : (
++          <p className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-muted-foreground">
++            {empty}
++          </p>
++        )}
++      </div>
++
++      <div className="flex min-w-0 flex-col gap-2">
++        <p className="text-xs font-semibold text-muted-foreground">{title}</p>
++        {rows.length === 0 ? (
++          <p className="rounded-lg border border-dashed p-4 text-xs text-muted-foreground">
++            El cuchillo y las armas de siempre.
++          </p>
++        ) : (
++          <ul aria-label={listLabel} className="flex flex-col gap-1.5">
++            {rows.slice(0, limit).map((row) => {
++              const c = rarityColor(row.rarity, row.knife)
++              const [b, s] = splitName(row.name)
++              return (
++                <li
++                  key={row.slot}
++                  className={cn(
++                    "flex items-center gap-2.5 rounded-lg border bg-card/70 p-1.5 pr-2.5",
++                    row.trying && "border-primary bg-primary/10"
++                  )}
++                  style={{ boxShadow: `inset 2px 0 0 ${c}` }}
++                >
++                  <div
++                    className="relative h-[42px] w-[56px] shrink-0 rounded-md"
++                    style={stage(c)}
++                  >
++                    <GameImage
++                      key={row.id}
++                      id={row.id}
++                      weapon={row.weapon}
++                      alt=""
++                      eager
++                      className="absolute inset-0 h-full w-full p-0.5"
++                    />
++                  </div>
++                  <div className="min-w-0 flex-1">
++                    <p className="truncate text-[11px] text-muted-foreground">
++                      {row.slot === "knife"
++                        ? "Cuchillo"
++                        : row.knife
++                          ? `★ ${b}`
++                          : b}
++                    </p>
++                    <p className="truncate text-[13px] font-semibold">
++                      {s ?? b}
++                    </p>
++                  </div>
++                  {row.trying && onClear ? (
++                    <button
++                      type="button"
++                      onClick={onClear}
++                      className="shrink-0 rounded bg-primary px-1.5 py-0.5 text-[10px] font-bold text-primary-foreground"
++                    >
++                      Probando
++                    </button>
++                  ) : (
++                    row.wear != null && (
++                      <span className="shrink-0 font-mono text-[10px] text-muted-foreground tabular-nums">
++                        {row.wear.toFixed(3)}
++                      </span>
++                    )
++                  )}
++                </li>
++              )
++            })}
++            {rows.length > limit && (
++              <li className="text-[11px] text-muted-foreground">
++                y {rows.length - limit} más
++              </li>
++            )}
++          </ul>
++        )}
++      </div>
++    </div>
++  )
++}
+diff --git a/web/frontend/src/features/shop/CsgoPresets.test.tsx b/web/frontend/src/features/shop/CsgoPresets.test.tsx
+new file mode 100644
+index 00000000..b4639382
+--- /dev/null
++++ b/web/frontend/src/features/shop/CsgoPresets.test.tsx
+@@ -0,0 +1,214 @@
++import { screen, waitFor, within } from "@testing-library/react"
++import { http, HttpResponse } from "msw"
++import { setupServer } from "msw/node"
++import { toast } from "sonner"
++import {
++  afterAll,
++  afterEach,
++  beforeAll,
++  describe,
++  expect,
++  it,
++  vi,
++} from "vitest"
++
++import { tokenStore } from "@/auth/tokenStore"
++import { TooltipProvider } from "@/components/ui/tooltip"
++import { session } from "@/test/fakes"
++import { renderWithRouter } from "@/test/renderWithRouter"
++
++import type { Preset, PresetItem } from "./csgo"
++import { CsgoPresets } from "./CsgoPresets"
++import type { Points } from "./types"
++
++// Los presets de CS:GO en el Inventario (replanteo 188).
++vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
++const API = "http://api.test"
++const item = (o: Partial<PresetItem>): PresetItem => ({
++  id: "csgo-cuchillo-karambit",
++  kind: "knife",
++  name: "Karambit",
++  weapon: "weapon_knife_karambit",
++  def_index: 507,
++  paint_kit: null,
++  rarity: null,
++  sticker_kit: null,
++  vip_only: false,
++  owned: true,
++  usable: true,
++  cost: 2900,
++  ...o,
++})
++const ak = item({
++  id: "csgo-skin-ak47-801",
++  kind: "skin",
++  name: "AK-47 | Asiimov",
++  weapon: "weapon_ak47",
++  def_index: null,
++  paint_kit: 801,
++  rarity: "ancient",
++  vip_only: true,
++  owned: false,
++  usable: false,
++  cost: 3600,
++})
++const lucky = item({
++  id: "csgo-sticker-13",
++  kind: "sticker",
++  name: "Lucky 13",
++  weapon: "",
++  def_index: null,
++  rarity: "rare",
++  sticker_kit: 13,
++  vip_only: true,
++  owned: false,
++  usable: false,
++  cost: 100,
++})
++const preset: Preset = {
++  id: "00000000-0000-4000-8000-00000000aaaa",
++  name: "El de inv_a",
++  created_at: "2026-12-14T00:00:00Z",
++  updated_at: "2026-12-14T00:00:00Z",
++  source: { id: "p1", nick: "inv_a" },
++  items: [
++    {
++      slot: "knife",
++      wear: 0.0001,
++      seed: 0,
++      name_tag: null,
++      item: item({}),
++      stickers: [],
++    },
++    {
++      slot: "weapon_ak47",
++      wear: 0.05,
++      seed: 321,
++      name_tag: "La de A",
++      item: ak,
++      stickers: [{ pos: 0, item: lucky }],
++    },
++  ],
++}
++const points = {
++  points: { balance: 3700 },
++} as unknown as Points
++let vip = true
++let missing: PresetItem[] = [ak, lucky]
++const calls: { apply: string[]; buy: string[]; deleted: string[] } = {
++  apply: [],
++  buy: [],
++  deleted: [],
++}
++
++const server = setupServer(
++  http.get(`${API}/auth/me`, () =>
++    HttpResponse.json({ id: "u1", tag: "kyan", role: "user" })
++  ),
++  http.get(`${API}/api/v1/shop/csgo/loadout`, () =>
++    HttpResponse.json({ items: [] })
++  ),
++  http.get(`${API}/api/v1/shop/csgo/presets`, () =>
++    HttpResponse.json({
++      items: [preset],
++      total: 1,
++      page: 1,
++      per: 10,
++      max: 10,
++      vip,
++    })
++  ),
++  http.post(`${API}/api/v1/shop/csgo/presets/:id/apply`, ({ params }) => {
++    calls.apply.push(String(params.id))
++    const r = { applied: 1, missing, loadout: { items: [] } }
++    missing = []
++    return HttpResponse.json(r)
++  }),
++  http.delete(`${API}/api/v1/shop/csgo/presets/:id`, ({ params }) => {
++    calls.deleted.push(String(params.id))
++    return new HttpResponse(null, { status: 204 })
++  }),
++  http.post(`${API}/api/v1/shop/items/:id/buy`, ({ params }) => {
++    calls.buy.push(String(params.id))
++    return HttpResponse.json({
++      item: params.id,
++      currency: "points",
++      price: 100,
++      balance: 0,
++    })
++  })
++)
++beforeAll(() => {
++  server.listen({ onUnhandledRequest: "bypass" })
++  tokenStore.setSession(session(1))
++})
++afterEach(() => {
++  server.resetHandlers()
++  vi.clearAllMocks()
++  vip = true
++  missing = [ak, lucky]
++  calls.apply = []
++  calls.buy = []
++  calls.deleted = []
++})
++afterAll(() => {
++  tokenStore.logout()
++  server.close()
++})
++
++const show = () =>
++  renderWithRouter(
++    <TooltipProvider>
++      <CsgoPresets points={points} onVip={() => {}} />
++    </TooltipProvider>
++  )
++
++describe("Inventario › CS:GO › Presets", () => {
++  it("lista los presets con de dónde salieron y cuánto tienes", async () => {
++    await show()
++    const lista = await screen.findByRole("list", { name: "Tus presets" })
++    expect(within(lista).getByText("El de inv_a")).toBeInTheDocument()
++    expect(within(lista).getByText("inv_a")).toBeInTheDocument()
++    expect(within(lista).getByText(/Tienes 1 de 3/)).toBeInTheDocument()
++    expect(screen.getByText("1 de 10")).toBeInTheDocument()
++  })
++
++  it("usar: pone lo que tienes, muestra lo que falta con su precio, compra y vuelve a usar", async () => {
++    const { user } = await show()
++    await user.click(await screen.findByRole("button", { name: "Usar" }))
++    const falta = await screen.findByRole("list", { name: "Lo que falta" })
++    expect(within(falta).getByText("Asiimov")).toBeInTheDocument()
++    expect(within(falta).getByText("Lucky 13")).toBeInTheDocument()
++    expect(screen.getByText(/Todo junto: 3700/)).toBeInTheDocument()
++    expect(calls.apply).toEqual([preset.id])
++    await user.click(within(falta).getByRole("button", { name: /100/ }))
++    await waitFor(() => expect(calls.buy).toEqual(["csgo-sticker-13"]))
++    await user.click(screen.getByRole("button", { name: "Usar otra vez" }))
++    await waitFor(() => expect(calls.apply).toHaveLength(2))
++    await waitFor(() =>
++      expect(toast.success).toHaveBeenCalledWith(
++        "Listo: tienes puesto «El de inv_a». Se ve desde la próxima ronda."
++      )
++    )
++  })
++
++  it("borrar pide confirmación", async () => {
++    const { user } = await show()
++    await user.click(await screen.findByRole("button", { name: "Borrar" }))
++    const dlg = await screen.findByRole("alertdialog")
++    expect(within(dlg).getByText("¿Borrar «El de inv_a»?")).toBeInTheDocument()
++    await user.click(within(dlg).getByRole("button", { name: "Borrar" }))
++    await waitFor(() => expect(calls.deleted).toEqual([preset.id]))
++  })
++
++  it("sin VIP: solo se pueden borrar", async () => {
++    vip = false
++    await show()
++    expect(
++      await screen.findByRole("button", { name: "Hazte VIP para usar presets" })
++    ).toBeInTheDocument()
++    expect(screen.queryByRole("button", { name: "Usar" })).toBeNull()
++    expect(screen.queryByRole("button", { name: "Renombrar" })).toBeNull()
++    expect(screen.getByRole("button", { name: "Borrar" })).toBeInTheDocument()
++  })
++})
+diff --git a/web/frontend/src/features/shop/CsgoPresets.tsx b/web/frontend/src/features/shop/CsgoPresets.tsx
+new file mode 100644
+index 00000000..1ee9613f
+--- /dev/null
++++ b/web/frontend/src/features/shop/CsgoPresets.tsx
+@@ -0,0 +1,541 @@
++import { useQuery } from "@tanstack/react-query"
++import { Link } from "@tanstack/react-router"
++import { cn } from "cn"
++import { BookmarkPlusIcon, CoinsIcon, LockIcon } from "lucide-react"
++import { useState } from "react"
++import { toast } from "sonner"
++
++import { errorMessage } from "@/api/errors"
++import { useMe } from "@/auth/queries"
++import { InfoTip } from "@/components/brand/InfoTip"
++import {
++  AlertDialog,
++  AlertDialogAction,
++  AlertDialogCancel,
++  AlertDialogContent,
++  AlertDialogDescription,
++  AlertDialogFooter,
++  AlertDialogHeader,
++  AlertDialogTitle,
++} from "@/components/ui/alert-dialog"
++import { Button } from "@/components/ui/button"
++import {
++  Dialog,
++  DialogContent,
++  DialogDescription,
++  DialogFooter,
++  DialogHeader,
++  DialogTitle,
++} from "@/components/ui/dialog"
++import { Input } from "@/components/ui/input"
++import { Label } from "@/components/ui/label"
++
++import { useBuy } from "./api"
++import { GameImage, num, stage } from "./CsgoParts"
++import {
++  isKnifeClass,
++  loadoutOptions,
++  presetsOptions,
++  rarityColor,
++  splitName,
++  useApplyPreset,
++  useDeletePreset,
++  useRenamePreset,
++  useSavePreset,
++  type Preset,
++  type PresetItem,
++} from "./csgo"
++import type { Points } from "./types"
++
++// Los presets de CS:GO (replanteo 188, bitácora 2026-12-14-csgo-inventario-en-perfil): siendo VIP, hasta 10 equipos
++// guardados, copiados del perfil de otro jugador o el tuyo. Usar uno pone lo que tienes y lista lo que falta, con su precio:
++// copiar no regala nada.
++
++const NAME_MAX = 40
++
++/** El nombre de un preset nuevo o al renombrarlo. */
++export function PresetNameDialog({
++  open,
++  onOpenChange,
++  title,
++  description,
++  initial,
++  busy,
++  submit,
++  onSubmit,
++}: {
++  open: boolean
++  onOpenChange: (open: boolean) => void
++  title: string
++  description: string
++  initial: string
++  busy: boolean
++  submit: string
++  onSubmit: (name: string) => void
++}) {
++  const [name, setName] = useState(initial)
++  const clean = name.trim()
++  return (
++    <Dialog
++      open={open}
++      onOpenChange={(o) => {
++        if (o) setName(initial)
++        onOpenChange(o)
++      }}
++    >
++      <DialogContent className="sm:max-w-md">
++        <form
++          className="flex flex-col gap-4"
++          onSubmit={(e) => {
++            e.preventDefault()
++            if (clean) onSubmit(clean)
++          }}
++        >
++          <DialogHeader>
++            <DialogTitle>{title}</DialogTitle>
++            <DialogDescription>{description}</DialogDescription>
++          </DialogHeader>
++          <div className="flex flex-col gap-1.5">
++            <Label htmlFor="preset-name" className="flex items-center gap-1">
++              Nombre del preset
++              <InfoTip>
++                Para reconocerlo en tu lista de presets (en Inventario, con
++                CS:GO elegido arriba). Hasta {NAME_MAX} caracteres.
++              </InfoTip>
++            </Label>
++            <Input
++              id="preset-name"
++              value={name}
++              maxLength={NAME_MAX}
++              autoFocus
++              onChange={(e) => setName(e.target.value)}
++            />
++          </div>
++          <DialogFooter>
++            <Button
++              type="button"
++              variant="outline"
++              onClick={() => onOpenChange(false)}
++            >
++              Cancelar
++            </Button>
++            <Button type="submit" disabled={!clean || busy}>
++              {submit}
++            </Button>
++          </DialogFooter>
++        </form>
++      </DialogContent>
++    </Dialog>
++  )
++}
++
++/** Una miniatura de un artículo del preset: apagada si no lo tienes. */
++function Thumb({
++  item,
++  size = "md",
++}: {
++  item: PresetItem
++  size?: "sm" | "md"
++}) {
++  const knife = item.kind === "knife" || isKnifeClass(item.weapon)
++  const c = rarityColor(item.rarity, knife)
++  return (
++    <div
++      title={`${item.name}${item.usable ? "" : " (no lo tienes)"}`}
++      className={cn(
++        "relative shrink-0 rounded-md border",
++        size === "md" ? "h-[42px] w-[56px]" : "size-8",
++        !item.usable && "opacity-45 grayscale-[.6]"
++      )}
++      style={{ ...stage(c), boxShadow: `inset 0 -2px 0 ${c}` }}
++    >
++      <GameImage
++        id={item.id}
++        weapon={item.weapon || null}
++        alt=""
++        className="absolute inset-0 h-full w-full p-0.5"
++      />
++      {!item.usable && (
++        <LockIcon
++          aria-hidden
++          className="absolute right-0.5 bottom-0.5 size-3 text-muted-foreground"
++        />
++      )}
++    </div>
++  )
++}
++
++/** Todo lo de un preset (artículos y stickers), sin repetir. */
++function allItems(p: Preset): PresetItem[] {
++  const by = new Map<string, PresetItem>()
++  for (const e of p.items) {
++    by.set(e.item.id, e.item)
++    for (const s of e.stickers) by.set(s.item.id, s.item)
++  }
++  return [...by.values()]
++}
++
++/** Lo que falta para usar un preset tal cual, con "Comprar" en cada cosa. */
++function MissingDialog({
++  missing,
++  onClose,
++  onRetry,
++  points,
++  retrying,
++}: {
++  missing: PresetItem[] | null
++  onClose: () => void
++  onRetry: () => void
++  points?: Points
++  retrying: boolean
++}) {
++  const buy = useBuy()
++  const [bought, setBought] = useState<Set<string>>(new Set())
++  const left = (missing ?? []).filter((m) => !bought.has(m.id))
++  const total = left.reduce((n, m) => n + (m.cost ?? 0), 0)
++  const balance = points?.points.balance ?? 0
++  return (
++    <Dialog
++      open={!!missing}
++      onOpenChange={(o) => {
++        if (!o) {
++          setBought(new Set())
++          onClose()
++        }
++      }}
++    >
++      <DialogContent className="sm:max-w-lg">
++        <DialogHeader>
++          <DialogTitle>Lo que te falta de este preset</DialogTitle>
++          <DialogDescription>
++            Ya te pusimos lo que tienes. Esto se compra aparte, con puntos; al
++            terminar, toca «Usar otra vez».
++          </DialogDescription>
++        </DialogHeader>
++        {left.length === 0 ? (
++          <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
++            Ya tienes todo. Toca «Usar otra vez» para ponértelo.
++          </p>
++        ) : (
++          <ul
++            aria-label="Lo que falta"
++            className="flex max-h-[50svh] flex-col gap-1.5 overflow-y-auto"
++          >
++            {left.map((m) => {
++              const [b, s] = splitName(m.name)
++              const can = m.cost != null && m.cost <= balance
++              return (
++                <li
++                  key={m.id}
++                  className="flex items-center gap-2.5 rounded-lg border bg-card/70 p-1.5 pr-2"
++                >
++                  <Thumb item={{ ...m, usable: true }} />
++                  <div className="min-w-0 flex-1">
++                    <p className="truncate text-[11px] text-muted-foreground">
++                      {m.kind === "sticker" ? "Sticker" : b}
++                    </p>
++                    <p className="truncate text-[13px] font-semibold">
++                      {s ?? b}
++                    </p>
++                  </div>
++                  {m.cost == null ? (
++                    <span className="text-[11px] text-muted-foreground">
++                      Ya no está a la venta
++                    </span>
++                  ) : m.owned ? (
++                    <span className="text-[11px] text-muted-foreground">
++                      Lo tienes, pero no lo puedes usar
++                    </span>
++                  ) : (
++                    <Button
++                      size="sm"
++                      disabled={!can || buy.isPending}
++                      title={can ? undefined : "No te alcanzan los puntos"}
++                      onClick={() =>
++                        buy.mutate(m.id, {
++                          onSuccess: () => {
++                            setBought((x) => new Set(x).add(m.id))
++                            toast.success(`Compraste ${m.name}`)
++                          },
++                          onError: (e) => toast.error(errorMessage(e)),
++                        })
++                      }
++                    >
++                      <CoinsIcon aria-hidden className="size-3.5" />
++                      {num(m.cost)}
++                    </Button>
++                  )}
++                </li>
++              )
++            })}
++          </ul>
++        )}
++        <p className="text-xs text-muted-foreground">
++          Te quedan {num(balance)} puntos
++          {left.length > 0 && <> · Todo junto: {num(total)}</>}
++        </p>
++        <DialogFooter>
++          <Button
++            variant="outline"
++            onClick={() => {
++              setBought(new Set())
++              onClose()
++            }}
++          >
++            Cerrar
++          </Button>
++          <Button disabled={retrying || bought.size === 0} onClick={onRetry}>
++            Usar otra vez
++          </Button>
++        </DialogFooter>
++      </DialogContent>
++    </Dialog>
++  )
++}
++
++/** Tus presets, en Inventario con CS:GO elegido. */
++export function CsgoPresets({
++  points,
++  onVip,
++}: {
++  points?: Points
++  onVip: () => void
++}) {
++  const me = useMe().data
++  const q = useQuery({ ...presetsOptions(), enabled: !!me })
++  const loadout = useQuery({ ...loadoutOptions, enabled: !!me })
++  const save = useSavePreset()
++  const rename = useRenamePreset()
++  const del = useDeletePreset()
++  const apply = useApplyPreset()
++  const [creating, setCreating] = useState(false)
++  const [renaming, setRenaming] = useState<Preset | null>(null)
++  const [deleting, setDeleting] = useState<Preset | null>(null)
++  const [missing, setMissing] = useState<{
++    preset: Preset
++    items: PresetItem[]
++  } | null>(null)
++
++  if (!me || !q.data) return null
++  const { items, total, max, vip } = q.data
++  const full = total >= max
++  const wearing = (loadout.data?.items.length ?? 0) > 0
++
++  const use = (p: Preset) =>
++    apply.mutate(p.id, {
++      onSuccess: (r) => {
++        if (r.missing.length) {
++          setMissing({ preset: p, items: r.missing })
++          if (r.applied)
++            toast.success(`Te pusimos lo que tienes de «${p.name}»`)
++        } else {
++          setMissing(null)
++          toast.success(
++            `Listo: tienes puesto «${p.name}». Se ve desde la próxima ronda.`
++          )
++        }
++      },
++      onError: (e) => toast.error(errorMessage(e)),
++    })
++
++  return (
++    <section
++      aria-labelledby="presets-title"
++      className="flex flex-col gap-3 rounded-xl border p-4"
++    >
++      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
++        <h3
++          id="presets-title"
++          className="flex items-center gap-1.5 text-sm font-semibold"
++        >
++          Presets
++          <span className="rounded-full bg-muted px-1.5 font-mono text-[11px] text-muted-foreground tabular-nums">
++            {total} de {max}
++          </span>
++          <InfoTip label="Qué son los presets">
++            Equipos guardados: cuchillo, skins, desgaste, semilla, stickers y
++            nombre. Cópialos del perfil de cualquier jugador (pestaña
++            Inventario, con el juego CS:GO elegido) o guarda el tuyo. Usar uno
++            te pone lo que tienes; lo demás se compra aparte. Son para VIP.
++          </InfoTip>
++        </h3>
++        {vip ? (
++          <Button
++            size="sm"
++            variant="outline"
++            className="ml-auto"
++            disabled={full || !wearing || save.isPending}
++            title={
++              full
++                ? "Ya tienes 10: borra uno para guardar otro"
++                : !wearing
++                  ? "No tienes nada puesto"
++                  : undefined
++            }
++            onClick={() => setCreating(true)}
++          >
++            <BookmarkPlusIcon aria-hidden className="size-3.5" />
++            Guardar lo que tengo puesto
++          </Button>
++        ) : (
++          <Button size="sm" className="ml-auto" onClick={onVip}>
++            Hazte VIP para usar presets
++          </Button>
++        )}
++      </div>
++
++      {items.length === 0 ? (
++        <p className="rounded-lg border border-dashed p-4 text-xs text-muted-foreground">
++          No tienes presets. Abre el perfil de un jugador, elige CS:GO arriba y,
++          en la pestaña Inventario, toca «Copiar como preset».
++        </p>
++      ) : (
++        <ul aria-label="Tus presets" className="grid gap-2 md:grid-cols-2">
++          {items.map((p) => {
++            const all = allItems(p)
++            const have = all.filter((i) => i.usable).length
++            return (
++              <li
++                key={p.id}
++                className="flex flex-col gap-2 rounded-lg border bg-card/70 p-3"
++              >
++                <div className="min-w-0">
++                  <p className="truncate text-sm font-semibold">{p.name}</p>
++                  <p className="truncate text-[11px] text-muted-foreground">
++                    {p.source ? (
++                      <>
++                        Copiado de{" "}
++                        <Link
++                          to="/player/$nick"
++                          params={{ nick: p.source.nick }}
++                          search={{ tab: "inventario" }}
++                          className="underline-offset-2 hover:underline"
++                        >
++                          {p.source.nick}
++                        </Link>
++                      </>
++                    ) : (
++                      "Tu equipo"
++                    )}{" "}
++                    · Tienes {have} de {all.length}
++                  </p>
++                </div>
++                <div className="flex flex-wrap gap-1">
++                  {p.items.map((e) => (
++                    <Thumb key={e.slot} item={e.item} />
++                  ))}
++                </div>
++                <div className="flex flex-wrap gap-1.5">
++                  {vip && (
++                    <>
++                      <Button
++                        size="sm"
++                        disabled={apply.isPending}
++                        onClick={() => use(p)}
++                      >
++                        Usar
++                      </Button>
++                      <Button
++                        size="sm"
++                        variant="outline"
++                        onClick={() => setRenaming(p)}
++                      >
++                        Renombrar
++                      </Button>
++                    </>
++                  )}
++                  <Button
++                    size="sm"
++                    variant="ghost"
++                    className="text-destructive"
++                    onClick={() => setDeleting(p)}
++                  >
++                    Borrar
++                  </Button>
++                </div>
++              </li>
++            )
++          })}
++        </ul>
++      )}
++
++      <PresetNameDialog
++        open={creating}
++        onOpenChange={setCreating}
++        title="Guardar lo que tienes puesto"
++        description="Se guarda tu cuchillo, tus skins (con desgaste, semilla, stickers y nombre) para volver a ponértelo cuando quieras."
++        initial="Mi equipo"
++        busy={save.isPending}
++        submit="Guardar"
++        onSubmit={(name) =>
++          save.mutate(
++            { name },
++            {
++              onSuccess: () => {
++                setCreating(false)
++                toast.success("Guardado en tus presets")
++              },
++              onError: (e) => toast.error(errorMessage(e)),
++            }
++          )
++        }
++      />
++      <PresetNameDialog
++        key={renaming?.id}
++        open={!!renaming}
++        onOpenChange={(o) => !o && setRenaming(null)}
++        title="Renombrar el preset"
++        description="Solo cambia el nombre: lo guardado queda igual."
++        initial={renaming?.name ?? ""}
++        busy={rename.isPending}
++        submit="Renombrar"
++        onSubmit={(name) =>
++          renaming &&
++          rename.mutate(
++            { id: renaming.id, name },
++            {
++              onSuccess: () => setRenaming(null),
++              onError: (e) => toast.error(errorMessage(e)),
++            }
++          )
++        }
++      />
++      <AlertDialog
++        open={!!deleting}
++        onOpenChange={(o) => !o && setDeleting(null)}
++      >
++        <AlertDialogContent>
++          <AlertDialogHeader>
++            <AlertDialogTitle>¿Borrar «{deleting?.name}»?</AlertDialogTitle>
++            <AlertDialogDescription>
++              Se borra el preset; lo que compraste y lo que tienes puesto no
++              cambian.
++            </AlertDialogDescription>
++          </AlertDialogHeader>
++          <AlertDialogFooter>
++            <AlertDialogCancel>Cancelar</AlertDialogCancel>
++            <AlertDialogAction
++              disabled={del.isPending}
++              onClick={() =>
++                deleting &&
++                del.mutate(deleting.id, {
++                  onSuccess: () => toast.success("Preset borrado"),
++                  onError: (e) => toast.error(errorMessage(e)),
++                })
++              }
++            >
++              Borrar
++            </AlertDialogAction>
++          </AlertDialogFooter>
++        </AlertDialogContent>
++      </AlertDialog>
++      <MissingDialog
++        missing={missing?.items ?? null}
++        points={points}
++        retrying={apply.isPending}
++        onClose={() => setMissing(null)}
++        onRetry={() => missing && use(missing.preset)}
++      />
++    </section>
++  )
++}
+diff --git a/web/frontend/src/features/shop/csgo.ts b/web/frontend/src/features/shop/csgo.ts
+index 8dadd3a7..8e128a15 100644
+--- a/web/frontend/src/features/shop/csgo.ts
++++ b/web/frontend/src/features/shop/csgo.ts
+@@ -17,6 +17,10 @@ export type LoadoutEntry = Schemas["LoadoutEntry"]
+ export type GameKind = GameItem["kind"]
+ export type LoadoutSticker = LoadoutEntry["stickers"][number]
+ export type ItemMods = Schemas["ItemMods"]
++export type InventoryItem = Schemas["CsgoInventoryItem"]
++export type PlayerInventory = Schemas["PlayerCsgoInventory"]
++export type Preset = Schemas["CsgoPreset"]
++export type PresetItem = Schemas["CsgoPresetItem"]
+ 
+ export const csgoKeys = {
+   all: [...shopKeys.all, "csgo"] as const,
+@@ -24,6 +28,9 @@ export const csgoKeys = {
+     [...shopKeys.all, "csgo", "catalog", user, f] as const,
+   loadout: [...shopKeys.all, "csgo", "loadout"] as const,
+   mods: [...shopKeys.all, "csgo", "mods"] as const,
++  presets: [...shopKeys.all, "csgo", "presets"] as const,
++  /** El inventario de una ficha en su perfil (replanteo 188). */
++  inventory: (player: string) => ["player-csgo-inventory", player] as const,
+ }
+ 
+ /** Lo que se pide del catálogo de CS:GO. La API filtra, ordena y pagina (QA 2026-12-10), de a páginas (Daniel, 2026-12-13):
+@@ -282,3 +289,103 @@ export const groupOf = (w: string) =>
+   isKnifeClass(w)
+     ? "knives"
+     : (WEAPON_GROUPS.find((g) => g.weapons.includes(w))?.id ?? "other")
++
++// El inventario de CS:GO en el perfil y los presets (replanteo 188, bitácora 2026-12-14-csgo-inventario-en-perfil).
++
++/** Lo puesto y una página de lo que tiene una ficha, de un tipo. Público salvo que el dueño lo oculte. */
++export const playerInventoryOptions = (
++  player: string,
++  kind: GameKind = "skin",
++  page = 1,
++  per = 30
++) =>
++  queryOptions({
++    queryKey: [...csgoKeys.inventory(player), kind, page, per] as const,
++    queryFn: ({ signal }) =>
++      unwrap(
++        api.GET("/api/v1/players/{id}/csgo/inventory", {
++          params: { path: { id: player }, query: { kind, page, per } },
++          signal,
++        })
++      ),
++    placeholderData: keepPreviousData,
++    staleTime: 30_000,
++  })
++
++export function useSetInventoryVisibility() {
++  const qc = useQueryClient()
++  return useMutation({
++    mutationFn: (body: Schemas["CsgoInventoryVisibility"]) =>
++      unwrap(api.PUT("/api/v1/shop/csgo/inventory/visibility", { body })),
++    onSuccess: () =>
++      void qc.invalidateQueries({ queryKey: ["player-csgo-inventory"] }),
++  })
++}
++
++/** Tus presets (hasta 10): con lo que te cuesta cada cosa y si ya la tienes. */
++export const presetsOptions = (sort: "recent" | "name" = "recent") =>
++  queryOptions({
++    queryKey: [...csgoKeys.presets, sort] as const,
++    queryFn: ({ signal }) =>
++      unwrap(
++        api.GET("/api/v1/shop/csgo/presets", {
++          params: { query: { sort, per: 10 } },
++          signal,
++        })
++      ),
++    staleTime: 15_000,
++  })
++
++export function useSavePreset() {
++  const qc = useQueryClient()
++  return useMutation({
++    mutationFn: (body: Schemas["CsgoPresetCreate"]) =>
++      unwrap(api.POST("/api/v1/shop/csgo/presets", { body })),
++    onSuccess: () => void qc.invalidateQueries({ queryKey: csgoKeys.presets }),
++  })
++}
++
++export function useRenamePreset() {
++  const qc = useQueryClient()
++  return useMutation({
++    mutationFn: ({ id, name }: { id: string; name: string }) =>
++      unwrap(
++        api.PATCH("/api/v1/shop/csgo/presets/{id}", {
++          params: { path: { id } },
++          body: { name },
++        })
++      ),
++    onSuccess: () => void qc.invalidateQueries({ queryKey: csgoKeys.presets }),
++  })
++}
++
++export function useDeletePreset() {
++  const qc = useQueryClient()
++  return useMutation({
++    mutationFn: (id: string) =>
++      unwrap(
++        api.DELETE("/api/v1/shop/csgo/presets/{id}", {
++          params: { path: { id } },
++        })
++      ),
++    onSuccess: () => void qc.invalidateQueries({ queryKey: csgoKeys.presets }),
++  })
++}
++
++/** Usar un preset: pone lo que tienes y devuelve lo que falta. Lo puesto y lo de cada skin cambian. */
++export function useApplyPreset() {
++  const qc = useQueryClient()
++  return useMutation({
++    mutationFn: (id: string) =>
++      unwrap(
++        api.POST("/api/v1/shop/csgo/presets/{id}/apply", {
++          params: { path: { id } },
++        })
++      ),
++    onSuccess: (r) => {
++      qc.setQueryData(csgoKeys.loadout, r.loadout)
++      void qc.invalidateQueries({ queryKey: csgoKeys.mods })
++      void qc.invalidateQueries({ queryKey: ["player-csgo-inventory"] })
++    },
++  })
++}

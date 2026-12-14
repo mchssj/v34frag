@@ -1,0 +1,171 @@
+== A (no VIP) compra el Karambit: 6000 puntos (le quedan 500)
+                   set_config                   
+------------------------------------------------
+ {"sub":"00000000-0000-0000-0000-00000000aaaa"}
+(1 fila)
+
+                                           shop_buy                                           
+----------------------------------------------------------------------------------------------
+ {"item": "csgo-cuchillo-karambit", "balance": 500, "currency": "points", "price_paid": 6000}
+(1 fila)
+
+== A intenta comprar una skin (VIP): error
+psql:docs/bitacora/2026-12-03-csgo-cuchillos-y-skins/pruebas/prueba_skins.sql:21: ERROR:  Los artículos VIP se compran siendo VIP
+CONTEXTO:  PL/pgSQL function shop_buy(text) line 14 at RAISE
+== A equipa el Karambit, y una skin que no tiene (error), y la pone en otro lugar (error)
+                                                                                                          set_my_loadout                                                                                                          
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ [{"kind": "knife", "name": "Karambit", "seed": 0, "slot": "knife", "wear": 0.0001, "rarity": null, "usable": true, "weapon": "weapon_knife_karambit", "item_id": "csgo-cuchillo-karambit", "def_index": 507, "paint_kit": null}]
+(1 fila)
+
+psql:docs/bitacora/2026-12-03-csgo-cuchillos-y-skins/pruebas/prueba_skins.sql:24: ERROR:  Las skins se usan siendo VIP y comprándolas en la tienda
+CONTEXTO:  PL/pgSQL function loadout_set(uuid,text,text,text,real,integer) line 18 at RAISE
+SQL statement "SELECT loadout_set(auth.uid(), p_game, p_slot, p_item, p_wear, p_seed)"
+PL/pgSQL function set_my_loadout(text,text,text,real,integer) line 4 at PERFORM
+psql:docs/bitacora/2026-12-03-csgo-cuchillos-y-skins/pruebas/prueba_skins.sql:25: ERROR:  Ese artículo no va en ese lugar
+CONTEXTO:  PL/pgSQL function loadout_set(uuid,text,text,text,real,integer) line 15 at RAISE
+SQL statement "SELECT loadout_set(auth.uid(), p_game, p_slot, p_item, p_wear, p_seed)"
+PL/pgSQL function set_my_loadout(text,text,text,real,integer) line 4 at PERFORM
+== A intenta equipar un cuchillo que no compró: error
+psql:docs/bitacora/2026-12-03-csgo-cuchillos-y-skins/pruebas/prueba_skins.sql:27: ERROR:  Primero compra ese cuchillo en la tienda
+CONTEXTO:  PL/pgSQL function loadout_set(uuid,text,text,text,real,integer) line 18 at RAISE
+SQL statement "SELECT loadout_set(auth.uid(), p_game, p_slot, p_item, p_wear, p_seed)"
+PL/pgSQL function set_my_loadout(text,text,text,real,integer) line 4 at PERFORM
+== B (VIP) compra el Butterfly: 4800 puntos (VIP, 20% menos); el AK Asiimov (6000 monedas) y el Fade de Butterfly (4400: no le alcanza)
+                   set_config                   
+------------------------------------------------
+ {"sub":"00000000-0000-0000-0000-00000000bbbb"}
+(1 fila)
+
+                                            shop_buy                                            
+------------------------------------------------------------------------------------------------
+ {"item": "csgo-cuchillo-butterfly", "balance": 1200, "currency": "points", "price_paid": 4800}
+(1 fila)
+
+                                        shop_buy                                        
+----------------------------------------------------------------------------------------
+ {"item": "csgo-skin-ak47-801", "balance": 1000, "currency": "vip", "price_paid": 6000}
+(1 fila)
+
+psql:docs/bitacora/2026-12-03-csgo-cuchillos-y-skins/pruebas/prueba_skins.sql:34: ERROR:  Te faltan 3400 monedas VIP
+CONTEXTO:  PL/pgSQL function shop_buy(text) line 18 at RAISE
+psql:docs/bitacora/2026-12-03-csgo-cuchillos-y-skins/pruebas/prueba_skins.sql:35: ERROR:  Te faltan 3400 monedas VIP
+CONTEXTO:  PL/pgSQL function shop_buy(text) line 18 at RAISE
+== B equipa: Butterfly, Asiimov con desgaste 0.07 y semilla 42; desgaste 2 (error)
+                                                                                                              set_my_loadout                                                                                                               
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ [{"kind": "knife", "name": "Butterfly Knife", "seed": 0, "slot": "knife", "wear": 0.0001, "rarity": null, "usable": true, "weapon": "weapon_knife_butterfly", "item_id": "csgo-cuchillo-butterfly", "def_index": 515, "paint_kit": null}]
+(1 fila)
+
+                                                                                                                                                                                                                               set_my_loadout                                                                                                                                                                                                                                
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ [{"kind": "knife", "name": "Butterfly Knife", "seed": 0, "slot": "knife", "wear": 0.0001, "rarity": null, "usable": true, "weapon": "weapon_knife_butterfly", "item_id": "csgo-cuchillo-butterfly", "def_index": 515, "paint_kit": null}, {"kind": "skin", "name": "AK-47 | Asiimov", "seed": 42, "slot": "weapon_ak47", "wear": 0.07, "rarity": "ancient", "usable": true, "weapon": "weapon_ak47", "item_id": "csgo-skin-ak47-801", "def_index": null, "paint_kit": 801}]
+(1 fila)
+
+psql:docs/bitacora/2026-12-03-csgo-cuchillos-y-skins/pruebas/prueba_skins.sql:39: ERROR:  El desgaste va de 0 a 1
+CONTEXTO:  PL/pgSQL function loadout_set(uuid,text,text,text,real,integer) line 21 at RAISE
+SQL statement "SELECT loadout_set(auth.uid(), p_game, p_slot, p_item, p_wear, p_seed)"
+PL/pgSQL function set_my_loadout(text,text,text,real,integer) line 4 at PERFORM
+                 jsonb_pretty                  
+-----------------------------------------------
+ [                                            +
+     {                                        +
+         "kind": "knife",                     +
+         "name": "Butterfly Knife",           +
+         "seed": 0,                           +
+         "slot": "knife",                     +
+         "wear": 0.0001,                      +
+         "rarity": null,                      +
+         "usable": true,                      +
+         "weapon": "weapon_knife_butterfly",  +
+         "item_id": "csgo-cuchillo-butterfly",+
+         "def_index": 515,                    +
+         "paint_kit": null                    +
+     },                                       +
+     {                                        +
+         "kind": "skin",                      +
+         "name": "AK-47 | Asiimov",           +
+         "seed": 42,                          +
+         "slot": "weapon_ak47",               +
+         "wear": 0.07,                        +
+         "rarity": "ancient",                 +
+         "usable": true,                      +
+         "weapon": "weapon_ak47",             +
+         "item_id": "csgo-skin-ak47-801",     +
+         "def_index": null,                   +
+         "paint_kit": 801                     +
+     }                                        +
+ ]
+(1 fila)
+
+== Lo que ve el servidor de CS:GO (B y A) y el de v34 (nada)
+ set_config 
+------------
+ 
+(1 fila)
+
+                                unnest                                
+----------------------------------------------------------------------
+ K 515 weapon_knife_butterfly
+ S weapon_ak47 801 0.0700 42
+ k csgo-cuchillo-butterfly weapon_knife_butterfly 515|Butterfly Knife
+ s csgo-skin-ak47-801 weapon_ak47 801|AK-47 | Asiimov
+(4 filas)
+
+                           unnest                            
+-------------------------------------------------------------
+ K 507 weapon_knife_karambit
+ k csgo-cuchillo-karambit weapon_knife_karambit 507|Karambit
+(2 filas)
+
+ servidor_v34 
+--------------
+ {}
+(1 fila)
+
+ sin_ficha 
+-----------
+ {}
+(1 fila)
+
+psql:docs/bitacora/2026-12-03-csgo-cuchillos-y-skins/pruebas/prueba_skins.sql:47: ERROR:  Token de servidor inválido o revocado
+CONTEXTO:  PL/pgSQL function csstv_auth(text) line 10 at RAISE
+PL/pgSQL function loadout_user(text,text) line 2 during statement block local variable initialization
+PL/pgSQL function csstv_loadout(text,text) line 2 during statement block local variable initialization
+== !knife en el juego: A vuelve al de siempre, después al Karambit
+                        csstv_loadout_set                        
+-----------------------------------------------------------------
+ {"k csgo-cuchillo-karambit weapon_knife_karambit 507|Karambit"}
+(1 fila)
+
+                                       csstv_loadout_set                                       
+-----------------------------------------------------------------------------------------------
+ {"K 507 weapon_knife_karambit","k csgo-cuchillo-karambit weapon_knife_karambit 507|Karambit"}
+(1 fila)
+
+psql:docs/bitacora/2026-12-03-csgo-cuchillos-y-skins/pruebas/prueba_skins.sql:51: ERROR:  Las skins se usan siendo VIP y comprándolas en la tienda
+CONTEXTO:  PL/pgSQL function loadout_set(uuid,text,text,text,real,integer) line 18 at RAISE
+SQL statement "SELECT loadout_set(v_user, 'csgo', p_slot, nullif(p_item, ''), null, null)"
+PL/pgSQL function csstv_loadout_set(text,text,text,text) line 5 at PERFORM
+== Se termina el VIP de B: la skin no se aplica, el cuchillo sí
+                                unnest                                
+----------------------------------------------------------------------
+ K 515 weapon_knife_butterfly
+ k csgo-cuchillo-butterfly weapon_knife_butterfly 515|Butterfly Knife
+(2 filas)
+
+== Permisos: anon no puede set_my_loadout ni loadout_set
+psql:docs/bitacora/2026-12-03-csgo-cuchillos-y-skins/pruebas/prueba_skins.sql:57: ERROR:  permission denied for function set_my_loadout
+psql:docs/bitacora/2026-12-03-csgo-cuchillos-y-skins/pruebas/prueba_skins.sql:58: ERROR:  permission denied for function loadout_set
+psql:docs/bitacora/2026-12-03-csgo-cuchillos-y-skins/pruebas/prueba_skins.sql:59: ERROR:  permission denied for table game_loadouts
+== Cosméticos de siempre: siguen comprándose igual
+                   set_config                   
+------------------------------------------------
+ {"sub":"00000000-0000-0000-0000-00000000aaaa"}
+(1 fila)
+
+                                       shop_buy                                        
+---------------------------------------------------------------------------------------
+ {"item": "sticker-nice-shot", "balance": 425, "currency": "points", "price_paid": 75}
+(1 fila)
+

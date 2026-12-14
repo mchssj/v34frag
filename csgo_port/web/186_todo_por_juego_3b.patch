@@ -1,0 +1,3715 @@
+diff --git a/docs/manual/admin/clips.md b/docs/manual/admin/clips.md
+index 46dc533a7..9c11cbc1a 100644
+--- a/docs/manual/admin/clips.md
++++ b/docs/manual/admin/clips.md
+@@ -6,6 +6,8 @@ orden: 8
+ 
+ Los clips son las jugadas destacadas de cada partida, que se graban solas como video. Se manejan en Administración › [Clips](/admin/clips).
+ 
++**Por juego:** la lista muestra los clips del juego elegido arriba. Los de **CS:GO** se guardan, pero **todavía no se generan sus videos** (el que graba usa el cliente de CS:S v34): figuran como **Sin video**, no se pueden reprocesar (solo rechazar) y la página lo avisa con CS:GO elegido. Al cambiar de juego, la lista vuelve a la primera página y sin filtros. **Para revisar** solo tiene clips de v34 (son los videos regrabados), y las **Reglas** valen para los dos juegos.
++
+ ## Volver a grabar clips
+ 
+ En la pestaña **Clips** están todas las jugadas que se muestran, de la más nueva a la más vieja. Cada fila dice la jugada, el jugador, la partida, cómo está el video (**Con video**, **Falló**, **Grabándose**, **En cola** o **Sin demo**) y si ya salió en Discord o se volvió a grabar antes.
+diff --git a/docs/manual/admin/elo-y-mixes.md b/docs/manual/admin/elo-y-mixes.md
+index 0fc404186..ebbbfae4a 100644
+--- a/docs/manual/admin/elo-y-mixes.md
++++ b/docs/manual/admin/elo-y-mixes.md
+@@ -6,6 +6,8 @@ orden: 2
+ 
+ Todo esto está en Administración › [Servidores y ELO](/admin/servers).
+ 
++**Por juego:** los ajustes manuales, los mixes por revisar, las demos y la lista de servidores son del juego elegido arriba (**CS:S v34** o **CS:GO**). Al cambiar de juego, las listas vuelven a la primera página y sin filtros, y el formulario de ajustes se vacía. El aviso de un mix interrumpido dice su juego y, al tocarlo, cambia el juego de arriba. Las **Reglas del ELO** son las mismas para los dos: cada juego tiene su ELO, pero se calcula con estas reglas.
++
+ ## Reglas del ELO
+ 
+ En la pestaña **Reglas del ELO** cambias cuánto se mueve el ELO. Desde la Temporada 2, lo que da cada mix sale de esa partida: qué equipo era favorito por su ELO promedio y el rating de cada uno en ese mix. El nivel general (con el rating de siempre y el ajuste manual del armado) solo arma los equipos.
+@@ -27,16 +29,16 @@ En la pestaña **Reglas del ELO** cambias cuánto se mueve el ELO. Desde la Temp
+ 
+ ## Ajustes manuales
+ 
+-En **Ajustes manuales** corriges el ELO de uno o varios jugadores:
++En **Ajustes manuales** corriges el ELO de uno o varios jugadores, en el juego elegido arriba (ajustar en CS:GO no toca el de v34):
+ 
+ 1. Busca a los jugadores por alias.
+ 2. Elige el tipo:
+-   - **Cambio:** suma o resta (negativo para restar).
+-   - **ELO final:** el jugador queda en ese valor.
+-3. Escribe el **motivo**. El jugador lo ve en la campana. Por ejemplo: "el mix del 27/10 se cayó con 13–5 a favor".
++   - **Sumar o restar:** escribe el **Cambio** (negativo para restar).
++   - **Fijar en:** el jugador queda en ese valor.
++3. Escribe el **motivo**. El jugador lo ve en el aviso de la campana (si es de CS:GO, el aviso lo dice) y en la tarjeta **Ajustes de ELO** de su perfil. Por ejemplo: "el mix del 27/10 se cayó con 13–5 a favor".
+ 4. Toca **Aplicar ajuste**.
+ 
+-En el historial puedes **Deshacer** un ajuste. Deshacer un "ELO final" recalcula el ELO de todos para que quede como si el ajuste no hubiera existido.
++En el historial puedes **Deshacer** un ajuste. Deshacer un "Fijar en" recalcula el ELO de todos para que quede como si el ajuste no hubiera existido. Si deshaces el único ajuste de CS:GO de alguien que todavía no jugó en CS:GO, queda sin ELO de CS:GO, como antes.
+ 
+ ## Mixes por revisar
+ 
+diff --git a/docs/manual/admin/matchmaking.md b/docs/manual/admin/matchmaking.md
+index e4062ccf1..501533614 100644
+--- a/docs/manual/admin/matchmaking.md
++++ b/docs/manual/admin/matchmaking.md
+@@ -8,6 +8,8 @@ El matchmaking se configura en Administración › [Matchmaking](/admin/matchmak
+ 
+ > **Ojo:** los tiempos, el tamaño del grupo y la escalera de sanciones que cambies acá se ven al instante en la ayuda de los jugadores: el manual lee los valores de la configuración.
+ 
++**Por juego:** **Servidores**, **Salas**, **Métricas** y **Aceptaciones** muestran los del juego elegido arriba (**CS:S v34** o **CS:GO**): cámbialo para ver los del otro. **General**, **Mapas** y **Sonidos** son de los dos juegos (los mapas se eligen por modo, y cada modo es de un juego).
++
+ ## General
+ 
+ | Sección | Qué cambias |
+@@ -20,7 +22,7 @@ El matchmaking se configura en Administración › [Matchmaking](/admin/matchmak
+ | **Tiempos** | Para aceptar, por turno del veto, para conectarse, esperando servidor, para volver si se desconecta y el cierre de la cola antes de que termine la temporada |
+ | **Ventana de ELO** | Con qué diferencia de ELO empieza a emparejar, cuánto se abre y cada cuánto, el tope y después de cuánto tiempo se empareja sin límite |
+ | **Equipos parejos con el rating** | Encendido, los equipos se reparten con un ELO de armado: el ELO más un ajuste por el rating 5v5 de los últimos días. Se elige cuántos puntos da cada 1,00 de rating, el tope del ajuste, los mapas de corrección (acercan a 1,00 el rating de quien jugó poco) y los días que se miran. Valores de entrada desde el 2026-11-07: 400 puntos, tope de 200 y 3 mapas de corrección (con los mixes jugados, así se predice mejor quién gana que con 200, 100 y 5). El formulario muestra un ejemplo con los valores. Quién entra a la sala, el capitán, el veto y el ELO que se gana o pierde siguen con el ELO. Apagado, todo queda como antes |
+-| **Ajuste manual del armado** | No está en este panel: se pone solo desde la base, y hay que pedírselo a Daniel. Le suma o le resta a un jugador entre 1 y 300 puntos de ELO de armado, después del ajuste por el rating, con un motivo y un vencimiento (30 días por defecto, 180 como máximo). Sirve para una cuenta nueva de alguien conocido, un smurf o alguien que vuelve después de mucho tiempo. Por defecto nadie tiene ajuste. No cambia su ELO, su rating ni lo que gana o pierde, y el jugador no lo ve. Cada alta, cambio o baja queda en un historial por un año |
++| **Ajuste manual del armado** | No está en este panel: se pone solo desde la base, y hay que pedírselo a Daniel. Le suma o le resta a un jugador entre 1 y 300 puntos de ELO de armado, después del ajuste por el rating, con un motivo y un vencimiento (30 días por defecto, 180 como máximo). Sirve para una cuenta nueva de alguien conocido, un smurf o alguien que vuelve después de mucho tiempo. Es de un juego: el de v34 no cambia cómo se arma una sala de CS:GO, y al revés. Por defecto nadie tiene ajuste. No cambia su ELO, su rating ni lo que gana o pierde, y el jugador no lo ve. Cada alta, cambio o baja queda en un historial por un año |
+ | **Reemplazos** | Encendido, cuando alguien abandona una sala en vivo sale un aviso en #avisos (el mismo webhook y rol `@player` que el aviso de la cola) con un link de un solo uso para entrar en su lugar. Se elige cuántos minutos dura el link, con cuántas rondas por jugar ya no se llama, y el voto de `!callreplace`: el porcentaje que hace falta (más de), cuánto dura, cuánto espera un equipo entre dos votos y cuántos segundos tiene que llevar desconectado un jugador para que se pueda pedir su reemplazo (90 por defecto: antes no aparece en el menú). Apagado, el abandono funciona como antes y `!callreplace` no se puede usar |
+ | **ELO del que abandona** | Cuánto ELO pierde quien abandona, según la parte de la partida que no jugó (a un reemplazo se le cuenta desde que entró; irse al principio da el máximo, cerca del final el mínimo). Si su equipo ganó, entre un mínimo y un máximo (hoy, {{mm.abandono_ganado_min}} y {{mm.abandono_ganado_max}}). Si perdió o empató, entre otro mínimo y máximo (hoy, {{mm.abandono_perdido_min}} y {{mm.abandono_perdido_max}}), pero nunca menos que una derrota normal, para que irse no salga más barato que perder. La sanción fuerte es la espera de **Sanciones** |
+ | **Sanciones** | Los minutos de cada escalón, separados por coma. Se baja un escalón cada 7 días sin faltas |
+diff --git a/docs/manual/admin/servidores.md b/docs/manual/admin/servidores.md
+index 5e1240e66..bb3bd26ad 100644
+--- a/docs/manual/admin/servidores.md
++++ b/docs/manual/admin/servidores.md
+@@ -54,7 +54,8 @@ Un servidor de CS:GO se da de alta igual que uno de v34, con **Juego › CS:GO**
+ 
+ - El juego de un servidor se cambia desde su detalle. No se puede si ya tiene partidas de otro juego (para no mezclar el ELO) ni si tiene una sala abierta; en ese caso no se guarda ningún otro cambio que hayas hecho en el formulario.
+ - Los modos de CS:GO del matchmaking están apagados hasta que haya un servidor de CS:GO. Se prenden en Administración › **Matchmaking**, en los modos de la cola: hasta que no estén ahí, los jugadores no ven CS:GO en **Jugar**.
+-- El ELO de CS:GO es aparte del de v34, y las temporadas solo reinician el de v34.
++- El ELO de CS:GO es aparte del de v34. Cada temporada cierra una tabla por juego, con su propio reinicio (ver [Temporadas](/help/admin/temporadas)).
++- En Administración › **Servidores y ELO**, el resumen de arriba, la lista, las demos, los ajustes y los mixes por revisar son del juego elegido arriba. Ver [ELO y mixes](/help/admin/elo-y-mixes).
+ 
+ ## HUD para streamers
+ 
+diff --git a/docs/manual/jugador/clips-y-demos.md b/docs/manual/jugador/clips-y-demos.md
+index ea408fcd7..00e3eb37b 100644
+--- a/docs/manual/jugador/clips-y-demos.md
++++ b/docs/manual/jugador/clips-y-demos.md
+@@ -6,6 +6,8 @@ orden: 6
+ 
+ Cada partida en nuestros servidores se graba en una demo. Con ella armamos solos los videos de las mejores jugadas.
+ 
++En **CS:GO** las jugadas se anotan igual, pero **todavía no se generan sus videos**: lo de esta página sobre videos y clips destacados es de CS:S v34. Ver [Jugar en CS:GO](/help/jugador/jugar-en-csgo).
++
+ ## Qué jugadas se graban
+ 
+ El servidor anota en cada ronda las jugadas que valen la pena:
+diff --git a/docs/manual/jugador/comentarios-en-el-perfil.md b/docs/manual/jugador/comentarios-en-el-perfil.md
+index b4f900b63..08cd439d1 100644
+--- a/docs/manual/jugador/comentarios-en-el-perfil.md
++++ b/docs/manual/jugador/comentarios-en-el-perfil.md
+@@ -19,7 +19,7 @@ Tienes un voto por perfil. No puedes votar el tuyo, y necesitas sesión iniciada
+ 1. Abre la pestaña **Comentarios** del perfil.
+ 2. Escribe hasta 280 caracteres y toca **Comentar** (o Ctrl + Enter).
+ 
+-- El comentario sale con tu nick, tu nivel y tu sello de verificado, si tienes.
++- El comentario sale con tu nick, tu nivel y tu sello de verificado, si tienes. El nivel es el del juego elegido arriba: en CS:GO no sale si todavía no jugaste.
+ - Entre un comentario y otro tienes que esperar 30 segundos, y puedes dejar hasta 30 por día.
+ - No pasan los comentarios con palabras de la lista de palabras bloqueadas. Te avisamos cuál es.
+ - Puedes borrar los tuyos con la papelera. También puedes comentar en tu propio perfil, por ejemplo para responder.
+diff --git a/docs/manual/jugador/jugar-en-csgo.md b/docs/manual/jugador/jugar-en-csgo.md
+index c744a00eb..362a884fc 100644
+--- a/docs/manual/jugador/jugar-en-csgo.md
++++ b/docs/manual/jugador/jugar-en-csgo.md
+@@ -46,6 +46,14 @@ Las **temporadas** tienen las mismas fechas en los dos juegos, pero cada uno tie
+ 
+ Las **medallas** de logros también son de cada juego: las de CS:GO cuentan solo tus partidas de CS:GO. En tu perfil, **Logros** muestra las del juego elegido. Ver [Medallas y logros](/help/jugador/logros).
+ 
++Si un admin te ajusta el ELO de CS:GO, lo ves en tu perfil, en **Ajustes del ELO**, con **CS:GO** elegido arriba, y el aviso dice "en CS:GO". Los avisos de subir o bajar de nivel y del puesto de la temporada también dicen de qué juego son.
++
++## Tierlists, clips y comunidad
++
++- **Tierlists:** cada juego tiene las suyas. Con **CS:GO** elegido arriba, la pestaña **Tierlists** de un perfil muestra las de CS:GO, y la que creas es de CS:GO: arranca con el ranking de CS:GO y solo acepta equipos de CS:GO. Puedes tener hasta 10 y destacar una en cada juego. Ver [Armar tierlists](/help/jugador/tierlists).
++- **Clips:** el servidor de CS:GO anota tus jugadas destacadas, pero **todavía no se generan videos de CS:GO**. Los clips destacados de tu perfil son los de v34.
++- **El nivel junto a los nombres** (en el muro de comentarios, en las visitas a tu perfil, en los comentarios de una tierlist y en [Quiénes somos](/equipo)) es el del juego elegido arriba. Quien todavía no jugó en CS:GO no muestra nivel.
++
+ ## Torneos, draft y PCW de CS:GO
+ 
+ Cada juego tiene sus torneos y sus PCW. Con **CS:GO** elegido arriba:
+diff --git a/docs/manual/jugador/tierlists.md b/docs/manual/jugador/tierlists.md
+index 054ac8ff2..1218be9a5 100644
+--- a/docs/manual/jugador/tierlists.md
++++ b/docs/manual/jugador/tierlists.md
+@@ -12,7 +12,15 @@ Una tierlist es tu ranking de jugadores o de equipos, ordenado en filas (tiers)
+ 2. Toca **Nueva tierlist**, ponle un nombre (hasta 40 caracteres) y elige **Jugadores** o **Equipos**. El tipo no se cambia después.
+ 3. Toca **Crear**. Se abre el editor con los tiers S, A, B, C y D y, en **Sin clasificar**, los 30 primeros jugadores del ranking (o los 10 primeros equipos) para que arranques. Los que no quieras, quítalos con los tres puntos.
+ 
+-Puedes tener hasta 10 tierlists. Necesitas tu ficha de jugador (tu SteamID vinculado).
++Puedes tener hasta 10 tierlists en cada juego. Necesitas tu ficha de jugador (tu SteamID vinculado).
++
++## Cada juego tiene sus tierlists
++
++La tierlist es del juego que tienes elegido arriba (**CS:S v34** o **CS:GO**) cuando la creas, y no se cambia después. La pestaña **Tierlists** de un perfil muestra las del juego elegido, y la tierlist lleva su juego junto al nombre.
++
++- Una de CS:GO arranca con el ranking de CS:GO y solo acepta equipos de CS:GO. Los jugadores son los mismos en los dos juegos.
++- Puedes destacar una en cada juego.
++- Al copiar la de otro, la copia es del mismo juego que la original.
+ 
+ ## Agregar y ordenar
+ 
+diff --git a/docs/manual/jugador/visitas-al-perfil.md b/docs/manual/jugador/visitas-al-perfil.md
+index 314659140..e9aa8b966 100644
+--- a/docs/manual/jugador/visitas-al-perfil.md
++++ b/docs/manual/jugador/visitas-al-perfil.md
+@@ -16,7 +16,7 @@ En tu propio perfil público, en la pestaña **Resumen**, la tarjeta **Visitas a
+ ## Sin VIP y con VIP
+ 
+ - **Sin VIP** ves el número y una grilla de siluetas. Sus colores son al azar: no dicen nada de quién te visitó.
+-- **Con VIP** ves quiénes son: su avatar, su nick, su nivel y cuándo entraron. Toca uno para ir a su perfil, o **Ver todas las visitas** para la lista completa.
++- **Con VIP** ves quiénes son: su avatar, su nick, su nivel (el del juego elegido arriba) y cuándo entraron. Toca uno para ir a su perfil, o **Ver todas las visitas** para la lista completa.
+ 
+ Para saber cómo ser VIP, toca **Ser VIP** en la tarjeta: te lleva al Discord para hablar con un administrador.
+ 
+diff --git a/web/backend/src/db/types.ts b/web/backend/src/db/types.ts
+index 6c7994593..5607d8999 100644
+--- a/web/backend/src/db/types.ts
++++ b/web/backend/src/db/types.ts
+@@ -4201,122 +4201,164 @@ isOneToOne: true
+                   ]
+                 },"mm_balance_override_log": {
+                   Row: {
+-                    "action": string,"at": string,"db_user": string,"expires_after": string | null,"expires_before": string | null,"id": number,"player_id": string,"points_after": number | null,"points_before": number | null,"reason": string | null,"set_by": string | null
++                    "action": string,"at": string,"db_user": string,"expires_after": string | null,"expires_before": string | null,"game": string,"id": number,"player_id": string,"points_after": number | null,"points_before": number | null,"reason": string | null,"set_by": string | null
+                   }
+                   Insert: {
+-                    "action": string,"at"?: string,"db_user"?: string,"expires_after"?: string | null,"expires_before"?: string | null,"id"?: never,"player_id": string,"points_after"?: number | null,"points_before"?: number | null,"reason"?: string | null,"set_by"?: string | null
++                    "action": string,"at"?: string,"db_user"?: string,"expires_after"?: string | null,"expires_before"?: string | null,"game"?: string,"id"?: never,"player_id": string,"points_after"?: number | null,"points_before"?: number | null,"reason"?: string | null,"set_by"?: string | null
+                   }
+                   Update: {
+-                    "action"?: string,"at"?: string,"db_user"?: string,"expires_after"?: string | null,"expires_before"?: string | null,"id"?: never,"player_id"?: string,"points_after"?: number | null,"points_before"?: number | null,"reason"?: string | null,"set_by"?: string | null
++                    "action"?: string,"at"?: string,"db_user"?: string,"expires_after"?: string | null,"expires_before"?: string | null,"game"?: string,"id"?: never,"player_id"?: string,"points_after"?: number | null,"points_before"?: number | null,"reason"?: string | null,"set_by"?: string | null
+                   }
+                   Relationships: [
+                     
+                   ]
+                 },"mm_balance_overrides": {
+                   Row: {
+-                    "created_at": string,"expires_at": string,"player_id": string,"points": number,"reason": string,"set_by": string,"updated_at": string
++                    "created_at": string,"expires_at": string,"game": string,"player_id": string,"points": number,"reason": string,"set_by": string,"updated_at": string
+                   }
+                   Insert: {
+-                    "created_at"?: string,"expires_at": string,"player_id": string,"points": number,"reason": string,"set_by": string,"updated_at"?: string
++                    "created_at"?: string,"expires_at": string,"game"?: string,"player_id": string,"points": number,"reason": string,"set_by": string,"updated_at"?: string
+                   }
+                   Update: {
+-                    "created_at"?: string,"expires_at"?: string,"player_id"?: string,"points"?: number,"reason"?: string,"set_by"?: string,"updated_at"?: string
++                    "created_at"?: string,"expires_at"?: string,"game"?: string,"player_id"?: string,"points"?: number,"reason"?: string,"set_by"?: string,"updated_at"?: string
+                   }
+                   Relationships: [
+                     {
++      foreignKeyName: "mm_balance_overrides_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "games"
++      referencedColumns: ["code"]
++    },{
++      foreignKeyName: "mm_balance_overrides_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "mix_stats_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "mm_balance_overrides_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_filters_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "mm_balance_overrides_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_overview_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "mm_balance_overrides_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_ranking_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "mm_balance_overrides_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_ranking_search_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "mm_balance_overrides_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "season_list_by_game"
++      referencedColumns: ["game"]
++    },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "admin_team_list"
+       referencedColumns: ["captain_player_id"]
+     },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "admin_user_list"
+       referencedColumns: ["player_id"]
+     },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "match_clip_list"
+       referencedColumns: ["player_id"]
+     },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "match_clip_ranked"
+       referencedColumns: ["player_id"]
+     },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "player_cosmetics_public"
+       referencedColumns: ["player_id"]
+     },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "player_filters"
+       referencedColumns: ["player_id"]
+     },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "player_filters_by_game"
+       referencedColumns: ["player_id"]
+     },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "player_overview"
+       referencedColumns: ["id"]
+     },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "player_overview_by_game"
+       referencedColumns: ["id"]
+     },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "player_ranking"
+       referencedColumns: ["id"]
+     },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "player_ranking_by_game"
+       referencedColumns: ["id"]
+     },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "player_ranking_search"
+       referencedColumns: ["id"]
+     },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "player_ranking_search_by_game"
+       referencedColumns: ["id"]
+     },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "players"
+       referencedColumns: ["id"]
+     },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "vip_public"
+       referencedColumns: ["player_id"]
+     },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "vip_status"
+       referencedColumns: ["player_id"]
+     }
+@@ -8052,6 +8094,19 @@ isOneToOne: false
+                   }
+                   Relationships: [
+                     
++                  ]
++                },"replanteo186_respaldo": {
++                  Row: {
++                    "acl": (unknown)[] | null,"comentario": string | null,"def": string,"firma": string,"nueva": string | null,"opciones": (string)[] | null,"orden": number,"tipo": string
++                  }
++                  Insert: {
++                    "acl"?: (unknown)[] | null,"comentario"?: string | null,"def": string,"firma": string,"nueva"?: string | null,"opciones"?: (string)[] | null,"orden"?: never,"tipo": string
++                  }
++                  Update: {
++                    "acl"?: (unknown)[] | null,"comentario"?: string | null,"def"?: string,"firma"?: string,"nueva"?: string | null,"opciones"?: (string)[] | null,"orden"?: never,"tipo"?: string
++                  }
++                  Relationships: [
++                    
+                   ]
+                 },"replanteo71_fotos_ficha": {
+                   Row: {
+@@ -9612,13 +9667,13 @@ isOneToOne: false
+                   ]
+                 },"tierlists": {
+                   Row: {
+-                    "comments_open": boolean,"copied_from": string | null,"created_at": string,"featured": boolean,"id": string,"kind": string,"name": string,"owner": string,"player_id": string,"updated_at": string
++                    "comments_open": boolean,"copied_from": string | null,"created_at": string,"featured": boolean,"game": string,"id": string,"kind": string,"name": string,"owner": string,"player_id": string,"updated_at": string
+                   }
+                   Insert: {
+-                    "comments_open"?: boolean,"copied_from"?: string | null,"created_at"?: string,"featured"?: boolean,"id"?: string,"kind": string,"name": string,"owner": string,"player_id": string,"updated_at"?: string
++                    "comments_open"?: boolean,"copied_from"?: string | null,"created_at"?: string,"featured"?: boolean,"game"?: string,"id"?: string,"kind": string,"name": string,"owner": string,"player_id": string,"updated_at"?: string
+                   }
+                   Update: {
+-                    "comments_open"?: boolean,"copied_from"?: string | null,"created_at"?: string,"featured"?: boolean,"id"?: string,"kind"?: string,"name"?: string,"owner"?: string,"player_id"?: string,"updated_at"?: string
++                    "comments_open"?: boolean,"copied_from"?: string | null,"created_at"?: string,"featured"?: boolean,"game"?: string,"id"?: string,"kind"?: string,"name"?: string,"owner"?: string,"player_id"?: string,"updated_at"?: string
+                   }
+                   Relationships: [
+                     {
+@@ -9627,6 +9682,48 @@ isOneToOne: false
+ isOneToOne: false
+       referencedRelation: "tierlists"
+       referencedColumns: ["id"]
++    },{
++      foreignKeyName: "tierlists_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "games"
++      referencedColumns: ["code"]
++    },{
++      foreignKeyName: "tierlists_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "mix_stats_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "tierlists_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_filters_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "tierlists_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_overview_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "tierlists_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_ranking_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "tierlists_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_ranking_search_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "tierlists_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "season_list_by_game"
++      referencedColumns: ["game"]
+     },{
+       foreignKeyName: "tierlists_player_id_fkey"
+       columns: ["player_id"]
+@@ -10547,10 +10644,52 @@ isOneToOne: false
+                   ]
+                 },"admin_demo_list": {
+                   Row: {
+-                    "demo_attempts": number | null,"demo_size": number | null,"demo_status": string | null,"demo_uploaded_at": string | null,"expires_at": string | null,"external_id": string | null,"id": string | null,"kind": string | null,"map": string | null,"parent_match_id": string | null,"played_at": string | null,"score1": number | null,"score2": number | null,"search": string | null,"server_has_panel": boolean | null,"server_id": string | null,"server_name": string | null,"side1_name": string | null,"side2_name": string | null,"status": string | null
++                    "demo_attempts": number | null,"demo_size": number | null,"demo_status": string | null,"demo_uploaded_at": string | null,"expires_at": string | null,"external_id": string | null,"game": string | null,"id": string | null,"kind": string | null,"map": string | null,"parent_match_id": string | null,"played_at": string | null,"score1": number | null,"score2": number | null,"search": string | null,"server_has_panel": boolean | null,"server_id": string | null,"server_name": string | null,"side1_name": string | null,"side2_name": string | null,"status": string | null
+                   }
+                   Relationships: [
+                     {
++      foreignKeyName: "matches_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "games"
++      referencedColumns: ["code"]
++    },{
++      foreignKeyName: "matches_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "mix_stats_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "matches_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_filters_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "matches_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_overview_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "matches_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_ranking_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "matches_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_ranking_search_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "matches_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "season_list_by_game"
++      referencedColumns: ["game"]
++    },{
+       foreignKeyName: "matches_parent_match_id_fkey"
+       columns: ["parent_match_id"]
+ isOneToOne: false
+@@ -10618,6 +10757,55 @@ isOneToOne: false
+                   }
+                   Relationships: [
+                     
++                  ]
++                },"admin_demo_summary_by_game": {
++                  Row: {
++                    "expired": number | null,"game": string | null,"missing": number | null,"oldest_pending_at": string | null,"pending": number | null,"uploaded": number | null,"uploaded_bytes": number | null,"worker_last_seen_at": string | null,"worker_online": boolean | null
++                  }
++                  Relationships: [
++                    {
++      foreignKeyName: "matches_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "games"
++      referencedColumns: ["code"]
++    },{
++      foreignKeyName: "matches_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "mix_stats_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "matches_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_filters_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "matches_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_overview_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "matches_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_ranking_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "matches_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_ranking_search_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "matches_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "season_list_by_game"
++      referencedColumns: ["game"]
++    }
+                   ]
+                 },"admin_demo_worker_list": {
+                   Row: {
+@@ -10634,7 +10822,7 @@ isOneToOne: false
+                   ]
+                 },"admin_elo_adjustment_list": {
+                   Row: {
+-                    "applied_at": string | null,"created_by": string | null,"created_by_alias": string | null,"delta": number | null,"id": number | null,"nick": string | null,"player_id": string | null,"reason": string | null,"search": string | null,"set_elo": number | null,"source": string | null,"steam_id": string | null
++                    "applied_at": string | null,"created_by": string | null,"created_by_alias": string | null,"delta": number | null,"game": string | null,"id": number | null,"nick": string | null,"player_id": string | null,"reason": string | null,"search": string | null,"set_elo": number | null,"source": string | null,"steam_id": string | null
+                   }
+                   Relationships: [
+                     
+@@ -11512,7 +11700,7 @@ isOneToOne: false
+                   ]
+                 },"match_clip_list": {
+                   Row: {
+-                    "clutch_start_tick": number | null,"clutch_vs": number | null,"created_at": string | null,"demo_status": string | null,"end_tick": number | null,"forced": boolean | null,"id": string | null,"kill_ticks": (number)[] | null,"kills": number | null,"match_id": string | null,"match_status": string | null,"player_id": string | null,"player_name": string | null,"player_steamid": string | null,"position": number | null,"priority": number | null,"review": string | null,"round": number | null,"round_seconds": number | null,"round_won": boolean | null,"tickrate": number | null,"type": string | null,"video_drive_id": string | null,"video_in_r2": boolean | null,"video_key": string | null,"video_seconds": number | null,"video_status": string | null,"vip": boolean | null
++                    "clutch_start_tick": number | null,"clutch_vs": number | null,"created_at": string | null,"demo_status": string | null,"end_tick": number | null,"forced": boolean | null,"game": string | null,"id": string | null,"kill_ticks": (number)[] | null,"kills": number | null,"match_id": string | null,"match_status": string | null,"player_id": string | null,"player_name": string | null,"player_steamid": string | null,"position": number | null,"priority": number | null,"review": string | null,"round": number | null,"round_seconds": number | null,"round_won": boolean | null,"tickrate": number | null,"type": string | null,"video_drive_id": string | null,"video_in_r2": boolean | null,"video_key": string | null,"video_seconds": number | null,"video_status": string | null,"vip": boolean | null
+                   }
+                   Relationships: [
+                     {
+@@ -11557,11 +11745,53 @@ isOneToOne: false
+ isOneToOne: false
+       referencedRelation: "steam_profile_matches"
+       referencedColumns: ["match_id"]
++    },{
++      foreignKeyName: "matches_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "games"
++      referencedColumns: ["code"]
++    },{
++      foreignKeyName: "matches_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "mix_stats_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "matches_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_filters_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "matches_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_overview_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "matches_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_ranking_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "matches_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_ranking_search_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "matches_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "season_list_by_game"
++      referencedColumns: ["game"]
+     }
+                   ]
+                 },"match_clip_ranked": {
+                   Row: {
+-                    "clutch_start_tick": number | null,"clutch_vs": number | null,"created_at": string | null,"demo_status": string | null,"end_tick": number | null,"forced": boolean | null,"id": string | null,"kill_ticks": (number)[] | null,"kills": number | null,"match_id": string | null,"match_status": string | null,"player_id": string | null,"player_name": string | null,"player_steamid": string | null,"position": number | null,"priority": number | null,"review": string | null,"round": number | null,"round_seconds": number | null,"round_won": boolean | null,"tickrate": number | null,"type": string | null,"video_drive_id": string | null,"video_in_r2": boolean | null,"video_key": string | null,"video_seconds": number | null,"video_status": string | null,"vip": boolean | null
++                    "clutch_start_tick": number | null,"clutch_vs": number | null,"created_at": string | null,"demo_status": string | null,"end_tick": number | null,"forced": boolean | null,"game": string | null,"id": string | null,"kill_ticks": (number)[] | null,"kills": number | null,"match_id": string | null,"match_status": string | null,"player_id": string | null,"player_name": string | null,"player_steamid": string | null,"position": number | null,"priority": number | null,"review": string | null,"round": number | null,"round_seconds": number | null,"round_won": boolean | null,"tickrate": number | null,"type": string | null,"video_drive_id": string | null,"video_in_r2": boolean | null,"video_key": string | null,"video_seconds": number | null,"video_status": string | null,"vip": boolean | null
+                   }
+                   Relationships: [
+                     {
+@@ -11606,6 +11836,48 @@ isOneToOne: false
+ isOneToOne: false
+       referencedRelation: "steam_profile_matches"
+       referencedColumns: ["match_id"]
++    },{
++      foreignKeyName: "matches_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "games"
++      referencedColumns: ["code"]
++    },{
++      foreignKeyName: "matches_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "mix_stats_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "matches_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_filters_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "matches_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_overview_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "matches_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_ranking_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "matches_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "player_ranking_search_by_game"
++      referencedColumns: ["game"]
++    },{
++      foreignKeyName: "matches_game_fkey"
++      columns: ["game"]
++isOneToOne: false
++      referencedRelation: "season_list_by_game"
++      referencedColumns: ["game"]
+     }
+                   ]
+                 },"match_clutch_data": {
+@@ -11875,97 +12147,97 @@ isOneToOne: false
+                     {
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "admin_team_list"
+       referencedColumns: ["captain_player_id"]
+     },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "admin_user_list"
+       referencedColumns: ["player_id"]
+     },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "match_clip_list"
+       referencedColumns: ["player_id"]
+     },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "match_clip_ranked"
+       referencedColumns: ["player_id"]
+     },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "player_cosmetics_public"
+       referencedColumns: ["player_id"]
+     },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "player_filters"
+       referencedColumns: ["player_id"]
+     },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "player_filters_by_game"
+       referencedColumns: ["player_id"]
+     },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "player_overview"
+       referencedColumns: ["id"]
+     },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "player_overview_by_game"
+       referencedColumns: ["id"]
+     },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "player_ranking"
+       referencedColumns: ["id"]
+     },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "player_ranking_by_game"
+       referencedColumns: ["id"]
+     },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "player_ranking_search"
+       referencedColumns: ["id"]
+     },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "player_ranking_search_by_game"
+       referencedColumns: ["id"]
+     },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "players"
+       referencedColumns: ["id"]
+     },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "vip_public"
+       referencedColumns: ["player_id"]
+     },{
+       foreignKeyName: "mm_balance_overrides_player_id_fkey"
+       columns: ["player_id"]
+-isOneToOne: true
++isOneToOne: false
+       referencedRelation: "vip_status"
+       referencedColumns: ["player_id"]
+     }
+@@ -12338,7 +12610,7 @@ isOneToOne: true
+                   ]
+                 },"player_elo_adjustment_list": {
+                   Row: {
+-                    "applied_at": string | null,"delta": number | null,"id": number | null,"player_id": string | null,"reason": string | null,"set_elo": number | null
++                    "applied_at": string | null,"delta": number | null,"game": string | null,"id": number | null,"player_id": string | null,"reason": string | null,"set_elo": number | null
+                   }
+                   Relationships: [
+                     
+@@ -15391,10 +15663,10 @@ isOneToOne: false
+ { Args: { "p_teams": number,"p_turn": number }; Returns: Record<string, unknown>
+                            },
+ "elo_add_adjustment":
+-{ Args: { "p_at"?: string,"p_delta": number,"p_reason": string,"p_steam_ids": (string)[] }; Returns: number
++{ Args: { "p_at"?: string,"p_delta": number,"p_game"?: string,"p_reason": string,"p_steam_ids": (string)[] }; Returns: number
+                            },
+ "elo_adjust_players":
+-{ Args: { "p_delta": number,"p_players": (string)[],"p_reason": string,"p_set_elo": number }; Returns: {
++{ Args: { "p_delta": number,"p_game"?: string,"p_players": (string)[],"p_reason": string,"p_set_elo": number }; Returns: {
+               "adjustment_id": number,"elo_after": number,"elo_before": number,"nick": string,"player_id": string
+             }[]
+                            },
+@@ -15898,7 +16170,7 @@ isOneToOne: false
+ { Args: { "p_player": string }; Returns: undefined
+                            },
+ "mm_admin_accept_times":
+-{ Args: { "p_days"?: number }; Returns: {
++{ Args: { "p_days"?: number,"p_game"?: string }; Returns: {
+               "accepts": number,"fast": number,"has_signals": boolean,"last_at": string,"median_ms": number,"min_ms": number,"nick": string,"player_id": string,"search": string,"signals": (string)[],"spread_ms": number,"too_fast": number,"user_id": string
+             }[]
+                            },
+@@ -15951,15 +16223,16 @@ isOneToOne: false
+ { Args: { "p_user": string }; Returns: boolean
+                            },
+ "mm_balance_elos":
+-{ Args: { "p_elos": (number)[],"p_players": (string)[] }; Returns: (number)[]
++{ Args: { "p_elos": (number)[],"p_game"?: string,"p_players": (string)[] }; Returns: (number)[]
+                            },
+ "mm_balance_override_clear":
+-{ Args: { "p_by": string,"p_player": string,"p_reason": string }; Returns: boolean
++{ Args: { "p_by": string,"p_game"?: string,"p_player": string,"p_reason": string }; Returns: boolean
+                            },
+ "mm_balance_override_set":
+-{ Args: { "p_by": string,"p_days"?: number,"p_player": string,"p_points": number,"p_reason": string }; Returns: {
++{ Args: { "p_by": string,"p_days"?: number,"p_game"?: string,"p_player": string,"p_points": number,"p_reason": string }; Returns: {
+               "created_at": string,
+ "expires_at": string,
++"game": string,
+ "player_id": string,
+ "points": number,
+ "reason": string,
+@@ -16330,7 +16603,7 @@ isOneToOne: false
+ { Args: { "p_game": string }; Returns: Json
+                            },
+ "my_profile_visits":
+-{ Args: Record<PropertyKey, never>; Returns: Json
++{ Args: { "p_game"?: string }; Returns: Json
+                            },
+ "my_redemptions":
+ { Args: Record<PropertyKey, never>; Returns: Json
+@@ -16444,6 +16717,9 @@ isOneToOne: false
+ "player_is_empty":
+ { Args: { "p_player": string }; Returns: boolean
+                            },
++"player_level_game":
++{ Args: { "p_game": string,"p_player": string }; Returns: number
++                           },
+ "player_medals_featured_set":
+ { Args: { "p_items": Json,"p_mode": string }; Returns: undefined
+                            },
+@@ -16530,7 +16806,7 @@ isOneToOne: false
+ { Args: { "p_player": string,"p_value": number }; Returns: undefined
+                            },
+ "profile_wall":
+-{ Args: { "p_before"?: string,"p_player": string }; Returns: Json
++{ Args: { "p_before"?: string,"p_game"?: string,"p_player": string }; Returns: Json
+                            },
+ "redeem_blocked_until":
+ { Args: { "p_user": string }; Returns: string
+@@ -16758,7 +17034,7 @@ isOneToOne: false
+ { Args: Record<PropertyKey, never>; Returns: Json
+                            },
+ "staff_public":
+-{ Args: Record<PropertyKey, never>; Returns: Json
++{ Args: { "p_game"?: string }; Returns: Json
+                            },
+ "staff_remove_cover":
+ { Args: { "p_player": string,"p_reason": string }; Returns: string
+@@ -16954,7 +17230,7 @@ isOneToOne: false
+ { Args: { "p_looking_for": (string)[],"p_team": string }; Returns: undefined
+                            },
+ "tierlist_author_json":
+-{ Args: { "p_player": string }; Returns: Json
++{ Args: { "p_game"?: string,"p_player": string }; Returns: Json
+                            },
+ "tierlist_check_text":
+ { Args: { "p_text": string,"p_what": string }; Returns: string
+@@ -16978,7 +17254,7 @@ isOneToOne: false
+ { Args: { "p_id": string }; Returns: string
+                            },
+ "tierlist_create":
+-{ Args: { "p_kind": string,"p_name": string }; Returns: string
++{ Args: { "p_game"?: string,"p_kind": string,"p_name": string }; Returns: string
+                            },
+ "tierlist_delete":
+ { Args: { "p_id": string }; Returns: undefined
+@@ -17016,6 +17292,7 @@ isOneToOne: false
+ "copied_from": string | null,
+ "created_at": string,
+ "featured": boolean,
++"game": string,
+ "id": string,
+ "kind": string,
+ "name": string,
+@@ -17033,7 +17310,7 @@ isOneToOne: false
+ { Args: { "p_data": Json,"p_id": string }; Returns: undefined
+                            },
+ "tierlists_of":
+-{ Args: { "p_player": string }; Returns: Json
++{ Args: { "p_game"?: string,"p_player": string }; Returns: Json
+                            },
+ "user_items_of":
+ { Args: { "p_user"?: string }; Returns: {
+diff --git a/web/backend/src/routes/admin-demos.ts b/web/backend/src/routes/admin-demos.ts
+index 20a54e39b..cb75dd529 100644
+--- a/web/backend/src/routes/admin-demos.ts
++++ b/web/backend/src/routes/admin-demos.ts
+@@ -9,6 +9,7 @@ import { bearer, errorResponses, json } from '../schemas/common';
+ import {
+   AdminDemoList,
+   AdminDemoQuery,
++  DemoGameQuery,
+   DemoSummary,
+   DemoWorker,
+   MatchIdParam,
+@@ -44,6 +45,7 @@ const done = { 204: { description: 'Hecho' } } as const;
+ const summary = createRoute({
+   method: 'get', path: '/api/v1/admin/demos/summary', tags: ['Admin'], security: bearer, middleware: [requireUser, requireAdmin] as const,
+   summary: 'Resumen de las demos', description: 'Cantidad por estado, espacio en R2, la pendiente más vieja y si el Worker está en línea.',
++  request: { query: DemoGameQuery },
+   responses: { 200: { description: 'Resumen', ...json(DemoSummary) }, ...errorResponses(401, 403) },
+ });
+ const list = createRoute({
+@@ -111,7 +113,10 @@ const toWorker = (w: Nullable<WorkerRow>) => ({
+ 
+ export const adminDemos = createRouter()
+   .openapi(summary, async (c) => {
+-    const s = must(await c.var.sb.from('admin_demo_summary').select('*').maybeSingle());
++    const { game } = c.req.valid('query');
++    const all = must(await c.var.sb.from('admin_demo_summary').select('*').maybeSingle());
++    // (replanteo 186) Los contadores, del juego; el Worker es uno solo.
++    const s = game ? must(await c.var.sb.from('admin_demo_summary_by_game').select('*').eq('game', game).maybeSingle()) : all;
+     return c.json(
+       {
+         pending: s?.pending ?? 0,
+@@ -120,8 +125,8 @@ export const adminDemos = createRouter()
+         expired: s?.expired ?? 0,
+         uploaded_bytes: Number(s?.uploaded_bytes ?? 0),
+         oldest_pending_at: s?.oldest_pending_at ?? null,
+-        worker_online: s?.worker_online ?? false,
+-        worker_last_seen_at: s?.worker_last_seen_at ?? null,
++        worker_online: all?.worker_online ?? false,
++        worker_last_seen_at: all?.worker_last_seen_at ?? null,
+       },
+       200,
+     );
+@@ -134,6 +139,7 @@ export const adminDemos = createRouter()
+     if (p.status) q = q.eq('demo_status', p.status);
+     if (p.server) q = q.eq('server_id', p.server);
+     if (p.kind) q = q.eq('kind', p.kind);
++    if (p.game) q = q.eq('game', p.game);
+     if (p.from) q = q.gte('played_at', p.from);
+     if (p.to) q = q.lte('played_at', p.to);
+     const { rows, total } = await runList<DemoRow, typeof q>(q, p, {});
+diff --git a/web/backend/src/routes/admin-mm-accepts.ts b/web/backend/src/routes/admin-mm-accepts.ts
+index 369746a75..860fb3080 100644
+--- a/web/backend/src/routes/admin-mm-accepts.ts
++++ b/web/backend/src/routes/admin-mm-accepts.ts
+@@ -22,7 +22,7 @@ const list = createRoute({
+ 
+ export const adminMmAccepts = createRouter().openapi(list, async (c) => {
+   const p = c.req.valid('query');
+-  let q = c.var.sb.rpc('mm_admin_accept_times' as never, { p_days: p.days } as never, { count: 'exact' }).select(COLUMNS);
++  let q = c.var.sb.rpc('mm_admin_accept_times' as never, { p_days: p.days, p_game: p.game ?? null } as never, { count: 'exact' }).select(COLUMNS);
+   if (p.signals !== undefined) q = q.eq('has_signals', p.signals);
+   const term = searchTerm(p.q);
+   if (term) q = q.ilike('search', `%${term}%`);
+diff --git a/web/backend/src/routes/clips.ts b/web/backend/src/routes/clips.ts
+index 243f31250..fe40e3641 100644
+--- a/web/backend/src/routes/clips.ts
++++ b/web/backend/src/routes/clips.ts
+@@ -41,7 +41,11 @@ const CONFIG_COLUMNS =
+ export const LIST_COLUMNS =
+   'id, position, type, priority, round, round_seconds, round_won, player_steamid, player_id, player_name, kills, kill_ticks, ' +
+   'clutch_vs, clutch_start_tick, end_tick, tickrate, demo_status, video_status, video_key, video_seconds, video_drive_id, video_in_r2, ' +
+-  'vip, review';
++  'vip, review, game';
++
++/** (replanteo 186) El renderizador graba con el cliente de CS:S v34: las jugadas de otro juego quedan sin video. */
++export const NO_RENDER = 'Todavía no se generan videos de los clips de CS:GO';
++const renderable = (game: string | null | undefined) => !game || game === 'v34';
+ 
+ /** La configuración con quién la cambió por última vez (su alias). */
+ async function readConfig(c: C) {
+@@ -176,8 +180,10 @@ const playerFeatured = createRoute({
+ });
+ 
+ /** Por qué no se puede reprocesar (las reglas de clip_reprocess, para apagar la casilla). null si se puede. */
+-export const reprocessBlock = (r: { demo_status: string | null; video_status: string | null }) =>
+-  r.demo_status !== 'uploaded'
++export const reprocessBlock = (r: { demo_status: string | null; video_status: string | null; game?: string | null }) =>
++  !renderable(r.game)
++    ? NO_RENDER
++    : r.demo_status !== 'uploaded'
+     ? 'La demo ya no está: no se puede volver a grabar'
+     : r.video_status === null
+       ? 'Todavía no se grabó: ya está en la cola'
+@@ -191,7 +197,7 @@ export type ClipRow = {
+   player_name: string | null; kills: number | null; kill_ticks: number[] | null; clutch_vs: number | null;
+   clutch_start_tick: number | null; end_tick: number | null; tickrate: number | null; demo_status: string | null;
+   video_status: string | null; video_key: string | null; video_seconds: number | null; video_drive_id: string | null;
+-  video_in_r2: boolean | null; vip: boolean | null; review: string | null;
++  video_in_r2: boolean | null; vip: boolean | null; review: string | null; game?: string | null;
+ };
+ 
+ // El video (fase C2, docs/bitacora/2026-10-23-clips-render-automatico): los primeros 15 días, el .mp4 del Worker de
+@@ -200,7 +206,10 @@ export type ClipRow = {
+ export const toVideo = (r: ClipRow, clipsBase: string | undefined, admin: boolean): z.infer<typeof ClipVideo> => {
+   const hidden = r.review === 'pending' && !admin;
+   const done = r.video_status === 'done' && !hidden;
+-  const status = hidden ? 'pending' : (r.video_status ?? (r.demo_status === 'uploaded' || r.demo_status === 'pending' ? 'pending' : 'unavailable'));
++  const status = hidden
++    ? 'pending'
++    : (r.video_status ??
++      (renderable(r.game) && (r.demo_status === 'uploaded' || r.demo_status === 'pending') ? 'pending' : 'unavailable'));
+   return {
+     status: status as z.infer<typeof ClipVideo>['status'],
+     url: done && r.video_in_r2 && clipsBase && r.video_key?.startsWith('clips/') ? `${clipsBase}/clip/${r.video_key.slice(6)}` : null,
+@@ -288,6 +297,16 @@ async function eachClip(c: C, ids: string[], fn: string, args: (id: string) => R
+   return { results };
+ }
+ 
++/** Los clips de otro juego que v34 (replanteo 186): no se pueden volver a grabar. */
++async function notRenderable(c: C, ids: string[]) {
++  if (!ids.length) return new Set<string>();
++  const rows = mustHave(await c.var.sb.from('match_clip_ranked').select('id, game').in('id', ids)) as { id: string | null; game: string | null }[];
++  return new Set(rows.filter((r) => !renderable(r.game)).map((r) => r.id!));
++}
++async function onlyRenderable(c: C, ids: string[]) {
++  if ((await notRenderable(c, ids)).size) throw new AppError(400, 'BUSINESS_RULE', NO_RENDER);
++}
++
+ async function existingClip(c: C, id: string) {
+   if (!must(await c.var.sb.from('match_clips').select('id').eq('id', id).maybeSingle())) throw notFound('esa jugada');
+ }
+@@ -359,6 +378,7 @@ export const clips = createRouter()
+   .openapi(reprocess, async (c) => {
+     const { id } = c.req.valid('param');
+     await existingClip(c, id);
++    await onlyRenderable(c, [id]);
+     must(await c.var.sb.rpc('clip_reprocess', { p_clip: id }));
+     return c.json(await readClip(c, id), 200);
+   })
+@@ -369,12 +389,15 @@ export const clips = createRouter()
+     const rejectedOnly = p.status === 'rejected';
+     let q = sb.from(rejectedOnly ? 'match_clip_ranked' : 'match_clip_list').select(LIST_COLUMNS + ', match_id, created_at', { count: 'exact' });
+     if (rejectedOnly) q = q.eq('review', 'rejected');
++    if (p.game) q = q.eq('game', p.game);
+     if (p.type) q = q.eq('type', p.type);
+     const term = searchTerm(p.q);
+     if (term) q = q.ilike('player_name', `%${term}%`);
+     if (p.status === 'done' || p.status === 'failed' || p.status === 'processing') q = q.eq('video_status', p.status);
+-    else if (p.status === 'queued') q = q.is('video_status', null).in('demo_status', ['uploaded', 'pending']);
+-    else if (p.status === 'no_demo') q = q.is('video_status', null).or('demo_status.is.null,demo_status.not.in.(uploaded,pending)');
++    // (replanteo 186) Un clip de otro juego no se graba: nunca está en cola, y va con los que no tienen video.
++    else if (p.status === 'queued') q = q.is('video_status', null).in('demo_status', ['uploaded', 'pending']).eq('game', 'v34');
++    else if (p.status === 'no_demo')
++      q = q.is('video_status', null).or('demo_status.is.null,demo_status.not.in.(uploaded,pending),game.neq.v34');
+     type Row = ClipRow & { match_id: string; created_at: string };
+     const { rows, total } = await runList<Row, typeof q>(q, p, { created_at: 'created_at' });
+     const ids = rows.map((r) => r.id!);
+@@ -424,8 +447,13 @@ export const clips = createRouter()
+       throw new AppError(400, 'BUSINESS_RULE', `Hasta ${SUPPORT_REPROCESS_MAX} clips por vez (más, solo un admin).`);
+     }
+     const results: { id: string; ok: boolean; error: string | null }[] = [];
++    const blocked = await notRenderable(c, ids);
+     // Uno por uno: clip_reprocess bloquea la fila y mueve los videos a la papelera; uno que falla no frena al resto.
+     for (const id of ids) {
++      if (blocked.has(id)) {
++        results.push({ id, ok: false, error: NO_RENDER });
++        continue;
++      }
+       const { error } = await c.var.sb.rpc('clip_reprocess', { p_clip: id });
+       results.push({ id, ok: !error, error: error ? error.message : null });
+     }
+diff --git a/web/backend/src/routes/community.ts b/web/backend/src/routes/community.ts
+index 4a98a90d0..250f388a1 100644
+--- a/web/backend/src/routes/community.ts
++++ b/web/backend/src/routes/community.ts
+@@ -6,6 +6,7 @@ import { Envelope, envelope, listQuery } from '../lib/list';
+ import { createRouter } from '../lib/router';
+ import type { AppEnv } from '../lib/types';
+ import { bearer, errorResponses, json } from '../schemas/common';
++import { gameParam } from '../schemas/servers';
+ 
+ // Comentarios y votos en los perfiles (replanteo 91, docs/bitacora/2026-11-09-comentarios-perfil), con la denuncia de un
+ // comentario y la lista de moderación (replanteo 94, docs/bitacora/2026-11-09-perfil-social-ajustes).
+@@ -18,6 +19,8 @@ const rpc = async (c: C, fn: string, args: Record<string, unknown> = {}) =>
+ 
+ const Id = z.uuid();
+ const IdParam = z.object({ id: Id.openapi({ param: { name: 'id', in: 'path' } }) });
++// (replanteo 186) El nivel junto a cada nombre es el del juego elegido.
++const GameQ = z.object({ game: gameParam('El juego del nivel junto a cada nombre (replanteo 186). Sin esto, CS:S v34') });
+ 
+ // ---------- visitas ----------
+ 
+@@ -26,7 +29,7 @@ const Visitor = z
+     player_id: Id,
+     nick: z.string(),
+     photo_url: z.string().nullable(),
+-    level: z.number().int(),
++    level: z.number().int().nullable().openapi({ description: 'Del juego elegido (`game`); `null` si no tiene ELO en ese juego (replanteo 186)' }),
+     visited_at: z.string(),
+   })
+   .openapi('ProfileVisitor');
+@@ -62,6 +65,7 @@ const myVisits = createRoute({
+   method: 'get', path: '/api/v1/me/profile-visits', tags: ['Mi perfil'], security: bearer, middleware: [requireUser] as const,
+   summary: 'Las visitas a mi perfil',
+   description: 'Cuántos jugadores visitaron tu perfil; si eres VIP, también quiénes y el estado del modo oculto.',
++  request: { query: GameQ },
+   responses: { 200: { description: 'Visitas', ...json(ProfileVisits) }, ...errorResponses(401) },
+ });
+ const Incognito = z.object({ enabled: z.boolean() }).openapi('ProfileIncognito');
+@@ -69,7 +73,7 @@ const setIncognito = createRoute({
+   method: 'put', path: '/api/v1/me/profile-visits/incognito', tags: ['Mi perfil'], security: bearer, middleware: [requireUser] as const,
+   summary: 'Navegar sin dejar rastro',
+   description: 'Prenderlo es solo para VIP (`403`). Apagarlo, para cualquiera.',
+-  request: { body: { required: true, ...json(Incognito) } },
++  request: { query: GameQ, body: { required: true, ...json(Incognito) } },
+   responses: { 200: { description: 'Visitas', ...json(ProfileVisits) }, ...errorResponses(400, 401, 403) },
+ });
+ 
+@@ -84,7 +88,7 @@ const WallComment = z
+       player_id: Id,
+       nick: z.string(),
+       photo_url: z.string().nullable(),
+-      level: z.number().int(),
++      level: z.number().int().nullable().openapi({ description: 'Del juego elegido (`game`); `null` si no tiene ELO en ese juego (replanteo 186)' }),
+       verified: z.enum(['gray', 'gold']).nullable(),
+     }),
+     mine: z.boolean(),
+@@ -106,7 +110,7 @@ export const ProfileWall = z
+     items: z.array(WallComment).openapi({ description: 'Los más nuevos primero, 20 por página' }),
+   })
+   .openapi('ProfileWall');
+-const WallQuery = z.object({ before: z.string().datetime({ offset: true }).optional().openapi({ description: 'Los anteriores a esta fecha (para "Ver más")' }) });
++const WallQuery = GameQ.extend({ before: z.string().datetime({ offset: true }).optional().openapi({ description: 'Los anteriores a esta fecha (para "Ver más")' }) });
+ const wall = createRoute({
+   method: 'get', path: '/api/v1/players/{id}/wall', tags: ['Jugadores'], middleware: [optionalUser] as const,
+   summary: 'Los votos y comentarios de un perfil',
+@@ -118,7 +122,7 @@ const Vote = z.object({ value: z.union([z.literal(1), z.literal(-1), z.literal(0
+ const vote = createRoute({
+   method: 'put', path: '/api/v1/players/{id}/vote', tags: ['Jugadores'], security: bearer, middleware: [requireUser] as const,
+   summary: 'Votar un perfil', description: 'Un voto por cuenta y perfil. No el propio.',
+-  request: { params: IdParam, body: { required: true, ...json(Vote) } },
++  request: { params: IdParam, query: GameQ, body: { required: true, ...json(Vote) } },
+   responses: { 200: { description: 'Muro', ...json(ProfileWall) }, ...errorResponses(400, 401, 403, 404) },
+ });
+ const NewComment = z.object({ body: z.string().min(1).max(280) }).openapi('ProfileNewComment');
+@@ -126,7 +130,7 @@ const addComment = createRoute({
+   method: 'post', path: '/api/v1/players/{id}/comments', tags: ['Jugadores'], security: bearer, middleware: [requireUser] as const,
+   summary: 'Comentar un perfil',
+   description: 'Hasta 280 caracteres. 30 segundos entre comentarios y 30 por día (`400` con el motivo). No si el dueño los cerró (`403`).',
+-  request: { params: IdParam, body: { required: true, ...json(NewComment) } },
++  request: { params: IdParam, query: GameQ, body: { required: true, ...json(NewComment) } },
+   responses: { 200: { description: 'Muro', ...json(ProfileWall) }, ...errorResponses(400, 401, 403, 404) },
+ });
+ const deleteComment = createRoute({
+@@ -195,13 +199,13 @@ const resolveReport = createRoute({
+   responses: { 204: { description: 'Resuelta' }, ...errorResponses(400, 401, 403, 404) },
+ });
+ 
+-const wallOf = async (c: C, player: string) =>
+-  c.json((await rpc(c, 'profile_wall', { p_player: player })) as z.infer<typeof ProfileWall>, 200);
++const wallOf = async (c: C, player: string, game?: string) =>
++  c.json((await rpc(c, 'profile_wall', { p_player: player, p_game: game ?? 'v34' })) as z.infer<typeof ProfileWall>, 200);
+ 
+ // ---------- Equipo ----------
+ 
+ const StaffCard = z
+-  .object({ player_id: Id, nick: z.string(), photo_url: z.string().nullable(), level: z.number().int() })
++  .object({ player_id: Id, nick: z.string(), photo_url: z.string().nullable(), level: z.number().int().nullable().openapi({ description: 'Del juego elegido (`game`); `null` si no tiene ELO en ese juego (replanteo 186)' }) })
+   .openapi('StaffCard');
+ export const Staff = z
+   .object({
+@@ -215,6 +219,7 @@ const staff = createRoute({
+   method: 'get', path: '/api/v1/staff', tags: ['Comunidad'], security: bearer, middleware: [requireUser] as const,
+   summary: 'El equipo de CMLeague',
+   description: 'Los admins, los moderadores y los VIP (página del Equipo). Las cuentas sin ficha de jugador no salen.',
++  request: { query: GameQ },
+   responses: { 200: { description: 'Equipo', ...json(Staff) }, ...errorResponses(401) },
+ });
+ const VipList = z
+@@ -235,16 +240,16 @@ const vipListSet = createRoute({
+ 
+ export const community = createRouter()
+   .openapi(wall, async (c) =>
+-    c.json((await rpc(c, 'profile_wall', { p_player: c.req.valid('param').id, p_before: c.req.valid('query').before ?? null })) as z.infer<typeof ProfileWall>, 200))
++    c.json((await rpc(c, 'profile_wall', { p_player: c.req.valid('param').id, p_before: c.req.valid('query').before ?? null, p_game: c.req.valid('query').game ?? 'v34' })) as z.infer<typeof ProfileWall>, 200))
+   .openapi(vote, async (c) => {
+     const { id } = c.req.valid('param');
+     await rpc(c, 'profile_vote', { p_player: id, p_value: c.req.valid('json').value });
+-    return wallOf(c, id);
++    return wallOf(c, id, c.req.valid('query').game);
+   })
+   .openapi(addComment, async (c) => {
+     const { id } = c.req.valid('param');
+     await rpc(c, 'profile_comment_add', { p_player: id, p_body: c.req.valid('json').body });
+-    return wallOf(c, id);
++    return wallOf(c, id, c.req.valid('query').game);
+   })
+   .openapi(deleteComment, async (c) => {
+     await rpc(c, 'profile_comment_delete', { p_id: c.req.valid('param').id });
+@@ -278,12 +283,12 @@ export const community = createRouter()
+     await rpc(c, 'profile_visit', { p_player: c.req.valid('param').id });
+     return c.body(null, 204);
+   })
+-  .openapi(myVisits, async (c) => c.json((await rpc(c, 'my_profile_visits')) as z.infer<typeof ProfileVisits>, 200))
++  .openapi(myVisits, async (c) => c.json((await rpc(c, 'my_profile_visits', { p_game: c.req.valid('query').game ?? 'v34' })) as z.infer<typeof ProfileVisits>, 200))
+   .openapi(setIncognito, async (c) => {
+     await rpc(c, 'profile_incognito_set', { p_on: c.req.valid('json').enabled });
+-    return c.json((await rpc(c, 'my_profile_visits')) as z.infer<typeof ProfileVisits>, 200);
++    return c.json((await rpc(c, 'my_profile_visits', { p_game: c.req.valid('query').game ?? 'v34' })) as z.infer<typeof ProfileVisits>, 200);
+   })
+-  .openapi(staff, async (c) => c.json((await rpc(c, 'staff_public')) as z.infer<typeof Staff>, 200))
++  .openapi(staff, async (c) => c.json((await rpc(c, 'staff_public', { p_game: c.req.valid('query').game ?? 'v34' })) as z.infer<typeof Staff>, 200))
+   .openapi(vipListMe, async (c) => c.json((await rpc(c, 'vip_list_me')) as z.infer<typeof VipList>, 200))
+   .openapi(vipListSet, async (c) => {
+     await rpc(c, 'vip_list_hidden_set', { p_hidden: c.req.valid('json').hidden });
+diff --git a/web/backend/src/routes/elo.ts b/web/backend/src/routes/elo.ts
+index 67dfb9607..6de5232ba 100644
+--- a/web/backend/src/routes/elo.ts
++++ b/web/backend/src/routes/elo.ts
+@@ -22,6 +22,7 @@ import {
+   UndoBody,
+ } from '../schemas/elo';
+ import { IdParam } from '../schemas/players';
++import type { GameCode } from '../schemas/servers';
+ import { resolvePlayer } from '../services/players';
+ import { ELO_DEFAULTS, preview, type EloConfig as Values } from '../services/elo';
+ 
+@@ -120,7 +121,9 @@ const playerAdjustments = createRoute({
+   responses: { 200: { description: 'Ajustes', ...json(PlayerAdjustmentList) }, ...errorResponses(400, 401) },
+ });
+ 
+-type AdjRow = { id: number | null; delta: number | null; set_elo: number | null; reason: string | null; applied_at: string | null };
++type AdjRow = {
++  id: number | null; delta: number | null; set_elo: number | null; reason: string | null; applied_at: string | null; game: string | null;
++};
+ const adjustment = (r: AdjRow) => ({
+   id: r.id!,
+   kind: r.set_elo === null ? ('delta' as const) : ('set' as const),
+@@ -128,6 +131,7 @@ const adjustment = (r: AdjRow) => ({
+   set_elo: r.set_elo,
+   reason: r.reason ?? '',
+   applied_at: r.applied_at!,
++  game: (r.game ?? 'v34') as GameCode,
+ });
+ 
+ export const elo = createRouter()
+@@ -150,8 +154,9 @@ export const elo = createRouter()
+     const p = c.req.valid('query');
+     let q = c.var.sb
+       .from('admin_elo_adjustment_list')
+-      .select('id, player_id, nick, steam_id, delta, set_elo, reason, applied_at, created_by, created_by_alias', { count: 'exact' });
++      .select('id, player_id, nick, steam_id, delta, set_elo, reason, applied_at, created_by, created_by_alias, game', { count: 'exact' });
+     if (p.player) q = q.eq('player_id', p.player);
++    if (p.game) q = q.eq('game', p.game);
+     const term = searchTerm(p.q);
+     if (term) q = q.ilike('search', `%${term}%`);
+     if (p.from) q = q.gte('applied_at', p.from);
+@@ -180,6 +185,7 @@ export const elo = createRouter()
+     const rows = mustHave(
+       await c.var.sb.rpc('elo_adjust_players', {
+         p_players: b.player_ids, p_delta: (b.delta ?? null) as number, p_set_elo: (b.set_elo ?? null) as number, p_reason: b.reason,
++        p_game: b.game ?? 'v34',
+       }),
+     );
+     return c.json(
+@@ -204,7 +210,8 @@ export const elo = createRouter()
+   .openapi(playerAdjustments, async (c) => {
+     const id = await resolvePlayer(c.var.sb, c.req.valid('param').id);
+     const p = c.req.valid('query');
+-    const q = c.var.sb.from('player_elo_adjustment_list').select('id, delta, set_elo, reason, applied_at', { count: 'exact' }).eq('player_id', id);
++    let q = c.var.sb.from('player_elo_adjustment_list').select('id, delta, set_elo, reason, applied_at, game', { count: 'exact' }).eq('player_id', id);
++    if (p.game) q = q.eq('game', p.game);
+     const { rows, total } = await runList<AdjRow, typeof q>(q, p, {});
+     return c.json(envelope(rows.map(adjustment), total, p), 200);
+   });
+diff --git a/web/backend/src/routes/mm.ts b/web/backend/src/routes/mm.ts
+index 189801e14..fc084db87 100644
+--- a/web/backend/src/routes/mm.ts
++++ b/web/backend/src/routes/mm.ts
+@@ -343,7 +343,8 @@ add(route('delete', '/api/v1/mm/sounds/mine', { summary: 'Borrar mi sonido' }),
+ add(route('get', '/api/v1/admin/mm/config', { summary: 'Configuración', guard: requireAdmin }), async (c) => c.json((await rpc(c, 'mm_admin_config')) as never, 200));
+ add(route('patch', '/api/v1/admin/mm/config', { summary: 'Cambiar la configuración', guard: requireAdmin, request: jsonBody(Config) }),
+   async (c) => c.json((await rpc(c, 'mm_set_config', { p: body<unknown>(c) })) as never, 200));
+-add(route('get', '/api/v1/admin/mm/lobbies', { summary: 'Salas activas', guard: requireAdmin }), lists('lobbies'));
++// (replanteo 186) Salas, servidores y métricas, del juego elegido. Sin `game`, los de todos.
++add(route('get', '/api/v1/admin/mm/lobbies', { summary: 'Salas activas', guard: requireAdmin, request: { query: GameQuery } }), lists('lobbies', undefined, gameOf));
+ // (replanteo 116) "Ver sala": la sala completa, como la ve un jugador, con el servidor y sin lo del que mira como jugador.
+ add(route('get', '/api/v1/admin/mm/lobbies/{id}', { summary: 'Una sala completa (Ver sala)', guard: requireAdmin, request: { params: IdParam } }), async (c) => {
+   const room = (await rpc(c, 'mm_admin_lobby', { p_lobby: param(c) })) as unknown as { match?: GameRef | null } | null;
+@@ -355,7 +356,7 @@ add(route('post', '/api/v1/admin/mm/lobbies/{id}/cancel', { summary: 'Cancelar u
+   await rpc(c, 'mm_admin_cancel', { p_lobby: param(c) });
+   return c.json({ ok: true } as never, 200);
+ });
+-add(route('get', '/api/v1/admin/mm/servers', { summary: 'Servidores y contraseña vigente', guard: requireAdmin }), lists('servers'));
++add(route('get', '/api/v1/admin/mm/servers', { summary: 'Servidores y contraseña vigente', guard: requireAdmin, request: { query: GameQuery } }), lists('servers', undefined, gameOf));
+ add(route('get', '/api/v1/admin/mm/servers/{id}/passwords', { summary: 'Historial de contraseñas', guard: requireAdmin, request: { params: IdParam } }), lists('passwords', param));
+ add(route('post', '/api/v1/admin/mm/servers/{id}/password', { summary: 'Rotar la contraseña', guard: requireAdmin, request: { params: IdParam } }),
+   async (c) => c.json((await rpc(c, 'mm_admin_rotate_password', { p_server: param(c) })) as never, 200));
+@@ -386,8 +387,8 @@ add(route('post', '/api/v1/admin/mm/penalties/{id}/lift', { summary: 'Levantar u
+   await rpc(c, 'mm_admin_lift_penalty', { p_user: param(c), p_reason: b.reason, p_game: b.game ?? 'v34' });
+   return c.json({ ok: true } as never, 200);
+ });
+-add(route('get', '/api/v1/admin/mm/stats', { summary: 'Métricas', guard: requireAdmin, request: { query: z.object({ days: z.coerce.number().int().min(1).max(90).default(7) }) } }),
+-  lists('stats', (c) => String((c.req as unknown as { valid(t: 'query'): { days: number } }).valid('query').days)));
++add(route('get', '/api/v1/admin/mm/stats', { summary: 'Métricas', guard: requireAdmin, request: { query: GameQuery.extend({ days: z.coerce.number().int().min(1).max(90).default(7) }) } }),
++  lists('stats', (c) => String((c.req as unknown as { valid(t: 'query'): { days: number } }).valid('query').days), gameOf));
+ add(route('get', '/api/v1/admin/mm/sounds', { summary: 'Sonidos del catálogo', guard: requireAdmin }), async (c) => c.json({ items: await rpc(c, 'mm_admin_sounds') } as never, 200));
+ add(route('post', '/api/v1/admin/mm/sounds', { summary: 'Subir un sonido', guard: requireAdmin, request: { body: multipart(AudioForm.extend({ name: z.string().trim().min(1).max(40) })) } }), async (c) => {
+   const { file, name } = form(c);
+diff --git a/web/backend/src/routes/tierlists.ts b/web/backend/src/routes/tierlists.ts
+index 20a111be7..aa9b335fa 100644
+--- a/web/backend/src/routes/tierlists.ts
++++ b/web/backend/src/routes/tierlists.ts
+@@ -6,6 +6,7 @@ import { Envelope, envelope, listQuery } from '../lib/list';
+ import { createRouter } from '../lib/router';
+ import type { AppEnv } from '../lib/types';
+ import { bearer, errorResponses, json } from '../schemas/common';
++import { Game, gameFilter, gameParam } from '../schemas/servers';
+ 
+ // Tierlists de jugadores y equipos (replanteo 137, bitácora docs/bitacora/2026-11-22-tierlists-jugadores-equipos). Las
+ // reglas (topes, dueño, dos niveles de comentarios, me gusta, copiar, denuncias) las aplica la base.
+@@ -24,7 +25,7 @@ const Author = z
+     player_id: Id,
+     nick: z.string(),
+     photo_url: z.string().nullable(),
+-    level: z.number().int(),
++    level: z.number().int().nullable().openapi({ description: 'Del juego de la tierlist; `null` sin ELO en ese juego (replanteo 186)' }),
+     verified: z.enum(['gray', 'gold']).nullable(),
+   });
+ // Sin nombre en la OpenAPI: un esquema con nombre y nullable sale como allOf y openapi-typescript lo tipa mal.
+@@ -34,6 +35,7 @@ export const TierlistSummary = z
+     id: Id,
+     name: z.string(),
+     kind: Kind,
++    game: Game.openapi({ description: 'El juego de la tierlist (replanteo 186)' }),
+     featured: z.boolean(),
+     updated_at: z.string(),
+     likes: z.number().int(),
+@@ -44,8 +46,8 @@ export const TierlistSummary = z
+ export const TierlistsOf = z
+   .object({
+     is_owner: z.boolean(),
+-    limit: z.number().int().openapi({ description: 'Tope de tierlists por cuenta (10)' }),
+-    count: z.number().int().openapi({ description: 'Cuántas tiene la cuenta que consulta' }),
++    limit: z.number().int().openapi({ description: 'Tope de tierlists por cuenta y juego (10)' }),
++    count: z.number().int().openapi({ description: 'Cuántas tiene la cuenta que consulta en el juego pedido (sin `game`, en v34)' }),
+     items: z.array(TierlistSummary).openapi({ description: 'La destacada primero y después la última editada' }),
+   })
+   .openapi('TierlistsOf');
+@@ -64,6 +66,7 @@ export const Tierlist = z
+     id: Id,
+     name: z.string(),
+     kind: Kind,
++    game: Game.openapi({ description: 'El juego de la tierlist (replanteo 186)' }),
+     featured: z.boolean(),
+     comments_open: z.boolean(),
+     created_at: z.string(),
+@@ -74,7 +77,7 @@ export const Tierlist = z
+     liked: z.boolean(),
+     is_owner: z.boolean(),
+     can_like: z.boolean(),
+-    can_copy: z.boolean().openapi({ description: 'Con sesión y ficha, no es la propia y no llegó al tope de 10' }),
++    can_copy: z.boolean().openapi({ description: 'Con sesión y ficha, no es la propia y no llegó al tope de 10 en el juego de la tierlist' }),
+     can_comment: z.boolean(),
+     can_report: z.boolean(),
+     restriction: z.enum(['banned', 'blocked']).nullable(),
+@@ -113,7 +116,10 @@ const Save = z
+     bank: z.array(SaveItem),
+   })
+   .openapi('TierlistSave');
+-const Create = z.object({ name: Name, kind: Kind }).openapi('TierlistCreate');
++const Create = z
++  .object({ name: Name, kind: Kind, game: gameParam('El juego de la tierlist (replanteo 186). Sin esto, CS:S v34') })
++  .openapi('TierlistCreate');
++const OfQuery = z.object({ game: gameFilter('Solo las de este juego (replanteo 186). Sin esto, las de todos') });
+ const Flag = z.object({ on: z.boolean() }).openapi('TierlistFlag');
+ const Open = z.object({ open: z.boolean() }).openapi('TierlistCommentsOpen');
+ const NewComment = z
+@@ -161,7 +167,7 @@ const T = ['Tierlists'];
+ const ofPlayer = createRoute({
+   method: 'get', path: '/api/v1/players/{id}/tierlists', tags: T, middleware: [optionalUser] as const,
+   summary: 'Las tierlists de un jugador', description: 'También sin sesión.',
+-  request: { params: IdParam },
++  request: { params: IdParam, query: OfQuery },
+   responses: { 200: { description: 'Tierlists', ...json(TierlistsOf) }, ...errorResponses(400, 401, 404) },
+ });
+ const get = createRoute({
+@@ -172,7 +178,7 @@ const get = createRoute({
+ });
+ const create = createRoute({
+   method: 'post', path: '/api/v1/tierlists', tags: T, security: bearer, middleware: [requireUser] as const,
+-  summary: 'Crear una tierlist', description: 'Con ficha. Trae los tiers S, A, B, C y D. Hasta 10 por cuenta (`400`).',
++  summary: 'Crear una tierlist', description: 'Con ficha. Trae los tiers S, A, B, C y D. Hasta 10 por cuenta en cada juego (`400`).',
+   request: { body: { required: true, ...json(Create) } },
+   responses: { 201: { description: 'Creada', ...json(Created) }, ...errorResponses(400, 401, 403) },
+ });
+@@ -257,11 +263,11 @@ const commentsOf = async (c: C, id: string, before: string | null = null) =>
+ 
+ export const tierlists = createRouter()
+   .openapi(ofPlayer, async (c) =>
+-    c.json((await rpc(c, 'tierlists_of', { p_player: c.req.valid('param').id })) as z.infer<typeof TierlistsOf>, 200))
++    c.json((await rpc(c, 'tierlists_of', { p_player: c.req.valid('param').id, p_game: c.req.valid('query').game ?? null })) as z.infer<typeof TierlistsOf>, 200))
+   .openapi(get, async (c) => tierlistOf(c, c.req.valid('param').id))
+   .openapi(create, async (c) => {
+-    const { name, kind } = c.req.valid('json');
+-    return c.json({ id: (await rpc(c, 'tierlist_create', { p_name: name, p_kind: kind })) as string }, 201);
++    const { name, kind, game } = c.req.valid('json');
++    return c.json({ id: (await rpc(c, 'tierlist_create', { p_name: name, p_kind: kind, p_game: game ?? 'v34' })) as string }, 201);
+   })
+   .openapi(save, async (c) => {
+     const { id } = c.req.valid('param');
+diff --git a/web/backend/src/schemas/admin.ts b/web/backend/src/schemas/admin.ts
+index e44edfb18..69af681bc 100644
+--- a/web/backend/src/schemas/admin.ts
++++ b/web/backend/src/schemas/admin.ts
+@@ -464,5 +464,6 @@ export const AcceptTimeQuery = listQuery(['median_ms', 'min_ms', 'spread_ms', 'a
+   days: z.coerce.number().int().refine((d) => [7, 30, 90].includes(d), 'Solo 7, 30 o 90').default(30).openapi({ description: 'Período: 7, 30 (por defecto) o 90 días' }),
+   signals: boolParam('Solo los que tienen alguna señal'),
+   q: z.string().trim().max(60).optional().openapi({ description: 'Nick o SteamID64' }),
++  game: gameFilter('Solo las salas de este juego (replanteo 186). Sin esto, las de todos'),
+ });
+ export const AcceptTimeList = Envelope(AcceptTime).openapi('AcceptTimeList');
+diff --git a/web/backend/src/schemas/clips.ts b/web/backend/src/schemas/clips.ts
+index 8b6cdcd2f..dbb49ed5c 100644
+--- a/web/backend/src/schemas/clips.ts
++++ b/web/backend/src/schemas/clips.ts
+@@ -1,5 +1,6 @@
+ import { z } from '@hono/zod-openapi';
+ import { Envelope, listQuery } from '../lib/list';
++import { gameFilter } from './servers';
+ 
+ // Clips automáticos: las jugadas destacadas de cada partida (plan docs/bitacora/2026-10-22-clips-automaticos).
+ // La base clasifica, ordena y aplica los topes (vista match_clip_list); los rangos son los de clip_set_config.
+@@ -132,6 +133,7 @@ export const AdminClipQuery = listQuery(['created_at'], { sort: 'created_at', or
+   }),
+   type: z.enum(CLIP_TYPES).optional(),
+   q: z.string().trim().max(60).optional().openapi({ description: 'Nick del jugador en el juego' }),
++  game: gameFilter('Solo los de las partidas de este juego (replanteo 186). Sin esto, los de todos'),
+ });
+ export const AdminClip = z
+   .object({
+diff --git a/web/backend/src/schemas/demos.ts b/web/backend/src/schemas/demos.ts
+index c43fb7dfb..2da36053c 100644
+--- a/web/backend/src/schemas/demos.ts
++++ b/web/backend/src/schemas/demos.ts
+@@ -1,6 +1,10 @@
+ import { z } from '@hono/zod-openapi';
+ import { boolParam, dateParam, Envelope, listQuery } from '../lib/list';
+ import { confirmField } from './common';
++import { gameFilter } from './servers';
++
++/** (replanteo 186) Administración › Servidores › Demos sigue al juego elegido. */
++export const DemoGameQuery = z.object({ game: gameFilter('Solo las de las partidas de este juego (replanteo 186). Sin esto, las de todos') });
+ 
+ // Demos desde el admin (plan docs/bitacora/2026-10-16-api-demos-admin).
+ 
+@@ -51,6 +55,7 @@ export const AdminDemoQuery = listQuery(['played_at', 'demo_size', 'demo_attempt
+   kind: z.enum(['mix', 'pcw', 'official']).optional().openapi({ description: 'Tipo de partida' }),
+   from: dateParam('Jugadas desde'),
+   to: dateParam('Jugadas hasta'),
++  game: gameFilter('Solo las de las partidas de este juego (replanteo 186). Sin esto, las de todos'),
+   q: z.string().max(60).optional().openapi({ description: 'Busca en los bandos, el mapa, el servidor y el id de la partida en el servidor' }),
+ });
+ export const AdminDemoList = Envelope(AdminDemo).openapi('AdminDemoList');
+diff --git a/web/backend/src/schemas/elo.ts b/web/backend/src/schemas/elo.ts
+index 9d5e1a46d..4158bd268 100644
+--- a/web/backend/src/schemas/elo.ts
++++ b/web/backend/src/schemas/elo.ts
+@@ -1,6 +1,7 @@
+ import { z } from '@hono/zod-openapi';
+ import { dateParam, Envelope, listQuery } from '../lib/list';
+ import { confirmField } from './common';
++import { Game, gameFilter, gameParam } from './servers';
+ 
+ // Configuración del ELO y vista previa (plan docs/bitacora/2026-10-16-api-elo-config) y ajustes manuales.
+ // Los rangos son los de elo_set_config. Desde el replanteo 100 (docs/bitacora/2026-11-09-elo-por-partida): el multiplicador
+@@ -85,6 +86,7 @@ export const AdjustBody = z
+     set_elo: z.number().int().min(0, 'Entre 0 y 10000').max(10000, 'Entre 0 y 10000').optional()
+       .openapi({ description: 'Fijar el ELO en este valor (con el piso de la configuración)' }),
+     reason: z.string().trim().min(1, 'El motivo es obligatorio').max(200).openapi({ description: 'Lo ve el jugador en su perfil' }),
++    game: gameParam('El juego del ELO que se ajusta (replanteo 186). Sin esto, CS:S v34'),
+   })
+   .superRefine((v, ctx) => {
+     if ((v.delta === undefined) === (v.set_elo === undefined))
+@@ -112,9 +114,12 @@ const adjustmentFields = {
+   set_elo: z.number().int().nullable(),
+   reason: z.string(),
+   applied_at: z.string(),
++  game: Game.openapi({ description: 'El juego del ELO ajustado (replanteo 186)' }),
+ };
+ export const PlayerAdjustment = z.object(adjustmentFields).openapi('EloPlayerAdjustment');
+-export const PlayerAdjustmentQuery = listQuery(['applied_at'], { sort: 'applied_at', order: 'desc' });
++export const PlayerAdjustmentQuery = listQuery(['applied_at'], { sort: 'applied_at', order: 'desc' }).extend({
++  game: gameFilter('Solo los del ELO de este juego (replanteo 186). Sin esto, los de todos'),
++});
+ export const PlayerAdjustmentList = Envelope(PlayerAdjustment).openapi('EloPlayerAdjustmentList');
+ 
+ export const AdminAdjustment = z
+@@ -130,6 +135,7 @@ export const AdminAdjustmentQuery = listQuery(['applied_at', 'delta'], { sort: '
+   q: z.string().max(60).optional().openapi({ description: 'Busca en el alias, el motivo y el SteamID' }),
+   from: dateParam('Hechos desde'),
+   to: dateParam('Hechos hasta'),
++  game: gameFilter('Solo los del ELO de este juego (replanteo 186). Sin esto, los de todos'),
+ });
+ export const AdminAdjustmentList = Envelope(AdminAdjustment).openapi('EloAdminAdjustmentList');
+ 
+diff --git a/web/backend/test/unit/community.test.ts b/web/backend/test/unit/community.test.ts
+index b3fe65a3c..8c01b393e 100644
+--- a/web/backend/test/unit/community.test.ts
++++ b/web/backend/test/unit/community.test.ts
+@@ -96,7 +96,7 @@ describe('comentarios y votos en el perfil', () => {
+     const res = await makeApp().request(`/api/v1/players/${PLAYER}/wall`, {}, testEnv());
+     expect(res.status).toBe(200);
+     expect(await res.json()).toEqual(WALL);
+-    expect(calls).toEqual([{ fn: 'profile_wall', body: { p_player: PLAYER, p_before: null } }]);
++    expect(calls).toEqual([{ fn: 'profile_wall', body: { p_player: PLAYER, p_before: null, p_game: 'v34' } }]);
+   });
+ 
+   it('votar y comentar devuelven el muro', async () => {
+@@ -105,9 +105,9 @@ describe('comentarios y votos en el perfil', () => {
+     expect((await call('POST', `/api/v1/players/${PLAYER}/comments`, { body: 'grande' })).status).toBe(200);
+     expect(calls).toEqual([
+       { fn: 'profile_vote', body: { p_player: PLAYER, p_value: -1 } },
+-      { fn: 'profile_wall', body: { p_player: PLAYER } },
++      { fn: 'profile_wall', body: { p_player: PLAYER, p_game: 'v34' } },
+       { fn: 'profile_comment_add', body: { p_player: PLAYER, p_body: 'grande' } },
+-      { fn: 'profile_wall', body: { p_player: PLAYER } },
++      { fn: 'profile_wall', body: { p_player: PLAYER, p_game: 'v34' } },
+     ]);
+   });
+ 
+diff --git a/web/backend/test/unit/elo.test.ts b/web/backend/test/unit/elo.test.ts
+index aa42a5fa2..2f05fedda 100644
+--- a/web/backend/test/unit/elo.test.ts
++++ b/web/backend/test/unit/elo.test.ts
+@@ -240,7 +240,7 @@ describe('rutas', () => {
+       ],
+     });
+     expect(JSON.parse(calls.find((x) => x.url.includes('/rpc/'))!.body!)).toEqual({
+-      p_players: [USER, ADMIN2], p_delta: null, p_set_elo: 1500, p_reason: 'corrección',
++      p_players: [USER, ADMIN2], p_delta: null, p_set_elo: 1500, p_reason: 'corrección', p_game: 'v34',
+     });
+   });
+ 
+@@ -249,20 +249,20 @@ describe('rutas', () => {
+       url.pathname.endsWith('/admin_elo_adjustment_list')
+         ? Response.json([
+             { id: 1, player_id: USER, nick: 'Alfa', steam_id: '76561198000000001', delta: 480, set_elo: 1500, reason: 'r', applied_at: 'x',
+-              created_by: ADMIN2, created_by_alias: 'Daniel' },
++              created_by: ADMIN2, created_by_alias: 'Daniel', game: 'csgo' },
+             { id: 2, player_id: null, nick: null, steam_id: null, delta: 20, set_elo: null, reason: null, applied_at: 'y', created_by: null,
+-              created_by_alias: null },
++              created_by_alias: null, game: 'v34' },
+           ])
+         : undefined,
+     );
+-    const body = await json(await call('GET', `/api/v1/admin/elo/adjustments?q=Álfa&player=${USER}&from=2026-10-01`));
++    const body = await json(await call('GET', `/api/v1/admin/elo/adjustments?q=Álfa&player=${USER}&from=2026-10-01&game=csgo`));
+     expect(body.items).toEqual([
+-      { id: 1, kind: 'set', delta: 480, set_elo: 1500, reason: 'r', applied_at: 'x', player: { id: USER, alias: 'Alfa' },
++      { id: 1, kind: 'set', delta: 480, set_elo: 1500, reason: 'r', applied_at: 'x', game: 'csgo', player: { id: USER, alias: 'Alfa' },
+         steam_id: '76561198000000001', created_by: { id: ADMIN2, alias: 'Daniel' } },
+-      { id: 2, kind: 'delta', delta: 20, set_elo: null, reason: '', applied_at: 'y', player: null, steam_id: '', created_by: null },
++      { id: 2, kind: 'delta', delta: 20, set_elo: null, reason: '', applied_at: 'y', game: 'v34', player: null, steam_id: '', created_by: null },
+     ]);
+     const c = calls.find((x) => x.url.includes('/admin_elo_adjustment_list'))!;
+-    for (const part of ['search=ilike.%alfa%', `player_id=eq.${USER}`, 'applied_at=gte.2026-10-01', 'order=applied_at.desc.nullslast,id.asc'])
++    for (const part of ['search=ilike.%alfa%', `player_id=eq.${USER}`, 'applied_at=gte.2026-10-01', 'game=eq.csgo', 'order=applied_at.desc.nullslast,id.asc'])
+       expect(c.url).toContain(part);
+   });
+ 
+@@ -288,13 +288,13 @@ describe('rutas', () => {
+   it('ajustes de un jugador: públicos', async () => {
+     postgrest('user', (url) =>
+       url.pathname.endsWith('/player_elo_adjustment_list')
+-        ? Response.json([{ id: 3, delta: -20, set_elo: null, reason: 'abandono', applied_at: 'z' }])
++        ? Response.json([{ id: 3, delta: -20, set_elo: null, reason: 'abandono', applied_at: 'z', game: 'csgo' }])
+         : url.pathname.endsWith('/players')
+           ? Response.json({ id: USER })
+           : undefined,
+     );
+     const res = await call('GET', `/api/v1/players/${USER}/elo-adjustments`, undefined, false);
+     expect(res.status).toBe(200);
+-    expect((await json(res)).items).toEqual([{ id: 3, kind: 'delta', delta: -20, set_elo: null, reason: 'abandono', applied_at: 'z' }]);
++    expect((await json(res)).items).toEqual([{ id: 3, kind: 'delta', delta: -20, set_elo: null, reason: 'abandono', applied_at: 'z', game: 'csgo' }]);
+   });
+ });
+diff --git a/web/backend/test/unit/mm-accept-times.test.ts b/web/backend/test/unit/mm-accept-times.test.ts
+index 87062a00d..9cf0c92f6 100644
+--- a/web/backend/test/unit/mm-accept-times.test.ts
++++ b/web/backend/test/unit/mm-accept-times.test.ts
+@@ -56,7 +56,7 @@ describe('aceptaciones del matchmaking', () => {
+     expect(body.total).toBe(1);
+     expect(body.items[0].signals).toEqual(['muy_rapido', 'rapido', 'parejo']);
+     const c = calls.find((x) => x.url.includes('/rpc/mm_admin_accept_times'))!;
+-    expect(JSON.parse(c.body!)).toEqual({ p_days: 30 });
++    expect(JSON.parse(c.body!)).toEqual({ p_days: 30, p_game: null });
+     expect(c.url).toContain('order=median_ms.asc');
+     expect(c.url).not.toContain('has_signals');
+   });
+@@ -65,7 +65,7 @@ describe('aceptaciones del matchmaking', () => {
+     const calls = postgrest('admin', rpc);
+     expect((await get('/api/v1/admin/mm/accept-times?days=7&signals=true&q=Roman&sort=too_fast&order=desc')).status).toBe(200);
+     const c = calls.find((x) => x.url.includes('/rpc/mm_admin_accept_times'))!;
+-    expect(JSON.parse(c.body!)).toEqual({ p_days: 7 });
++    expect(JSON.parse(c.body!)).toEqual({ p_days: 7, p_game: null });
+     expect(c.url).toContain('has_signals=eq.true');
+     expect(c.url).toContain('search=ilike.%roman%');
+     expect(c.url).toContain('order=too_fast.desc');
+diff --git a/web/backend/test/unit/support-routes.test.ts b/web/backend/test/unit/support-routes.test.ts
+index 646de9102..1acaab138 100644
+--- a/web/backend/test/unit/support-routes.test.ts
++++ b/web/backend/test/unit/support-routes.test.ts
+@@ -58,8 +58,9 @@ const banRow = {
+   lifted_by_alias: null, lifted_by_name: null, replaced_by: null,
+ };
+ /** Responde las RPC por nombre (y ban_list con el baneo). */
+-const rpcs = (map: Record<string, unknown>) => (url: URL) => {
++const rpcs = (map: Record<string, unknown>, ranked: unknown[] = []) => (url: URL) => {
+   if (url.pathname.endsWith('/ban_list')) return Response.json(banRow);
++  if (url.pathname.endsWith('/match_clip_ranked')) return Response.json(ranked);
+   const fn = url.pathname.match(/\/rpc\/([a-z_]+)$/)?.[1];
+   return fn && fn in map ? Response.json(map[fn]) : undefined;
+ };
+@@ -183,6 +184,18 @@ describe('lo demás del soporte', () => {
+     expect(rpcCount(calls, 'clip_reprocess')).toBe(30);
+   });
+ 
++  it('no reprocesa los clips de CS:GO (replanteo 186: no hay quien los grabe)', async () => {
++    const [v34, csgo] = ['cccccccc-0000-4000-8000-000000000001', 'cccccccc-0000-4000-8000-000000000002'];
++    const calls = postgrest('admin', rpcs({ clip_reprocess: 'pending' }, [{ id: v34, game: 'v34' }, { id: csgo, game: 'csgo' }]));
++    const res = await call('POST', '/api/v1/admin/clips/reprocess', { ids: [v34, csgo] });
++    expect(res.status).toBe(200);
++    expect((await res.json()) as unknown).toEqual({ results: [
++      { id: v34, ok: true, error: null },
++      { id: csgo, ok: false, error: 'Todavía no se generan videos de los clips de CS:GO' },
++    ] });
++    expect(rpcCount(calls, 'clip_reprocess')).toBe(1);
++  });
++
+   it('entra a Para revisar, publica y rechaza de a uno, pero no rechaza varios ni recupera', async () => {
+     const id = 'cccccccc-0000-4000-8000-000000000001';
+     // Pasan el permiso de la API (lo demás de cada ruta no está simulado acá; la base lo prueba en probar_117.sql).
+diff --git a/web/frontend/src/api/schema.d.ts b/web/frontend/src/api/schema.d.ts
+index efa80a2ba..a15d40c63 100644
+--- a/web/frontend/src/api/schema.d.ts
++++ b/web/frontend/src/api/schema.d.ts
+@@ -1435,6 +1435,8 @@ export interface paths {
+         get: {
+             parameters: {
+                 query?: {
++                    /** @description El juego del nivel junto a cada nombre (replanteo 186). Sin esto, CS:S v34 */
++                    game?: "v34" | "csso" | "csgo";
+                     /** @description Los anteriores a esta fecha (para "Ver más") */
+                     before?: string;
+                 };
+@@ -1506,7 +1508,10 @@ export interface paths {
+          */
+         put: {
+             parameters: {
+-                query?: never;
++                query?: {
++                    /** @description El juego del nivel junto a cada nombre (replanteo 186). Sin esto, CS:S v34 */
++                    game?: "v34" | "csso" | "csgo";
++                };
+                 header?: never;
+                 path: {
+                     id: string;
+@@ -1588,7 +1593,10 @@ export interface paths {
+          */
+         post: {
+             parameters: {
+-                query?: never;
++                query?: {
++                    /** @description El juego del nivel junto a cada nombre (replanteo 186). Sin esto, CS:S v34 */
++                    game?: "v34" | "csso" | "csgo";
++                };
+                 header?: never;
+                 path: {
+                     id: string;
+@@ -2082,7 +2090,10 @@ export interface paths {
+          */
+         get: {
+             parameters: {
+-                query?: never;
++                query?: {
++                    /** @description El juego del nivel junto a cada nombre (replanteo 186). Sin esto, CS:S v34 */
++                    game?: "v34" | "csso" | "csgo";
++                };
+                 header?: never;
+                 path?: never;
+                 cookie?: never;
+@@ -2131,7 +2142,10 @@ export interface paths {
+          */
+         put: {
+             parameters: {
+-                query?: never;
++                query?: {
++                    /** @description El juego del nivel junto a cada nombre (replanteo 186). Sin esto, CS:S v34 */
++                    game?: "v34" | "csso" | "csgo";
++                };
+                 header?: never;
+                 path?: never;
+                 cookie?: never;
+@@ -2200,7 +2214,10 @@ export interface paths {
+          */
+         get: {
+             parameters: {
+-                query?: never;
++                query?: {
++                    /** @description El juego del nivel junto a cada nombre (replanteo 186). Sin esto, CS:S v34 */
++                    game?: "v34" | "csso" | "csgo";
++                };
+                 header?: never;
+                 path?: never;
+                 cookie?: never;
+@@ -5023,7 +5040,10 @@ export interface paths {
+          */
+         get: {
+             parameters: {
+-                query?: never;
++                query?: {
++                    /** @description Solo las de este juego (replanteo 186). Sin esto, las de todos */
++                    game?: "v34" | "csso" | "csgo";
++                };
+                 header?: never;
+                 path: {
+                     id: string;
+@@ -5281,7 +5301,7 @@ export interface paths {
+         put?: never;
+         /**
+          * Crear una tierlist
+-         * @description Con ficha. Trae los tiers S, A, B, C y D. Hasta 10 por cuenta (`400`).
++         * @description Con ficha. Trae los tiers S, A, B, C y D. Hasta 10 por cuenta en cada juego (`400`).
+          */
+         post: {
+             parameters: {
+@@ -12709,6 +12729,8 @@ export interface paths {
+                     signals?: "true" | "false";
+                     /** @description Nick o SteamID64 */
+                     q?: string;
++                    /** @description Solo las salas de este juego (replanteo 186). Sin esto, las de todos */
++                    game?: "v34" | "csso" | "csgo";
+                 };
+                 header?: never;
+                 path?: never;
+@@ -14186,7 +14208,10 @@ export interface paths {
+          */
+         get: {
+             parameters: {
+-                query?: never;
++                query?: {
++                    /** @description Solo las de las partidas de este juego (replanteo 186). Sin esto, las de todos */
++                    game?: "v34" | "csso" | "csgo";
++                };
+                 header?: never;
+                 path?: never;
+                 cookie?: never;
+@@ -14262,6 +14287,8 @@ export interface paths {
+                     from?: string;
+                     /** @description Jugadas hasta */
+                     to?: string;
++                    /** @description Solo las de las partidas de este juego (replanteo 186). Sin esto, las de todos */
++                    game?: "v34" | "csso" | "csgo";
+                     /** @description Busca en los bandos, el mapa, el servidor y el id de la partida en el servidor */
+                     q?: string;
+                 };
+@@ -14959,6 +14986,8 @@ export interface paths {
+                     from?: string;
+                     /** @description Hechos hasta */
+                     to?: string;
++                    /** @description Solo los del ELO de este juego (replanteo 186). Sin esto, los de todos */
++                    game?: "v34" | "csso" | "csgo";
+                 };
+                 header?: never;
+                 path?: never;
+@@ -15167,6 +15196,8 @@ export interface paths {
+                     sort?: "applied_at";
+                     /** @description `asc` o `desc` */
+                     order?: "asc" | "desc";
++                    /** @description Solo los del ELO de este juego (replanteo 186). Sin esto, los de todos */
++                    game?: "v34" | "csso" | "csgo";
+                 };
+                 header?: never;
+                 path: {
+@@ -21988,7 +22019,10 @@ export interface paths {
+         /** Salas activas */
+         get: {
+             parameters: {
+-                query?: never;
++                query?: {
++                    /** @description Solo los de este juego. Sin esto, los de todos */
++                    game?: "v34" | "csso" | "csgo";
++                };
+                 header?: never;
+                 path?: never;
+                 cookie?: never;
+@@ -22208,7 +22242,10 @@ export interface paths {
+         /** Servidores y contraseña vigente */
+         get: {
+             parameters: {
+-                query?: never;
++                query?: {
++                    /** @description Solo los de este juego. Sin esto, los de todos */
++                    game?: "v34" | "csso" | "csgo";
++                };
+                 header?: never;
+                 path?: never;
+                 cookie?: never;
+@@ -23023,6 +23060,8 @@ export interface paths {
+         get: {
+             parameters: {
+                 query?: {
++                    /** @description Solo los de este juego. Sin esto, los de todos */
++                    game?: "v34" | "csso" | "csgo";
+                     days?: number;
+                 };
+                 header?: never;
+@@ -27279,6 +27318,8 @@ export interface paths {
+                     type?: "ace" | "clutch_5" | "clutch_4" | "4k" | "clutch_3" | "3k" | "clutch_2" | "clutch_1";
+                     /** @description Nick del jugador en el juego */
+                     q?: string;
++                    /** @description Solo los de las partidas de este juego (replanteo 186). Sin esto, los de todos */
++                    game?: "v34" | "csso" | "csgo";
+                 };
+                 header?: never;
+                 path?: never;
+@@ -36595,7 +36636,8 @@ export interface components {
+                 player_id: string;
+                 nick: string;
+                 photo_url: string | null;
+-                level: number;
++                /** @description Del juego elegido (`game`); `null` si no tiene ELO en ese juego (replanteo 186) */
++                level: number | null;
+                 /** @enum {string|null} */
+                 verified: "gray" | "gold" | null;
+             };
+@@ -36707,7 +36749,8 @@ export interface components {
+             player_id: string;
+             nick: string;
+             photo_url: string | null;
+-            level: number;
++            /** @description Del juego elegido (`game`); `null` si no tiene ELO en ese juego (replanteo 186) */
++            level: number | null;
+             visited_at: string;
+         };
+         ProfileIncognito: {
+@@ -36728,7 +36771,8 @@ export interface components {
+             player_id: string;
+             nick: string;
+             photo_url: string | null;
+-            level: number;
++            /** @description Del juego elegido (`game`); `null` si no tiene ELO en ese juego (replanteo 186) */
++            level: number | null;
+         };
+         VipListMe: {
+             vip: boolean;
+@@ -37734,9 +37778,9 @@ export interface components {
+         };
+         TierlistsOf: {
+             is_owner: boolean;
+-            /** @description Tope de tierlists por cuenta (10) */
++            /** @description Tope de tierlists por cuenta y juego (10) */
+             limit: number;
+-            /** @description Cuántas tiene la cuenta que consulta */
++            /** @description Cuántas tiene la cuenta que consulta en el juego pedido (sin `game`, en v34) */
+             count: number;
+             /** @description La destacada primero y después la última editada */
+             items: components["schemas"]["TierlistSummary"][];
+@@ -37750,6 +37794,11 @@ export interface components {
+              * @enum {string}
+              */
+             kind: "players" | "teams";
++            /**
++             * @description El juego de la tierlist (replanteo 186)
++             * @enum {string}
++             */
++            game: "v34" | "csso" | "csgo";
+             featured: boolean;
+             updated_at: string;
+             likes: number;
+@@ -37766,6 +37815,11 @@ export interface components {
+              * @enum {string}
+              */
+             kind: "players" | "teams";
++            /**
++             * @description El juego de la tierlist (replanteo 186)
++             * @enum {string}
++             */
++            game: "v34" | "csso" | "csgo";
+             featured: boolean;
+             comments_open: boolean;
+             created_at: string;
+@@ -37775,7 +37829,8 @@ export interface components {
+                 player_id: string;
+                 nick: string;
+                 photo_url: string | null;
+-                level: number;
++                /** @description Del juego de la tierlist; `null` sin ELO en ese juego (replanteo 186) */
++                level: number | null;
+                 /** @enum {string|null} */
+                 verified: "gray" | "gold" | null;
+             };
+@@ -37790,7 +37845,7 @@ export interface components {
+             liked: boolean;
+             is_owner: boolean;
+             can_like: boolean;
+-            /** @description Con sesión y ficha, no es la propia y no llegó al tope de 10 */
++            /** @description Con sesión y ficha, no es la propia y no llegó al tope de 10 en el juego de la tierlist */
+             can_copy: boolean;
+             can_comment: boolean;
+             can_report: boolean;
+@@ -37829,6 +37884,11 @@ export interface components {
+              * @enum {string}
+              */
+             kind: "players" | "teams";
++            /**
++             * @description El juego de la tierlist (replanteo 186). Sin esto, CS:S v34
++             * @enum {string}
++             */
++            game?: "v34" | "csso" | "csgo";
+         };
+         TierlistSave: {
+             name: string;
+@@ -37876,7 +37936,8 @@ export interface components {
+                 player_id: string;
+                 nick: string;
+                 photo_url: string | null;
+-                level: number;
++                /** @description Del juego de la tierlist; `null` sin ELO en ese juego (replanteo 186) */
++                level: number | null;
+                 /** @enum {string|null} */
+                 verified: "gray" | "gold" | null;
+             } | null;
+@@ -39898,6 +39959,11 @@ export interface components {
+             set_elo: number | null;
+             reason: string;
+             applied_at: string;
++            /**
++             * @description El juego del ELO ajustado (replanteo 186)
++             * @enum {string}
++             */
++            game: "v34" | "csso" | "csgo";
+             /** @description `null` si el SteamID ya no es de ninguna ficha */
+             player: {
+                 /** Format: uuid */
+@@ -39933,6 +39999,11 @@ export interface components {
+             set_elo?: number;
+             /** @description Lo ve el jugador en su perfil */
+             reason: string;
++            /**
++             * @description El juego del ELO que se ajusta (replanteo 186). Sin esto, CS:S v34
++             * @enum {string}
++             */
++            game?: "v34" | "csso" | "csgo";
+         };
+         EloAdjustUndo: {
+             /** @description Doble confirmación: el texto `estoy seguro` que escribió el admin */
+@@ -39960,6 +40031,11 @@ export interface components {
+             set_elo: number | null;
+             reason: string;
+             applied_at: string;
++            /**
++             * @description El juego del ELO ajustado (replanteo 186)
++             * @enum {string}
++             */
++            game: "v34" | "csso" | "csgo";
+         };
+         BanList: {
+             items: components["schemas"]["Ban"][];
+diff --git a/web/frontend/src/features/admin/clips/api/queries.ts b/web/frontend/src/features/admin/clips/api/queries.ts
+index 9808e3255..c4eb9f09c 100644
+--- a/web/frontend/src/features/admin/clips/api/queries.ts
++++ b/web/frontend/src/features/admin/clips/api/queries.ts
+@@ -7,6 +7,7 @@ import {
+ 
+ import { api, unwrap } from "@/api/client"
+ import type { AdminClipStatus, ClipConfigPatch, ClipType } from "../types"
++import type { Game } from "@/features/shell/lib/game"
+ 
+ export const clipKeys = {
+   config: ["admin", "clips", "config"] as const,
+@@ -95,6 +96,8 @@ export type ClipListFilters = {
+   status?: AdminClipStatus
+   type?: ClipType
+   q?: string
++  /** (replanteo 186) Solo los de las partidas de este juego. */
++  game?: Game
+ }
+ 
+ export function clipListOptions(f: ClipListFilters, page: number, per: number) {
+@@ -104,6 +107,7 @@ export function clipListOptions(f: ClipListFilters, page: number, per: number) {
+       f.status ?? "",
+       f.type ?? "",
+       f.q ?? "",
++      f.game ?? "",
+       page,
+       per,
+     ] as const,
+diff --git a/web/frontend/src/features/admin/clips/components/ListTab.tsx b/web/frontend/src/features/admin/clips/components/ListTab.tsx
+index 081c24c47..28995b036 100644
+--- a/web/frontend/src/features/admin/clips/components/ListTab.tsx
++++ b/web/frontend/src/features/admin/clips/components/ListTab.tsx
+@@ -37,6 +37,7 @@ import {
+ } from "../api/queries"
+ import { CLIP_TYPES, clipLabel, SUPPORT_REPROCESS_MAX } from "../lib/clips"
+ import type { AdminClip, AdminClipStatus, ClipType } from "../types"
++import { useGame } from "@/features/shell/lib/game"
+ 
+ // Administración › Clips › Clips (plan docs/bitacora/2026-11-03-reportes-clips-nombre-equipo): todas las jugadas
+ // que se muestran, para elegir varias y mandarlas a grabar de nuevo o rechazarlas. Con el filtro Rechazados
+@@ -111,7 +112,8 @@ export function ListTab({ reviewer }: { reviewer: boolean }) {
+     title: string
+     items: { who: string; error: string }[]
+   } | null>(null)
+-  const list = useQuery(clipListOptions(filters, page, PER))
++  const game = useGame()
++  const list = useQuery(clipListOptions({ ...filters, game }, page, PER))
+   const reprocess = useReprocessClips()
+   const reject = useRejectClips()
+   const restore = useRestoreClips()
+@@ -121,10 +123,12 @@ export function ListTab({ reviewer }: { reviewer: boolean }) {
+   const rows = list.data?.items ?? []
+   // Rechazados: se eligen los que se pueden recuperar. Los demás: todo lo que no se está grabando (para
+   // rechazar); reprocesar solo hace los que se pueden y avisa de los otros.
++  // (replanteo 186) En otro juego no se graba: solo se eligen para rechazar (el admin).
++  const renders = game === "v34"
+   const canPick = (r: AdminClip) =>
+     rejectedView
+       ? reviewer && !!r.rejected?.can_restore
+-      : r.clip.video.status !== "processing"
++      : r.clip.video.status !== "processing" && (renders || reviewer)
+   const pickable = rows.filter(canPick)
+   const allOnPage =
+     pickable.length > 0 && pickable.every((r) => picked.has(r.clip.id))
+@@ -243,7 +247,10 @@ export function ListTab({ reviewer }: { reviewer: boolean }) {
+           id: "video",
+           header: "Video",
+           cell: ({ row: { original: r } }) => {
+-            const v = VIDEO[r.clip.video.status] ?? VIDEO.pending!
++            // (replanteo 186) Los de otro juego no se graban: no es que falte la demo.
++            const v = renders
++              ? (VIDEO[r.clip.video.status] ?? VIDEO.pending!)
++              : { label: "Sin video", tone: "neutral" as Tone }
+             const href = videoHref(r.clip)
+             return (
+               <span className="flex items-center gap-2">
+@@ -382,7 +389,13 @@ export function ListTab({ reviewer }: { reviewer: boolean }) {
+           onChange={(v) => filter({ status: v ?? undefined })}
+           options={[
+             { value: undefined, label: "Todos" },
+-            ...STATUS.map((s) => ({ value: s.value, label: s.label })),
++            // (replanteo 186) En otro juego no hay videos: solo "Sin video" y "Rechazados".
++            ...STATUS.filter(
++              (s) => renders || s.value === "no_demo" || s.value === "rejected"
++            ).map((s) => ({
++              value: s.value,
++              label: !renders && s.value === "no_demo" ? "Sin video" : s.label,
++            })),
+           ]}
+         />
+         <Select
+@@ -485,17 +498,19 @@ export function ListTab({ reviewer }: { reviewer: boolean }) {
+               </Button>
+             ) : (
+               <>
+-                <Button
+-                  size="sm"
+-                  disabled={picked.size > max}
+-                  title={
+-                    picked.size > max ? `Hasta ${max} a la vez` : undefined
+-                  }
+-                  onClick={() => setConfirm("reprocess")}
+-                >
+-                  <RotateCcwIcon aria-hidden />
+-                  Reprocesar
+-                </Button>
++                {renders && (
++                  <Button
++                    size="sm"
++                    disabled={picked.size > max}
++                    title={
++                      picked.size > max ? `Hasta ${max} a la vez` : undefined
++                    }
++                    onClick={() => setConfirm("reprocess")}
++                  >
++                    <RotateCcwIcon aria-hidden />
++                    Reprocesar
++                  </Button>
++                )}
+                 {reviewer && (
+                   <Button
+                     size="sm"
+diff --git a/web/frontend/src/features/admin/clips/pages/AdminClipsPage.tsx b/web/frontend/src/features/admin/clips/pages/AdminClipsPage.tsx
+index 614f9e700..45a342f05 100644
+--- a/web/frontend/src/features/admin/clips/pages/AdminClipsPage.tsx
++++ b/web/frontend/src/features/admin/clips/pages/AdminClipsPage.tsx
+@@ -9,6 +9,8 @@ import { ListTab } from "../components/ListTab"
+ import { ReviewTab } from "../components/ReviewTab"
+ import { RulesTab } from "../components/RulesTab"
+ import { CLIP_TABS, SUPPORT_REPROCESS_MAX } from "../lib/clips"
++import { Alert, AlertDescription } from "@/components/ui/alert"
++import { gameLabel, useGame } from "@/features/shell/lib/game"
+ 
+ export type ClipTab = (typeof CLIP_TABS)[number]
+ 
+@@ -23,6 +25,7 @@ export function AdminClipsPage({
+   // rechazar varios y recuperar son del admin.
+   const admin = canManageClips(useMe().data?.role ?? "user")
+   const review = useQuery(clipReviewOptions)
++  const game = useGame()
+   const shown: ClipTab = tab === "rules" && !admin ? "list" : tab
+   return (
+     <section className="flex flex-col gap-5">
+@@ -34,6 +37,15 @@ export function AdminClipsPage({
+             : `Las jugadas destacadas de cada mix. Si una salió mal, vuelve a grabarla con Reprocesar (hasta ${SUPPORT_REPROCESS_MAX} a la vez). El video nuevo no sale en Discord hasta que alguien lo revise en Para revisar.`
+         }
+       />
++      {game !== "v34" && (
++        <Alert>
++          <AlertDescription>
++            Todavía no se generan videos de los clips de {gameLabel(game)}: el
++            que los graba usa el cliente de CS:S v34. Las jugadas se guardan y
++            se van a poder grabar cuando haya uno para {gameLabel(game)}.
++          </AlertDescription>
++        </Alert>
++      )}
+       <AdminTabs
+         label="Secciones de Clips"
+         value={shown}
+@@ -45,7 +57,7 @@ export function AdminClipsPage({
+         ]}
+       />
+       {shown === "list" ? (
+-        <ListTab reviewer={admin} />
++        <ListTab key={game} reviewer={admin} />
+       ) : shown === "review" ? (
+         <ReviewTab />
+       ) : (
+diff --git a/web/frontend/src/features/admin/servers/api/queries.ts b/web/frontend/src/features/admin/servers/api/queries.ts
+index 49c9996da..4cae502cb 100644
+--- a/web/frontend/src/features/admin/servers/api/queries.ts
++++ b/web/frontend/src/features/admin/servers/api/queries.ts
+@@ -6,6 +6,7 @@ import {
+ } from "@tanstack/react-query"
+ 
+ import { api, unwrap } from "@/api/client"
++import type { Game } from "@/features/shell/lib/game"
+ import { CONFIRM_TEXT } from "../../lib/format"
+ import type {
+   ServerCreate,
+@@ -17,34 +18,41 @@ import type {
+ 
+ export const adminServerKeys = {
+   all: ["admin", "servers"] as const,
+-  servers: ["admin", "servers", "list"] as const,
+-  demoSummary: ["admin", "servers", "demo-summary"] as const,
+-  demos: (status: DemoStatus | undefined, page: number) =>
+-    ["admin", "servers", "demos", status ?? "all", page] as const,
++  servers: (game: Game) => ["admin", "servers", "list", game] as const,
++  demoSummary: (game: Game) =>
++    ["admin", "servers", "demo-summary", game] as const,
++  demos: (game: Game, status: DemoStatus | undefined, page: number) =>
++    ["admin", "servers", "demos", game, status ?? "all", page] as const,
+   workers: ["admin", "servers", "workers"] as const,
+   eloConfig: ["elo", "config"] as const,
+   eloPreview: (v: EloValues) => ["admin", "elo", "preview", v] as const,
+-  adjustments: (page: number) => ["admin", "elo", "adjustments", page] as const,
+-  pendingMixes: ["admin", "servers", "pending-mixes"] as const,
++  adjustments: (game: Game, page: number) =>
++    ["admin", "elo", "adjustments", game, page] as const,
++  pendingMixes: (game: Game) =>
++    ["admin", "servers", "pending-mixes", game] as const,
+   pendingMix: (id: string) => ["admin", "servers", "pending-mix", id] as const,
+-  staleMixes: ["admin", "servers", "stale-mixes"] as const,
+-  playerSearch: (q: string) => ["admin", "player-search", q] as const,
++  staleMixes: (game: Game) =>
++    ["admin", "servers", "stale-mixes", game] as const,
++  playerSearch: (q: string, game: Game) =>
++    ["admin", "player-search", q, game] as const,
+ }
+ 
+ // ---------- servidores ----------
+ 
+-// Son pocos: se piden todos y los filtros de la pantalla se aplican en el navegador.
+-export const serversOptions = queryOptions({
+-  queryKey: adminServerKeys.servers,
+-  queryFn: ({ signal }) =>
+-    unwrap(
+-      api.GET("/api/v1/admin/servers", {
+-        params: { query: { per: 100, sort: "name", order: "asc" } },
+-        signal,
+-      })
+-    ),
+-  refetchInterval: 60_000,
+-})
++// Son pocos: se piden todos los del juego elegido (replanteo 186) y los filtros de la pantalla se aplican en el navegador.
++export function serversOptions(game: Game) {
++  return queryOptions({
++    queryKey: adminServerKeys.servers(game),
++    queryFn: ({ signal }) =>
++      unwrap(
++        api.GET("/api/v1/admin/servers", {
++          params: { query: { per: 100, sort: "name", order: "asc", game } },
++          signal,
++        })
++      ),
++    refetchInterval: 60_000,
++  })
++}
+ 
+ export function useCreateServer() {
+   const qc = useQueryClient()
+@@ -52,7 +60,7 @@ export function useCreateServer() {
+     mutationFn: (body: ServerCreate) =>
+       unwrap(api.POST("/api/v1/admin/servers", { body })),
+     onSuccess: () =>
+-      qc.invalidateQueries({ queryKey: adminServerKeys.servers }),
++      qc.invalidateQueries({ queryKey: ["admin", "servers", "list"] as const }),
+   })
+ }
+ 
+@@ -67,7 +75,7 @@ export function useUpdateServer() {
+         })
+       ),
+     onSuccess: () =>
+-      qc.invalidateQueries({ queryKey: adminServerKeys.servers }),
++      qc.invalidateQueries({ queryKey: ["admin", "servers", "list"] as const }),
+   })
+ }
+ 
+@@ -81,7 +89,7 @@ export function useRotateServerToken() {
+         })
+       ),
+     onSuccess: () =>
+-      qc.invalidateQueries({ queryKey: adminServerKeys.servers }),
++      qc.invalidateQueries({ queryKey: ["admin", "servers", "list"] as const }),
+   })
+ }
+ 
+@@ -105,7 +113,7 @@ export function useSetServerHud() {
+         })
+       ),
+     onSuccess: () =>
+-      qc.invalidateQueries({ queryKey: adminServerKeys.servers }),
++      qc.invalidateQueries({ queryKey: ["admin", "servers", "list"] as const }),
+   })
+ }
+ 
+@@ -120,7 +128,7 @@ export function useNewHudKey() {
+         })
+       ),
+     onSuccess: () =>
+-      qc.invalidateQueries({ queryKey: adminServerKeys.servers }),
++      qc.invalidateQueries({ queryKey: ["admin", "servers", "list"] as const }),
+   })
+ }
+ 
+@@ -132,29 +140,45 @@ export function useDeleteServer() {
+         api.DELETE("/api/v1/admin/servers/{id}", { params: { path: { id } } })
+       ),
+     onSuccess: () =>
+-      qc.invalidateQueries({ queryKey: adminServerKeys.servers }),
++      qc.invalidateQueries({ queryKey: ["admin", "servers", "list"] as const }),
+   })
+ }
+ 
+ // ---------- demos ----------
+ 
+-export const demoSummaryOptions = queryOptions({
+-  queryKey: adminServerKeys.demoSummary,
+-  queryFn: ({ signal }) =>
+-    unwrap(api.GET("/api/v1/admin/demos/summary", { signal })),
+-  refetchInterval: 60_000,
+-})
++export function demoSummaryOptions(game: Game) {
++  return queryOptions({
++    queryKey: adminServerKeys.demoSummary(game),
++    queryFn: ({ signal }) =>
++      unwrap(
++        api.GET("/api/v1/admin/demos/summary", {
++          params: { query: { game } },
++          signal,
++        })
++      ),
++    refetchInterval: 60_000,
++  })
++}
+ 
+ export const DEMOS_PER = 25
+ 
+-export function demosOptions(status: DemoStatus | undefined, page: number) {
++export function demosOptions(
++  game: Game,
++  status: DemoStatus | undefined,
++  page: number
++) {
+   return queryOptions({
+-    queryKey: adminServerKeys.demos(status, page),
++    queryKey: adminServerKeys.demos(game, status, page),
+     queryFn: ({ signal }) =>
+       unwrap(
+         api.GET("/api/v1/admin/demos", {
+           params: {
+-            query: { page, per: DEMOS_PER, ...(status ? { status } : {}) },
++            query: {
++              page,
++              per: DEMOS_PER,
++              game,
++              ...(status ? { status } : {}),
++            },
+           },
+           signal,
+         })
+@@ -249,13 +273,13 @@ export function useSaveEloConfig() {
+ 
+ export const ADJ_PER = 20
+ 
+-export function adjustmentsOptions(page: number) {
++export function adjustmentsOptions(game: Game, page: number) {
+   return queryOptions({
+-    queryKey: adminServerKeys.adjustments(page),
++    queryKey: adminServerKeys.adjustments(game, page),
+     queryFn: ({ signal }) =>
+       unwrap(
+         api.GET("/api/v1/admin/elo/adjustments", {
+-          params: { query: { page, per: ADJ_PER } },
++          params: { query: { page, per: ADJ_PER, game } },
+           signal,
+         })
+       ),
+@@ -264,9 +288,9 @@ export function adjustmentsOptions(page: number) {
+ }
+ 
+ /** Buscador de fichas con SteamID (los ajustes las necesitan). */
+-export function playerSearchOptions(q: string) {
++export function playerSearchOptions(q: string, game: Game) {
+   return queryOptions({
+-    queryKey: adminServerKeys.playerSearch(q),
++    queryKey: adminServerKeys.playerSearch(q, game),
+     queryFn: ({ signal }) =>
+       unwrap(
+         api.GET("/api/v1/players", {
+@@ -277,6 +301,7 @@ export function playerSearchOptions(q: string) {
+               has_steam: "true",
+               sort: "alias",
+               order: "asc",
++              game,
+             },
+           },
+           signal,
+@@ -323,19 +348,27 @@ export function useUndoAdjustment() {
+ 
+ // ---------- mixes por revisar ----------
+ 
+-export const pendingMixesOptions = queryOptions({
+-  queryKey: adminServerKeys.pendingMixes,
+-  queryFn: ({ signal }) =>
+-    unwrap(
+-      api.GET("/api/v1/matches", {
+-        params: {
+-          query: { kind: "mix", review: "pending", per: 50, sort: "played_at" },
+-        },
+-        signal,
+-      })
+-    ),
+-  refetchInterval: 60_000,
+-})
++export function pendingMixesOptions(game: Game) {
++  return queryOptions({
++    queryKey: adminServerKeys.pendingMixes(game),
++    queryFn: ({ signal }) =>
++      unwrap(
++        api.GET("/api/v1/matches", {
++          params: {
++            query: {
++              kind: "mix",
++              review: "pending",
++              per: 50,
++              sort: "played_at",
++              game,
++            },
++          },
++          signal,
++        })
++      ),
++    refetchInterval: 60_000,
++  })
++}
+ 
+ /** El detalle trae `review_detail` (rondas, si se puede aplicar y por qué no). */
+ export function pendingMixOptions(id: string) {
+@@ -348,21 +381,27 @@ export function pendingMixOptions(id: string) {
+   })
+ }
+ 
+-export const staleMixesOptions = queryOptions({
+-  queryKey: adminServerKeys.staleMixes,
+-  queryFn: ({ signal }) =>
+-    unwrap(
+-      api.GET("/api/v1/mixes/live", {
+-        params: { query: { stale: "true", per: 50 } },
+-        signal,
+-      })
+-    ),
+-  refetchInterval: 60_000,
+-})
++export function staleMixesOptions(game: Game) {
++  return queryOptions({
++    queryKey: adminServerKeys.staleMixes(game),
++    queryFn: ({ signal }) =>
++      unwrap(
++        api.GET("/api/v1/mixes/live", {
++          params: { query: { stale: "true", per: 50, game } },
++          signal,
++        })
++      ),
++    refetchInterval: 60_000,
++  })
++}
+ 
+ const reviewDone = (qc: ReturnType<typeof useQueryClient>) => {
+-  void qc.invalidateQueries({ queryKey: adminServerKeys.pendingMixes })
+-  void qc.invalidateQueries({ queryKey: adminServerKeys.staleMixes })
++  void qc.invalidateQueries({
++    queryKey: ["admin", "servers", "pending-mixes"] as const,
++  })
++  void qc.invalidateQueries({
++    queryKey: ["admin", "servers", "stale-mixes"] as const,
++  })
+   void qc.invalidateQueries({ queryKey: ["mixes"] as const })
+ }
+ 
+diff --git a/web/frontend/src/features/admin/servers/components/AdjustmentsTab.tsx b/web/frontend/src/features/admin/servers/components/AdjustmentsTab.tsx
+index 6eb381327..953785a80 100644
+--- a/web/frontend/src/features/admin/servers/components/AdjustmentsTab.tsx
++++ b/web/frontend/src/features/admin/servers/components/AdjustmentsTab.tsx
+@@ -35,6 +35,7 @@ import {
+ import type { EloAdjustment, PlayerSummary } from "../types"
+ import { adjustValueError, adjustedElo } from "../lib/adjustments"
+ import type { Mode } from "../lib/adjustments"
++import { gameLabel, useGame } from "@/features/shell/lib/game"
+ 
+ const MAX_PLAYERS = 10
+ 
+@@ -52,7 +53,8 @@ function NewAdjustment() {
+   const config = useQuery(eloConfigOptions)
+   const [q, setQ] = useState("")
+   const debounced = useDebouncedValue(q.trim(), 250)
+-  const search = useQuery(playerSearchOptions(debounced))
++  const game = useGame()
++  const search = useQuery(playerSearchOptions(debounced, game))
+   const [picked, setPicked] = useState<PlayerSummary[]>([])
+   const [mode, setMode] = useState<Mode>("delta")
+   const [value, setValue] = useState("20")
+@@ -73,6 +75,7 @@ function NewAdjustment() {
+       {
+         player_ids: picked.map((p) => p.id),
+         reason: reason.trim(),
++        game,
+         ...(mode === "delta" ? { delta: v } : { set_elo: v }),
+       },
+       {
+@@ -107,8 +110,9 @@ function NewAdjustment() {
+           <div className="flex flex-col gap-1">
+             <h2 className="text-[17px] font-bold">Nuevo ajuste</h2>
+             <span className="text-[13px] leading-relaxed text-muted-foreground">
+-              Para un mix caído, un abandono o un error. Cuenta desde ahora: no
+-              toca partidas ni stats.
++              Ajusta el ELO de {gameLabel(game)}, el juego elegido arriba. Para
++              un mix caído, un abandono o un error. Cuenta desde ahora: no toca
++              partidas ni stats.
+             </span>
+           </div>
+           <div className="flex flex-col gap-1.5">
+@@ -253,7 +257,8 @@ function NewAdjustment() {
+                 placeholder="Ej.: el mix del 27/10 se cayó con 13–5 a favor"
+               />
+               <span className="text-xs text-muted-foreground">
+-                Lo ve el jugador en su historial de ELO.
++                Lo ve el jugador en la campana y en Ajustes de ELO, en su
++                perfil.
+               </span>
+             </div>
+           </div>
+@@ -382,7 +387,8 @@ function adjustmentColumns(
+ 
+ function History() {
+   const [page, setPage] = useState(1)
+-  const list = useQuery(adjustmentsOptions(page))
++  const game = useGame()
++  const list = useQuery(adjustmentsOptions(game, page))
+   const undo = useUndoAdjustment()
+   const [target, setTarget] = useState<EloAdjustment | null>(null)
+   const columns = useMemo(() => adjustmentColumns(setTarget), [])
+@@ -412,7 +418,7 @@ function History() {
+         query={list}
+         className="min-w-[720px]"
+         loadingClassName="h-48"
+-        empty="Todavía no hay ajustes manuales."
++        empty={`Todavía no hay ajustes manuales del ELO de ${gameLabel(game)}.`}
+       />
+       <ConfirmDialog
+         open={target !== null}
+diff --git a/web/frontend/src/features/admin/servers/components/DemosTab.tsx b/web/frontend/src/features/admin/servers/components/DemosTab.tsx
+index 11d2de556..0ecfb995d 100644
+--- a/web/frontend/src/features/admin/servers/components/DemosTab.tsx
++++ b/web/frontend/src/features/admin/servers/components/DemosTab.tsx
+@@ -35,6 +35,7 @@ import {
+   workersOptions,
+ } from "../api/queries"
+ import type { AdminDemo, DemoStatus, DemoWorker } from "../types"
++import { useGame } from "@/features/shell/lib/game"
+ 
+ const STATUS: Record<DemoStatus, { label: string; tone: Tone }> = {
+   pending: { label: "Pendiente", tone: "neutral" },
+@@ -52,10 +53,11 @@ const KIND: Record<string, string> = {
+ const HOUR = 3_600_000
+ 
+ export function DemosTab() {
+-  const summary = useQuery(demoSummaryOptions)
++  const game = useGame()
++  const summary = useQuery(demoSummaryOptions(game))
+   const [status, setStatus] = useState<DemoStatus | undefined>(undefined)
+   const [page, setPage] = useState(1)
+-  const list = useQuery(demosOptions(status, page))
++  const list = useQuery(demosOptions(game, status, page))
+   const retry = useRetryDemo()
+   // El botón "Reintentar" depende de la mutación en curso: las columnas se arman en cada render.
+   const table = useServerTable({
+diff --git a/web/frontend/src/features/admin/servers/components/EloRulesTab.tsx b/web/frontend/src/features/admin/servers/components/EloRulesTab.tsx
+index 3b01cb293..76bdad9bb 100644
+--- a/web/frontend/src/features/admin/servers/components/EloRulesTab.tsx
++++ b/web/frontend/src/features/admin/servers/components/EloRulesTab.tsx
+@@ -91,6 +91,10 @@ function EloForm({
+                 </span>
+               )}
+             </div>
++            <p className="text-[13px] text-muted-foreground">
++              Son las mismas para todos los juegos: cada uno tiene su ELO, pero
++              se calcula con estas reglas.
++            </p>
+             <Alert>
+               <InfoIcon aria-hidden />
+               <AlertDescription>
+diff --git a/web/frontend/src/features/admin/servers/components/ReviewTab.tsx b/web/frontend/src/features/admin/servers/components/ReviewTab.tsx
+index b3ec6b0c7..aee485893 100644
+--- a/web/frontend/src/features/admin/servers/components/ReviewTab.tsx
++++ b/web/frontend/src/features/admin/servers/components/ReviewTab.tsx
+@@ -20,14 +20,16 @@ import {
+ } from "../api/queries"
+ import { leadingSide } from "../lib/review"
+ import type { MatchSummary } from "../lib/review"
++import { useGame } from "@/features/shell/lib/game"
+ 
+ type LiveMix = Schemas["LiveMixSummary"]
+ 
+ const score = (a: number | null, b: number | null) => `${a ?? 0}–${b ?? 0}`
+ 
+ export function ReviewTab() {
+-  const pending = useQuery(pendingMixesOptions)
+-  const stale = useQuery(staleMixesOptions)
++  const game = useGame()
++  const pending = useQuery(pendingMixesOptions(game))
++  const stale = useQuery(staleMixesOptions(game))
+ 
+   return (
+     <div className="flex flex-col gap-6">
+diff --git a/web/frontend/src/features/admin/servers/components/ServersTab.tsx b/web/frontend/src/features/admin/servers/components/ServersTab.tsx
+index 6e04f42f1..8598f3774 100644
+--- a/web/frontend/src/features/admin/servers/components/ServersTab.tsx
++++ b/web/frontend/src/features/admin/servers/components/ServersTab.tsx
+@@ -54,6 +54,7 @@ import { MODES, serverWarnings } from "../lib/servers"
+ import { InfoTip } from "@/components/brand/InfoTip"
+ import { GAME_LABEL } from "@/features/matchmaking/labels"
+ import { GAMES } from "@/features/shell/lib/game"
++import { useGame } from "@/features/shell/lib/game"
+ 
+ type Mode = keyof typeof MODES
+ 
+@@ -68,7 +69,8 @@ export function ServersTab({
+   creating: boolean
+   onCreatingDone: () => void
+ }) {
+-  const list = useQuery(serversOptions)
++  const game = useGame()
++  const list = useQuery(serversOptions(game))
+   const [filter, setFilter] = useState<Filter>("all")
+   const [sel, setSel] = useState<Selection>(null)
+   const [secret, setSecret] = useState<{
+diff --git a/web/frontend/src/features/admin/servers/pages/AdminServersPage.tsx b/web/frontend/src/features/admin/servers/pages/AdminServersPage.tsx
+index 76a4987ec..afe6a5294 100644
+--- a/web/frontend/src/features/admin/servers/pages/AdminServersPage.tsx
++++ b/web/frontend/src/features/admin/servers/pages/AdminServersPage.tsx
+@@ -15,6 +15,7 @@ import {
+ } from "../api/queries"
+ import { ReviewTab } from "../components/ReviewTab"
+ import { ServersTab } from "../components/ServersTab"
++import { useGame } from "@/features/shell/lib/game"
+ 
+ export const SERVER_TABS = [
+   "servers",
+@@ -32,10 +33,11 @@ export function AdminServersPage({
+   tab: ServerTab
+   onTab: (t: ServerTab) => void
+ }) {
+-  const servers = useQuery(serversOptions)
+-  const demos = useQuery(demoSummaryOptions)
+-  const pending = useQuery(pendingMixesOptions)
+-  const stale = useQuery(staleMixesOptions)
++  const game = useGame()
++  const servers = useQuery(serversOptions(game))
++  const demos = useQuery(demoSummaryOptions(game))
++  const pending = useQuery(pendingMixesOptions(game))
++  const stale = useQuery(staleMixesOptions(game))
+   const [creating, setCreating] = useState(false)
+ 
+   const active = (servers.data?.items ?? []).filter((s) => s.active)
+@@ -131,9 +133,9 @@ export function AdminServersPage({
+           onCreatingDone={() => setCreating(false)}
+         />
+       )}
+-      {tab === "demos" && <DemosTab />}
++      {tab === "demos" && <DemosTab key={game} />}
+       {tab === "elo" && <EloRulesTab />}
+-      {tab === "adjustments" && <AdjustmentsTab />}
++      {tab === "adjustments" && <AdjustmentsTab key={game} />}
+       {tab === "review" && <ReviewTab />}
+     </section>
+   )
+diff --git a/web/frontend/src/features/admin/servers/types/index.ts b/web/frontend/src/features/admin/servers/types/index.ts
+index 878dfaa6e..94742fef6 100644
+--- a/web/frontend/src/features/admin/servers/types/index.ts
++++ b/web/frontend/src/features/admin/servers/types/index.ts
+@@ -1,4 +1,5 @@
+ import type { Schemas } from "@/api/client"
++import type { Game } from "@/features/shell/lib/game"
+ 
+ // Tipos del módulo (los de la API y los propios).
+ 
+@@ -24,6 +25,7 @@ export type EloAdjustment = Schemas["EloAdminAdjustment"]
+ 
+ export type PlayerSummary = Schemas["PlayerSummary"]
+ 
++/** El juego del ELO que se ajusta (replanteo 186); sin él, v34. */
+ export type AdjustInput =
+-  | { player_ids: string[]; delta: number; reason: string }
+-  | { player_ids: string[]; set_elo: number; reason: string }
++  | { player_ids: string[]; delta: number; reason: string; game?: Game }
++  | { player_ids: string[]; set_elo: number; reason: string; game?: Game }
+diff --git a/web/frontend/src/features/matchmaking/admin/AcceptTimesPanel.tsx b/web/frontend/src/features/matchmaking/admin/AcceptTimesPanel.tsx
+index 679101dcb..4bfde82cf 100644
+--- a/web/frontend/src/features/matchmaking/admin/AcceptTimesPanel.tsx
++++ b/web/frontend/src/features/matchmaking/admin/AcceptTimesPanel.tsx
+@@ -30,6 +30,7 @@ import {
+   type MmAcceptSignal,
+   type MmAcceptSort,
+ } from "../types"
++import { useGame } from "@/features/shell/lib/game"
+ 
+ // Administración › Matchmaking › Aceptaciones (replanteo 169, bitácora 2026-11-29-aceptar-a-mano): cuánto tarda cada
+ // jugador en tocar Aceptar, para ver quién usa una extensión o un programa que acepta solo. Una persona tarda distinto
+@@ -86,7 +87,8 @@ export function AcceptTimesPanel() {
+   })
+   const set = (patch: Partial<MmAcceptFilter>) =>
+     setF((x) => ({ ...x, page: 1, ...patch }))
+-  const list = useQuery(adminAcceptTimesOptions(source, f))
++  const game = useGame()
++  const list = useQuery(adminAcceptTimesOptions(source, { ...f, game }))
+   const pages = list.data
+     ? Math.max(1, Math.ceil(list.data.total / MM_ACCEPTS_PER))
+     : 1
+diff --git a/web/frontend/src/features/matchmaking/admin/AdminMatchmaking.tsx b/web/frontend/src/features/matchmaking/admin/AdminMatchmaking.tsx
+index e5f01ebc8..d7dcd10bf 100644
+--- a/web/frontend/src/features/matchmaking/admin/AdminMatchmaking.tsx
++++ b/web/frontend/src/features/matchmaking/admin/AdminMatchmaking.tsx
+@@ -8,6 +8,7 @@ import { MapsPanel } from "./MapsPanel"
+ import { SoundsPanel } from "./SoundsPanel"
+ import { ServerPasswords } from "./ServerPasswords"
+ import { StatsPanel } from "./StatsPanel"
++import { useGame } from "@/features/shell/lib/game"
+ 
+ // Administración › Matchmaking (plan, sección 7): todo lo del matchmaking, en pestañas. Aceptaciones: replanteo 169.
+ 
+@@ -25,6 +26,8 @@ type Tab = (typeof TABS)[number]["key"]
+ 
+ export function AdminMatchmaking() {
+   const [tab, setTab] = useState<Tab>("general")
++  // (replanteo 186) Al cambiar de juego, Aceptaciones vuelve a la página 1.
++  const game = useGame()
+   return (
+     <section className="flex flex-col gap-5">
+       <AdminHeader
+@@ -44,7 +47,7 @@ export function AdminMatchmaking() {
+         {tab === "servers" && <ServerPasswords />}
+         {tab === "lobbies" && <LobbiesPanel />}
+         {tab === "stats" && <StatsPanel />}
+-        {tab === "accepts" && <AcceptTimesPanel />}
++        {tab === "accepts" && <AcceptTimesPanel key={game} />}
+       </div>
+     </section>
+   )
+diff --git a/web/frontend/src/features/matchmaking/admin/LobbiesPanel.tsx b/web/frontend/src/features/matchmaking/admin/LobbiesPanel.tsx
+index 1af8a694f..b34fc1a17 100644
+--- a/web/frontend/src/features/matchmaking/admin/LobbiesPanel.tsx
++++ b/web/frontend/src/features/matchmaking/admin/LobbiesPanel.tsx
+@@ -25,13 +25,15 @@ import { fmtDateTime, LOBBY_TITLE, modeFullLabel } from "../labels"
+ import { adminLobbiesOptions, useMmAdminMutation } from "../queries"
+ import { useMmSource } from "../source"
+ import { LobbyRoom } from "./LobbyRoom"
++import { useGame } from "@/features/shell/lib/game"
+ 
+ /** Administración › Matchmaking › Salas: las activas, verlas como un jugador y cancelar una trabada. */
+ export function LobbiesPanel() {
+   const source = useMmSource()
+   const [open, setOpen] = useState<string | null>(null)
++  const game = useGame()
+   const { data } = useQuery({
+-    ...adminLobbiesOptions(source),
++    ...adminLobbiesOptions(source, game),
+     refetchInterval: open ? false : 10_000,
+   })
+   const cancel = useMmAdminMutation((id: string) => source.cancelLobby(id))
+diff --git a/web/frontend/src/features/matchmaking/admin/ServerPasswords.tsx b/web/frontend/src/features/matchmaking/admin/ServerPasswords.tsx
+index 49e727872..780be251b 100644
+--- a/web/frontend/src/features/matchmaking/admin/ServerPasswords.tsx
++++ b/web/frontend/src/features/matchmaking/admin/ServerPasswords.tsx
+@@ -40,6 +40,7 @@ import {
+ } from "../queries"
+ import { useMmSource } from "../source"
+ import type { MmAdminServer } from "../types"
++import { useGame } from "@/features/shell/lib/game"
+ 
+ const STATE_LABEL: Record<MmAdminServer["state"], string> = {
+   free: "Libre",
+@@ -63,7 +64,8 @@ const STATE_TONE: Record<MmAdminServer["state"], string> = {
+  */
+ export function ServerPasswords() {
+   const source = useMmSource()
+-  const { data, isPending, error } = useQuery(adminServersOptions(source))
++  const game = useGame()
++  const { data, isPending, error } = useQuery(adminServersOptions(source, game))
+   const [historyOf, setHistoryOf] = useState<MmAdminServer | null>(null)
+ 
+   return (
+diff --git a/web/frontend/src/features/matchmaking/admin/StatsPanel.tsx b/web/frontend/src/features/matchmaking/admin/StatsPanel.tsx
+index dbe0b699a..2aa954c42 100644
+--- a/web/frontend/src/features/matchmaking/admin/StatsPanel.tsx
++++ b/web/frontend/src/features/matchmaking/admin/StatsPanel.tsx
+@@ -22,6 +22,7 @@ import { fmtClock, modeFullLabel } from "../labels"
+ import { adminStatsOptions } from "../queries"
+ import { useMmSource } from "../source"
+ import type { MmStatsDay } from "../types"
++import { gameLabel, useGame } from "@/features/shell/lib/game"
+ 
+ // Administración › Matchmaking › Métricas (plan, decisión "Métricas"): `mm_stats_daily` sumado por
+ // modo para el período elegido.
+@@ -74,7 +75,8 @@ export function summarize(days: MmStatsDay[]): ModeSummary[] {
+ export function StatsPanel() {
+   const source = useMmSource()
+   const [days, setDays] = useState(7)
+-  const { data } = useQuery(adminStatsOptions(source, days))
++  const game = useGame()
++  const { data } = useQuery(adminStatsOptions(source, days, game))
+   const summary = data && summarize(data)
+ 
+   return (
+@@ -100,7 +102,12 @@ export function StatsPanel() {
+           ))}
+         </div>
+         {!summary && <Skeleton className="h-40 w-full" />}
+-        {summary && (
++        {summary?.length === 0 && (
++          <p className="py-6 text-center text-sm text-muted-foreground">
++            No hubo salas de {gameLabel(game)} en los últimos {days} días.
++          </p>
++        )}
++        {summary && summary.length > 0 && (
+           <div className="grid gap-4 lg:grid-cols-2">
+             {summary.map((m) => (
+               <ModeCard key={m.mode} m={m} />
+diff --git a/web/frontend/src/features/matchmaking/queries.ts b/web/frontend/src/features/matchmaking/queries.ts
+index b9b5ed83e..ef81ab7ef 100644
+--- a/web/frontend/src/features/matchmaking/queries.ts
++++ b/web/frontend/src/features/matchmaking/queries.ts
+@@ -37,7 +37,7 @@ export const mmKeys = {
+   lastLobby: (id: string, rev: string) =>
+     ["mm", "last-lobby", id, rev] as const,
+   partyChat: ["mm", "party-chat"] as const,
+-  adminServers: ["mm", "admin", "servers"] as const,
++  adminServers: (game: MmGame) => ["mm", "admin", "servers", game] as const,
+   passwords: (id: string) => ["mm", "admin", "passwords", id] as const,
+ }
+ 
+@@ -140,10 +140,10 @@ export function mmStateOptions(
+   })
+ }
+ 
+-export function adminServersOptions(source: MmSource) {
++export function adminServersOptions(source: MmSource, game: MmGame) {
+   return queryOptions({
+-    queryKey: mmKeys.adminServers,
+-    queryFn: ({ signal }) => source.adminServers(signal),
++    queryKey: mmKeys.adminServers(game),
++    queryFn: ({ signal }) => source.adminServers(game, signal),
+   })
+ }
+ 
+@@ -545,10 +545,14 @@ export function adminPenaltiesOptions(source: MmSource, game: MmGame) {
+   })
+ }
+ 
+-export function adminStatsOptions(source: MmSource, days: number) {
++export function adminStatsOptions(
++  source: MmSource,
++  days: number,
++  game: MmGame
++) {
+   return queryOptions({
+-    queryKey: ["mm", "admin", "stats", days] as const,
+-    queryFn: ({ signal }) => source.adminStats(days, signal),
++    queryKey: ["mm", "admin", "stats", days, game] as const,
++    queryFn: ({ signal }) => source.adminStats(days, game, signal),
+   })
+ }
+ 
+@@ -560,10 +564,10 @@ export function adminAcceptTimesOptions(source: MmSource, f: MmAcceptFilter) {
+   })
+ }
+ 
+-export function adminLobbiesOptions(source: MmSource) {
++export function adminLobbiesOptions(source: MmSource, game: MmGame) {
+   return queryOptions({
+-    queryKey: ["mm", "admin", "lobbies"] as const,
+-    queryFn: ({ signal }) => source.adminLobbies(signal),
++    queryKey: ["mm", "admin", "lobbies", game] as const,
++    queryFn: ({ signal }) => source.adminLobbies(game, signal),
+   })
+ }
+ 
+diff --git a/web/frontend/src/features/matchmaking/source.ts b/web/frontend/src/features/matchmaking/source.ts
+index 995c5a129..0e574a295 100644
+--- a/web/frontend/src/features/matchmaking/source.ts
++++ b/web/frontend/src/features/matchmaking/source.ts
+@@ -115,7 +115,8 @@ export type MmSource = {
+   kickFromParty(playerId: string): Promise<MmState>
+   /** Solo el líder: le pasa el liderazgo a otro del grupo. */
+   promoteInParty(playerId: string): Promise<MmState>
+-  adminServers(signal?: AbortSignal): Promise<MmAdminServer[]>
++  /** (replanteo 186) Sin juego, los de todos. */
++  adminServers(game?: MmGame, signal?: AbortSignal): Promise<MmAdminServer[]>
+   passwordHistory(
+     serverId: string,
+     signal?: AbortSignal
+@@ -140,14 +141,18 @@ export type MmSource = {
+   adminPenalties(game: MmGame, signal?: AbortSignal): Promise<MmAdminPenalty[]>
+   /** Corta la espera y baja un nivel de la escalera (replanteo 61). */
+   liftPenalty(userId: string, reason: string, game: MmGame): Promise<void>
+-  adminStats(days: number, signal?: AbortSignal): Promise<MmStatsDay[]>
++  adminStats(
++    days: number,
++    game?: MmGame,
++    signal?: AbortSignal
++  ): Promise<MmStatsDay[]>
+   /** Aceptaciones (replanteo 169): por jugador, paginado, filtrado y ordenado en la base. */
+   adminAcceptTimes(
+     f: MmAcceptFilter,
+     signal?: AbortSignal
+   ): Promise<{ items: MmAcceptTime[]; total: number }>
+   setServerEnabled(serverId: string, enabled: boolean): Promise<MmAdminServer>
+-  adminLobbies(signal?: AbortSignal): Promise<MmAdminLobby[]>
++  adminLobbies(game?: MmGame, signal?: AbortSignal): Promise<MmAdminLobby[]>
+   /** Ver sala (replanteo 116): la sala completa, como la ve un jugador, con el servidor. */
+   adminLobby(lobbyId: string, signal?: AbortSignal): Promise<MmLobby>
+   cancelLobby(lobbyId: string): Promise<void>
+@@ -418,7 +423,10 @@ export function createApiSource(openSocket: MmSocketFactory): MmSource {
+       }),
+     promoteInParty: (player_id) =>
+       send("/api/v1/mm/party/leader", { player_id }),
+-    adminServers: (signal) => call("/api/v1/admin/mm/servers", { signal }),
++    adminServers: (game, signal) =>
++      call(`/api/v1/admin/mm/servers${game ? `?game=${game}` : ""}`, {
++        signal,
++      }),
+     passwordHistory: (id, signal) =>
+       call(`/api/v1/admin/mm/servers/${encodeURIComponent(id)}/passwords`, {
+         signal,
+@@ -455,8 +463,13 @@ export function createApiSource(openSocket: MmSocketFactory): MmSource {
+         reason,
+         game,
+       }),
+-    adminStats: (days, signal) =>
+-      call(`/api/v1/admin/mm/stats?days=${days}`, { signal }),
++    adminStats: (days, game, signal) =>
++      call(
++        `/api/v1/admin/mm/stats?days=${days}${game ? `&game=${game}` : ""}`,
++        {
++          signal,
++        }
++      ),
+     adminAcceptTimes: (f, signal) => {
+       const q = new URLSearchParams({
+         days: String(f.days),
+@@ -467,6 +480,7 @@ export function createApiSource(openSocket: MmSocketFactory): MmSource {
+       })
+       if (f.signals !== undefined) q.set("signals", String(f.signals))
+       if (f.q) q.set("q", f.q)
++      if (f.game) q.set("game", f.game)
+       return call(`/api/v1/admin/mm/accept-times?${q}`, { signal })
+     },
+     setServerEnabled: (id, mm_enabled) =>
+@@ -476,7 +490,10 @@ export function createApiSource(openSocket: MmSocketFactory): MmSource {
+         { mm_enabled },
+         "PATCH"
+       ),
+-    adminLobbies: (signal) => call("/api/v1/admin/mm/lobbies", { signal }),
++    adminLobbies: (game, signal) =>
++      call(`/api/v1/admin/mm/lobbies${game ? `?game=${game}` : ""}`, {
++        signal,
++      }),
+     adminLobby: (id, signal) =>
+       call<MmLobby>(`/api/v1/admin/mm/lobbies/${encodeURIComponent(id)}`, {
+         signal,
+diff --git a/web/frontend/src/features/matchmaking/types.ts b/web/frontend/src/features/matchmaking/types.ts
+index 6293af06b..e63202145 100644
+--- a/web/frontend/src/features/matchmaking/types.ts
++++ b/web/frontend/src/features/matchmaking/types.ts
+@@ -685,6 +685,8 @@ export type MmAcceptFilter = {
+   sort: MmAcceptSort
+   order: "asc" | "desc"
+   page: number
++  /** (replanteo 186) Solo las salas de este juego. */
++  game?: MmGame
+ }
+ export const MM_ACCEPTS_PER = 20
+ 
+diff --git a/web/frontend/src/features/player/api/queries.ts b/web/frontend/src/features/player/api/queries.ts
+index 5b5c7729e..849a9dece 100644
+--- a/web/frontend/src/features/player/api/queries.ts
++++ b/web/frontend/src/features/player/api/queries.ts
+@@ -32,8 +32,8 @@ export const playerKeys = {
+     ["public-player", k(nick), "medals", game, "list"] as const,
+   medalProgress: (nick: string, game: Game = "v34") =>
+     ["public-player", k(nick), "medals", game, "progress"] as const,
+-  adjustments: (nick: string) =>
+-    ["public-player", k(nick), "adjustments"] as const,
++  adjustments: (nick: string, game: Game) =>
++    ["public-player", k(nick), "adjustments", game] as const,
+   teams: (nick: string) => ["public-player", k(nick), "teams"] as const,
+   seasons: (nick: string, game: Game = "v34") =>
+     ["public-player", k(nick), "seasons", game] as const,
+@@ -184,14 +184,15 @@ export function medalProgressOptions(nick: string, game: Game = "v34") {
+   })
+ }
+ 
+-export function adjustmentsOptions(nick: string) {
++/** Los del ELO del juego elegido (replanteo 186). */
++export function adjustmentsOptions(nick: string, game: Game) {
+   return queryOptions({
+-    queryKey: playerKeys.adjustments(nick),
++    queryKey: playerKeys.adjustments(nick, game),
+     queryFn: async ({ signal }) =>
+       (
+         await unwrap(
+           api.GET("/api/v1/players/{id}/elo-adjustments", {
+-            params: { ...path(nick), query: { per: 20 } },
++            params: { ...path(nick), query: { per: 20, game } },
+             signal,
+           })
+         )
+diff --git a/web/frontend/src/features/player/components/PlayerTabs.tsx b/web/frontend/src/features/player/components/PlayerTabs.tsx
+index 6de1ccdf7..eb0673ee2 100644
+--- a/web/frontend/src/features/player/components/PlayerTabs.tsx
++++ b/web/frontend/src/features/player/components/PlayerTabs.tsx
+@@ -63,11 +63,12 @@ function useTabCounts(
+   const matches = useQuery(playerMatchesOptions(nick, {}, game)).data
+   const teams = useQuery(teamsOptions(nick)).data
+   const seasons = useQuery(seasonsOptions(nick, game)).data
+-  const wall = useQuery(wallOptions(playerId)).data
++  const wall = useQuery(wallOptions(playerId, game)).data
+   const showcase = useQuery(showcaseOptions(nick)).data
+-  const tierlists = useQuery(tierlistsOfOptions(playerId)).data
++  const tierlists = useQuery(tierlistsOfOptions(playerId, game)).data
+   return {
+-    clips: clips?.length,
++    // (replanteo 186) Los videos son de v34: en otro juego no hay clips.
++    clips: game === "v34" ? clips?.length : 0,
+     vitrina: showcase
+       ? showcase.pins.length + showcase.awards.length
+       : undefined,
+@@ -114,11 +115,16 @@ function useTabRow(tab: Tab) {
+ }
+ 
+ export function PlayerTabs({ nick, player, search, onTab, onChange }: Props) {
+-  const tab = search.tab ?? "resumen"
++  // (replanteo 186) Los clips son de v34: en otro juego la pestaña no existe y la URL que la pide abre el resumen.
++  const clipsGame = useGame() === "v34"
++  const tab =
++    search.tab === "clips" && !clipsGame ? "resumen" : (search.tab ?? "resumen")
+   const counts = useTabCounts(nick, player.id)
+   // (replanteo 76) Sin destacados, la pestaña Clips no aparece; si la URL la pide, se ve el aviso vacío.
+   const tabs = TABS.filter(
+-    (t) => t !== "clips" || (counts.clips ?? 0) > 0 || tab === "clips"
++    (t) =>
++      t !== "clips" ||
++      (clipsGame && ((counts.clips ?? 0) > 0 || tab === "clips"))
+   )
+   const owner = useMine().playerId === player.id
+   const { ref: rowRef, more } = useTabRow(tab)
+diff --git a/web/frontend/src/features/player/components/ProfileVisitsCard.tsx b/web/frontend/src/features/player/components/ProfileVisitsCard.tsx
+index cabe88b22..6d8cb05cd 100644
+--- a/web/frontend/src/features/player/components/ProfileVisitsCard.tsx
++++ b/web/frontend/src/features/player/components/ProfileVisitsCard.tsx
+@@ -27,6 +27,7 @@ import {
+ import { Switch } from "@/components/ui/switch"
+ import { timeAgo } from "@/features/shell/notifications/lib/model"
+ import { VipDialog } from "@/features/vip/VipDialog"
++import { useGame, type Game } from "@/features/shell/lib/game"
+ 
+ // Visitas a tu perfil (replanteo 86, bitácora 2026-11-07-visitas-al-perfil). Solo en el perfil propio. Sin VIP: el
+ // número y siluetas (la API no manda quiénes); con VIP: quiénes, las últimas y navegar sin dejar rastro (15 por semana).
+@@ -35,10 +36,15 @@ type Visits = Schemas["ProfileVisits"]
+ type Visitor = NonNullable<Visits["items"]>[number]
+ 
+ export const profileVisitsKey = ["me", "profile-visits"] as const
+-export const profileVisitsOptions = queryOptions({
+-  queryKey: profileVisitsKey,
+-  queryFn: () => unwrap(api.GET("/api/v1/me/profile-visits")),
+-})
++/** El nivel de quien visitó, del juego elegido arriba (replanteo 186). */
++export const profileVisitsOptions = (game: Game) =>
++  queryOptions({
++    queryKey: [...profileVisitsKey, game],
++    queryFn: () =>
++      unwrap(
++        api.GET("/api/v1/me/profile-visits", { params: { query: { game } } })
++      ),
++  })
+ 
+ /** Colores de las siluetas: al azar, no dicen nada de quién visitó. */
+ const TONES = [
+@@ -110,7 +116,7 @@ function VisitorRow({ v }: { v: Visitor }) {
+         size="row"
+       />
+       <span className="min-w-0 flex-1 truncate font-medium">{v.nick}</span>
+-      <LevelBadge level={v.level} size={20} />
++      {v.level != null && <LevelBadge level={v.level} size={20} />}
+       <span className="text-right text-xs whitespace-nowrap text-muted-foreground">
+         {timeAgo(v.visited_at)}
+       </span>
+@@ -120,12 +126,17 @@ function VisitorRow({ v }: { v: Visitor }) {
+ 
+ function Incognito({ i }: { i: NonNullable<Visits["incognito"]> }) {
+   const queryClient = useQueryClient()
++  const game = useGame()
+   const set = useMutation({
+     mutationFn: (enabled: boolean) =>
+       unwrap(
+-        api.PUT("/api/v1/me/profile-visits/incognito", { body: { enabled } })
++        api.PUT("/api/v1/me/profile-visits/incognito", {
++          params: { query: { game } },
++          body: { enabled },
++        })
+       ),
+-    onSuccess: (data) => queryClient.setQueryData(profileVisitsKey, data),
++    onSuccess: (data) =>
++      queryClient.setQueryData(profileVisitsOptions(game).queryKey, data),
+     onError: (e) => toast.error(errorMessage(e)),
+   })
+   const left = Math.max(0, i.limit - i.used)
+@@ -167,7 +178,8 @@ function Incognito({ i }: { i: NonNullable<Visits["incognito"]> }) {
+ }
+ 
+ export function ProfileVisitsCard() {
+-  const { data: v } = useQuery(profileVisitsOptions)
++  const game = useGame()
++  const { data: v } = useQuery(profileVisitsOptions(game))
+   const [vipOpen, setVipOpen] = useState(false)
+   const [allOpen, setAllOpen] = useState(false)
+   const total = v?.total ?? 0
+diff --git a/web/frontend/src/features/player/components/ProfileWall.tsx b/web/frontend/src/features/player/components/ProfileWall.tsx
+index a9e4ee7c1..55637c586 100644
+--- a/web/frontend/src/features/player/components/ProfileWall.tsx
++++ b/web/frontend/src/features/player/components/ProfileWall.tsx
+@@ -32,6 +32,7 @@ import {
+   CommentReportDialog,
+   type CommentReportReason,
+ } from "./CommentReportDialog"
++import { useGame, type Game } from "@/features/shell/lib/game"
+ 
+ // Comentarios y "me gusta / no me gusta" en los perfiles (replanteo 91, bitácora 2026-11-09-comentarios-perfil). Los
+ // votos van en el encabezado del perfil; los comentarios, en la pestaña Comentarios. Las reglas (tope, quién borra, el
+@@ -44,13 +45,14 @@ export const COMMENT_MAX = 280
+ 
+ export const wallKey = (playerId: string) =>
+   ["players", playerId, "wall"] as const
+-export const wallOptions = (playerId: string) =>
++/** El nivel de cada autor, del juego elegido arriba (replanteo 186). */
++export const wallOptions = (playerId: string, game: Game) =>
+   queryOptions({
+-    queryKey: wallKey(playerId),
++    queryKey: [...wallKey(playerId), game],
+     queryFn: ({ signal }) =>
+       unwrap(
+         api.GET("/api/v1/players/{id}/wall", {
+-          params: { path: { id: playerId } },
++          params: { path: { id: playerId }, query: { game } },
+           signal,
+         })
+       ),
+@@ -59,14 +61,16 @@ export const wallOptions = (playerId: string) =>
+ /** Las acciones del muro contra la API; cada una deja el muro nuevo en la caché. */
+ export function useWallActions(playerId: string) {
+   const qc = useQueryClient()
+-  const set = (w: Wall) => qc.setQueryData(wallKey(playerId), w)
++  const game = useGame()
++  const set = (w: Wall) =>
++    qc.setQueryData(wallOptions(playerId, game).queryKey, w)
+   const refresh = () => qc.invalidateQueries({ queryKey: wallKey(playerId) })
+   const onError = (e: unknown) => toast.error(errorMessage(e))
+   const vote = useMutation({
+     mutationFn: (value: 1 | -1 | 0) =>
+       unwrap(
+         api.PUT("/api/v1/players/{id}/vote", {
+-          params: { path: { id: playerId } },
++          params: { path: { id: playerId }, query: { game } },
+           body: { value },
+         })
+       ),
+@@ -77,7 +81,7 @@ export function useWallActions(playerId: string) {
+     mutationFn: (body: string) =>
+       unwrap(
+         api.POST("/api/v1/players/{id}/comments", {
+-          params: { path: { id: playerId } },
++          params: { path: { id: playerId }, query: { game } },
+           body: { body },
+         })
+       ),
+@@ -393,7 +397,9 @@ function CommentRow({
+           {c.author.verified && (
+             <VerifiedSeal kind={c.author.verified} className="size-4" />
+           )}
+-          <LevelBadge level={c.author.level} size={20} />
++          {c.author.level != null && (
++            <LevelBadge level={c.author.level} size={20} />
++          )}
+           <span className="text-xs text-muted-foreground">
+             · {timeAgo(c.created_at)}
+           </span>
+@@ -425,7 +431,8 @@ function CommentRow({
+ 
+ /** Los votos del encabezado del perfil. */
+ export function ProfileVotes({ playerId }: { playerId: string }) {
+-  const { data } = useQuery(wallOptions(playerId))
++  const game = useGame()
++  const { data } = useQuery(wallOptions(playerId, game))
+   const { vote } = useWallActions(playerId)
+   if (!data) return null
+   return (
+@@ -439,7 +446,8 @@ export function ProfileVotes({ playerId }: { playerId: string }) {
+ 
+ /** La pestaña Comentarios. */
+ export function ProfileWall({ playerId }: { playerId: string }) {
+-  const { data, isPending, isError } = useQuery(wallOptions(playerId))
++  const game = useGame()
++  const { data, isPending, isError } = useQuery(wallOptions(playerId, game))
+   const { send, remove, setOpen, report } = useWallActions(playerId)
+   const [older, setOlder] = useState<WallComment[]>([])
+   const [loadingMore, setLoadingMore] = useState(false)
+@@ -470,7 +478,7 @@ export function ProfileWall({ playerId }: { playerId: string }) {
+         api.GET("/api/v1/players/{id}/wall", {
+           params: {
+             path: { id: playerId },
+-            query: { before: last.created_at },
++            query: { before: last.created_at, game },
+           },
+         })
+       )
+diff --git a/web/frontend/src/features/player/components/tabs/SummaryTab.tsx b/web/frontend/src/features/player/components/tabs/SummaryTab.tsx
+index fabfc2e59..7f12e3d90 100644
+--- a/web/frontend/src/features/player/components/tabs/SummaryTab.tsx
++++ b/web/frontend/src/features/player/components/tabs/SummaryTab.tsx
+@@ -29,11 +29,8 @@ export function Summary({
+ }) {
+   const game = useGame()
+   const recent = useQuery(recentMatchesOptions(nick, game))
+-  // Los ajustes de ELO son de v34 por ahora (etapa 3): en otro juego no se muestran.
+-  const adjustments = useQuery({
+-    ...adjustmentsOptions(nick),
+-    enabled: game === "v34",
+-  })
++  // (replanteo 186) Los ajustes del ELO del juego elegido.
++  const adjustments = useQuery(adjustmentsOptions(nick, game))
+   const open = useOpenMatch()
+   // (replanteo 86) Las visitas solo las ve el dueño, en su propio perfil.
+   const own = useMine().playerId === player.id
+@@ -115,36 +112,34 @@ export function Summary({
+         <div ref={rightRef} className="flex flex-col gap-4">
+           {own && <ProfileVisitsCard />}
+           {/* Solo si el admin le hizo algún ajuste (contrato 5). */}
+-          {game === "v34" &&
+-            adjustments.data &&
+-            adjustments.data.length > 0 && (
+-              <Card variant="outline" className="flex flex-col gap-3 p-4">
+-                <span className="text-sm font-semibold">Ajustes de ELO</span>
+-                {adjustments.data.map((a) => (
+-                  <div
+-                    key={a.id}
+-                    className="flex items-start gap-2.5 text-[13px]"
++          {adjustments.data && adjustments.data.length > 0 && (
++            <Card variant="outline" className="flex flex-col gap-3 p-4">
++              <span className="text-sm font-semibold">Ajustes de ELO</span>
++              {adjustments.data.map((a) => (
++                <div
++                  key={a.id}
++                  className="flex items-start gap-2.5 text-[13px]"
++                >
++                  <span
++                    className={cn(
++                      "min-w-14 font-mono text-xs font-semibold tabular-nums",
++                      a.kind === "set"
++                        ? "text-foreground"
++                        : a.delta >= 0
++                          ? "text-win"
++                          : "text-destructive"
++                    )}
+                   >
+-                    <span
+-                      className={cn(
+-                        "min-w-14 font-mono text-xs font-semibold tabular-nums",
+-                        a.kind === "set"
+-                          ? "text-foreground"
+-                          : a.delta >= 0
+-                            ? "text-win"
+-                            : "text-destructive"
+-                      )}
+-                    >
+-                      {adjustmentLabel(a)}
+-                    </span>
+-                    <span className="flex-1 text-pretty">{a.reason}</span>
+-                    <span className="text-xs whitespace-nowrap text-muted-foreground">
+-                      {fmtDay(a.applied_at)}
+-                    </span>
+-                  </div>
+-                ))}
+-              </Card>
+-            )}
++                    {adjustmentLabel(a)}
++                  </span>
++                  <span className="flex-1 text-pretty">{a.reason}</span>
++                  <span className="text-xs whitespace-nowrap text-muted-foreground">
++                    {fmtDay(a.applied_at)}
++                  </span>
++                </div>
++              ))}
++            </Card>
++          )}
+           <KeyPlays stats={player.stats} />
+         </div>
+         {mapsSide === "right" && maps}
+diff --git a/web/frontend/src/features/player/components/tabs/TierlistsTab.tsx b/web/frontend/src/features/player/components/tabs/TierlistsTab.tsx
+index 9fbd55992..d4e6db10d 100644
+--- a/web/frontend/src/features/player/components/tabs/TierlistsTab.tsx
++++ b/web/frontend/src/features/player/components/tabs/TierlistsTab.tsx
+@@ -32,6 +32,7 @@ import {
+ } from "@/features/tierlists/api/queries"
+ import { TierBoard } from "@/features/tierlists/components/TierBoard"
+ import { NAME_MAX } from "@/features/tierlists/lib/board"
++import { gameLabel, useGame } from "@/features/shell/lib/game"
+ 
+ // Pestaña Tierlists del perfil (replanteo 137): arriba la destacada (o, si no hay, la última editada) entera y abajo
+ // todas, para abrir cada una.
+@@ -43,7 +44,8 @@ export function Tierlists({
+   playerId: string
+   owner: boolean
+ }) {
+-  const list = useQuery(tierlistsOfOptions(playerId))
++  const game = useGame()
++  const list = useQuery(tierlistsOfOptions(playerId, game))
+   const [creating, setCreating] = useState(false)
+   const data = list.data
+   const top = data?.items[0]
+@@ -68,19 +70,19 @@ export function Tierlists({
+       {data.items.length === 0 ? (
+         <EmptyState
+           icon={ListOrderedIcon}
+-          title="Sin tierlists"
++          title={`Sin tierlists de ${gameLabel(game)}`}
+           action={newButton || undefined}
+         >
+           {owner
+             ? "Arma tu ranking de jugadores o de equipos, de CMLeague o de afuera."
+-            : "Este jugador todavía no armó ninguna tierlist."}
++            : `Este jugador todavía no armó ninguna tierlist de ${gameLabel(game)}.`}
+         </EmptyState>
+       ) : (
+         <>
+           {owner && (
+             <div className="flex items-center justify-between gap-3">
+               <span className="text-xs text-muted-foreground tabular-nums">
+-                {data.count}/{data.limit} tierlists
++                {data.count}/{data.limit} tierlists de {gameLabel(game)}
+               </span>
+               {newButton}
+             </div>
+@@ -108,7 +110,9 @@ export function Tierlists({
+                           <span>
+                             {t.kind === "players" ? "Jugadores" : "Equipos"}
+                           </span>
+-                          <span>{t.items} ítems</span>
++                          <span>
++                            {t.items} {t.items === 1 ? "ítem" : "ítems"}
++                          </span>
+                           <span className="inline-flex items-center gap-1">
+                             <HeartIcon aria-hidden className="size-3.5" />
+                             {t.likes}
+@@ -185,6 +189,7 @@ function Featured({ id, featured }: { id: string; featured: boolean }) {
+ function CreateDialog({ onClose }: { onClose: () => void }) {
+   const navigate = useNavigate()
+   const create = useCreateTierlist()
++  const game = useGame()
+   const [name, setName] = useState("")
+   const [kind, setKind] = useState<"players" | "teams">("players")
+   return (
+@@ -196,7 +201,7 @@ function CreateDialog({ onClose }: { onClose: () => void }) {
+             e.preventDefault()
+             if (!name.trim()) return
+             create.mutate(
+-              { name: name.trim(), kind },
++              { name: name.trim(), kind, game },
+               {
+                 onSuccess: (r) =>
+                   void navigate({
+@@ -211,7 +216,8 @@ function CreateDialog({ onClose }: { onClose: () => void }) {
+           <DialogHeader>
+             <DialogTitle>Nueva tierlist</DialogTitle>
+             <DialogDescription>
+-              Arranca con los tiers S, A, B, C y D: después los puedes cambiar.
++              De {gameLabel(game)}, el juego elegido arriba. Arranca con los
++              tiers S, A, B, C y D: después los puedes cambiar.
+             </DialogDescription>
+           </DialogHeader>
+           <Input
+diff --git a/web/frontend/src/features/profile/pages/ClipsSection.tsx b/web/frontend/src/features/profile/pages/ClipsSection.tsx
+index b6c9897df..f993059cb 100644
+--- a/web/frontend/src/features/profile/pages/ClipsSection.tsx
++++ b/web/frontend/src/features/profile/pages/ClipsSection.tsx
+@@ -27,6 +27,8 @@ import {
+   useSaveMyClips,
+ } from "../api/queries"
+ import { CardTitle, SectionCard } from "../components/ui"
++import { Alert, AlertDescription } from "@/components/ui/alert"
++import { gameLabel, useGame } from "@/features/shell/lib/game"
+ 
+ // Mi Perfil › Clips (replanteo 76): los clips que se ven primero en la ficha pública. En automático se eligen
+ // solos (los mejores con video, según la escala de la liga); con "Elijo yo", los marca el jugador y los ordena.
+@@ -39,6 +41,23 @@ const title = (it: Item) =>
+   `${clipKind(it.clip.type)}${it.match.map ? ` en ${it.match.map}` : ""}`
+ 
+ export function ClipsSection() {
++  const game = useGame()
++  return (
++    <>
++      {game !== "v34" && (
++        <Alert className="mb-4">
++          <AlertDescription>
++            Todavía no se generan videos de los clips de {gameLabel(game)}: los
++            de acá son tus jugadas de CS:S v34.
++          </AlertDescription>
++        </Alert>
++      )}
++      <ClipsState />
++    </>
++  )
++}
++
++function ClipsState() {
+   return (
+     <QueryState q={useQuery(myClipsOptions)}>
+       {(data) => (
+diff --git a/web/frontend/src/features/shell/components/Topbar.tsx b/web/frontend/src/features/shell/components/Topbar.tsx
+index ce7655158..026e44758 100644
+--- a/web/frontend/src/features/shell/components/Topbar.tsx
++++ b/web/frontend/src/features/shell/components/Topbar.tsx
+@@ -171,7 +171,12 @@ function GameMenu() {
+             setGame(v as Game)
+             // (replanteo 184) Lo de la cola (el ELO del grupo, mi tarjeta, los amigos y el resumen de Jugar) es del
+             // juego elegido, pero sus claves no lo llevan: se vuelve a pedir.
+-            void queryClient.invalidateQueries({ queryKey: ["mm"] })
++            // (replanteo 186) Las de Administración ya llevan el juego en la clave: no se vuelve a pedir la del
++            // juego anterior.
++            void queryClient.invalidateQueries({
++              queryKey: ["mm"],
++              predicate: (q) => q.queryKey[1] !== "admin",
++            })
+           }}
+         >
+           {GAMES.map((g) => (
+diff --git a/web/frontend/src/features/shell/notifications/components/NotificationsMenu.tsx b/web/frontend/src/features/shell/notifications/components/NotificationsMenu.tsx
+index 669878298..9c70ea7a6 100644
+--- a/web/frontend/src/features/shell/notifications/components/NotificationsMenu.tsx
++++ b/web/frontend/src/features/shell/notifications/components/NotificationsMenu.tsx
+@@ -52,6 +52,12 @@ import {
+ import { useNotificationsSource } from "../api/source"
+ import type { Resolution } from "../types"
+ import { Medal } from "@/features/medals/Medal"
++import {
++  currentGame,
++  type Game,
++  GAMES,
++  setGame,
++} from "@/features/shell/lib/game"
+ 
+ const ICONS: Record<NotificationKind, LucideIcon> = {
+   invite: UserPlusIcon,
+@@ -147,6 +153,14 @@ export function NotificationsMenu() {
+       setInvite(item)
+     } else if (d.link) {
+       setOpen(false)
++      // (replanteo 186) Un aviso de otro juego (un ajuste o un nivel de CS:GO) abre la web en ese juego.
++      const g = item.data.game
++      if (
++        typeof g === "string" &&
++        g !== currentGame() &&
++        (GAMES as readonly string[]).includes(g)
++      )
++        setGame(g as Game)
+       void navigate({
+         to: d.link.to,
+         params: d.link.params,
+diff --git a/web/frontend/src/features/shell/notifications/lib/model.test.ts b/web/frontend/src/features/shell/notifications/lib/model.test.ts
+index ff50939b7..5c65d96c5 100644
+--- a/web/frontend/src/features/shell/notifications/lib/model.test.ts
++++ b/web/frontend/src/features/shell/notifications/lib/model.test.ts
+@@ -227,6 +227,30 @@ group("notificaciones", () => {
+     ).toBe("Un admin te ajustó el ELO: −20")
+   })
+ 
++  it("los avisos de ELO de otro juego dicen cuál (replanteo 186)", () => {
++    const title = (type: string, data: Record<string, unknown>) =>
++      describe(base({ type, category: "elo", data })).title
++    expect(
++      title("elo_adjusted", { delta: 30, reason: "x", game: "csgo" })
++    ).toBe("Un admin te ajustó el ELO en CS:GO: +30")
++    expect(
++      title("elo_adjusted", { set_elo: 1500, reason: "x", game: "csgo" })
++    ).toBe("Un admin fijó tu ELO en CS:GO en 1500")
++    expect(
++      title("level_changed", { from: 5, to: 6, elo: 1210, game: "csgo" })
++    ).toBe("Subiste a nivel 6 en CS:GO")
++    expect(
++      title("level_changed", { from: 5, to: 6, elo: 1210, game: "v34" })
++    ).toBe("Subiste a nivel 6")
++    expect(
++      title("admin_mix_review", {
++        match_id: "m",
++        map: "de_mirage",
++        game: "csgo",
++      })
++    ).toBe("Mix interrumpido en de_mirage en CS:GO")
++  })
++
+   it("pendientes, urgentes y pestañas", () => {
+     const items = sampleNotifications()
+     expect(items.filter(isPending).map((n) => n.type)).toEqual(["team_invite"])
+diff --git a/web/frontend/src/features/shell/notifications/lib/model.ts b/web/frontend/src/features/shell/notifications/lib/model.ts
+index 6861a659e..8be336039 100644
+--- a/web/frontend/src/features/shell/notifications/lib/model.ts
++++ b/web/frontend/src/features/shell/notifications/lib/model.ts
+@@ -11,6 +11,7 @@ import type { Schemas } from "@/api/client"
+ import type { AppPath } from "../../lib/nav"
+ import { templateOf, type MedalLook } from "@/features/medals/templates"
+ import { REASON_TEXT } from "@/features/matchmaking/labels"
++import { gameLabel } from "@/features/shell/lib/game"
+ import { COMMENT_REPORT_REASON } from "@/features/player/components/CommentReportDialog"
+ import { MEDIA_REASON } from "@/features/player/components/MediaReportDialog"
+ import {
+@@ -92,6 +93,11 @@ export function timeAgo(iso: string, now = new Date()) {
+ type Data = Record<string, unknown>
+ const obj = (v: unknown): Data =>
+   v && typeof v === "object" ? (v as Data) : {}
++/** (replanteo 186) " en CS:GO" si el aviso es de otro juego que v34; los de v34 no lo dicen, como siempre. */
++const inGame = (d: Record<string, unknown>) =>
++  typeof d.game === "string" && d.game !== "v34"
++    ? ` en ${gameLabel(d.game)}`
++    : ""
+ const str = (v: unknown, fallback = "") =>
+   typeof v === "string" && v.trim() ? v : fallback
+ const num = (v: unknown) => (typeof v === "number" ? v : null)
+@@ -706,7 +712,7 @@ export function describe(n: Notification, me?: string | null): Described {
+       const up = to > (num(d.from) ?? 0)
+       return {
+         kind: "elo",
+-        title: `${up ? "Subiste" : "Bajaste"} a nivel ${to}`,
++        title: `${up ? "Subiste" : "Bajaste"} a nivel ${to}${inGame(d)}`,
+         body: num(d.elo) !== null ? `${num(d.elo)} ELO` : "",
+         link: profile,
+       }
+@@ -714,7 +720,7 @@ export function describe(n: Notification, me?: string | null): Described {
+     case "mix_review_resolved":
+       return {
+         kind: "elo",
+-        title: `${d.applied ? "Se aplicó" : "Se descartó"} el ELO del mix en ${map}`,
++        title: `${d.applied ? "Se aplicó" : "Se descartó"} el ELO del mix en ${map}${inGame(d)}`,
+         body: "Era un mix interrumpido y lo revisó un admin.",
+         link: matchLink(str(d.match_id)),
+       }
+@@ -742,10 +748,10 @@ export function describe(n: Notification, me?: string | null): Described {
+       return {
+         kind: "elo",
+         title: d.removed
+-          ? "Se deshizo un ajuste de tu ELO"
++          ? `Se deshizo un ajuste de tu ELO${inGame(d)}`
+           : set !== null
+-            ? `Un admin fijó tu ELO en ${set}`
+-            : `Un admin te ajustó el ELO: ${signed(num(d.delta) ?? 0)}`,
++            ? `Un admin fijó tu ELO${inGame(d)} en ${set}`
++            : `Un admin te ajustó el ELO${inGame(d)}: ${signed(num(d.delta) ?? 0)}`,
+         body: str(d.reason),
+         link: profile,
+       }
+@@ -786,7 +792,7 @@ export function describe(n: Notification, me?: string | null): Described {
+     case "season_ranked":
+       return {
+         kind: "medal",
+-        title: `Ya tienes puesto en ${season}`,
++        title: `Ya tienes puesto en ${season}${inGame(d)}`,
+         body: `Llegaste a ${num(d.min_matches) ?? "los"} mixes en la temporada.`,
+         link: { to: "/ranking" },
+       }
+@@ -1106,7 +1112,7 @@ export function describe(n: Notification, me?: string | null): Described {
+     case "admin_mix_review":
+       return {
+         kind: "admin",
+-        title: `Mix interrumpido en ${map}`,
++        title: `Mix interrumpido en ${map}${inGame(d)}`,
+         body: "Falta decidir el ELO.",
+         link: matchLink(str(d.match_id)),
+       }
+diff --git a/web/frontend/src/features/staff/StaffPage.tsx b/web/frontend/src/features/staff/StaffPage.tsx
+index ca619443c..174e470cd 100644
+--- a/web/frontend/src/features/staff/StaffPage.tsx
++++ b/web/frontend/src/features/staff/StaffPage.tsx
+@@ -13,6 +13,7 @@ import { Card } from "@/components/ui/card"
+ import { COMMUNITY } from "@/config/site"
+ import { VipDialog } from "@/features/vip/VipDialog"
+ import { moderationCount, moderationTeam, type ModRole } from "./moderation"
++import { useGame, type Game } from "@/features/shell/lib/game"
+ 
+ // La página del Equipo (replanteo 87, bitácora 2026-11-07-pagina-equipo): los admins, los moderadores (con el soporte,
+ // replanteo 117) y un
+@@ -21,11 +22,14 @@ import { moderationCount, moderationTeam, type ModRole } from "./moderation"
+ type Staff = Schemas["Staff"]
+ type Member = Staff["admins"][number]
+ 
+-export const staffOptions = queryOptions({
+-  queryKey: ["staff"],
+-  queryFn: () => unwrap(api.GET("/api/v1/staff")),
+-  staleTime: 5 * 60_000,
+-})
++/** El nivel de cada uno, del juego elegido arriba (replanteo 186). */
++export const staffOptions = (game: Game) =>
++  queryOptions({
++    queryKey: ["staff", game],
++    queryFn: () =>
++      unwrap(api.GET("/api/v1/staff", { params: { query: { game } } })),
++    staleTime: 5 * 60_000,
++  })
+ 
+ const monthYear = new Intl.DateTimeFormat("es", {
+   month: "short",
+@@ -145,7 +149,8 @@ function VipChip({ m }: { m: Staff["vips"][number] }) {
+ }
+ 
+ export function StaffPage() {
+-  const q = useQuery(staffOptions)
++  const game = useGame()
++  const q = useQuery(staffOptions(game))
+   const [vipOpen, setVipOpen] = useState(false)
+   return (
+     <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-12 py-4">
+diff --git a/web/frontend/src/features/tierlists/api/queries.ts b/web/frontend/src/features/tierlists/api/queries.ts
+index c54f8b15a..71d4a05a5 100644
+--- a/web/frontend/src/features/tierlists/api/queries.ts
++++ b/web/frontend/src/features/tierlists/api/queries.ts
+@@ -9,6 +9,7 @@ import { toast } from "sonner"
+ import { api, unwrap, type Schemas } from "@/api/client"
+ import { errorMessage } from "@/api/errors"
+ import type { CommentReportReason } from "@/features/player/components/CommentReportDialog"
++import type { Game } from "@/features/shell/lib/game"
+ 
+ // Tierlists (replanteo 137, bitácora 2026-11-22-tierlists-jugadores-equipos): consultas y acciones contra la API.
+ 
+@@ -21,13 +22,14 @@ const commentsKey = (id: string) => ["tierlists", id, "comments"] as const
+ const ofPlayerKey = (playerId: string) =>
+   ["players", playerId, "tierlists"] as const
+ 
+-export const tierlistsOfOptions = (playerId: string) =>
++/** Las del juego elegido arriba (replanteo 186). */
++export const tierlistsOfOptions = (playerId: string, game: Game) =>
+   queryOptions({
+-    queryKey: ofPlayerKey(playerId),
++    queryKey: [...ofPlayerKey(playerId), game],
+     queryFn: ({ signal }) =>
+       unwrap(
+         api.GET("/api/v1/players/{id}/tierlists", {
+-          params: { path: { id: playerId } },
++          params: { path: { id: playerId }, query: { game } },
+           signal,
+         })
+       ),
+@@ -62,9 +64,14 @@ export const fetchOlderComments = (id: string, before: string) =>
+   )
+ 
+ /** Buscador del editor: fichas o equipos oficiales que coinciden con el texto. */
+-export const pickerOptions = (kind: Tierlist["kind"], q: string) =>
++/** Los equipos, del juego de la tierlist (replanteo 186); los jugadores son de los dos. */
++export const pickerOptions = (
++  kind: Tierlist["kind"],
++  q: string,
++  game: Tierlist["game"]
++) =>
+   queryOptions({
+-    queryKey: ["tierlists", "picker", kind, q],
++    queryKey: ["tierlists", "picker", kind, q, game],
+     enabled: q.trim().length > 0,
+     placeholderData: keepPreviousData,
+     queryFn: async ({ signal }) => {
+@@ -85,7 +92,7 @@ export const pickerOptions = (kind: Tierlist["kind"], q: string) =>
+       }
+       const r = await unwrap(
+         api.GET("/api/v1/teams", {
+-          params: { query: { q, per: 8, page: 1, kind: "official" } },
++          params: { query: { q, per: 8, page: 1, kind: "official", game } },
+           signal,
+         })
+       )
+diff --git a/web/frontend/src/features/tierlists/components/TierlistComments.tsx b/web/frontend/src/features/tierlists/components/TierlistComments.tsx
+index cac2c83c3..f66b5ff5e 100644
+--- a/web/frontend/src/features/tierlists/components/TierlistComments.tsx
++++ b/web/frontend/src/features/tierlists/components/TierlistComments.tsx
+@@ -272,7 +272,7 @@ function CommentRow({
+             {a.nick}
+           </Link>
+           {a.verified && <VerifiedSeal kind={a.verified} className="size-4" />}
+-          <LevelBadge level={a.level} size={20} />
++          {a.level != null && <LevelBadge level={a.level} size={20} />}
+           <span className="text-xs text-muted-foreground">
+             · {timeAgo(c.created_at)}
+           </span>
+diff --git a/web/frontend/src/features/tierlists/components/TierlistEditor.tsx b/web/frontend/src/features/tierlists/components/TierlistEditor.tsx
+index f3bd5ea94..a7c071875 100644
+--- a/web/frontend/src/features/tierlists/components/TierlistEditor.tsx
++++ b/web/frontend/src/features/tierlists/components/TierlistEditor.tsx
+@@ -201,6 +201,7 @@ export function TierlistEditor({
+ 
+       <Picker
+         kind={tierlist.kind}
++        game={tierlist.game}
+         full={total >= MAX_ITEMS}
+         isAdded={(i) => i.kind !== "external" && hasEntry(board, entryKey(i))}
+         onAdd={(i) => setBoard((b) => addItem(b, i))}
+@@ -328,11 +329,13 @@ type PickItem = Tierlist["bank"][number]
+ /** Buscar fichas o equipos de CMLeague, o escribir uno que no está. */
+ function Picker({
+   kind,
++  game,
+   full,
+   isAdded,
+   onAdd,
+ }: {
+   kind: Tierlist["kind"]
++  game: Tierlist["game"]
+   full: boolean
+   isAdded: (i: PickItem) => boolean
+   onAdd: (i: PickItem) => void
+@@ -340,7 +343,7 @@ function Picker({
+   const [q, setQ] = useState("")
+   const [external, setExternal] = useState("")
+   const debounced = useDebouncedValue(q.trim(), 300)
+-  const results = useQuery(pickerOptions(kind, debounced))
++  const results = useQuery(pickerOptions(kind, debounced, game))
+   const what = kind === "players" ? "jugador" : "equipo"
+   const addExternal = () => {
+     const name = external.trim()
+diff --git a/web/frontend/src/features/tierlists/pages/TierlistPage.tsx b/web/frontend/src/features/tierlists/pages/TierlistPage.tsx
+index 4e59329bb..6192d407a 100644
+--- a/web/frontend/src/features/tierlists/pages/TierlistPage.tsx
++++ b/web/frontend/src/features/tierlists/pages/TierlistPage.tsx
+@@ -26,6 +26,7 @@ import { TierBoard } from "../components/TierBoard"
+ import { TierlistComments } from "../components/TierlistComments"
+ import { TierlistEditor } from "../components/TierlistEditor"
+ import { downloadTierlist } from "../lib/export"
++import { gameLabel } from "@/features/shell/lib/game"
+ 
+ export function TierlistPage({
+   id,
+@@ -98,6 +99,7 @@ export function TierlistPage({
+           <Badge variant="soft">
+             {t.kind === "players" ? "Jugadores" : "Equipos"}
+           </Badge>
++          <Badge variant="soft">{gameLabel(t.game)}</Badge>
+           {t.featured && (
+             <Badge variant="soft">
+               <StarIcon aria-hidden className="fill-current" />

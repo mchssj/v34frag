@@ -1,0 +1,519 @@
+diff --git a/web/frontend/src/features/shop/CsgoPanel.tsx b/web/frontend/src/features/shop/CsgoPanel.tsx
+index f33ce6a56..60b169d1b 100644
+--- a/web/frontend/src/features/shop/CsgoPanel.tsx
++++ b/web/frontend/src/features/shop/CsgoPanel.tsx
+@@ -5,6 +5,7 @@ import {
+   CheckIcon,
+   CoinsIcon,
+   CrownIcon,
++  EyeIcon,
+   LockIcon,
+   SearchIcon,
+   SparklesIcon,
+@@ -138,10 +139,15 @@ export function CsgoPanel({
+   inventory,
+   points,
+   onVip,
++  trying,
++  onTry,
+ }: {
+   inventory: boolean
+   points: Points | undefined
+   onVip: () => void
++  /** Lo que se está probando en la vista previa de la página (CsgoPreview). */
++  trying?: string | null
++  onTry?: (i: GameItem | null) => void
+ }) {
+   const me = useMe().data
+   const [kind, setKind] = useState<"knife" | "skin">("knife")
+@@ -216,7 +222,7 @@ export function CsgoPanel({
+           after?.()
+           toast.success(
+             item
+-              ? "Listo: se ve desde que vuelvas a aparecer."
++              ? "Listo: en el servidor se ve desde la próxima ronda."
+               : "Volviste al de siempre."
+           )
+         },
+@@ -288,8 +294,9 @@ export function CsgoPanel({
+               {inventory ? "Tus cuchillos y skins" : "Cuchillos y skins"}
+             </h3>
+             <p className="text-xs text-muted-foreground">
+-              Se ven en los servidores de CS:GO desde que vuelves a aparecer. En
+-              el juego: <span className="font-mono">!knife</span> y{" "}
++              Lo que cambias acá se ve en los servidores de CS:GO desde la
++              próxima ronda, sin reconectarte. En el juego:{" "}
++              <span className="font-mono">!knife</span> y{" "}
+               <span className="font-mono">!ws</span>.
+             </p>
+           </div>
+@@ -638,6 +645,15 @@ export function CsgoPanel({
+         busy={buy.isPending || setLoadout.isPending}
+         onClose={() => setOpen(null)}
+         onBuy={doBuy}
++        trying={!!open && trying === open.id}
++        onTry={
++          onTry &&
++          ((it) => {
++            onTry(trying === it.id ? null : it)
++            setOpen(null)
++            window.scrollTo({ top: 0, behavior: "smooth" })
++          })
++        }
+         onPut={(it) => put(slotOf(it), it.id, undefined, () => setOpen(null))}
+         onVip={onVip}
+         onSkins={(w) => {
+@@ -796,6 +812,8 @@ function Detail({
+   onPut,
+   onVip,
+   onSkins,
++  trying,
++  onTry,
+ }: {
+   item: GameItem | null
+   vip: boolean
+@@ -810,6 +828,8 @@ function Detail({
+   onPut: (i: GameItem) => void
+   onVip: () => void
+   onSkins: (weapon: string) => void
++  trying: boolean
++  onTry?: (i: GameItem) => void
+ }) {
+   if (!i) return null
+   const c = cost(i, vip)
+@@ -916,6 +936,16 @@ function Detail({
+                 <SparklesIcon aria-hidden /> Ver sus skins
+               </Button>
+             )}
++            {onTry && (
++              <Button
++                variant="outline"
++                className={i.kind === "knife" && !inventory ? "" : "mr-auto"}
++                onClick={() => onTry(i)}
++              >
++                <EyeIcon aria-hidden />
++                {trying ? "Dejar de probar" : "Probar en la vista previa"}
++              </Button>
++            )}
+             {i.owned ? (
+               on ? (
+                 <Button variant="secondary" disabled>
+@@ -1108,3 +1138,207 @@ function WornEditorBody({
+     </DialogContent>
+   )
+ }
++
++type PreviewRow = {
++  slot: string
++  id: string
++  name: string
++  weapon: string | null
++  rarity: string | null
++  knife: boolean
++  trying: boolean
++  wear: number | null
++}
++
++/**
++ * La vista previa de la página en la pestaña CS:GO: lo que pruebas (o tu cuchillo) en grande y tu equipo, con lo
++ * que pruebas en su lugar. Un cuchillo se ve con la skin que tienes puesta para él.
++ */
++export function CsgoPreview({
++  trying,
++  onClear,
++}: {
++  trying: GameItem | null
++  onClear: () => void
++}) {
++  const me = useMe().data
++  const loadout = useQuery({ ...loadoutOptions, enabled: !!me })
++  const rows: PreviewRow[] = (loadout.data?.items ?? []).map((w) => ({
++    slot: w.slot,
++    id: w.item_id,
++    name: w.name,
++    weapon: w.weapon,
++    rarity: w.rarity,
++    knife: w.kind === "knife" || isKnifeClass(w.weapon ?? ""),
++    trying: false,
++    wear: w.kind === "skin" ? w.wear : null,
++  }))
++  if (trying) {
++    const row: PreviewRow = {
++      slot: slotOf(trying),
++      id: trying.id,
++      name: trying.name,
++      weapon: trying.weapon,
++      rarity: trying.rarity,
++      knife: trying.kind === "knife" || isKnifeClass(trying.weapon),
++      trying: true,
++      wear: null,
++    }
++    const at = rows.findIndex((r) => r.slot === row.slot)
++    if (at >= 0) rows[at] = row
++    else rows.push(row)
++  }
++  const knifeRow = rows.find((r) => r.slot === "knife") ?? null
++  // Primero el cuchillo, después su skin y después las armas.
++  const rank = (r: PreviewRow) =>
++    r.slot === "knife" ? 0 : r.knife ? 1 : r.trying ? 2 : 3
++  rows.sort((a, b) => rank(a) - rank(b))
++
++  const hero = rows.find((r) => r.trying) ?? knifeRow ?? rows[0] ?? null
++  // El cuchillo con la skin que le tienes puesta.
++  const shown =
++    hero?.slot === "knife"
++      ? (rows.find((r) => r.slot === hero.weapon) ?? hero)
++      : hero
++  // Una skin de cuchillo se ve solo con ese cuchillo puesto.
++  const needKnife =
++    !!shown &&
++    shown.slot !== "knife" &&
++    shown.knife &&
++    knifeRow?.weapon !== shown.weapon
++  const color = shown ? rarityColor(shown.rarity, shown.knife) : "#8a8f98"
++  const r = shown?.rarity ? RARITY[shown.rarity] : undefined
++  const [base, skin] = shown ? splitName(shown.name) : ["", undefined]
++
++  return (
++    <div className="grid flex-1 gap-4 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
++      <div
++        className="relative min-h-[220px] overflow-hidden rounded-xl border"
++        style={stage(color)}
++      >
++        {shown ? (
++          <>
++            <GameImage
++              key={shown.id}
++              id={shown.id}
++              weapon={shown.weapon}
++              alt={shown.name}
++              eager
++              className="absolute inset-0 m-auto h-full w-full p-5 pb-16 drop-shadow-[0_18px_22px_rgb(0_0_0/.55)] motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:fade-in"
++            />
++            <div
++              className="absolute inset-x-0 bottom-0 flex flex-col gap-0.5 p-3"
++              style={{
++                background:
++                  "linear-gradient(0deg, var(--card) 15%, transparent)",
++              }}
++            >
++              <p className="flex flex-wrap items-center gap-1.5 text-[11px]">
++                <span
++                  className="rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wide uppercase"
++                  style={{ background: `${color}2e`, color }}
++                >
++                  {r?.label ?? "★ Cuchillo"}
++                </span>
++                <span className="text-muted-foreground">
++                  {shown.knife ? `★ ${base}` : base}
++                </span>
++              </p>
++              <p className="truncate text-lg font-bold tracking-tight">
++                {skin ?? base}
++              </p>
++              {needKnife && (
++                <p className="text-[11px] text-muted-foreground">
++                  Se ve con el {base} puesto.
++                </p>
++              )}
++            </div>
++          </>
++        ) : (
++          <p className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-muted-foreground">
++            {me
++              ? "Todavía no tienes nada puesto en CS:GO. Abre un cuchillo o una skin y toca «Probar en la vista previa»."
++              : "Inicia sesión para ver tu equipo de CS:GO."}
++          </p>
++        )}
++      </div>
++
++      <div className="flex min-w-0 flex-col gap-2">
++        <p className="text-xs font-semibold text-muted-foreground">
++          Tu equipo en CS:GO
++        </p>
++        {rows.length === 0 ? (
++          <p className="rounded-lg border border-dashed p-4 text-xs text-muted-foreground">
++            El cuchillo y las armas de siempre.
++          </p>
++        ) : (
++          <ul
++            aria-label="Tu equipo en la vista previa"
++            className="flex flex-col gap-1.5"
++          >
++            {rows.slice(0, 6).map((row) => {
++              const c = rarityColor(row.rarity, row.knife)
++              const [b, s] = splitName(row.name)
++              return (
++                <li
++                  key={row.slot}
++                  className={cn(
++                    "flex items-center gap-2.5 rounded-lg border bg-card/70 p-1.5 pr-2.5",
++                    row.trying && "border-primary bg-primary/10"
++                  )}
++                  style={{ boxShadow: `inset 2px 0 0 ${c}` }}
++                >
++                  <div
++                    className="relative h-[42px] w-[56px] shrink-0 rounded-md"
++                    style={stage(c)}
++                  >
++                    <GameImage
++                      key={row.id}
++                      id={row.id}
++                      weapon={row.weapon}
++                      alt=""
++                      eager
++                      className="absolute inset-0 h-full w-full p-0.5"
++                    />
++                  </div>
++                  <div className="min-w-0 flex-1">
++                    <p className="truncate text-[11px] text-muted-foreground">
++                      {row.slot === "knife"
++                        ? "Cuchillo"
++                        : row.knife
++                          ? `★ ${b}`
++                          : b}
++                    </p>
++                    <p className="truncate text-[13px] font-semibold">
++                      {s ?? b}
++                    </p>
++                  </div>
++                  {row.trying ? (
++                    <button
++                      type="button"
++                      onClick={onClear}
++                      className="shrink-0 rounded bg-primary px-1.5 py-0.5 text-[10px] font-bold text-primary-foreground"
++                    >
++                      Probando
++                    </button>
++                  ) : (
++                    row.wear != null && (
++                      <span className="shrink-0 font-mono text-[10px] text-muted-foreground tabular-nums">
++                        {row.wear.toFixed(3)}
++                      </span>
++                    )
++                  )}
++                </li>
++              )
++            })}
++            {rows.length > 6 && (
++              <li className="text-[11px] text-muted-foreground">
++                y {rows.length - 6} más
++              </li>
++            )}
++          </ul>
++        )}
++      </div>
++    </div>
++  )
++}
+diff --git a/web/frontend/src/features/shop/ShopPage.tsx b/web/frontend/src/features/shop/ShopPage.tsx
+index e0cc6fdb7..6bf0e72ae 100644
+--- a/web/frontend/src/features/shop/ShopPage.tsx
++++ b/web/frontend/src/features/shop/ShopPage.tsx
+@@ -59,7 +59,8 @@ import {
+   useEquip,
+ } from "./api"
+ import { untilText } from "./codeFormat"
+-import { CsgoPanel } from "./CsgoPanel"
++import { CsgoPanel, CsgoPreview } from "./CsgoPanel"
++import type { GameItem } from "./csgo"
+ import { CustomPanel } from "./CustomPanel"
+ import { FramedAvatar, MiniCard, NameFx, Stickers, VipBadge } from "./cosmetics"
+ import { ItemPreviewDialog } from "./ItemPreview"
+@@ -172,6 +173,7 @@ export function ShopPage({
+   const [kind, setKind] = useState<ItemKind>("frame")
+   // Cuchillos y skins de CS:GO (replanteo 179): su propia pestaña, con su catálogo.
+   const [csgo, setCsgo] = useState(false)
++  const [csgoTry, setCsgoTry] = useState<GameItem | null>(null)
+   const [col, setCol] = useState("")
+   const [q, setQ] = useState("")
+   const [show, setShow] = useState<Show>("all")
+@@ -347,6 +349,7 @@ export function ShopPage({
+ 
+   const theme = pick(prev.theme)
+   const tryingItem = pick(trying)
++  const tryingName = csgo ? csgoTry?.name : tryingItem?.name
+   const weeklyEnds = catalog.data.weekly_ends
+   return (
+     <div className="flex flex-col gap-5">
+@@ -403,62 +406,68 @@ export function ShopPage({
+         <div className={cn(card, "flex flex-col gap-4 p-5", theme?.css_class)}>
+           <div className="flex flex-wrap items-center justify-between gap-2">
+             <Eyebrow>Vista previa</Eyebrow>
+-            {tryingItem ? (
+-              <span className="inline-flex h-7 items-center gap-1.5 rounded-md bg-primary/12 pr-1 pl-2.5 text-xs font-semibold text-primary">
+-                Probando: {tryingItem.name}
++            {tryingName ? (
++              <span className="inline-flex h-7 max-w-full items-center gap-1.5 rounded-md bg-primary/12 pr-1 pl-2.5 text-xs font-semibold text-primary">
++                <span className="truncate">Probando: {tryingName}</span>
+                 <button
+                   type="button"
+                   aria-label="Dejar de probar"
+-                  className="grid size-5 place-items-center rounded hover:bg-primary/15"
+-                  onClick={() => setTrying(null)}
++                  className="grid size-5 shrink-0 place-items-center rounded hover:bg-primary/15"
++                  onClick={() => (csgo ? setCsgoTry(null) : setTrying(null))}
+                 >
+                   <XIcon className="size-3.5" />
+                 </button>
+               </span>
+             ) : (
+               <span className="text-xs text-muted-foreground">
+-                Lo que tienes puesto
++                {csgo
++                  ? "Lo que tienes puesto en CS:GO"
++                  : "Lo que tienes puesto"}
+               </span>
+             )}
+           </div>
+-          <div className="flex flex-1 flex-wrap items-center gap-x-6 gap-y-4">
+-            <div className="flex min-w-0 items-center gap-4">
+-              <FramedAvatar
+-                alias={alias}
+-                src={photo}
+-                frame={pick(prev.frame)}
+-                avatar={pick(prev.avatar, "avatar")}
+-                size={120}
+-              />
+-              <div className="flex min-w-0 flex-col gap-2">
+-                <div className="flex items-center gap-2 text-xl font-semibold tracking-[-0.3px] text-primary">
+-                  <NameFx
+-                    className="truncate"
+-                    text={alias}
+-                    effect={pick(prev.name)}
++          {csgo ? (
++            <CsgoPreview trying={csgoTry} onClear={() => setCsgoTry(null)} />
++          ) : (
++            <div className="flex flex-1 flex-wrap items-center gap-x-6 gap-y-4">
++              <div className="flex min-w-0 items-center gap-4">
++                <FramedAvatar
++                  alias={alias}
++                  src={photo}
++                  frame={pick(prev.frame)}
++                  avatar={pick(prev.avatar, "avatar")}
++                  size={120}
++                />
++                <div className="flex min-w-0 flex-col gap-2">
++                  <div className="flex items-center gap-2 text-xl font-semibold tracking-[-0.3px] text-primary">
++                    <NameFx
++                      className="truncate"
++                      text={alias}
++                      effect={pick(prev.name)}
++                    />
++                    {vip && <VipBadge />}
++                  </div>
++                  <Stickers
++                    size={40}
++                    items={prev.stickers
++                      .map((s) => byId[s])
++                      .filter((s): s is ShopItem => !!s)}
+                   />
+-                  {vip && <VipBadge />}
+                 </div>
+-                <Stickers
+-                  size={40}
+-                  items={prev.stickers
+-                    .map((s) => byId[s])
+-                    .filter((s): s is ShopItem => !!s)}
+-                />
+               </div>
++              <MiniCard
++                className="ml-auto"
++                alias={alias}
++                photo={photo}
++                level={level}
++                frame={pick(prev.frame)}
++                avatarItem={pick(prev.avatar, "avatar")}
++                name={pick(prev.name)}
++                background={pick(prev.background, "background")}
++                sub="Así te ven en el lobby"
++              />
+             </div>
+-            <MiniCard
+-              className="ml-auto"
+-              alias={alias}
+-              photo={photo}
+-              level={level}
+-              frame={pick(prev.frame)}
+-              avatarItem={pick(prev.avatar, "avatar")}
+-              name={pick(prev.name)}
+-              background={pick(prev.background, "background")}
+-              sub="Así te ven en el lobby"
+-            />
+-          </div>
++          )}
+         </div>
+ 
+         {!inventory && (
+@@ -703,6 +712,8 @@ export function ShopPage({
+             inventory={inventory}
+             points={points}
+             onVip={() => setVipOpen(true)}
++            trying={csgoTry?.id ?? null}
++            onTry={setCsgoTry}
+           />
+         ) : (
+           <div className="flex flex-col gap-3 p-3 sm:p-4">
+diff --git a/web/frontend/src/features/shop/csgo.test.tsx b/web/frontend/src/features/shop/csgo.test.tsx
+index 6ef3804c2..8d97fdf0f 100644
+--- a/web/frontend/src/features/shop/csgo.test.tsx
++++ b/web/frontend/src/features/shop/csgo.test.tsx
+@@ -205,7 +205,7 @@ describe("Tienda › CS:GO", () => {
+     await user.click(await screen.findByRole("button", { name: /CS:GO/ }))
+     await user.click(await screen.findByRole("button", { name: /Skins/ }))
+     expect(
+-      await screen.findByRole("button", { name: /AK-47s*1 skins/ })
++      await screen.findByRole("button", { name: /AK-47\s*1 skins/ })
+     ).toHaveAttribute("aria-pressed", "true")
+     const ak = await screen.findByRole("button", {
+       name: "Ver AK-47 | Asiimov",
+@@ -219,6 +219,49 @@ describe("Tienda › CS:GO", () => {
+     ).toBeInTheDocument()
+     expect(within(dialog).queryByRole("button", { name: /Comprar/ })).toBeNull()
+   })
++
++  it("se prueba en la vista previa, en el lugar de lo que tienes puesto", async () => {
++    loadout = [
++      {
++        slot: "knife",
++        item_id: "csgo-cuchillo-karambit",
++        kind: "knife",
++        name: "Karambit",
++        weapon: "weapon_knife_karambit",
++        def_index: 507,
++        paint_kit: null,
++        rarity: null,
++        wear: 0.0001,
++        seed: 0,
++        usable: true,
++      },
++    ]
++    const user = userEvent.setup()
++    await renderWithRouter(<ShopPage />)
++    await user.click(await screen.findByRole("button", { name: /CS:GO/ }))
++    // Sin probar nada, la vista previa muestra tu cuchillo.
++    const equipo = await screen.findByRole("list", {
++      name: "Tu equipo en la vista previa",
++    })
++    expect(await within(equipo).findByText("Karambit")).toBeInTheDocument()
++
++    await user.click(
++      await screen.findByRole("button", { name: "Ver Butterfly Knife" })
++    )
++    const dialog = await screen.findByRole("dialog")
++    await user.click(
++      within(dialog).getByRole("button", { name: "Probar en la vista previa" })
++    )
++    expect(
++      await screen.findByText("Probando: Butterfly Knife")
++    ).toBeInTheDocument()
++    // El Butterfly ocupa el lugar del Karambit.
++    expect(within(equipo).getByText("Butterfly Knife")).toBeInTheDocument()
++    expect(within(equipo).queryByText("Karambit")).toBeNull()
++    await user.click(screen.getByRole("button", { name: "Dejar de probar" }))
++    expect(within(equipo).getByText("Karambit")).toBeInTheDocument()
++    expect(calls.put).toEqual([])
++  })
+ })
+ 
+ async function vi_wait(ok: () => boolean) {

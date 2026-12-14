@@ -1,0 +1,73 @@
+== Latido con CS:GO abierto: se guarda; el servidor de CS:GO deja jugar, el de v34 y el de CSSO no
+ latido 
+--------
+ 
+(1 fila)
+
+ game_clientmod | game_csgo | game_csso | reportado 
+----------------+-----------+-----------+-----------
+ f              | t         | f         | t
+(1 fila)
+
+ servidor |        bridge        
+----------+----------------------
+ csgo     | ok / allow
+ v34      | game_not_seen / kick
+ csso     | game_not_seen / kick
+(3 filas)
+
+== Latido con CSSO abierto
+ latido 
+--------
+ 
+(1 fila)
+
+ servidor |        bridge        
+----------+----------------------
+ csgo     | game_not_seen / kick
+ v34      | game_not_seen / kick
+ csso     | ok / allow
+(3 filas)
+
+== ClientMod abierto y un hl2.exe: v34 expulsa por hl2; CS:GO y CSSO, por no ver su juego (no por hl2)
+ latido 
+--------
+ 
+(1 fila)
+
+ servidor |        bridge        
+----------+----------------------
+ csgo     | game_not_seen / kick
+ v34      | hl2_detected / kick
+ csso     | game_not_seen / kick
+(3 filas)
+
+== CS:GO abierto con hl2.exe y el EAC de ClientMod prendidos: en CS:GO no cuentan
+ latido 
+--------
+ 
+(1 fila)
+
+ servidor |       bridge        
+----------+---------------------
+ csgo     | ok / allow
+ v34      | hl2_detected / kick
+(2 filas)
+
+== Agente viejo (sin csgo ni csso): en CS:GO no ve el juego; en v34 sigue como antes
+ latido 
+--------
+ 
+(1 fila)
+
+ game_csgo | game_csso 
+-----------+-----------
+           | 
+(1 fila)
+
+ servidor |        bridge        
+----------+----------------------
+ csgo     | game_not_seen / kick
+ v34      | ok / allow
+(2 filas)
+

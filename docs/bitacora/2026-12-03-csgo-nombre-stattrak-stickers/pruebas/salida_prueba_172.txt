@@ -1,0 +1,225 @@
+== Precios: Lucky 13 150, Crown (Foil) 5000, iBUYPOWER (Holo) Katowice 2014 8000
+       id        |               name               |  rarity   | vip_price | vip_only 
+-----------------+----------------------------------+-----------+-----------+----------
+ csgo-sticker-13 | Lucky 13                         | rare      |       150 | t
+ csgo-sticker-37 | Crown (Foil)                     | legendary |      5000 | t
+ csgo-sticker-60 | iBUYPOWER (Holo) | Katowice 2014 | mythical  |      8000 | t
+(3 filas)
+
+== A (no VIP) no compra stickers
+                   set_config                   
+------------------------------------------------
+ {"sub":"00000000-0000-0000-0000-00000000aaaa"}
+(1 fila)
+
+psql:docs/bitacora/2026-12-03-csgo-nombre-stattrak-stickers/pruebas/prueba_172.sql:22: ERROR:  Los artículos VIP se compran siendo VIP
+CONTEXTO:  PL/pgSQL function shop_buy(text) line 14 at RAISE
+== A compra el Karambit y le pone nombre y StatTrak (gratis, sin VIP); a una skin que no tiene, no
+ karambit 
+----------
+ 6000
+(1 fila)
+
+ ?column? 
+----------
+ t
+(1 fila)
+
+  nombre   
+-----------
+ El Garfio
+(1 fila)
+
+psql:docs/bitacora/2026-12-03-csgo-nombre-stattrak-stickers/pruebas/prueba_172.sql:27: ERROR:  Las skins se personalizan siendo VIP y comprándolas en la tienda
+CONTEXTO:  PL/pgSQL function item_mods_target(uuid,text) line 9 at RAISE
+SQL statement "SELECT item_mods_target(v_uid, p_item)"
+PL/pgSQL function set_my_item_mods(text,text,boolean) line 5 at PERFORM
+== B (VIP): AK-47 Asiimov, AWP Dragon Lore, Karambit, Karambit Fade y los stickers Lucky 13, Aces High y Crown (Foil)
+                   set_config                   
+------------------------------------------------
+ {"sub":"00000000-0000-0000-0000-00000000bbbb"}
+(1 fila)
+
+ ?column? 
+----------
+ 6000
+ 6000
+ 4800
+ 150
+ 150
+ 5000
+(6 filas)
+
+ fade 
+------
+ 4400
+(1 fila)
+
+ puestos 
+---------
+       4
+(1 fila)
+
+== Nombre: bien; de 21 caracteres, con comillas o con % (error)
+                                                                                                                        ?column?                                                                                                                        
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"kind": "skin", "seed": 0, "slot": "weapon_ak47", "wear": 0.0001, "kills": 0, "usable": true, "weapon": "weapon_ak47", "item_id": "csgo-skin-ak47-801", "name_tag": "Mi Bebé", "stattrak": true, "stickers": [], "def_index": null, "paint_kit": 801}
+(1 fila)
+
+psql:docs/bitacora/2026-12-03-csgo-nombre-stattrak-stickers/pruebas/prueba_172.sql:40: ERROR:  El nombre va de 1 a 20 caracteres
+CONTEXTO:  PL/pgSQL function set_my_item_mods(text,text,boolean) line 6 at RAISE
+psql:docs/bitacora/2026-12-03-csgo-nombre-stattrak-stickers/pruebas/prueba_172.sql:41: ERROR:  El nombre no puede llevar comillas, barras, < >, % ni ;
+CONTEXTO:  PL/pgSQL function set_my_item_mods(text,text,boolean) line 7 at RAISE
+psql:docs/bitacora/2026-12-03-csgo-nombre-stattrak-stickers/pruebas/prueba_172.sql:42: ERROR:  El nombre no puede llevar comillas, barras, < >, % ni ;
+CONTEXTO:  PL/pgSQL function set_my_item_mods(text,text,boolean) line 7 at RAISE
+== StatTrak en la Fade del Karambit (no en el Karambit) y en la AWP no
+ ?column? 
+----------
+ t
+(1 fila)
+
+== Stickers: en la AK (lugares 0 y 2); repetido, 5, en un cuchillo, uno que no tiene o algo que no es un sticker (error)
+                                                                                           jsonb_path_query                                                                                            
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ [{"id": "csgo-sticker-13", "pos": 0, "name": "Lucky 13", "rarity": "rare", "sticker_kit": 13}, {"id": "csgo-sticker-37", "pos": 2, "name": "Crown (Foil)", "rarity": "legendary", "sticker_kit": 37}]
+(1 fila)
+
+psql:docs/bitacora/2026-12-03-csgo-nombre-stattrak-stickers/pruebas/prueba_172.sql:49: ERROR:  Cada sticker que compras va en un solo lugar
+CONTEXTO:  PL/pgSQL function set_my_item_stickers(text,text[]) line 12 at RAISE
+psql:docs/bitacora/2026-12-03-csgo-nombre-stattrak-stickers/pruebas/prueba_172.sql:50: ERROR:  Un arma lleva hasta 4 stickers
+CONTEXTO:  PL/pgSQL function set_my_item_stickers(text,text[]) line 9 at RAISE
+psql:docs/bitacora/2026-12-03-csgo-nombre-stattrak-stickers/pruebas/prueba_172.sql:51: ERROR:  Los stickers van en las skins de las armas, no en los cuchillos
+CONTEXTO:  PL/pgSQL function set_my_item_stickers(text,text[]) line 7 at RAISE
+psql:docs/bitacora/2026-12-03-csgo-nombre-stattrak-stickers/pruebas/prueba_172.sql:52: ERROR:  Primero compra el sticker «iBUYPOWER (Holo) | Katowice 2014» en la tienda (siendo VIP)
+CONTEXTO:  PL/pgSQL function set_my_item_stickers(text,text[]) line 19 at RAISE
+psql:docs/bitacora/2026-12-03-csgo-nombre-stattrak-stickers/pruebas/prueba_172.sql:53: ERROR:  Ese no es un sticker de CS:GO
+CONTEXTO:  PL/pgSQL function set_my_item_stickers(text,text[]) line 17 at RAISE
+== Lucky 13 pasa de la AK a la AWP (cada sticker comprado va en un solo lugar)
+ ?column? 
+----------
+ t
+(1 fila)
+
+       arma        | pos |   sticker    
+-------------------+-----+--------------
+ AK-47 | Asiimov   |   2 | Crown (Foil)
+ AWP | Dragon Lore |   0 | Aces High
+ AWP | Dragon Lore |   1 | Lucky 13
+(3 filas)
+
+== Lo que recibe el servidor de CS:GO (B): T, N y X después de lo del 169
+ set_config 
+------------
+ 
+(1 fila)
+
+                  l                  
+-------------------------------------
+ K 507 weapon_knife_karambit
+ S weapon_ak47 801 0.0001 0
+ S weapon_awp 344 0.0001 0
+ S weapon_knife_karambit 38 0.0001 0
+ N weapon_ak47 Mi Bebé
+ T weapon_ak47 0
+ T weapon_knife_karambit 0
+ X weapon_awp 0 14
+ X weapon_awp 1 13
+ X weapon_ak47 2 37
+(10 filas)
+
+== A: el nombre y el StatTrak de su Karambit
+                 l                 
+-----------------------------------
+ K 507 weapon_knife_karambit
+ N weapon_knife_karambit El Garfio
+ T weapon_knife_karambit 0
+(3 filas)
+
+== StatTrak: 3 con la AK, 2 con el Karambit (cuentan en su Fade), 1 con la AWP (apagado), basura (no cuenta)
+ csstv_stattrak 
+----------------
+ 
+(1 fila)
+
+ csstv_stattrak 
+----------------
+ 
+(1 fila)
+
+ csstv_stattrak 
+----------------
+ 
+(1 fila)
+
+ csstv_stattrak 
+----------------
+ 
+(1 fila)
+
+      name       | name_tag  | stattrak | kills 
+-----------------+-----------+----------+-------
+ AK-47 | Asiimov | Mi Bebé   | t        |     3
+ Karambit        | El Garfio | t        |     4
+ Karambit | Fade |           | t        |     2
+(3 filas)
+
+== Apagar el StatTrak no borra el contador; volver a encenderlo sigue desde ahí
+                   set_config                   
+------------------------------------------------
+ {"sub":"00000000-0000-0000-0000-00000000bbbb"}
+(1 fila)
+
+ ?column? 
+----------
+ t
+(1 fila)
+
+ set_config 
+------------
+ 
+(1 fila)
+
+ csstv_stattrak 
+----------------
+ 
+(1 fila)
+
+ kills 
+-------
+     3
+(1 fila)
+
+== Se termina el VIP de B: sin skins ni stickers; el nombre del Karambit no tiene (lo tiene la Fade, que no se ve)
+              l              
+-----------------------------
+ K 507 weapon_knife_karambit
+(1 fila)
+
+                   set_config                   
+------------------------------------------------
+ {"sub":"00000000-0000-0000-0000-00000000bbbb"}
+(1 fila)
+
+psql:docs/bitacora/2026-12-03-csgo-nombre-stattrak-stickers/pruebas/prueba_172.sql:81: ERROR:  Las skins se personalizan siendo VIP y comprándolas en la tienda
+CONTEXTO:  PL/pgSQL function item_mods_target(uuid,text) line 9 at RAISE
+PL/pgSQL function set_my_item_stickers(text,text[]) line 5 at assignment
+== Permisos: anon no personaliza ni lee; authenticated no lee lo de otro ni llama a item_mods_target
+                   set_config                   
+------------------------------------------------
+ {"sub":"00000000-0000-0000-0000-00000000aaaa"}
+(1 fila)
+
+psql:docs/bitacora/2026-12-03-csgo-nombre-stattrak-stickers/pruebas/prueba_172.sql:86: ERROR:  permission denied for function set_my_item_mods
+psql:docs/bitacora/2026-12-03-csgo-nombre-stattrak-stickers/pruebas/prueba_172.sql:87: ERROR:  permission denied for table game_item_mods
+ mods_que_ve_a | stickers_que_ve_a 
+---------------+-------------------
+             1 |                 0
+(1 fila)
+
+psql:docs/bitacora/2026-12-03-csgo-nombre-stattrak-stickers/pruebas/prueba_172.sql:91: ERROR:  permission denied for function item_mods_target
+== La tienda de siempre no ve los stickers de CS:GO
+ en_la_tienda_de_siempre 
+-------------------------
+                       0
+(1 fila)
+

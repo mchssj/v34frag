@@ -1,0 +1,579 @@
+diff --git a/docs/manual/admin/servidores.md b/docs/manual/admin/servidores.md
+index 5ed14442..5e1240e6 100644
+--- a/docs/manual/admin/servidores.md
++++ b/docs/manual/admin/servidores.md
+@@ -15,7 +15,7 @@ Los servidores se manejan en Administración › [Servidores y ELO](/admin/serve
+    - **Mostrar en el inicio**: si sale en "Ahora en los servidores" de la página de inicio. Viene prendido.
+    - **Dirección para conectarse**, la que usa el botón **Conectar**. Solo la ven los jugadores de la sala o de la partida, los moderadores y los admins: el inicio no la muestra.
+    - **Modo** y **Región**.
+-   - **Juego**: **CS:S v34**, **CS:S Offensive** o **CS:GO**. Una sala solo toma un servidor de su juego, y el servidor solo acepta partidas de su juego. Ver **Servidores de CS:GO**, más abajo.
++   - **Juego**: **CS:S v34** o **CS:GO**. Una sala solo toma un servidor de su juego, y el servidor solo acepta partidas de su juego. Ver **Servidores de CS:GO**, más abajo.
+    - **Puerto de SourceTV**. El botón **Ver en TV** solo les sale al soporte, a los moderadores, a los admins y a los streamers, porque muestra la IP del servidor.
+    - **Licencia vence**: la fecha hasta la que el servidor puede subir partidas.
+ 3. Guarda. La web genera el **token** del servidor y las líneas para pegar.
+@@ -52,7 +52,7 @@ Un servidor libre sirve para cualquiera de sus usos: el primero que lo pide se l
+ 
+ Un servidor de CS:GO se da de alta igual que uno de v34, con **Juego › CS:GO**. En la lista, los que no son de v34 llevan el nombre de su juego.
+ 
+-- El juego de un servidor se cambia desde su detalle. No se puede si ya tiene partidas de otro juego (para no mezclar el ELO) ni si tiene una sala abierta.
++- El juego de un servidor se cambia desde su detalle. No se puede si ya tiene partidas de otro juego (para no mezclar el ELO) ni si tiene una sala abierta; en ese caso no se guarda ningún otro cambio que hayas hecho en el formulario.
+ - Los modos de CS:GO del matchmaking están apagados hasta que haya un servidor de CS:GO. Se prenden en Administración › **Matchmaking**, en los modos de la cola: hasta que no estén ahí, los jugadores no ven CS:GO en **Jugar**.
+ - El ELO de CS:GO es aparte del de v34, y las temporadas solo reinician el de v34.
+ 
+diff --git a/docs/manual/jugador/jugar-en-csgo.md b/docs/manual/jugador/jugar-en-csgo.md
+index 472dbad5..abd56a38 100644
+--- a/docs/manual/jugador/jugar-en-csgo.md
++++ b/docs/manual/jugador/jugar-en-csgo.md
+@@ -24,7 +24,7 @@ Dentro de Ranking y de la Tienda puedes mirar otro juego con sus pestañas, sin
+ ## Buscar partida
+ 
+ 1. Arriba, elige **CS:GO**.
+-2. Entra a [Jugar](/play), elige el modo (por ejemplo, **5v5**) y busca partida como siempre. Ver [Buscar partida](/help/jugador/buscar-partida).
++2. Entra a [Jugar](/play), elige el modo (por ejemplo, **5v5**) y busca partida como siempre. Ver [Buscar partida](/help/jugador/buscar-partida). Si dice **Todavía no hay servidores de CS:GO**, el botón de buscar queda apagado hasta que haya uno.
+ 
+ Una partida de CS:GO se juega solo en un servidor de CS:GO.
+ 
+@@ -44,9 +44,11 @@ En la [Tienda](/shop), la pestaña **CS:GO** tiene los cuchillos y las skins de
+ 
+ Para comprar:
+ 
+-1. En la pestaña **CS:GO**, elige el arma (o **Cuchillos ★**), o busca por nombre. Puedes filtrar por rareza, ordenar y ver **Solo lo que tengo**. Se muestran de a tandas: **Ver más** trae las siguientes.
++1. En la pestaña **CS:GO**, elige el arma (o **Cuchillos ★**), o busca por nombre: alcanza con algunas palabras, en cualquier orden (por ejemplo, `AK redline`). Puedes filtrar por rareza, ordenar y ver **Solo lo que tengo**. Se muestran de a tandas: **Ver más** trae las siguientes.
+ 2. Toca un artículo para ver su ficha. **Probar en la vista previa** te lo muestra puesto sin comprarlo.
+-3. Toca **Comprar**: te lo pone solo. Si ya lo tenías, en su ficha está **Ponérmelo**.
++3. Toca **Comprar**. Si ya lo tenías, en su ficha está **Ponérmelo**.
++   - Un **cuchillo** o una **skin** te lo pone solo.
++   - Con un **sticker** se abre **Ajustar** en una de tus skins de arma, con el sticker elegido: toca **Guardar** para ponerlo. Si cierras sin guardar, el sticker queda en tu inventario y lo pones después desde su ficha.
+ 
+ En **Tu equipo en CS:GO** ves lo que tienes puesto. Toca algo para **Ajustar**:
+ 
+diff --git a/web/backend/src/db/types.ts b/web/backend/src/db/types.ts
+index 1099b23a..94879e7a 100644
+--- a/web/backend/src/db/types.ts
++++ b/web/backend/src/db/types.ts
+@@ -11059,9 +11059,6 @@ isOneToOne: false
+ "csstv_stattrak":
+ { Args: { "p_kills": Json,"p_steam": string,"p_token": string }; Returns: undefined
+                            },
+-"admin_set_server_game":
+-{ Args: { "p_game": string,"p_server": string }; Returns: undefined
+-                           },
+ "game_ranking":
+ { Args: { "p_game": string,"p_limit"?: number,"p_offset"?: number }; Returns: {
+               "elo": number,"matches": number,"nick": string,"peak_elo": number,"photo_url": string,"player_id": string,"pos": number
+diff --git a/web/backend/src/jobs/mm-replace.ts b/web/backend/src/jobs/mm-replace.ts
+index 923d6d0e..d1792010 100644
+--- a/web/backend/src/jobs/mm-replace.ts
++++ b/web/backend/src/jobs/mm-replace.ts
+@@ -1,6 +1,7 @@
+ // Avisos de reemplazo del matchmaking en Discord (plan docs/bitacora/2026-11-04-mm-reemplazos, replanteo 75). Los publica el
+ // worker del matchmaking en cada vuelta: mm_replace_pending() dice qué mensaje publicar o editar y mm_replace_mark() guarda
+ // cómo quedó. Mismo webhook y mismo rol que el aviso de la cola (Daniel, 2026-11-05). El aviso no lleva nombres de jugadores.
++import { modeName } from '../lib/game-mode';
+ 
+ export type ReplaceShown = 'open' | 'found' | 'closed';
+ 
+@@ -25,7 +26,7 @@ function matchLine(n: ReplaceNotice) {
+   const clean = (s: string) => s.replace(/[@#:<]/g, '').slice(0, 40).replace(/[\\*_~`|>]/g, '\\$&');
+   const map = n.map ? ` en ${clean(n.map)}` : '';
+   const score = n.score ? ` (${n.score.a}-${n.score.b})` : '';
+-  return `${clean(n.mode)}${map}${score}`;
++  return `${modeName(n.mode.replace(/\W/g, ''))}${map}${score}`;
+ }
+ 
+ /** El link de la página del reemplazo en la web. */
+diff --git a/web/backend/src/lib/game-mode.ts b/web/backend/src/lib/game-mode.ts
+new file mode 100644
+index 00000000..e12bc9d9
+--- /dev/null
++++ b/web/backend/src/lib/game-mode.ts
+@@ -0,0 +1,9 @@
++// El nombre de un modo con su juego, para los textos que salen de la API (Discord). El mismo criterio que modeFullLabel en la
++// web: los de v34 no llevan juego ("5v5") y los demás sí ("csgo_5v5" → "CS:GO 5v5").
++const GAMES: Record<string, string> = { csgo: 'CS:GO', csso: 'CS:S Offensive' };
++
++export function modeName(mode: string) {
++  const i = mode.indexOf('_');
++  const game = i > 0 ? GAMES[mode.slice(0, i)] : undefined;
++  return game ? `${game} ${mode.slice(i + 1)}` : mode;
++}
+diff --git a/web/backend/src/routes/admin-servers.ts b/web/backend/src/routes/admin-servers.ts
+index 2ed0bc48..09ac0bec 100644
+--- a/web/backend/src/routes/admin-servers.ts
++++ b/web/backend/src/routes/admin-servers.ts
+@@ -134,41 +134,33 @@ export const adminServers = createRouter()
+       }),
+     )[0];
+     if (!row) throw new AppError(500, 'INTERNAL', 'Supabase no devolvió el servidor.');
+-    // (replanteo 83) admin_create_server no los recibe: van en un segundo paso, con la misma RLS del admin.
+-    if (b.internal_name != null || b.listed !== undefined) {
+-      const extra = { internal_name: b.internal_name ?? null, ...(b.listed === undefined ? {} : { listed: b.listed }) };
++    // (replanteos 83 y 178) admin_create_server no los recibe: van en un segundo paso, con la misma RLS del admin. Si falla, el
++    // servidor se borra: no queda a medias ni en v34 sin aviso (QA 2026-12-10 y 2026-12-11).
++    const extra = {
++      ...(b.internal_name == null ? {} : { internal_name: b.internal_name }),
++      ...(b.listed === undefined ? {} : { listed: b.listed }),
++      ...(b.game && b.game !== 'v34' ? { game: b.game } : {}),
++    };
++    if (Object.keys(extra).length) {
+       const res = await c.var.sb.from('game_servers').update(extra).eq('id', row.id).select('id');
++      if (res.error) await c.var.sb.from('game_servers').delete().eq('id', row.id);
+       sameName(() => must(res));
+     }
+-    // (replanteo 178) El juego también va aparte, por admin_set_server_game. Un servidor recién creado no tiene partidas ni
+-    // salas: si igual falla, se borra para no dejarlo en v34 sin aviso (QA 2026-12-10).
+-    if (b.game && b.game !== 'v34') {
+-      const g = await c.var.sb.rpc('admin_set_server_game', { p_server: row.id, p_game: b.game });
+-      if (g.error) {
+-        await c.var.sb.from('game_servers').delete().eq('id', row.id);
+-        must(g);
+-      }
+-    }
+     return c.json(tokenResponse(c, row.id, b.name, row.token), 201);
+   })
+   .openapi(patch, async (c) => {
+     const { id } = c.req.valid('param');
+-    const { game, ...b } = c.req.valid('json');
++    const b = c.req.valid('json');
+     const set = Object.fromEntries(Object.entries(b).filter(([, v]) => v !== undefined)) as typeof b;
+-    if (Object.keys(set).length) {
+-      const res = await c.var.sb.from('game_servers').update(set as never).eq('id', id).select('id');
+-      const rows = sameName(() => must(res));
+-      if (!rows?.length) throw notFound('ese servidor');
+-    }
+-    // (replanteo 178) El juego, al final: si el resto falla (un nombre repetido), no queda cambiado a medias (QA 2026-12-10).
+-    // admin_set_server_game revisa que no tenga partidas de otro juego ni una sala abierta.
+-    if (game !== undefined) {
+-      if (!Object.keys(set).length) await getServer(c, id); // Solo el juego: 404 si no existe.
+-      const g = await c.var.sb.rpc('admin_set_server_game', { p_server: id, p_game: game });
+-      if (g.error?.code === '23514') throw new AppError(400, 'BUSINESS_RULE', 'El servidor ya tiene partidas de otro juego: crea uno nuevo.');
+-      if (g.error?.code === '55006') throw new AppError(409, 'SERVER_BUSY', 'El servidor tiene una sala abierta: espera a que termine.');
+-      must(g);
++    // Todo en un solo update, también el juego (replanteo 178): si algo se rechaza (un nombre repetido, o el juego, que lo revisa
++    // el trigger game_servers_game), no queda nada guardado a medias (QA 2026-12-11).
++    const res = await c.var.sb.from('game_servers').update(set as never).eq('id', id).select('id');
++    if (set.game !== undefined) {
++      if (res.error?.code === '23514' && res.error.message.includes('otro juego'))
++        throw new AppError(400, 'BUSINESS_RULE', 'El servidor ya tiene partidas de otro juego: crea uno nuevo.');
++      if (res.error?.code === '55006') throw new AppError(409, 'SERVER_BUSY', 'El servidor tiene una sala abierta: espera a que termine.');
+     }
++    if (!sameName(() => must(res))?.length) throw notFound('ese servidor');
+     return c.json(toServer(c, await getServer(c, id)), 200);
+   })
+   .openapi(rotate, async (c) => {
+diff --git a/web/backend/src/routes/mm.ts b/web/backend/src/routes/mm.ts
+index 6152edad..8380886e 100644
+--- a/web/backend/src/routes/mm.ts
++++ b/web/backend/src/routes/mm.ts
+@@ -4,6 +4,7 @@ import { requireAdmin, requireModerator, requireSupport, requireUser } from '../
+ import { must, mustHave, notFound } from '../lib/db';
+ import { RATE_RULES, rateLimit } from '../lib/ratelimit';
+ import { AppError, logError } from '../lib/errors';
++import { modeName } from '../lib/game-mode';
+ import { createRouter } from '../lib/router';
+ import type { AppEnv } from '../lib/types';
+ import { BANNER_MAX_BYTES, readAudio, storageError, SOUND_MAX_BYTES, type ImageShape } from '../lib/uploads';
+@@ -143,7 +144,7 @@ const form = (c: C) => (c.req as unknown as { valid(t: 'form'): { file: File; na
+ /** "@player Hay gente en la queue, ¡mándate!" y abajo "5v5: 7 buscando · avisó Kyan". El alias va sin markdown ni menciones. */
+ export function queuePingText(p: { alias: string; queue: Record<string, number> }, role?: string) {
+   const who = p.alias.replace(/[\\*_~`|>@#:<]/g, '').slice(0, 32).trim() || 'Alguien';
+-  const modes = Object.entries(p.queue).filter(([, n]) => n > 0).map(([m, n]) => `${m}: ${n} buscando`);
++  const modes = Object.entries(p.queue).filter(([, n]) => n > 0).map(([m, n]) => `${modeName(m)}: ${n} buscando`);
+   return `${role ? `<@&${role}> ` : ''}Hay gente en la queue, ¡mándate!\n${[...modes, `avisó ${who}`].join(' · ')}`;
+ }
+ 
+diff --git a/web/backend/src/routes/shop-csgo.ts b/web/backend/src/routes/shop-csgo.ts
+index e60a5697..6839558c 100644
+--- a/web/backend/src/routes/shop-csgo.ts
++++ b/web/backend/src/routes/shop-csgo.ts
+@@ -94,13 +94,14 @@ export const shopCsgo = createRouter()
+       throw new AppError(400, 'VALIDATION_ERROR', 'Elige un arma, busca un nombre o mira lo que tienes.');
+     const me = u ? await mine(c, u.id) : null;
+ 
+-    const term = (p.q ?? '').replace(/[%_*,()\\"]/g, ' ').replace(/\s+/g, ' ').trim();
++    // Por palabras sueltas, en cualquier orden y sin los signos (QA 2026-12-11): "Crown (Foil)", "crown foil", "AK redline".
++    const words = [...new Set((p.q ?? '').toLowerCase().split(/[\s%_*,()\\"|★]+/).filter(Boolean))];
+     // Filtra, ordena y pagina la base (QA 2026-12-10): ni los 6945 stickers ni una búsqueda de skins viajan enteros.
+     const filtered = (fields: string, count?: 'exact') => {
+       let q = c.var.sb.from('shop_catalog').select(fields, count ? { count } : undefined).eq('game', GAME).eq('kind', DB_KIND[p.kind]);
+       // El arma solo vale para las skins: los cuchillos son su propia lista (con weapon_ak47 salía vacía).
+       if (p.weapon && p.kind === 'skin') q = q.eq('weapon', p.weapon);
+-      if (term) q = q.ilike('name', `%${term}%`);
++      for (const w of words) q = q.ilike('name', `%${w}%`);
+       if (me && p.owned !== undefined) {
+         const ids = [...me.owned];
+         q = p.owned ? q.in('id', ids.length ? ids : ['-']) : ids.length ? q.not('id', 'in', `(${ids.join(',')})`) : q;
+diff --git a/web/backend/src/schemas/skins.ts b/web/backend/src/schemas/skins.ts
+index 940ec893..1e88b39d 100644
+--- a/web/backend/src/schemas/skins.ts
++++ b/web/backend/src/schemas/skins.ts
+@@ -35,7 +35,7 @@ export const GameItemQuery = z.object({
+   kind: GameKind,
+   weapon: WeaponClass.optional().openapi({ description: 'Solo las skins de esa arma (o de ese cuchillo). Solo con `kind=skin`' }),
+   owned: boolParam('Solo lo que tienes. Necesita sesión'),
+-  q: z.string().max(40).optional().openapi({ description: 'Busca en el nombre' }),
++  q: z.string().max(40).optional().openapi({ description: 'Busca en el nombre: todas las palabras, en cualquier orden' }),
+   rarity: z
+     .string()
+     .regex(/^[a-z]+(,[a-z]+){0,7}$/)
+diff --git a/web/backend/test/unit/game-mode.test.ts b/web/backend/test/unit/game-mode.test.ts
+new file mode 100644
+index 00000000..ac579993
+--- /dev/null
++++ b/web/backend/test/unit/game-mode.test.ts
+@@ -0,0 +1,16 @@
++import { describe, expect, it } from 'vitest';
++import { modeName } from '../../src/lib/game-mode';
++import { queuePingText } from '../../src/routes/mm';
++
++describe('nombre del modo en los textos de la API (QA 2026-12-11)', () => {
++  it.each([
++    ['5v5', '5v5'],
++    ['csgo_5v5', 'CS:GO 5v5'],
++    ['csso_2v2', 'CS:S Offensive 2v2'],
++    ['otro_5v5', 'otro_5v5'],
++  ])('%s → %s', (mode, name) => expect(modeName(mode)).toBe(name));
++
++  it('el aviso de la cola en Discord', () => {
++    expect(queuePingText({ alias: 'Kyan', queue: { '5v5': 7, csgo_5v5: 2 } })).toContain('5v5: 7 buscando · CS:GO 5v5: 2 buscando');
++  });
++});
+diff --git a/web/backend/test/unit/mm-replace.test.ts b/web/backend/test/unit/mm-replace.test.ts
+index e4c0987f..3c3c1066 100644
+--- a/web/backend/test/unit/mm-replace.test.ts
++++ b/web/backend/test/unit/mm-replace.test.ts
+@@ -40,6 +40,8 @@ describe('replaceText', () => {
+   });
+ 
+   it('limpia el markdown del mapa y arma el link sin barras de más', () => {
++    // El modo, con el nombre de su juego y no con el código (QA 2026-12-11).
++    expect(replaceText({ ...OPEN, mode: 'csgo_5v5' }, CFG)).toContain('del matchmaking: CS:GO 5v5 en ');
+     expect(replaceText({ ...OPEN, map: 'de_*x*@here', score: null }, { ...CFG, role: undefined })).toContain(': 5v5 en de\\_\\*x\\*here.');
+     expect(replaceLink('https://cmleague.lat//', 'abc')).toBe('https://cmleague.lat/mm/reemplazo/abc');
+   });
+diff --git a/web/backend/test/unit/servers-routes.test.ts b/web/backend/test/unit/servers-routes.test.ts
+index 5ebe6dde..2af183c7 100644
+--- a/web/backend/test/unit/servers-routes.test.ts
++++ b/web/backend/test/unit/servers-routes.test.ts
+@@ -166,3 +166,39 @@ describe('rutas', () => {
+     expect(await json(await call('GET', `/api/v1/admin/servers/${SID}`))).toMatchObject({ name: '', internal_name: null, listed: true, active: false, license_state: 'revoked', online: false, matches: 0, created_at: '' });
+   });
+ });
++
++describe('el juego de un servidor (replanteo 178, QA 2026-12-11)', () => {
++  const list = (url: URL) => (url.pathname.endsWith('/admin_server_list') ? Response.json([{ ...row, game: 'csgo' }]) : undefined);
++  const writes = (calls: Call[]) => calls.filter((c) => c.method !== 'GET');
++
++  it('PATCH: el juego va en el mismo update que lo demás', async () => {
++    const calls = postgrest((url) => (url.pathname.endsWith('/game_servers') ? Response.json([{ id: SID }]) : list(url)));
++    expect((await call('PATCH', `/api/v1/admin/servers/${SID}`, { name: 'Nuevo', game: 'csgo' })).status).toBe(200);
++    expect(writes(calls)).toHaveLength(1);
++    expect(JSON.parse(writes(calls)[0]!.body!)).toEqual({ name: 'Nuevo', game: 'csgo' });
++  });
++
++  it.each([
++    ['23514', 'El servidor ya tiene partidas de otro juego: crea uno nuevo', 400, 'BUSINESS_RULE'],
++    ['55006', 'El servidor tiene una sala abierta', 409, 'SERVER_BUSY'],
++  ])('PATCH: %s de la base → su error, y no se guarda nada más', async (code, message, status, error) => {
++    const calls = postgrest((url) => (url.pathname.endsWith('/game_servers') ? Response.json({ code, message }, { status: 400 }) : list(url)));
++    const res = await call('PATCH', `/api/v1/admin/servers/${SID}`, { name: 'Nuevo', game: 'csgo' });
++    expect(res.status).toBe(status);
++    expect(((await res.json()) as { error: { code: string } }).error.code).toBe(error);
++    expect(writes(calls)).toHaveLength(1);
++  });
++
++  it('POST: si el segundo paso falla, borra el servidor recién creado', async () => {
++    const calls = postgrest((url, method) =>
++      url.pathname.endsWith('/rpc/admin_create_server') ? Response.json([{ id: SID, token: 't' }])
++      : url.pathname.endsWith('/game_servers') && method === 'PATCH'
++        ? Response.json({ code: '23505', message: 'duplicate key value violates unique constraint' }, { status: 409 })
++      : url.pathname.endsWith('/game_servers') ? new Response(null, { status: 204 })
++      : undefined,
++    );
++    expect((await call('POST', '/api/v1/admin/servers', { name: 'Nuevo', internal_name: 'Repetido', game: 'csgo' })).status).toBe(409);
++    expect(writes(calls).map((c) => c.method)).toEqual(['POST', 'PATCH', 'DELETE']);
++    expect(JSON.parse(writes(calls)[1]!.body!)).toEqual({ internal_name: 'Repetido', game: 'csgo' });
++  });
++});
+diff --git a/web/backend/test/unit/shop-csgo-routes.test.ts b/web/backend/test/unit/shop-csgo-routes.test.ts
+index f46c9edd..eed858a3 100644
+--- a/web/backend/test/unit/shop-csgo-routes.test.ts
++++ b/web/backend/test/unit/shop-csgo-routes.test.ts
+@@ -131,6 +131,21 @@ describe('GET /api/v1/shop/csgo: listas de más de 1000 (PGRST_DB_MAX_ROWS)', ()
+     expect(res.status).toBe(200);
+     for (const c of calls.filter((c) => c.url.includes('/shop_catalog'))) expect(new URL(c.url).searchParams.get('weapon')).toBeNull();
+   });
++  it.each([
++    ['Crown (Foil)', ['%crown%', '%foil%']],
++    ['AK  redline', ['%ak%', '%redline%']],
++    ['AK-47 | Redline', ['%ak-47%', '%redline%']],
++    ['100%_fade', ['%100%', '%fade%']],
++  ])('busca por palabras sueltas, sin los signos: %s (QA 2026-12-11)', async (q, words) => {
++    const calls = postgrest(capped(1, sticker));
++    const res = await makeApp().request(`/api/v1/shop/csgo?kind=sticker&q=${encodeURIComponent(q)}`, {}, testEnv());
++    expect(res.status).toBe(200);
++    const raw = (globalThis.fetch as unknown as { mock: { calls: [RequestInfo | URL][] } }).mock.calls
++      .map(([i]) => String(i instanceof Request ? i.url : i))
++      .filter((u) => u.includes('/shop_catalog'));
++    expect(calls.length).toBeGreaterThan(0);
++    for (const u of raw) expect(new URL(u).searchParams.getAll('name')).toEqual(words.map((w) => `ilike.${w}`));
++  });
+   it('el selector de armas cuenta todas las skins, no solo las primeras 1000', async () => {
+     const skin = (n: number) => ({ ...sticker(n), id: `csgo-skin-${n}`, kind: 'skin', weapon: n < 1200 ? 'weapon_ak47' : 'weapon_awp',
+       name: n < 1200 ? 'AK-47 | X' : 'AWP | Y' });
+diff --git a/web/frontend/src/api/schema.d.ts b/web/frontend/src/api/schema.d.ts
+index 6608b016..c49422f6 100644
+--- a/web/frontend/src/api/schema.d.ts
++++ b/web/frontend/src/api/schema.d.ts
+@@ -17473,7 +17473,7 @@ export interface paths {
+                     weapon?: string;
+                     /** @description Solo lo que tienes. Necesita sesión */
+                     owned?: "true" | "false";
+-                    /** @description Busca en el nombre */
++                    /** @description Busca en el nombre: todas las palabras, en cualquier orden */
+                     q?: string;
+                     /** @description Solo esas rarezas, separadas por coma (`ancient,immortal`) */
+                     rarity?: string;
+diff --git a/web/frontend/src/features/matchmaking/MatchAlerts.tsx b/web/frontend/src/features/matchmaking/MatchAlerts.tsx
+index 39e2cbb8..1bbef4eb 100644
+--- a/web/frontend/src/features/matchmaking/MatchAlerts.tsx
++++ b/web/frontend/src/features/matchmaking/MatchAlerts.tsx
+@@ -15,7 +15,7 @@ import {
+ } from "@/lib/launcher"
+ import { AcceptDialog } from "./AcceptDialog"
+ import { alertMatchFound, alertServerReady } from "./alert"
+-import { fmtClock } from "./labels"
++import { fmtClock, modeFullLabel } from "./labels"
+ import { noticePartyDisbanded } from "./PartyMenu"
+ import { mmStateOptions, useMmAction, useMmSocket } from "./queries"
+ import { useMmSource } from "./source"
+@@ -137,7 +137,7 @@ export function launcherStatusOf(
+   const lobby = state?.lobby ?? null
+   const queue = state?.queue ?? null
+   if (lobby) {
+-    const base = { mode: lobby.mode, map: lobby.map }
++    const base = { mode: modeFullLabel(lobby.mode), map: lobby.map }
+     if (lobby.status === "accepting") return { state: "found", ...base }
+     if (lobby.status === "live")
+       return {
+@@ -153,7 +153,7 @@ export function launcherStatusOf(
+   if (queue)
+     return {
+       state: "queue",
+-      mode: queue.mode,
++      mode: modeFullLabel(queue.mode),
+       since: Date.parse(queue.joined_at),
+     }
+   return { state: "idle" }
+@@ -205,7 +205,7 @@ export function SearchingPill({
+       <Link
+         to="/play"
+         className="inline-flex items-center gap-1.5"
+-        aria-label={`Buscando partida ${queue!.mode}: ir a Jugar`}
++        aria-label={`Buscando partida ${modeFullLabel(queue!.mode)}: ir a Jugar`}
+       >
+         <LoaderCircleIcon
+           aria-hidden
+diff --git a/web/frontend/src/features/matchmaking/PlayBar.tsx b/web/frontend/src/features/matchmaking/PlayBar.tsx
+index 63889fa6..950dc273 100644
+--- a/web/frontend/src/features/matchmaking/PlayBar.tsx
++++ b/web/frontend/src/features/matchmaking/PlayBar.tsx
+@@ -217,6 +217,8 @@ export function PlayBar({
+             disabled={
+               follower ||
+               !state.open ||
++              // Sin ningún servidor del juego no hay dónde jugar (la base también lo rechaza; QA 2026-12-11).
++              servers.total === 0 ||
+               !!state.penalty ||
+               (state.anticheat.required && state.anticheat.status !== "ok") ||
+               !!state.ban ||
+@@ -381,7 +383,7 @@ function QueueInfo({
+                   <LevelBadge level={p.level} size={20} />
+                   <span className="min-w-0 flex-1 truncate">{p.nick}</span>
+                   <span className="font-mono text-xs text-muted-foreground">
+-                    {p.mode}
++                    {modeFullLabel(p.mode)}
+                   </span>
+                 </li>
+               ))}
+diff --git a/web/frontend/src/features/matchmaking/PlayPage.test.tsx b/web/frontend/src/features/matchmaking/PlayPage.test.tsx
+index 7efdf954..e32c59ff 100644
+--- a/web/frontend/src/features/matchmaking/PlayPage.test.tsx
++++ b/web/frontend/src/features/matchmaking/PlayPage.test.tsx
+@@ -129,6 +129,36 @@ describe("PlayPage (con la demo)", () => {
+     ).toBeDisabled()
+   })
+ 
++  it("sin ningún servidor del juego no deja buscar (QA 2026-12-11)", async () => {
++    const demo = createDemoSource({ random: () => 0.5 })
++    // Solo hay servidores de CS:GO, y el elegido es v34.
++    const servers = {
++      free: 2,
++      total: 2,
++      by_game: { csgo: { free: 2, total: 2 } },
++    }
++    renderWithQuery(
++      <TooltipProvider>
++        <MmSourceContext
++          value={{
++            ...demo.source,
++            state: async () => ({ ...(await demo.source.state()), servers }),
++            stateLive: async () => ({
++              ...(await demo.source.stateLive()),
++              servers,
++            }),
++          }}
++        >
++          <PlayPage />
++        </MmSourceContext>
++      </TooltipProvider>
++    )
++    expect(
++      await screen.findByText("Todavía no hay servidores de CS:S v34")
++    ).toBeInTheDocument()
++    expect(await searchButton()).toBeDisabled()
++  })
++
+   it("si cerró la web buscando, al volver Jugar le dice por qué ya no busca", async () => {
+     const { user, controls } = setup()
+     await user.click(await searchButton())
+diff --git a/web/frontend/src/features/matchmaking/ReplacePage.test.tsx b/web/frontend/src/features/matchmaking/ReplacePage.test.tsx
+index e2e30443..5c74b00c 100644
+--- a/web/frontend/src/features/matchmaking/ReplacePage.test.tsx
++++ b/web/frontend/src/features/matchmaking/ReplacePage.test.tsx
+@@ -168,6 +168,12 @@ describe("ReplacePage", () => {
+     ).toBeInTheDocument()
+   })
+ 
++  it("el modo sale con el nombre de su juego (QA 2026-12-11)", async () => {
++    setup({ mode: "csgo_5v5" })
++    expect(await screen.findByText(/CS:GO 5v5/)).toBeInTheDocument()
++    expect(screen.queryByText(/csgo_/)).toBeNull()
++  })
++
+   it("si otro llegó primero, vuelve a pedir la info", async () => {
+     const take = vi.fn().mockRejectedValue(
+       new ApiError({
+diff --git a/web/frontend/src/features/matchmaking/ReplacePage.tsx b/web/frontend/src/features/matchmaking/ReplacePage.tsx
+index 46816c03..980a606e 100644
+--- a/web/frontend/src/features/matchmaking/ReplacePage.tsx
++++ b/web/frontend/src/features/matchmaking/ReplacePage.tsx
+@@ -8,7 +8,7 @@ import { QueryState } from "@/components/brand/QueryState"
+ import { Badge } from "@/components/ui/badge"
+ import { Button } from "@/components/ui/button"
+ import { Card } from "@/components/ui/card"
+-import { fmtClock, secondsLeft } from "./labels"
++import { fmtClock, modeFullLabel, secondsLeft } from "./labels"
+ import { mmKeys } from "./queries"
+ import { RoomHeader } from "./room/RoomHeader"
+ import { RoomOverview } from "./room/RoomOverview"
+@@ -90,7 +90,7 @@ export function ReplacePage({ token }: { token: string }) {
+                   menos.
+                 </p>
+                 <p className="text-lg font-semibold">
+-                  {d.mode}
++                  {modeFullLabel(d.mode)}
+                   {d.map && ` · ${d.map}`}
+                   {d.score && ` · ${d.score.a}-${d.score.b}`}
+                 </p>
+diff --git a/web/frontend/src/features/matchmaking/room/RoomHeader.tsx b/web/frontend/src/features/matchmaking/room/RoomHeader.tsx
+index cc4b6d83..b586a8eb 100644
+--- a/web/frontend/src/features/matchmaking/room/RoomHeader.tsx
++++ b/web/frontend/src/features/matchmaking/room/RoomHeader.tsx
+@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+ import { EquippedAvatar } from "@/features/shop/cosmetics"
+ import { MapBackdrop } from "@/features/mixes/components/MapBackdrop"
+ import { WatchTvButton } from "@/features/mixes/components/parts"
+-import { fmtDateTime, isCountry } from "../labels"
++import { fmtDateTime, isCountry, modeFullLabel } from "../labels"
+ import type { LobbyStatus, MmLobby } from "../types"
+ import {
+   avgElo,
+@@ -43,7 +43,7 @@ export function RoomHeader({
+   const m = lobby.match
+   const live = lobby.status === "live"
+   const details = [
+-    lobby.kind_label ?? `Matchmaking ${lobby.mode}`,
++    lobby.kind_label ?? `Matchmaking ${modeFullLabel(lobby.mode)}`,
+     lobby.server?.name,
+     m && fmtDateTime(m.played_at),
+   ]
+diff --git a/web/frontend/src/features/shop/CsgoPanel.tsx b/web/frontend/src/features/shop/CsgoPanel.tsx
+index 3b780726..7cd2439a 100644
+--- a/web/frontend/src/features/shop/CsgoPanel.tsx
++++ b/web/frontend/src/features/shop/CsgoPanel.tsx
+@@ -358,14 +358,19 @@ export function CsgoPanel({
+           )}
+           <nav
+             aria-label="Cuchillos o skins"
+-            className="flex gap-0.5 rounded-lg bg-muted p-[3px]"
++            className="flex gap-0.5 rounded-lg bg-muted p-[3px] max-sm:w-full"
+           >
+             {(["knife", "skin", "sticker"] as const).map((k) => (
+               <button
+                 key={k}
+                 type="button"
+                 aria-pressed={kind === k}
+-                className={cn(seg, kind === k && segOn)}
++                // En el celular se reparten el ancho, sin ícono: los tres entran (QA 2026-12-11).
++                className={cn(
++                  seg,
++                  "max-sm:flex-1 max-sm:justify-center max-sm:px-1 max-sm:[&>svg]:hidden",
++                  kind === k && segOn
++                )}
+                 onClick={() => {
+                   setKind(k)
+                   setRarities(new Set())
+@@ -545,6 +550,8 @@ export function CsgoPanel({
+                     : "Buscar skin en todas las armas (Asiimov, Fade, Dragon Lore...)"
+               }
+               value={q}
++              // El tope de la API: con más, da error.
++              maxLength={40}
+               onChange={(e) => {
+                 setQ(e.target.value)
+               }}
+@@ -552,7 +559,7 @@ export function CsgoPanel({
+             />
+           </div>
+           <Select value={sort} onValueChange={(v) => setSort(v as Sort)}>
+-            <SelectTrigger className="h-8 w-[190px]" aria-label="Orden">
++            <SelectTrigger className="h-8 w-[215px]" aria-label="Orden">
+               <ArrowDownWideNarrowIcon aria-hidden className="size-3.5" />
+               <SelectValue />
+             </SelectTrigger>
+@@ -668,7 +675,7 @@ export function CsgoPanel({
+         </ul>
+       ) : items.length === 0 ? (
+         <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
+-          {inventory
++          {inventory && !term && rarities.size === 0
+             ? "Todavía no tienes nada de esto."
+             : "Nada coincide con el filtro."}
+         </p>
+diff --git a/web/frontend/src/features/shop/csgo.test.tsx b/web/frontend/src/features/shop/csgo.test.tsx
+index 71046820..b11eecb3 100644
+--- a/web/frontend/src/features/shop/csgo.test.tsx
++++ b/web/frontend/src/features/shop/csgo.test.tsx
+@@ -373,6 +373,21 @@ describe("Tienda › CS:GO", () => {
+     ).toBeNull()
+   })
+ 
++  it("en el Inventario, una búsqueda sin resultados no dice que no tienes nada (QA 2026-12-11)", async () => {
++    const user = userEvent.setup()
++    await renderWithRouter(<ShopPage mode="inventory" />)
++    await user.click(await screen.findByRole("button", { name: /CS:GO/ }))
++    await screen.findByRole("button", { name: "Ver Karambit" })
++    const buscar = screen.getByRole("textbox", { name: "Buscar" })
++    // Más de 40 letras, la API las rechaza: el campo no las deja escribir.
++    expect(buscar).toHaveAttribute("maxlength", "40")
++    await user.type(buscar, "zzz")
++    expect(
++      await screen.findByText("Nada coincide con el filtro.")
++    ).toBeInTheDocument()
++    expect(screen.queryByText("Todavía no tienes nada de esto.")).toBeNull()
++  })
++
+   it("Ajustar: nombre, StatTrak y un sticker en la AK", async () => {
+     loadout = [
+       {

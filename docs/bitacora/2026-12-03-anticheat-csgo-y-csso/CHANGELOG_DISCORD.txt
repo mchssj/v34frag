@@ -1,0 +1,5 @@
+CMLeague X.Y.Z --  Changelog
+
+CMLeague Anticheat
+- El anticheat ahora reconoce CS:GO y CS Source Offensive. En los servidores de esos juegos también se pide el anticheat abierto, con el juego del servidor abierto.
+- En CS:GO y CS Source Offensive no te pide apagar el anticheat de ClientMod: eso es solo para ClientMod.

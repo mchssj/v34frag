@@ -1,0 +1,1287 @@
+diff --git a/docs/manual/admin/servidores.md b/docs/manual/admin/servidores.md
+index 833976cbc..5ed144426 100644
+--- a/docs/manual/admin/servidores.md
++++ b/docs/manual/admin/servidores.md
+@@ -53,7 +53,7 @@ Un servidor libre sirve para cualquiera de sus usos: el primero que lo pide se l
+ Un servidor de CS:GO se da de alta igual que uno de v34, con **Juego › CS:GO**. En la lista, los que no son de v34 llevan el nombre de su juego.
+ 
+ - El juego de un servidor se cambia desde su detalle. No se puede si ya tiene partidas de otro juego (para no mezclar el ELO) ni si tiene una sala abierta.
+-- Los modos de CS:GO del matchmaking están apagados hasta que haya un servidor de CS:GO. Se prenden en Administración › **Matchmaking**.
++- Los modos de CS:GO del matchmaking están apagados hasta que haya un servidor de CS:GO. Se prenden en Administración › **Matchmaking**, en los modos de la cola: hasta que no estén ahí, los jugadores no ven CS:GO en **Jugar**.
+ - El ELO de CS:GO es aparte del de v34, y las temporadas solo reinician el de v34.
+ 
+ ## HUD para streamers
+diff --git a/docs/manual/jugador/jugar-en-csgo.md b/docs/manual/jugador/jugar-en-csgo.md
+index 5cd3686dc..472dbad5a 100644
+--- a/docs/manual/jugador/jugar-en-csgo.md
++++ b/docs/manual/jugador/jugar-en-csgo.md
+@@ -11,11 +11,20 @@ Además de CS:S v34, la liga tiene servidores de **CS:GO** (la versión Legacy d
+ - Necesitas **CS:GO Legacy** instalado desde Steam. Desde [la app de escritorio](/help/jugador/launcher), al aceptar una partida de CS:GO, se abre el juego conectado al servidor.
+ - Tu cuenta tiene que estar vinculada a tu SteamID, como para v34. Ver [Vincular tu SteamID](/help/jugador/vincular-steamid).
+ 
++## Elegir el juego
++
++Arriba, junto al buscador, está el **juego**: un botón con su ícono y su nombre (**CS:S v34** o **CS:GO**). En el celular se ve solo el ícono. Elige **CS:GO** y la web queda en ese juego, también la próxima vez que entres:
++
++- **Jugar** muestra los modos de CS:GO y sus servidores libres.
++- **Ranking** abre en la pestaña **CS:GO**.
++- **Tienda** e **Inventario** abren en la pestaña **CS:GO**.
++
++Dentro de Ranking y de la Tienda puedes mirar otro juego con sus pestañas, sin cambiar el de arriba.
++
+ ## Buscar partida
+ 
+-1. Entra a [Jugar](/play).
+-2. En **Juego**, elige **CS:GO**. Solo aparece si la liga tiene modos de más de un juego.
+-3. Elige el modo (por ejemplo, **5v5**) y busca partida como siempre. Ver [Buscar partida](/help/jugador/buscar-partida).
++1. Arriba, elige **CS:GO**.
++2. Entra a [Jugar](/play), elige el modo (por ejemplo, **5v5**) y busca partida como siempre. Ver [Buscar partida](/help/jugador/buscar-partida).
+ 
+ Una partida de CS:GO se juega solo en un servidor de CS:GO.
+ 
+@@ -35,9 +44,9 @@ En la [Tienda](/shop), la pestaña **CS:GO** tiene los cuchillos y las skins de
+ 
+ Para comprar:
+ 
+-1. En la pestaña **CS:GO**, elige el arma (o **Cuchillos ★**), o busca por nombre. Puedes filtrar por rareza, ordenar y ver **Solo lo que tengo**.
++1. En la pestaña **CS:GO**, elige el arma (o **Cuchillos ★**), o busca por nombre. Puedes filtrar por rareza, ordenar y ver **Solo lo que tengo**. Se muestran de a tandas: **Ver más** trae las siguientes.
+ 2. Toca un artículo para ver su ficha. **Probar en la vista previa** te lo muestra puesto sin comprarlo.
+-3. Toca **Comprar** y después **Ponérmelo**.
++3. Toca **Comprar**: te lo pone solo. Si ya lo tenías, en su ficha está **Ponérmelo**.
+ 
+ En **Tu equipo en CS:GO** ves lo que tienes puesto. Toca algo para **Ajustar**:
+ 
+diff --git a/web/backend/src/routes/admin-servers.ts b/web/backend/src/routes/admin-servers.ts
+index 847ce12da..2ed0bc48c 100644
+--- a/web/backend/src/routes/admin-servers.ts
++++ b/web/backend/src/routes/admin-servers.ts
+@@ -140,25 +140,35 @@ export const adminServers = createRouter()
+       const res = await c.var.sb.from('game_servers').update(extra).eq('id', row.id).select('id');
+       sameName(() => must(res));
+     }
++    // (replanteo 178) El juego también va aparte, por admin_set_server_game. Un servidor recién creado no tiene partidas ni
++    // salas: si igual falla, se borra para no dejarlo en v34 sin aviso (QA 2026-12-10).
++    if (b.game && b.game !== 'v34') {
++      const g = await c.var.sb.rpc('admin_set_server_game', { p_server: row.id, p_game: b.game });
++      if (g.error) {
++        await c.var.sb.from('game_servers').delete().eq('id', row.id);
++        must(g);
++      }
++    }
+     return c.json(tokenResponse(c, row.id, b.name, row.token), 201);
+   })
+   .openapi(patch, async (c) => {
+     const { id } = c.req.valid('param');
+     const { game, ...b } = c.req.valid('json');
+-    // (replanteo 178) El juego va por admin_set_server_game: revisa que no tenga partidas de otro juego ni una sala abierta.
+-    if (game !== undefined) {
+-      await getServer(c, id);
+-      const g = await c.var.sb.rpc('admin_set_server_game', { p_server: id, p_game: game });
+-      if (g.error?.code === '23514') throw new AppError(400, 'BUSINESS_RULE', 'El servidor ya tiene partidas de otro juego: crea uno nuevo.');
+-      if (g.error?.code === '55006') throw new AppError(409, 'SERVER_BUSY', 'El servidor tiene una sala abierta: espera a que termine.');
+-      must(g);
+-    }
+     const set = Object.fromEntries(Object.entries(b).filter(([, v]) => v !== undefined)) as typeof b;
+     if (Object.keys(set).length) {
+       const res = await c.var.sb.from('game_servers').update(set as never).eq('id', id).select('id');
+       const rows = sameName(() => must(res));
+       if (!rows?.length) throw notFound('ese servidor');
+     }
++    // (replanteo 178) El juego, al final: si el resto falla (un nombre repetido), no queda cambiado a medias (QA 2026-12-10).
++    // admin_set_server_game revisa que no tenga partidas de otro juego ni una sala abierta.
++    if (game !== undefined) {
++      if (!Object.keys(set).length) await getServer(c, id); // Solo el juego: 404 si no existe.
++      const g = await c.var.sb.rpc('admin_set_server_game', { p_server: id, p_game: game });
++      if (g.error?.code === '23514') throw new AppError(400, 'BUSINESS_RULE', 'El servidor ya tiene partidas de otro juego: crea uno nuevo.');
++      if (g.error?.code === '55006') throw new AppError(409, 'SERVER_BUSY', 'El servidor tiene una sala abierta: espera a que termine.');
++      must(g);
++    }
+     return c.json(toServer(c, await getServer(c, id)), 200);
+   })
+   .openapi(rotate, async (c) => {
+diff --git a/web/backend/src/routes/shop-csgo.ts b/web/backend/src/routes/shop-csgo.ts
+index 410778814..e60a5697d 100644
+--- a/web/backend/src/routes/shop-csgo.ts
++++ b/web/backend/src/routes/shop-csgo.ts
+@@ -95,9 +95,11 @@ export const shopCsgo = createRouter()
+     const me = u ? await mine(c, u.id) : null;
+ 
+     const term = (p.q ?? '').replace(/[%_*,()\\"]/g, ' ').replace(/\s+/g, ' ').trim();
+-    const query = () => {
+-      let q = c.var.sb.from('shop_catalog').select(FIELDS).eq('game', GAME).eq('kind', DB_KIND[p.kind]);
+-      if (p.weapon && p.kind !== 'sticker') q = q.eq('weapon', p.weapon);
++    // Filtra, ordena y pagina la base (QA 2026-12-10): ni los 6945 stickers ni una búsqueda de skins viajan enteros.
++    const filtered = (fields: string, count?: 'exact') => {
++      let q = c.var.sb.from('shop_catalog').select(fields, count ? { count } : undefined).eq('game', GAME).eq('kind', DB_KIND[p.kind]);
++      // El arma solo vale para las skins: los cuchillos son su propia lista (con weapon_ak47 salía vacía).
++      if (p.weapon && p.kind === 'skin') q = q.eq('weapon', p.weapon);
+       if (term) q = q.ilike('name', `%${term}%`);
+       if (me && p.owned !== undefined) {
+         const ids = [...me.owned];
+@@ -105,11 +107,21 @@ export const shopCsgo = createRouter()
+       }
+       return q;
+     };
+-    // Los stickers van todos (la web los filtra y los muestra de a 120); las skins, de un arma o de una búsqueda, hasta 600.
+-    const rows =
+-      p.kind === 'sticker'
+-        ? await allRows<Row>(() => query().order('sort').order('id'))
+-        : (mustHave(await query().order('weapon').order('name').limit(600)) as Row[]);
++    // Cuántos de cada rareza, sin el filtro de rareza (los botones siguen visibles aunque uno esté puesto).
++    const rarities: Record<string, number> = {};
++    for (const r of await allRows<{ rarity: string | null }>(() => filtered('rarity').order('id')))
++      if (r.rarity) rarities[r.rarity] = (rarities[r.rarity] ?? 0) + 1;
++    let q = filtered(FIELDS, 'exact');
++    if (p.rarity) q = q.in('rarity', p.rarity.split(','));
++    const price = p.kind === 'knife' ? 'price' : 'vip_price';
++    q =
++      p.sort === 'name' ? q.order('name')
++      : p.sort === 'price_asc' ? q.order(price, { ascending: true }).order('name')
++      : p.sort === 'price_desc' ? q.order(price, { ascending: false }).order('name')
++      : q.order('rarity_rank', { ascending: false, nullsFirst: false }).order('name');
++    const res = await q.range(0, p.limit - 1);
++    const rows = mustHave(res) as unknown as Row[];
++    const total = res.count ?? rows.length;
+ 
+     // Dónde está puesto cada sticker tuyo (cada uno va en un solo lugar).
+     const placed = new Map<string, string>();
+@@ -143,7 +155,7 @@ export const shopCsgo = createRouter()
+         usable: owned && (!r.vip_only || !!me?.vip || !!me?.vipFree.has(r.id!)),
+       };
+     });
+-    return c.json({ items, weapons, vip: !!me?.vip }, 200);
++    return c.json({ items, weapons, vip: !!me?.vip, total, rarities }, 200);
+   })
+   .openapi(loadout, async (c) => c.json(toLoadout(mustHave(await c.var.sb.rpc('my_loadout', { p_game: GAME }))), 200))
+   .openapi(loadoutPut, async (c) => {
+diff --git a/web/backend/src/schemas/servers.ts b/web/backend/src/schemas/servers.ts
+index 7c13fdc46..2a4ec8789 100644
+--- a/web/backend/src/schemas/servers.ts
++++ b/web/backend/src/schemas/servers.ts
+@@ -50,7 +50,11 @@ const fields = {
+ };
+ 
+ export const ServerCreate = z
+-  .object({ name: Name.openapi({ description: 'Nombre público (el que ve todo el mundo). Único, sin distinguir mayúsculas' }), ...fields })
++  .object({
++    name: Name.openapi({ description: 'Nombre público (el que ve todo el mundo). Único, sin distinguir mayúsculas' }),
++    ...fields,
++    game: Game.optional().openapi({ description: 'Juego del servidor (por defecto, `v34`)' }),
++  })
+   .openapi('AdminServerCreate');
+ 
+ export const ServerPatch = z
+diff --git a/web/backend/src/schemas/skins.ts b/web/backend/src/schemas/skins.ts
+index a0ace529b..940ec893c 100644
+--- a/web/backend/src/schemas/skins.ts
++++ b/web/backend/src/schemas/skins.ts
+@@ -33,10 +33,18 @@ export const GameItem = z
+ 
+ export const GameItemQuery = z.object({
+   kind: GameKind,
+-  weapon: WeaponClass.optional().openapi({ description: 'Solo las skins de esa arma (o de ese cuchillo)' }),
+-  // Los stickers vienen todos (unos 2400), sin elegir arma.
++  weapon: WeaponClass.optional().openapi({ description: 'Solo las skins de esa arma (o de ese cuchillo). Solo con `kind=skin`' }),
+   owned: boolParam('Solo lo que tienes. Necesita sesión'),
+   q: z.string().max(40).optional().openapi({ description: 'Busca en el nombre' }),
++  rarity: z
++    .string()
++    .regex(/^[a-z]+(,[a-z]+){0,7}$/)
++    .optional()
++    .openapi({ description: 'Solo esas rarezas, separadas por coma (`ancient,immortal`)' }),
++  sort: z.enum(['rarity', 'price_asc', 'price_desc', 'name']).default('rarity').openapi({
++    description: '`rarity` (las más raras primero), `price_asc`, `price_desc` o `name`',
++  }),
++  limit: z.coerce.number().int().min(1).max(600).default(120).openapi({ description: 'Cuántos devolver (de 1 a 600)' }),
+ });
+ export const GameItemList = z
+   .object({
+@@ -45,6 +53,10 @@ export const GameItemList = z
+       description: 'Las armas con skins, para elegir (solo con `kind=skin`)',
+     }),
+     vip: z.boolean().openapi({ description: 'Si la cuenta es VIP hoy' }),
++    total: z.number().int().openapi({ description: 'Cuántos coinciden en total (items trae hasta `limit`)' }),
++    rarities: z.record(z.string(), z.number().int()).openapi({
++      description: 'Cuántos hay de cada rareza en lo buscado, sin contar el filtro de rareza (para sus botones)',
++    }),
+   })
+   .openapi('GameItemList');
+ 
+diff --git a/web/backend/test/unit/shop-csgo-routes.test.ts b/web/backend/test/unit/shop-csgo-routes.test.ts
+index 1a5888601..f46c9eddb 100644
+--- a/web/backend/test/unit/shop-csgo-routes.test.ts
++++ b/web/backend/test/unit/shop-csgo-routes.test.ts
+@@ -104,22 +104,32 @@ describe('GET /api/v1/shop/csgo: listas de más de 1000 (PGRST_DB_MAX_ROWS)', ()
+     if (!u.pathname.endsWith('/rest/v1/shop_catalog')) return undefined;
+     const from = Number(u.searchParams.get('offset') ?? 0);
+     const limit = Math.min(Number(u.searchParams.get('limit') ?? 1000), 1000);
+-    return Response.json(Array.from({ length: Math.max(0, Math.min(limit, total - from)) }, (_, i) => row(from + i)));
++    const n = Math.max(0, Math.min(limit, total - from));
++    // Content-Range lleva el total, como con Prefer: count=exact.
++    return Response.json(Array.from({ length: n }, (_, i) => row(from + i)), { headers: { 'Content-Range': `${from}-${from + n - 1}/${total}` } });
+   };
+   const sticker = (n: number) => ({
+     id: `csgo-sticker-${n + 1}`, kind: 'weapon_sticker', name: `Sticker ${n + 1}`, weapon: null, def_index: null, paint_kit: null,
+     rarity: 'rare', vip_only: true, vip_reward: false, price: null, vip_points_price: null, vip_price: 150, sticker_kit: n + 1,
+   });
+-  it('los stickers llegan todos, leídos de a 1000', async () => {
++  it('los stickers llegan de a tandas, con el total y las rarezas de todos (QA 2026-12-10)', async () => {
+     const calls = postgrest(capped(2500, sticker));
+     const res = await makeApp().request('/api/v1/shop/csgo?kind=sticker', {}, testEnv());
+     expect(res.status).toBe(200);
+-    const body = (await res.json()) as { items: { id: string }[] };
+-    expect(body.items).toHaveLength(2500);
+-    expect(new Set(body.items.map((i) => i.id)).size).toBe(2500);
+-    expect(calls.filter((c) => c.url.includes('/shop_catalog')).map((c) => new URL(c.url).searchParams.get('offset'))).toEqual([
+-      '0', '1000', '2000',
+-    ]);
++    const body = (await res.json()) as { items: { id: string }[]; total: number; rarities: Record<string, number> };
++    expect(body.items).toHaveLength(120);
++    expect(body.total).toBe(2500);
++    expect(body.rarities).toEqual({ rare: 2500 });
++    const urls = calls.filter((c) => c.url.includes('/shop_catalog')).map((c) => new URL(c.url).searchParams);
++    // Las rarezas se cuentan leyendo solo esa columna, de a 1000; la lista, una vez y hasta el límite.
++    expect(urls.filter((u) => u.get('select') === 'rarity').map((u) => u.get('offset'))).toEqual(['0', '1000', '2000']);
++    expect(urls.filter((u) => u.get('select') !== 'rarity').map((u) => [u.get('offset'), u.get('limit')])).toEqual([['0', '120']]);
++  });
++  it('los cuchillos no se filtran por el arma de las skins (QA 2026-12-10)', async () => {
++    const calls = postgrest(capped(3, (n) => ({ ...sticker(n), id: `csgo-cuchillo-${n}`, kind: 'knife', rarity: null })));
++    const res = await makeApp().request('/api/v1/shop/csgo?kind=knife&weapon=weapon_ak47', {}, testEnv());
++    expect(res.status).toBe(200);
++    for (const c of calls.filter((c) => c.url.includes('/shop_catalog'))) expect(new URL(c.url).searchParams.get('weapon')).toBeNull();
+   });
+   it('el selector de armas cuenta todas las skins, no solo las primeras 1000', async () => {
+     const skin = (n: number) => ({ ...sticker(n), id: `csgo-skin-${n}`, kind: 'skin', weapon: n < 1200 ? 'weapon_ak47' : 'weapon_awp',
+diff --git a/web/frontend/src/api/schema.d.ts b/web/frontend/src/api/schema.d.ts
+index 99e40815c..6608b0164 100644
+--- a/web/frontend/src/api/schema.d.ts
++++ b/web/frontend/src/api/schema.d.ts
+@@ -17469,12 +17469,18 @@ export interface paths {
+                 query: {
+                     /** @description `knife` (cuchillo, con puntos), `skin` (solo VIP, con puntos) o `sticker` (de arma, solo VIP, con puntos; replanteo 182) */
+                     kind: "knife" | "skin" | "sticker";
+-                    /** @description Solo las skins de esa arma (o de ese cuchillo) */
++                    /** @description Solo las skins de esa arma (o de ese cuchillo). Solo con `kind=skin` */
+                     weapon?: string;
+                     /** @description Solo lo que tienes. Necesita sesión */
+                     owned?: "true" | "false";
+                     /** @description Busca en el nombre */
+                     q?: string;
++                    /** @description Solo esas rarezas, separadas por coma (`ancient,immortal`) */
++                    rarity?: string;
++                    /** @description `rarity` (las más raras primero), `price_asc`, `price_desc` o `name` */
++                    sort?: "rarity" | "price_asc" | "price_desc" | "name";
++                    /** @description Cuántos devolver (de 1 a 600) */
++                    limit?: number;
+                 };
+                 header?: never;
+                 path?: never;
+@@ -39340,6 +39346,11 @@ export interface components {
+             internal_name?: string | "" | null;
+             /** @description Sale en la lista de servidores del inicio (por defecto, sí) */
+             listed?: boolean;
++            /**
++             * @description Juego del servidor (por defecto, `v34`)
++             * @enum {string}
++             */
++            game?: "v34" | "csso" | "csgo";
+         };
+         AdminServerPatch: {
+             name?: string;
+@@ -40287,6 +40298,12 @@ export interface components {
+             }[];
+             /** @description Si la cuenta es VIP hoy */
+             vip: boolean;
++            /** @description Cuántos coinciden en total (items trae hasta `limit`) */
++            total: number;
++            /** @description Cuántos hay de cada rareza en lo buscado, sin contar el filtro de rareza (para sus botones) */
++            rarities: {
++                [key: string]: number;
++            };
+         };
+         GameItem: {
+             id: string;
+diff --git a/web/frontend/src/features/admin/servers/components/ServersTab.tsx b/web/frontend/src/features/admin/servers/components/ServersTab.tsx
+index b9cc49591..6e04f42f1 100644
+--- a/web/frontend/src/features/admin/servers/components/ServersTab.tsx
++++ b/web/frontend/src/features/admin/servers/components/ServersTab.tsx
+@@ -51,7 +51,9 @@ import {
+ } from "../api/queries"
+ import type { AdminServer, ServerCreate, ServerToken } from "../types"
+ import { MODES, serverWarnings } from "../lib/servers"
++import { InfoTip } from "@/components/brand/InfoTip"
+ import { GAME_LABEL } from "@/features/matchmaking/labels"
++import { GAMES } from "@/features/shell/lib/game"
+ 
+ type Mode = keyof typeof MODES
+ 
+@@ -384,6 +386,7 @@ function toBody(d: Draft): ServerCreate {
+     license_expires_at: d.license_date ? endOfDayIso(d.license_date) : null,
+     panel_server_id: text(d.panel_server_id),
+     allowed_ip: text(d.allowed_ip),
++    game: d.game,
+   }
+ }
+ 
+@@ -440,12 +443,7 @@ function ServerForm({
+   function save() {
+     if (!server) {
+       create.mutate(toBody(d), {
+-        onSuccess: (token) => {
+-          // El alta no recibe el juego (admin_create_server): va en un segundo paso.
+-          if (d.game !== "v34")
+-            update.mutate({ id: token.id, body: { game: d.game } })
+-          onCreated(token, d.name.trim())
+-        },
++        onSuccess: (token) => onCreated(token, d.name.trim()),
+       })
+       return
+     }
+@@ -570,7 +568,14 @@ function ServerForm({
+           </Select>
+         </div>
+         <div className="flex flex-col gap-1.5">
+-          <Label htmlFor={`${id}-game`}>Juego</Label>
++          <div className="flex items-center gap-1">
++            <Label htmlFor={`${id}-game`}>Juego</Label>
++            <InfoTip label="Para qué sirve: Juego">
++              Las salas solo toman servidores de su juego, y el servidor solo
++              acepta partidas de su juego. No se puede cambiar si ya tiene
++              partidas de otro juego o una sala abierta.
++            </InfoTip>
++          </div>
+           <Select
+             value={d.game}
+             onValueChange={(v) =>
+@@ -581,7 +586,7 @@ function ServerForm({
+               <SelectValue />
+             </SelectTrigger>
+             <SelectContent>
+-              {(["v34", "csso", "csgo"] as const).map((g) => (
++              {GAMES.map((g) => (
+                 <SelectItem key={g} value={g}>
+                   {GAME_LABEL[g]}
+                 </SelectItem>
+diff --git a/web/frontend/src/features/matchmaking/PlayBar.tsx b/web/frontend/src/features/matchmaking/PlayBar.tsx
+index 8a8bc079f..63889fa66 100644
+--- a/web/frontend/src/features/matchmaking/PlayBar.tsx
++++ b/web/frontend/src/features/matchmaking/PlayBar.tsx
+@@ -78,35 +78,18 @@ export function PlayBar({
+   const follower = groupSize > 1 && !leader?.is_me
+   const pending = state.invites.length
+   const modeInfo = state.modes.find((m) => m.mode === mode)
+-  // Varios juegos (replanteo 178): primero el juego, después sus modos.
++  // Varios juegos (replanteo 178): el juego se elige arriba, junto al buscador (useGame); acá, sus modos.
+   const game = modeInfo?.game ?? "v34"
+-  const games = [...new Set(state.modes.map((m) => m.game ?? "v34"))]
+   const gameModes = state.modes.filter((m) => (m.game ?? "v34") === game)
+-  const noServer = state.servers.free === 0
++  // Los servidores del juego del modo (QA 2026-12-10): con CS:GO elegido no cuentan los de v34.
++  const servers = state.servers.by_game
++    ? (state.servers.by_game[game] ?? { free: 0, total: 0 })
++    : state.servers
++  const noServer = servers.free === 0
+ 
+   return (
+     <div className="flex flex-col gap-4">
+       <EloMeter elo={state.me.elo} level={state.me.level} />
+-      {games.length > 1 && (
+-        <Column title="Juego">
+-          <Segmented
+-            label="Juego"
+-            value={game}
+-            options={games.map((g) => ({
+-              value: g,
+-              label: GAME_LABEL[g] ?? g,
+-              disabled: queued,
+-            }))}
+-            onChange={(g) => {
+-              const first = state.modes.find(
+-                (m) =>
+-                  (m.game ?? "v34") === g && groupSize <= m.players_per_team
+-              )
+-              if (first) onMode(first.mode)
+-            }}
+-          />
+-        </Column>
+-      )}
+       <Column title="Modo">
+         <Segmented
+           label="Modo de juego"
+@@ -195,7 +178,9 @@ export function PlayBar({
+             noServer ? "text-primary" : "text-muted-foreground"
+           )}
+         >
+-          Servidores: {state.servers.free} de {state.servers.total} libres
++          {servers.total === 0
++            ? `Todavía no hay servidores de ${GAME_LABEL[game] ?? game}`
++            : `Servidores: ${servers.free} de ${servers.total} libres`}
+         </span>
+         {queued ? (
+           <div className="flex w-full flex-col items-center gap-2">
+diff --git a/web/frontend/src/features/matchmaking/PlayPage.tsx b/web/frontend/src/features/matchmaking/PlayPage.tsx
+index 62e532439..de8689c89 100644
+--- a/web/frontend/src/features/matchmaking/PlayPage.tsx
++++ b/web/frontend/src/features/matchmaking/PlayPage.tsx
+@@ -15,6 +15,7 @@ import {
+ import { useEffect, useRef, useState } from "react"
+ 
+ import { errorMessage } from "@/api/errors"
++import { gameLabel, useGame } from "@/features/shell/lib/game"
+ import { LiveDot } from "@/components/brand/LiveDot"
+ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+ import { Button } from "@/components/ui/button"
+@@ -33,7 +34,7 @@ import {
+ import { ChatDock } from "./ChatDock"
+ import { GroupSlots } from "./GroupSlots"
+ import { InviteDialog } from "./InviteDialog"
+-import { fmtClock, fmtDateTime, secondsLeft } from "./labels"
++import { fmtClock, fmtDateTime, modeFullLabel, secondsLeft } from "./labels"
+ import { noticePartyDisbanded } from "./PartyMenu"
+ import { ANY_REGION, PlayBar } from "./PlayBar"
+ import { PlayFeed } from "./PlayFeed"
+@@ -261,12 +262,16 @@ function GroupView({ state, socketUp }: { state: MmState; socketUp: boolean }) {
+     !!source.sendPartyChat
+   const [picked, setPicked] = useState<string | null>(null)
+   const [region, setRegion] = useState(ANY_REGION)
+-  // En cola manda el modo de la cola; si el elegido se apagó, el primero habilitado.
++  // Los modos del juego elegido arriba (csgo_port). En cola manda el modo de la cola; si el elegido se apagó, el
++  // primero habilitado de ese juego.
++  const game = useGame()
++  const gameModes = state.modes.filter((m) => (m.game ?? "v34") === game)
++  const noModes = !state.queue && gameModes.length === 0
+   const mode =
+     state.queue?.mode ??
+-    (state.modes.some((m) => m.mode === picked)
++    (gameModes.some((m) => m.mode === picked)
+       ? picked!
+-      : (state.modes[0]?.mode ?? "5v5"))
++      : (gameModes[0]?.mode ?? state.modes[0]?.mode ?? "5v5"))
+   const teamSize =
+     state.modes.find((m) => m.mode === mode)?.players_per_team ?? 5
+ 
+@@ -323,7 +328,7 @@ function GroupView({ state, socketUp }: { state: MmState; socketUp: boolean }) {
+           <h2 className="text-sm font-semibold">
+             Tu equipo{" "}
+             <span className="font-mono text-xs font-normal text-muted-foreground">
+-              {mode}
++              {modeFullLabel(mode)}
+             </span>
+           </h2>
+           <div className="flex-1">
+@@ -331,13 +336,20 @@ function GroupView({ state, socketUp }: { state: MmState; socketUp: boolean }) {
+           </div>
+         </section>
+         <div className="border-t p-4 lg:border-t-0 lg:border-l">
+-          <PlayBar
+-            state={state}
+-            mode={mode}
+-            onMode={setPicked}
+-            region={region}
+-            onRegion={setRegion}
+-          />
++          {noModes ? (
++            <p className="text-sm text-muted-foreground">
++              Todavía no hay partidas de {gameLabel(game)}. Elige otro juego
++              arriba, junto al buscador.
++            </p>
++          ) : (
++            <PlayBar
++              state={state}
++              mode={mode}
++              onMode={setPicked}
++              region={region}
++              onRegion={setRegion}
++            />
++          )}
+         </div>
+       </Card>
+       <PlayFeed state={state} />
+diff --git a/web/frontend/src/features/matchmaking/admin/GeneralForm.tsx b/web/frontend/src/features/matchmaking/admin/GeneralForm.tsx
+index 5f33bcff3..508ffebb0 100644
+--- a/web/frontend/src/features/matchmaking/admin/GeneralForm.tsx
++++ b/web/frontend/src/features/matchmaking/admin/GeneralForm.tsx
+@@ -22,6 +22,7 @@ import { useMmSource } from "../source"
+ import type { MmAdminConfig } from "../types"
+ import { balanceAdjust } from "./balance"
+ import { MvpImageCard } from "./MvpImageCard"
++import { modeFullLabel } from "../labels"
+ 
+ // Administración › Matchmaking › General: todo `mm_config` y los modos (plan, sección 7).
+ 
+@@ -208,12 +209,12 @@ function Form({ initial }: { initial: MmAdminConfig }) {
+                           checked={m.enabled}
+                           onCheckedChange={(on) => set({ enabled: on })}
+                         />
+-                        {m.mode}
++                        {modeFullLabel(m.mode)}
+                       </label>
+                       <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                         <Switch
+                           size="sm"
+-                          aria-label={`${m.mode} da ELO`}
++                          aria-label={`${modeFullLabel(m.mode)} da ELO`}
+                           checked={m.affects_elo}
+                           onCheckedChange={(on) => set({ affects_elo: on })}
+                         />
+diff --git a/web/frontend/src/features/matchmaking/admin/LobbiesPanel.tsx b/web/frontend/src/features/matchmaking/admin/LobbiesPanel.tsx
+index ce6dca7a6..1af8a694f 100644
+--- a/web/frontend/src/features/matchmaking/admin/LobbiesPanel.tsx
++++ b/web/frontend/src/features/matchmaking/admin/LobbiesPanel.tsx
+@@ -21,7 +21,7 @@ import {
+   TableHeader,
+   TableRow,
+ } from "@/components/ui/table"
+-import { LOBBY_TITLE, fmtDateTime } from "../labels"
++import { fmtDateTime, LOBBY_TITLE, modeFullLabel } from "../labels"
+ import { adminLobbiesOptions, useMmAdminMutation } from "../queries"
+ import { useMmSource } from "../source"
+ import { LobbyRoom } from "./LobbyRoom"
+@@ -68,7 +68,9 @@ export function LobbiesPanel() {
+             <TableBody>
+               {data.map((l) => (
+                 <TableRow key={l.id}>
+-                  <TableCell className="font-mono">{l.mode}</TableCell>
++                  <TableCell className="font-mono">
++                    {modeFullLabel(l.mode)}
++                  </TableCell>
+                   <TableCell>{LOBBY_TITLE[l.status]}</TableCell>
+                   <TableCell className="font-mono">{l.map ?? "—"}</TableCell>
+                   <TableCell>{l.server ?? "—"}</TableCell>
+diff --git a/web/frontend/src/features/matchmaking/admin/MapsPanel.tsx b/web/frontend/src/features/matchmaking/admin/MapsPanel.tsx
+index a29deb32e..00f20af20 100644
+--- a/web/frontend/src/features/matchmaking/admin/MapsPanel.tsx
++++ b/web/frontend/src/features/matchmaking/admin/MapsPanel.tsx
+@@ -23,6 +23,7 @@ import {
+ } from "../queries"
+ import { useMmSource } from "../source"
+ import type { MmAdminMap } from "../types"
++import { modeFullLabel } from "../labels"
+ 
+ // Administración › Matchmaking › Mapas: qué mapas del catálogo entran al veto de cada modo y en qué
+ // orden (mínimo 2). El catálogo y sus imágenes se editan en Administración › Mapas.
+@@ -51,7 +52,7 @@ export function MapsPanel() {
+               m.mode === mode && "bg-background text-foreground shadow-sm"
+             )}
+           >
+-            {m.mode}
++            {modeFullLabel(m.mode)}
+             {!m.enabled && <span className="ml-1 text-xs">(apagado)</span>}
+           </button>
+         ))}
+diff --git a/web/frontend/src/features/matchmaking/admin/ReportsPanel.tsx b/web/frontend/src/features/matchmaking/admin/ReportsPanel.tsx
+index ae5118c01..ab6dade1b 100644
+--- a/web/frontend/src/features/matchmaking/admin/ReportsPanel.tsx
++++ b/web/frontend/src/features/matchmaking/admin/ReportsPanel.tsx
+@@ -24,7 +24,7 @@ import {
+   TableHeader,
+   TableRow,
+ } from "@/components/ui/table"
+-import { REASON_TEXT, fmtDateTime } from "../labels"
++import { fmtDateTime, modeFullLabel, REASON_TEXT } from "../labels"
+ import { adminReportsOptions, useMmAdminMutation } from "../queries"
+ import { useMmSource } from "../source"
+ import type { MmAdminReport, ReportStatus } from "../types"
+@@ -165,10 +165,10 @@ function ReportRow({ report: r }: { report: MmAdminReport }) {
+             className="underline underline-offset-4"
+           >
+             {r.match_kind ? kindText(r.match_kind) : "Partida"}
+-            {r.mode ? ` ${r.mode}` : ""}
++            {r.mode ? ` ${modeFullLabel(r.mode)}` : ""}
+           </Link>
+         ) : r.lobby_id ? (
+-          <span className="font-mono">{r.mode}</span>
++          <span className="font-mono">{r.mode && modeFullLabel(r.mode)}</span>
+         ) : (
+           <span className="text-muted-foreground">chat del grupo</span>
+         )}
+diff --git a/web/frontend/src/features/matchmaking/admin/StatsPanel.tsx b/web/frontend/src/features/matchmaking/admin/StatsPanel.tsx
+index b367f4a4b..dbe0b699a 100644
+--- a/web/frontend/src/features/matchmaking/admin/StatsPanel.tsx
++++ b/web/frontend/src/features/matchmaking/admin/StatsPanel.tsx
+@@ -18,7 +18,7 @@ import {
+   TableHeader,
+   TableRow,
+ } from "@/components/ui/table"
+-import { fmtClock } from "../labels"
++import { fmtClock, modeFullLabel } from "../labels"
+ import { adminStatsOptions } from "../queries"
+ import { useMmSource } from "../source"
+ import type { MmStatsDay } from "../types"
+@@ -117,7 +117,7 @@ function ModeCard({ m }: { m: ModeSummary }) {
+   const rate = m.lobbies ? Math.round((cancelledTotal / m.lobbies) * 100) : 0
+   return (
+     <div className="flex flex-col gap-3 rounded-xl border p-4">
+-      <h3 className="font-mono font-semibold">{m.mode}</h3>
++      <h3 className="font-mono font-semibold">{modeFullLabel(m.mode)}</h3>
+       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+         <Stat label="Salas armadas" value={m.lobbies} />
+         <Stat label="Jugadas" value={m.played} />
+diff --git a/web/frontend/src/features/matchmaking/types.ts b/web/frontend/src/features/matchmaking/types.ts
+index 2eacb155b..260dd2e9c 100644
+--- a/web/frontend/src/features/matchmaking/types.ts
++++ b/web/frontend/src/features/matchmaking/types.ts
+@@ -439,7 +439,12 @@ export type MmState = {
+   ban: { until: string; reason: string } | null
+   /** Cuenta nueva: lo que le falta para poder jugar; null = ya puede. */
+   newcomer: { mixes_left: number; days_left: number } | null
+-  servers: { free: number; total: number }
++  servers: {
++    free: number
++    total: number
++    /** (replanteo 178) Los de cada juego; un juego sin servidores de matchmaking no aparece. */
++    by_game?: Record<string, { free: number; total: number }>
++  }
+   /** Cierre de la temporada si es dentro de la próxima hora. */
+   season: { ends_at: string; queue_closes_at: string } | null
+   /** Por qué no puede entrar (sin ficha, sin SteamID, sanción…); null = puede. */
+diff --git a/web/frontend/src/features/ranking/components/GameRanking.tsx b/web/frontend/src/features/ranking/components/GameRanking.tsx
+index 9d0e9a99f..06375d399 100644
+--- a/web/frontend/src/features/ranking/components/GameRanking.tsx
++++ b/web/frontend/src/features/ranking/components/GameRanking.tsx
+@@ -1,4 +1,5 @@
+ import { useQuery } from "@tanstack/react-query"
++import { GAMES } from "@/features/shell/lib/game"
+ 
+ import { authFetch } from "@/auth/authFetch"
+ import { errorFromResponse, errorMessage, networkError } from "@/api/errors"
+@@ -48,7 +49,8 @@ export function GameTabs({
+   return (
+     <Tabs value={value} onValueChange={(v) => onChange(v as RankingGame)}>
+       <TabsList aria-label="Juego">
+-        {(["v34", "csso", "csgo"] as const).map((g) => (
++        {/* Los mismos juegos que el selector de arriba (CSSO, cuando tenga servidores). */}
++        {GAMES.map((g) => (
+           <TabsTrigger key={g} value={g}>
+             {GAME_LABEL[g]}
+           </TabsTrigger>
+diff --git a/web/frontend/src/features/ranking/pages/PlayersRanking.tsx b/web/frontend/src/features/ranking/pages/PlayersRanking.tsx
+index ede3f738d..32a81a73d 100644
+--- a/web/frontend/src/features/ranking/pages/PlayersRanking.tsx
++++ b/web/frontend/src/features/ranking/pages/PlayersRanking.tsx
+@@ -1,4 +1,5 @@
+ import { useQuery } from "@tanstack/react-query"
++import { useGame } from "@/features/shell/lib/game"
+ import { Link, useNavigate } from "@tanstack/react-router"
+ import { cn } from "cn"
+ import { useMemo, useState, type ComponentProps } from "react"
+@@ -75,7 +76,14 @@ const SUBTITLE =
+ 
+ export function PlayersRanking({ search, onChange }: Props) {
+   // (replanteo 178) CSSO y CS:GO tienen su propio ELO y su tabla aparte.
+-  const [game, setGame] = useState<RankingGame>("v34")
++  // Arranca en el juego elegido arriba y lo sigue si cambia; las pestañas cambian solo esta tabla.
++  const top = useGame()
++  const [game, setGame] = useState<RankingGame>(top)
++  const [seenTop, setSeenTop] = useState(top)
++  if (seenTop !== top) {
++    setSeenTop(top)
++    setGame(top)
++  }
+   const seasons = useQuery(seasonsOptions)
+   const current = useQuery({
+     ...currentSeasonOptions,
+diff --git a/web/frontend/src/features/shell/components/Topbar.tsx b/web/frontend/src/features/shell/components/Topbar.tsx
+index ea155b4b5..3dd6781b9 100644
+--- a/web/frontend/src/features/shell/components/Topbar.tsx
++++ b/web/frontend/src/features/shell/components/Topbar.tsx
+@@ -1,5 +1,6 @@
+ import { Link, useRouterState } from "@tanstack/react-router"
+-import { SearchIcon } from "lucide-react"
++import { cn } from "cn"
++import { ChevronDownIcon, SearchIcon } from "lucide-react"
+ import { Fragment } from "react"
+ 
+ import { THEME_MODES } from "@/components/brand/ThemeSwitch"
+@@ -24,6 +25,7 @@ import { Kbd } from "@/components/ui/kbd"
+ import { Separator } from "@/components/ui/separator"
+ import { SidebarTrigger } from "@/components/ui/sidebar"
+ import { SearchingPill } from "@/features/matchmaking/MatchAlerts"
++import { GAMES, gameLabel, setGame, useGame, type Game } from "../lib/game"
+ import { breadcrumbsFor } from "../lib/nav"
+ import { NotificationsMenu } from "../notifications/components/NotificationsMenu"
+ import { useCrumbData } from "../api/queries"
+@@ -42,6 +44,7 @@ export function Topbar({ onSearch }: { onSearch: () => void }) {
+         className="mx-1 h-4 data-vertical:self-center"
+       />
+       <Breadcrumbs />
++      <GameMenu />
+       <Button
+         variant="outline"
+         onClick={onSearch}
+@@ -104,6 +107,78 @@ function Breadcrumbs() {
+   )
+ }
+ 
++// Insignias propias de cada juego: no se usan gráficos de Valve (ver components/icons/game.tsx).
++const GAME_MARK: Record<Game, { text: string; color: string }> = {
++  v34: { text: "v34", color: "#d9822b" },
++  csgo: { text: "GO", color: "#3b82d6" },
++}
++
++export function GameMark({
++  game,
++  className,
++}: {
++  game: Game
++  className?: string
++}) {
++  const m = GAME_MARK[game]
++  return (
++    <svg
++      viewBox="0 0 24 24"
++      aria-hidden
++      className={cn("size-5 shrink-0", className)}
++    >
++      <rect width="24" height="24" rx="6" fill={m.color} />
++      <text
++        x="12"
++        y="16"
++        textAnchor="middle"
++        fontSize={m.text.length > 2 ? 9 : 11}
++        fontWeight="700"
++        fill="#fff"
++        fontFamily="ui-sans-serif, system-ui, sans-serif"
++      >
++        {m.text}
++      </text>
++    </svg>
++  )
++}
++
++/** El juego de la liga (csgo_port): Jugar, Ranking y la Tienda arrancan en el elegido. */
++function GameMenu() {
++  const game = useGame()
++  return (
++    <DropdownMenu>
++      <DropdownMenuTrigger asChild>
++        <Button
++          variant="outline"
++          className="h-8 shrink-0 gap-2 px-2 font-medium"
++          aria-label={`Juego: ${gameLabel(game)}`}
++        >
++          <GameMark game={game} />
++          <span className="hidden sm:inline">{gameLabel(game)}</span>
++          <ChevronDownIcon
++            aria-hidden
++            className="size-3.5 text-muted-foreground"
++          />
++        </Button>
++      </DropdownMenuTrigger>
++      <DropdownMenuContent align="end" className="w-48">
++        <DropdownMenuRadioGroup
++          value={game}
++          onValueChange={(v) => setGame(v as Game)}
++        >
++          {GAMES.map((g) => (
++            <DropdownMenuRadioItem key={g} value={g} className="gap-2">
++              <GameMark game={g} />
++              {gameLabel(g)}
++            </DropdownMenuRadioItem>
++          ))}
++        </DropdownMenuRadioGroup>
++      </DropdownMenuContent>
++    </DropdownMenu>
++  )
++}
++
+ /** Tema con cambio directo. Los efectos flashbang/smoke se conectan con useThemeFx cuando se decida. */
+ function ThemeMenu() {
+   const { theme, setTheme } = useTheme()
+diff --git a/web/frontend/src/features/shell/lib/game.test.ts b/web/frontend/src/features/shell/lib/game.test.ts
+new file mode 100644
+index 000000000..c14394159
+--- /dev/null
++++ b/web/frontend/src/features/shell/lib/game.test.ts
+@@ -0,0 +1,22 @@
++import { act, renderHook } from "@testing-library/react"
++import { afterEach, describe, expect, it } from "vitest"
++
++import { setGame, useGame } from "./game"
++
++describe("juego elegido arriba", () => {
++  afterEach(() => localStorage.clear())
++
++  it("arranca en v34, recuerda el elegido y avisa a quien lo usa", () => {
++    const { result } = renderHook(() => useGame())
++    expect(result.current).toBe("v34")
++    act(() => setGame("csgo"))
++    expect(result.current).toBe("csgo")
++    expect(localStorage.getItem("csstv.game")).toBe("csgo")
++  })
++
++  it("un valor que no es un juego vuelve a v34", () => {
++    localStorage.setItem("csstv.game", "cs2")
++    const { result } = renderHook(() => useGame())
++    expect(result.current).toBe("v34")
++  })
++})
+diff --git a/web/frontend/src/features/shell/lib/game.ts b/web/frontend/src/features/shell/lib/game.ts
+new file mode 100644
+index 000000000..fbe39065b
+--- /dev/null
++++ b/web/frontend/src/features/shell/lib/game.ts
+@@ -0,0 +1,44 @@
++import { useSyncExternalStore } from "react"
++
++import { GAME_LABEL } from "@/features/matchmaking/labels"
++
++/** Los juegos del menú de la barra de arriba (csgo_port). CSSO, cuando tenga servidores. */
++export const GAMES = ["v34", "csgo"] as const
++export type Game = (typeof GAMES)[number]
++
++const KEY = "csstv.game"
++const listeners = new Set<() => void>()
++
++function read(): Game {
++  try {
++    const v = localStorage.getItem(KEY)
++    return (GAMES as readonly string[]).includes(v ?? "") ? (v as Game) : "v34"
++  } catch {
++    return "v34" // Sin localStorage (modo privado estricto): el de siempre.
++  }
++}
++
++function subscribe(cb: () => void) {
++  listeners.add(cb)
++  const other = (e: StorageEvent) => e.key === KEY && cb() // Otra pestaña.
++  window.addEventListener("storage", other)
++  return () => {
++    listeners.delete(cb)
++    window.removeEventListener("storage", other)
++  }
++}
++
++/** El juego elegido arriba: Jugar, Ranking y la Tienda arrancan en él. Se guarda en el navegador. */
++export const useGame = (): Game =>
++  useSyncExternalStore(subscribe, read, (): Game => "v34")
++
++export function setGame(g: Game) {
++  try {
++    localStorage.setItem(KEY, g)
++  } catch {
++    // Sin localStorage no se puede elegir: queda el de siempre.
++  }
++  listeners.forEach((l) => l())
++}
++
++export const gameLabel = (g: Game) => GAME_LABEL[g] ?? g
+diff --git a/web/frontend/src/features/shop/CsgoPanel.tsx b/web/frontend/src/features/shop/CsgoPanel.tsx
+index ada70a87d..3b7807261 100644
+--- a/web/frontend/src/features/shop/CsgoPanel.tsx
++++ b/web/frontend/src/features/shop/CsgoPanel.tsx
+@@ -47,7 +47,6 @@ import {
+   itemImage,
+   loadoutOptions,
+   rarityColor,
+-  rarityRank,
+   splitName,
+   takesStickers,
+   useSetLoadout,
+@@ -68,7 +67,9 @@ import type { Points } from "./types"
+ // Las imágenes salen de los archivos del juego (csgo_port/skins/imagenes.mjs, en public/csgo/): una por skin y por
+ // cuchillo, y una por arma para el selector.
+ 
+-const STICKER_PAGE = 120
++// De a cuánto se muestra; la API devuelve hasta 600 (después, afinar la búsqueda o la rareza).
++const PAGE = 120
++const MAX_SHOWN = 600
+ 
+ /** Lo que cambió en "Ajustar" (solo lo que cambió). */
+ type EditorChanges = {
+@@ -164,8 +165,6 @@ export function CsgoPanel({
+ }) {
+   const me = useMe().data
+   const [kind, setKind] = useState<GameKind>("knife")
+-  // Los stickers vienen todos juntos (unos 2400): se muestran de a poco.
+-  const [shown, setShown] = useState(STICKER_PAGE)
+   const [weapon, setWeapon] = useState("weapon_ak47")
+   const [group, setGroup] = useState("rifles")
+   const [q, setQ] = useState("")
+@@ -178,17 +177,28 @@ export function CsgoPanel({
+     addSticker?: string
+   } | null>(null)
+   const term = q.trim()
+-  // Los stickers se buscan en la página: ya están todos.
+-  const serverTerm = kind === "sticker" ? "" : term
++  // La API filtra, ordena y pagina (QA 2026-12-10). Con otro filtro se vuelve a la primera tanda.
++  const rarityList = [...rarities].sort()
++  const filterKey = [kind, weapon, term, mine, rarityList.join(","), sort].join(
++    "|"
++  )
++  const [limit, setLimit] = useState(PAGE)
++  const [limitKey, setLimitKey] = useState(filterKey)
++  if (limitKey !== filterKey) {
++    setLimitKey(filterKey)
++    setLimit(PAGE)
++  }
+   // En el inventario se ve todo lo que tienes, sin elegir arma.
+   const catalog = useQuery(
+-    csgoCatalogOptions(
+-      me?.id ?? null,
++    csgoCatalogOptions(me?.id ?? null, {
+       kind,
+-      inventory || kind === "sticker" ? "" : weapon,
+-      serverTerm,
+-      inventory
+-    )
++      weapon: inventory ? "" : weapon,
++      q: term,
++      owned: inventory || mine,
++      rarities: rarityList,
++      sort,
++      limit,
++    })
+   )
+   const loadout = useQuery({ ...loadoutOptions, enabled: !!me })
+   const buy = useBuy()
+@@ -202,33 +212,10 @@ export function CsgoPanel({
+   const wornIds = new Set(worn.map((w) => w.item_id))
+   const all = useMemo(() => catalog.data?.items ?? [], [catalog.data])
+ 
+-  // Rarezas presentes (para los filtros) y la lista ya filtrada y ordenada.
+-  const rarityCounts = useMemo(() => {
+-    const m = new Map<string, number>()
+-    for (const i of all)
+-      if (i.rarity) m.set(i.rarity, (m.get(i.rarity) ?? 0) + 1)
+-    return m
+-  }, [all])
+-  const items = useMemo(() => {
+-    const words = kind === "sticker" ? term.toLowerCase() : ""
+-    const list = all.filter(
+-      (i) =>
+-        (!words || i.name.toLowerCase().includes(words)) &&
+-        (!mine || i.owned) &&
+-        (rarities.size === 0 || (i.rarity && rarities.has(i.rarity)))
+-    )
+-    const price = (i: GameItem) => cost(i, vip).amount
+-    const byName = (a: GameItem, b: GameItem) => a.name.localeCompare(b.name)
+-    return list.sort((a, b) =>
+-      sort === "rarity"
+-        ? rarityRank(b.rarity) - rarityRank(a.rarity) || byName(a, b)
+-        : sort === "price_asc"
+-          ? price(a) - price(b) || byName(a, b)
+-          : sort === "price_desc"
+-            ? price(b) - price(a) || byName(a, b)
+-            : byName(a, b)
+-    )
+-  }, [all, mine, rarities, sort, vip, kind, term])
++  // Cuántos hay de cada rareza en lo buscado (sin el filtro de rareza) y la lista, ya filtrada y ordenada por la API.
++  const rarityCounts = new Map(Object.entries(catalog.data?.rarities ?? {}))
++  const items = all
++  const total = catalog.data?.total ?? items.length
+ 
+   const balance = points ? points.points.balance : 0
+ 
+@@ -383,7 +370,6 @@ export function CsgoPanel({
+                   setKind(k)
+                   setRarities(new Set())
+                   setQ("")
+-                  setShown(STICKER_PAGE)
+                 }}
+               >
+                 {k === "knife" ? (
+@@ -561,7 +547,6 @@ export function CsgoPanel({
+               value={q}
+               onChange={(e) => {
+                 setQ(e.target.value)
+-                setShown(STICKER_PAGE)
+               }}
+               aria-label="Buscar"
+             />
+@@ -586,13 +571,14 @@ export function CsgoPanel({
+             </label>
+           )}
+         </div>
+-        {rarityCounts.size > 1 && (
++        {/* Con un filtro puesto, los botones (y "Todas") siguen a la vista aunque la búsqueda nueva no lo tenga. */}
++        {(rarityCounts.size > 1 || rarities.size > 0) && (
+           <div
+             className="flex flex-wrap gap-1.5"
+             role="group"
+             aria-label="Rareza"
+           >
+-            {RARITY_ORDER.filter((r) => rarityCounts.has(r))
++            {RARITY_ORDER.filter((r) => rarityCounts.has(r) || rarities.has(r))
+               .reverse()
+               .map((r) => {
+                 const on = rarities.has(r)
+@@ -623,7 +609,7 @@ export function CsgoPanel({
+                     />
+                     {(kind === "sticker" && STICKER_RARITY[r]) || meta.label}
+                     <span className="font-mono text-[10px] tabular-nums opacity-70">
+-                      {rarityCounts.get(r)}
++                      {rarityCounts.get(r) ?? 0}
+                     </span>
+                   </button>
+                 )
+@@ -655,7 +641,7 @@ export function CsgoPanel({
+                       : "Stickers"
+                     : "Tus skins"}
+           </span>
+-          <span>{items.length} artículos</span>
++          <span>{num(total)} artículos</span>
+           <span className="ml-auto">
+             {kind === "knife"
+               ? "Con puntos; siendo VIP salen más baratos."
+@@ -688,7 +674,7 @@ export function CsgoPanel({
+         </p>
+       ) : (
+         <ul className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-2.5">
+-          {(kind === "sticker" ? items.slice(0, shown) : items).map((i) => (
++          {items.map((i) => (
+             <Card
+               key={i.id}
+               item={i}
+@@ -699,15 +685,22 @@ export function CsgoPanel({
+           ))}
+         </ul>
+       )}
+-      {kind === "sticker" && items.length > shown && (
+-        <Button
+-          variant="outline"
+-          className="self-center"
+-          onClick={() => setShown((n) => n + STICKER_PAGE)}
+-        >
+-          Ver más ({num(items.length - shown)} más)
+-        </Button>
+-      )}
++      {total > items.length &&
++        (items.length < MAX_SHOWN ? (
++          <Button
++            variant="outline"
++            className="self-center"
++            disabled={catalog.isFetching}
++            onClick={() => setLimit((n) => Math.min(n + PAGE, MAX_SHOWN))}
++          >
++            Ver más ({num(total - items.length)} más)
++          </Button>
++        ) : (
++          <p className="self-center text-xs text-muted-foreground">
++            Hay {num(total - items.length)} más: busca un nombre o elige una
++            rareza para encontrarlos.
++          </p>
++        ))}
+ 
+       <Detail
+         item={open}
+@@ -871,9 +864,7 @@ function Card({
+                   </s>
+                 )}
+                 {num(c.amount)}{" "}
+-                <span className="text-[10px] font-medium opacity-80">
+-                  pts
+-                </span>
++                <span className="text-[10px] font-medium opacity-80">pts</span>
+               </span>
+             )}
+             <span
+@@ -1009,7 +1000,8 @@ function Detail({
+                   {num(c.amount)} puntos
+                 </dd>
+               </div>
+-              {hasPoints && (
++              {/* Sin VIP, una skin o un sticker no se puede comprar: "Te quedan" haría pensar que sí. */}
++              {hasPoints && !(i.vip_only && !vip) && (
+                 <div>
+                   <dt className="text-muted-foreground">Te quedan</dt>
+                   <dd
+@@ -1175,7 +1167,11 @@ function WornEditorBody({
+   const [picking, setPicking] = useState<number | null>(null)
+   const [find, setFind] = useState("")
+   const mineQ = useQuery({
+-    ...csgoCatalogOptions(me?.id ?? null, "sticker", "", "", true),
++    ...csgoCatalogOptions(me?.id ?? null, {
++      kind: "sticker",
++      owned: true,
++      limit: MAX_SHOWN,
++    }),
+     enabled: canStick && !!me,
+   })
+   const owned = mineQ.data?.items ?? []
+@@ -1300,7 +1296,7 @@ function WornEditorBody({
+             <Input
+               className="h-8"
+               placeholder="Sin nombre"
+-              maxLength={24}
++              maxLength={20}
+               value={name}
+               disabled={!entry.usable}
+               aria-invalid={!nameOk}
+diff --git a/web/frontend/src/features/shop/ShopPage.tsx b/web/frontend/src/features/shop/ShopPage.tsx
+index 6bf0e72ae..7fb58fcb7 100644
+--- a/web/frontend/src/features/shop/ShopPage.tsx
++++ b/web/frontend/src/features/shop/ShopPage.tsx
+@@ -1,4 +1,5 @@
+ import { useQuery } from "@tanstack/react-query"
++import { useGame } from "@/features/shell/lib/game"
+ import { Link } from "@tanstack/react-router"
+ import { cn } from "cn"
+ import {
+@@ -172,7 +173,14 @@ export function ShopPage({
+ 
+   const [kind, setKind] = useState<ItemKind>("frame")
+   // Cuchillos y skins de CS:GO (replanteo 179): su propia pestaña, con su catálogo.
+-  const [csgo, setCsgo] = useState(false)
++  // La pestaña CS:GO arranca abierta si ese es el juego elegido arriba, y lo sigue si cambia.
++  const top = useGame()
++  const [csgo, setCsgo] = useState(top === "csgo")
++  const [seenTop, setSeenTop] = useState(top)
++  if (seenTop !== top) {
++    setSeenTop(top)
++    setCsgo(top === "csgo")
++  }
+   const [csgoTry, setCsgoTry] = useState<GameItem | null>(null)
+   const [col, setCol] = useState("")
+   const [q, setQ] = useState("")
+diff --git a/web/frontend/src/features/shop/csgo.test.tsx b/web/frontend/src/features/shop/csgo.test.tsx
+index d0aff29a0..710468207 100644
+--- a/web/frontend/src/features/shop/csgo.test.tsx
++++ b/web/frontend/src/features/shop/csgo.test.tsx
+@@ -1,4 +1,4 @@
+-import { screen, within } from "@testing-library/react"
++import { screen, within, waitFor } from "@testing-library/react"
+ import userEvent from "@testing-library/user-event"
+ import { http, HttpResponse } from "msw"
+ import { setupServer } from "msw/node"
+@@ -92,7 +92,8 @@ const calls: {
+   put: unknown[]
+   mods: unknown[]
+   stickers: unknown[]
+-} = { buy: [], put: [], mods: [], stickers: [] }
++  catalog: URLSearchParams[]
++} = { buy: [], put: [], mods: [], stickers: [], catalog: [] }
+ const w = { balance: 1000, earned: 1000, mixes: 10, granted: 0, spent: 0 }
+ 
+ const server = setupServer(
+@@ -139,13 +140,24 @@ const server = setupServer(
+   ),
+   http.get(`${API}/api/v1/shop/csgo`, ({ request }) => {
+     const u = new URL(request.url)
++    calls.catalog.push(u.searchParams)
+     const kind = u.searchParams.get("kind")
+-    const all = kind === "skin" ? skins : kind === "sticker" ? stickers : knives
++    const q = (u.searchParams.get("q") ?? "").toLowerCase()
++    // Como la API: busca, filtra y cuenta en el servidor.
++    const all = (
++      kind === "skin" ? skins : kind === "sticker" ? stickers : knives
++    ).filter(
++      (i) =>
++        (!q || i.name.toLowerCase().includes(q)) &&
++        (u.searchParams.get("owned") !== "true" || i.owned)
++    )
++    const rarities: Record<string, number> = {}
++    for (const i of all)
++      if (i.rarity) rarities[i.rarity] = (rarities[i.rarity] ?? 0) + 1
+     return HttpResponse.json({
+-      items:
+-        u.searchParams.get("owned") === "true"
+-          ? all.filter((i) => i.owned)
+-          : all,
++      total: all.length,
++      rarities,
++      items: all,
+       weapons:
+         kind === "skin"
+           ? [{ weapon: "weapon_ak47", name: "AK-47", skins: 1 }]
+@@ -212,6 +224,7 @@ afterEach(() => {
+   calls.put = []
+   calls.mods = []
+   calls.stickers = []
++  calls.catalog = []
+ })
+ afterAll(() => {
+   tokenStore.logout()
+@@ -219,6 +232,18 @@ afterAll(() => {
+ })
+ 
+ describe("Tienda › CS:GO", () => {
++  it("los cuchillos se piden sin el arma elegida de las skins (QA 2026-12-10)", async () => {
++    await renderWithRouter(<ShopPage />)
++    await userEvent
++      .setup()
++      .click(await screen.findByRole("button", { name: /CS:GO/ }))
++    await waitFor(() =>
++      expect(calls.catalog.some((p) => p.get("kind") === "knife")).toBe(true)
++    )
++    for (const p of calls.catalog.filter((p) => p.get("kind") === "knife"))
++      expect(p.get("weapon")).toBeNull()
++  })
++
+   it("pone un cuchillo que tienes y compra otro (y lo deja puesto)", async () => {
+     const user = userEvent.setup()
+     await renderWithRouter(<ShopPage />)
+@@ -338,7 +363,7 @@ describe("Tienda › CS:GO", () => {
+     expect(crown.querySelector("img")?.getAttribute("src")).toBe(
+       "/csgo/csgo-sticker-37.webp"
+     )
+-    // Se busca en la página, sin pedir de nuevo.
++    // La búsqueda va a la API (QA 2026-12-10: antes bajaba los 6945 y buscaba en la página).
+     await user.type(screen.getByRole("textbox", { name: "Buscar" }), "lucky")
+     expect(
+       await screen.findByRole("button", { name: "Ver Lucky 13" })
+diff --git a/web/frontend/src/features/shop/csgo.ts b/web/frontend/src/features/shop/csgo.ts
+index fcb638836..521348cf6 100644
+--- a/web/frontend/src/features/shop/csgo.ts
++++ b/web/frontend/src/features/shop/csgo.ts
+@@ -19,35 +19,40 @@ export type LoadoutSticker = LoadoutEntry["stickers"][number]
+ 
+ export const csgoKeys = {
+   all: [...shopKeys.all, "csgo"] as const,
+-  catalog: (
+-    user: string | null,
+-    kind: GameKind,
+-    weapon: string,
+-    q: string,
+-    owned: boolean
+-  ) =>
+-    [...shopKeys.all, "csgo", "catalog", user, kind, weapon, q, owned] as const,
++  catalog: (user: string | null, f: CatalogFilter) =>
++    [...shopKeys.all, "csgo", "catalog", user, f] as const,
+   loadout: [...shopKeys.all, "csgo", "loadout"] as const,
+ }
+ 
+-export const csgoCatalogOptions = (
+-  user: string | null,
+-  kind: GameKind,
+-  weapon: string,
+-  q: string,
+-  owned: boolean
+-) =>
++/** Lo que se pide del catálogo de CS:GO. La API filtra, ordena y pagina (QA 2026-12-10): `limit` crece con "Ver más". */
++export type CatalogFilter = {
++  kind: GameKind
++  /** Solo para las skins: el arma elegida. */
++  weapon?: string
++  q?: string
++  owned?: boolean
++  rarities?: string[]
++  sort?: "rarity" | "price_asc" | "price_desc" | "name"
++  limit?: number
++}
++
++export const csgoCatalogOptions = (user: string | null, f: CatalogFilter) =>
+   queryOptions({
+-    queryKey: csgoKeys.catalog(user, kind, weapon, q, owned),
++    queryKey: csgoKeys.catalog(user, f),
+     queryFn: ({ signal }) =>
+       unwrap(
+         api.GET("/api/v1/shop/csgo", {
+           params: {
+             query: {
+-              kind,
+-              ...(weapon && !q ? { weapon } : {}),
+-              ...(q ? { q } : {}),
+-              ...(owned ? { owned: "true" as const } : {}),
++              kind: f.kind,
++              ...(f.kind === "skin" && f.weapon && !f.q
++                ? { weapon: f.weapon }
++                : {}),
++              ...(f.q ? { q: f.q } : {}),
++              ...(f.owned ? { owned: "true" as const } : {}),
++              ...(f.rarities?.length ? { rarity: f.rarities.join(",") } : {}),
++              ...(f.sort ? { sort: f.sort } : {}),
++              ...(f.limit ? { limit: f.limit } : {}),
+             },
+           },
+           signal,

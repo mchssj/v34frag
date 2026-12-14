@@ -1,0 +1,11 @@
+CMLeague X.Y.Z --  Changelog
+
+PERFIL (CS:GO)
+- Nueva pestaña Inventario en el perfil de cada jugador, con CS:GO elegido arriba: lo que tiene puesto (cuchillo, skins, stickers, nombre y StatTrak) y todo lo que compró.
+- Lo ve cualquiera, también sin iniciar sesión. Si no quieres mostrar el tuyo, apaga "Mostrar mi inventario en el perfil" en esa pestaña.
+
+PRESETS (VIP)
+- ¿Te gustó el equipo de alguien? Siendo VIP, toca "Copiar como preset" en su inventario y guárdalo con un nombre. También puedes guardar el tuyo.
+- Hasta 10 presets, en Inventario con CS:GO elegido arriba: Usar, Renombrar y Borrar.
+- Al usar uno, se te pone lo que ya tienes, con el mismo desgaste, semilla, stickers y nombre. Lo que te falta aparece con su precio para comprarlo ahí mismo.
+- Copiar no regala nada: las skins, los cuchillos y los stickers se siguen comprando aparte. El StatTrak no se copia.

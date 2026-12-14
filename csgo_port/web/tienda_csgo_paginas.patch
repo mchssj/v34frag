@@ -1,0 +1,700 @@
+diff --git a/deploy/vps/Caddyfile b/deploy/vps/Caddyfile
+index 436e1bc9..87dcd1af 100644
+--- a/deploy/vps/Caddyfile
++++ b/deploy/vps/Caddyfile
+@@ -43,7 +43,11 @@ cmleague.lat {
+ 	# Los archivos de Vite llevan hash en el nombre: caché de un año. El resto (index.html) se revalida siempre.
+ 	@assets path /assets/*
+ 	header @assets Cache-Control "public, max-age=31536000, immutable"
+-	@resto not path /assets/*
++	# Las imágenes de CS:GO (cuchillos, skins, stickers y armas) no llevan hash, pero cambian solo al regenerarlas desde el
++	# juego: una semana de caché, sin volver a preguntar en cada visita a la tienda (Daniel, 2026-12-13).
++	@csgo path /csgo/*
++	header @csgo Cache-Control "public, max-age=604800, stale-while-revalidate=86400"
++	@resto not path /assets/* /csgo/*
+ 	header @resto Cache-Control "no-cache"
+ 	try_files {path} /index.html
+ 	file_server
+diff --git a/docs/manual/jugador/jugar-en-csgo.md b/docs/manual/jugador/jugar-en-csgo.md
+index f46840e5..d1fdb27c 100644
+--- a/docs/manual/jugador/jugar-en-csgo.md
++++ b/docs/manual/jugador/jugar-en-csgo.md
+@@ -76,7 +76,7 @@ En la [Tienda](/shop), la pestaña **CS:GO** tiene los cuchillos y las skins de
+ 
+ Para comprar:
+ 
+-1. En la pestaña **CS:GO**, elige el arma (o **Cuchillos ★**), o busca por nombre: alcanza con algunas palabras, en cualquier orden (por ejemplo, `AK redline`). Puedes filtrar por rareza, ordenar y ver **Solo lo que tengo**. Se muestran de a tandas: **Ver más** trae las siguientes.
++1. En la pestaña **CS:GO**, elige el arma (o **Cuchillos ★**), o busca por nombre: alcanza con algunas palabras, en cualquier orden (por ejemplo, `AK redline`). Puedes filtrar por rareza, ordenar y ver **Solo lo que tengo**. Se muestran de a 60: **Siguiente** y **Anterior**, abajo, cambian de página.
+ 2. Toca un artículo para ver su ficha. **Probar en la vista previa** te lo muestra puesto sin comprarlo.
+ 3. Toca **Comprar**. Si ya lo tenías, en su ficha está **Ponérmelo**.
+    - Un **cuchillo** o una **skin** te lo pone solo.
+diff --git a/web/backend/src/routes/shop-csgo.ts b/web/backend/src/routes/shop-csgo.ts
+index 8f025a65..eaf4b503 100644
+--- a/web/backend/src/routes/shop-csgo.ts
++++ b/web/backend/src/routes/shop-csgo.ts
+@@ -38,6 +38,21 @@ async function allRows<T>(build: () => Ranged) {
+   return out;
+ }
+ 
++/** Lo que no depende de la cuenta y cuesta leer entero (los conteos por rareza de 6945 stickers, el selector de armas con
++ *  1623 skins): se guarda unos minutos en memoria, que el catálogo cambia solo con un replanteo o un precio nuevo. */
++const MEMO_MS = 10 * 60_000;
++const memo = new Map<string, { at: number; value: unknown }>();
++async function remember<T>(key: string, load: () => Promise<T>): Promise<T> {
++  const hit = memo.get(key);
++  if (hit && Date.now() - hit.at < MEMO_MS) return hit.value as T;
++  const value = await load();
++  if (memo.size > 500) memo.clear();
++  memo.set(key, { at: Date.now(), value });
++  return value;
++}
++/** Para las pruebas. */
++export const clearCsgoMemo = () => memo.clear();
++
+ /** "AK-47 | Asiimov" → "AK-47". */
+ const weaponName = (name: string) => name.split(' | ')[0]!.replace(/^★\s*/, '');
+ 
+@@ -117,10 +132,18 @@ export const shopCsgo = createRouter()
+       }
+       return q;
+     };
+-    // Cuántos de cada rareza, sin el filtro de rareza (los botones siguen visibles aunque uno esté puesto).
+-    const rarities: Record<string, number> = {};
+-    for (const r of await allRows<{ rarity: string | null }>(() => filtered('rarity').order('id')))
+-      if (r.rarity) rarities[r.rarity] = (rarities[r.rarity] ?? 0) + 1;
++    // Cuántos de cada rareza, sin el filtro de rareza (los botones siguen visibles aunque uno esté puesto). Sin "lo mío" no
++    // depende de la cuenta: se guarda en memoria y cambiar de página no vuelve a leer todo.
++    const countRarities = async () => {
++      const out: Record<string, number> = {};
++      for (const r of await allRows<{ rarity: string | null }>(() => filtered('rarity').order('id')))
++        if (r.rarity) out[r.rarity] = (out[r.rarity] ?? 0) + 1;
++      return out;
++    };
++    const rarities =
++      me && p.owned !== undefined
++        ? await countRarities()
++        : await remember(`rarities|${p.kind}|${p.kind === 'skin' ? (p.weapon ?? '') : ''}|${words.join(' ')}`, countRarities);
+     let q = filtered(FIELDS, 'exact');
+     if (p.rarity) q = q.in('rarity', p.rarity.split(','));
+     const price = p.kind === 'knife' ? 'price' : 'vip_price';
+@@ -129,7 +152,8 @@ export const shopCsgo = createRouter()
+       : p.sort === 'price_asc' ? q.order(price, { ascending: true }).order('name')
+       : p.sort === 'price_desc' ? q.order(price, { ascending: false }).order('name')
+       : q.order('rarity_rank', { ascending: false, nullsFirst: false }).order('name');
+-    const res = await q.range(0, p.limit - 1);
++    const from = (p.page - 1) * p.per;
++    const res = await q.range(from, from + p.per - 1);
+     const rows = mustHave(res) as unknown as Row[];
+     const total = res.count ?? rows.length;
+ 
+@@ -147,18 +171,19 @@ export const shopCsgo = createRouter()
+ 
+     // Las armas con skins (para el selector): una consulta liviana, solo con kind=skin.
+     let weapons: { weapon: string; name: string; skins: number }[] = [];
+-    if (p.kind === 'skin') {
+-      const all = await allRows<Row>(() =>
+-        c.var.sb.from('shop_catalog').select('weapon, name').eq('game', GAME).eq('kind', 'skin').order('id'),
+-      );
+-      const by = new Map<string, { weapon: string; name: string; skins: number }>();
+-      for (const r of all) {
+-        const w = by.get(r.weapon!) ?? { weapon: r.weapon!, name: weaponName(r.name ?? r.weapon!), skins: 0 };
+-        w.skins++;
+-        by.set(r.weapon!, w);
+-      }
+-      weapons = [...by.values()].sort((a, b) => a.name.localeCompare(b.name));
+-    }
++    if (p.kind === 'skin')
++      weapons = await remember('weapons', async () => {
++        const all = await allRows<Row>(() =>
++          c.var.sb.from('shop_catalog').select('weapon, name').eq('game', GAME).eq('kind', 'skin').order('id'),
++        );
++        const by = new Map<string, { weapon: string; name: string; skins: number }>();
++        for (const r of all) {
++          const w = by.get(r.weapon!) ?? { weapon: r.weapon!, name: weaponName(r.name ?? r.weapon!), skins: 0 };
++          w.skins++;
++          by.set(r.weapon!, w);
++        }
++        return [...by.values()].sort((a, b) => a.name.localeCompare(b.name));
++      });
+ 
+     const items = rows.map((r) => {
+       const owned = !!me?.owned.has(r.id!);
+@@ -169,7 +194,7 @@ export const shopCsgo = createRouter()
+         usable: owned && (!r.vip_only || !!me?.vip || !!me?.vipFree.has(r.id!)),
+       };
+     });
+-    return c.json({ items, weapons, vip: !!me?.vip, total, rarities }, 200);
++    return c.json({ items, weapons, vip: !!me?.vip, total, page: p.page, per: p.per, rarities }, 200);
+   })
+   .openapi(loadout, async (c) => c.json(toLoadout(mustHave(await c.var.sb.rpc('my_loadout', { p_game: GAME }))), 200))
+   .openapi(loadoutPut, async (c) => {
+diff --git a/web/backend/src/schemas/skins.ts b/web/backend/src/schemas/skins.ts
+index 5a280b36..5e012d1f 100644
+--- a/web/backend/src/schemas/skins.ts
++++ b/web/backend/src/schemas/skins.ts
+@@ -46,7 +46,11 @@ export const GameItemQuery = z.object({
+   sort: z.enum(['rarity', 'price_asc', 'price_desc', 'name']).default('rarity').openapi({
+     description: '`rarity` (las más raras primero), `price_asc`, `price_desc` o `name`',
+   }),
+-  limit: z.coerce.number().int().min(1).max(600).default(120).openapi({ description: 'Cuántos devolver (de 1 a 600)' }),
++  // Paginado como los demás listados (Daniel, 2026-12-13): la web muestra de a 60 y no junta cientos de imágenes.
++  page: z.coerce.number().int().min(1).max(1000).default(1).openapi({ description: 'Página, desde 1' }),
++  per: z.coerce.number().int().min(1).max(600).default(60).openapi({
++    description: 'Cuántos por página (hasta 600; la tienda usa 60 y el selector de skins para un sticker, más, sin imágenes)',
++  }),
+ });
+ export const GameItemList = z
+   .object({
+@@ -55,7 +59,9 @@ export const GameItemList = z
+       description: 'Las armas con skins, para elegir (solo con `kind=skin`)',
+     }),
+     vip: z.boolean().openapi({ description: 'Si la cuenta es VIP hoy' }),
+-    total: z.number().int().openapi({ description: 'Cuántos coinciden en total (items trae hasta `limit`)' }),
++    total: z.number().int().openapi({ description: 'Cuántos coinciden en total (items trae la página `page`, de a `per`)' }),
++    page: z.number().int(),
++    per: z.number().int(),
+     rarities: z.record(z.string(), z.number().int()).openapi({
+       description: 'Cuántos hay de cada rareza en lo buscado, sin contar el filtro de rareza (para sus botones)',
+     }),
+diff --git a/web/backend/test/unit/shop-csgo-routes.test.ts b/web/backend/test/unit/shop-csgo-routes.test.ts
+index 905a60e6..f2f64834 100644
+--- a/web/backend/test/unit/shop-csgo-routes.test.ts
++++ b/web/backend/test/unit/shop-csgo-routes.test.ts
+@@ -1,5 +1,6 @@
+ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+ import { ItemModsPut, ItemStickersPut } from '../../src/schemas/skins';
++import { clearCsgoMemo } from '../../src/routes/shop-csgo';
+ import { makeApp, testEnv } from '../helpers';
+ import { makeKey, signToken, userClaims, type TestKey } from '../jwt';
+ 
+@@ -11,6 +12,7 @@ beforeAll(async () => {
+   key = await makeKey();
+ });
+ afterEach(() => {
++  clearCsgoMemo();
+   vi.unstubAllGlobals();
+   vi.restoreAllMocks();
+ });
+@@ -129,13 +131,28 @@ describe('GET /api/v1/shop/csgo: listas de más de 1000 (PGRST_DB_MAX_ROWS)', ()
+     const res = await makeApp().request('/api/v1/shop/csgo?kind=sticker', {}, testEnv());
+     expect(res.status).toBe(200);
+     const body = (await res.json()) as { items: { id: string }[]; total: number; rarities: Record<string, number> };
+-    expect(body.items).toHaveLength(120);
++    expect(body.items).toHaveLength(60);
+     expect(body.total).toBe(2500);
+     expect(body.rarities).toEqual({ rare: 2500 });
+     const urls = calls.filter((c) => c.url.includes('/shop_catalog')).map((c) => new URL(c.url).searchParams);
+     // Las rarezas se cuentan leyendo solo esa columna, de a 1000; la lista, una vez y hasta el límite.
+     expect(urls.filter((u) => u.get('select') === 'rarity').map((u) => u.get('offset'))).toEqual(['0', '1000', '2000']);
+-    expect(urls.filter((u) => u.get('select') !== 'rarity').map((u) => [u.get('offset'), u.get('limit')])).toEqual([['0', '120']]);
++    expect(urls.filter((u) => u.get('select') !== 'rarity').map((u) => [u.get('offset'), u.get('limit')])).toEqual([['0', '60']]);
++  });
++  it('pagina con page y per, y otra página no vuelve a contar las rarezas (Daniel, 2026-12-13)', async () => {
++    const calls = postgrest(capped(2500, sticker));
++    expect((await makeApp().request('/api/v1/shop/csgo?kind=sticker', {}, testEnv())).status).toBe(200);
++    const res = await makeApp().request('/api/v1/shop/csgo?kind=sticker&page=3&per=48', {}, testEnv());
++    expect(res.status).toBe(200);
++    const body = (await res.json()) as { items: { id: string }[]; page: number; per: number; total: number };
++    expect([body.page, body.per, body.total, body.items[0]!.id]).toEqual([3, 48, 2500, 'csgo-sticker-97']);
++    const urls = calls.filter((c) => c.url.includes('/shop_catalog')).map((c) => new URL(c.url).searchParams);
++    // Las rarezas se leyeron una sola vez (3 tandas de 1000), en el primer pedido.
++    expect(urls.filter((u) => u.get('select') === 'rarity')).toHaveLength(3);
++    expect(urls.filter((u) => u.get('select') !== 'rarity').map((u) => [u.get('offset'), u.get('limit')])).toEqual([
++      ['0', '60'], ['96', '48'],
++    ]);
++    expect((await makeApp().request('/api/v1/shop/csgo?kind=sticker&per=601', {}, testEnv())).status).toBe(400);
+   });
+   it('los cuchillos no se filtran por el arma de las skins (QA 2026-12-10)', async () => {
+     const calls = postgrest(capped(3, (n) => ({ ...sticker(n), id: `csgo-cuchillo-${n}`, kind: 'knife', rarity: null })));
+diff --git a/web/frontend/src/api/schema.d.ts b/web/frontend/src/api/schema.d.ts
+index 258b06d1..0b12a3ce 100644
+--- a/web/frontend/src/api/schema.d.ts
++++ b/web/frontend/src/api/schema.d.ts
+@@ -17637,8 +17637,10 @@ export interface paths {
+                     rarity?: string;
+                     /** @description `rarity` (las más raras primero), `price_asc`, `price_desc` o `name` */
+                     sort?: "rarity" | "price_asc" | "price_desc" | "name";
+-                    /** @description Cuántos devolver (de 1 a 600) */
+-                    limit?: number;
++                    /** @description Página, desde 1 */
++                    page?: number;
++                    /** @description Cuántos por página (hasta 600; la tienda usa 60 y el selector de skins para un sticker, más, sin imágenes) */
++                    per?: number;
+                 };
+                 header?: never;
+                 path?: never;
+@@ -40724,8 +40726,10 @@ export interface components {
+             }[];
+             /** @description Si la cuenta es VIP hoy */
+             vip: boolean;
+-            /** @description Cuántos coinciden en total (items trae hasta `limit`) */
++            /** @description Cuántos coinciden en total (items trae la página `page`, de a `per`) */
+             total: number;
++            page: number;
++            per: number;
+             /** @description Cuántos hay de cada rareza en lo buscado, sin contar el filtro de rareza (para sus botones) */
+             rarities: {
+                 [key: string]: number;
+diff --git a/web/frontend/src/features/shop/CsgoPanel.tsx b/web/frontend/src/features/shop/CsgoPanel.tsx
+index 687174fd..adca6f72 100644
+--- a/web/frontend/src/features/shop/CsgoPanel.tsx
++++ b/web/frontend/src/features/shop/CsgoPanel.tsx
+@@ -1,4 +1,4 @@
+-import { useQuery } from "@tanstack/react-query"
++import { useQuery, useQueryClient } from "@tanstack/react-query"
+ import { cn } from "cn"
+ import {
+   ArrowDownWideNarrowIcon,
+@@ -12,7 +12,14 @@ import {
+   SwordIcon,
+   XIcon,
+ } from "lucide-react"
+-import { useMemo, useState, type CSSProperties } from "react"
++import {
++  useDeferredValue,
++  useEffect,
++  useMemo,
++  useRef,
++  useState,
++  type CSSProperties,
++} from "react"
+ import { toast } from "sonner"
+ 
+ import { errorMessage } from "@/api/errors"
+@@ -70,8 +77,12 @@ import type { Points } from "./types"
+ // cuchillo, y una por arma para el selector.
+ 
+ // De a cuánto se muestra; la API devuelve hasta 600 (después, afinar la búsqueda o la rareza).
+-const PAGE = 120
+-const MAX_SHOWN = 600
++// De a cuántos por página: con 60 tarjetas (unos 400 KB de imágenes) la página no se pone pesada (Daniel, 2026-12-13).
++const PER = 60
++// Tus stickers en "Ajustar", de a cuántos.
++const PER_PICK = 36
++// Tus skins para elegir dónde va un sticker: solo nombres, sin imágenes.
++const MAX_TARGETS = 600
+ 
+ /** Lo que cambió en "Ajustar" (solo lo que cambió). */
+ type EditorChanges = {
+@@ -200,29 +211,48 @@ export function CsgoPanel({
+     addSticker?: string
+   } | null>(null)
+   const term = q.trim()
+-  // La API filtra, ordena y pagina (QA 2026-12-10). Con otro filtro se vuelve a la primera tanda.
++  // La API filtra, ordena y pagina (QA 2026-12-10). Con otro filtro se vuelve a la primera página.
+   const rarityList = [...rarities].sort()
+   const filterKey = [kind, weapon, term, mine, rarityList.join(","), sort].join(
+     "|"
+   )
+-  const [limit, setLimit] = useState(PAGE)
+-  const [limitKey, setLimitKey] = useState(filterKey)
+-  if (limitKey !== filterKey) {
+-    setLimitKey(filterKey)
+-    setLimit(PAGE)
++  const [page, setPage] = useState(1)
++  const [pageKey, setPageKey] = useState(filterKey)
++  if (pageKey !== filterKey) {
++    setPageKey(filterKey)
++    setPage(1)
++  }
++  const gridTop = useRef<HTMLDivElement>(null)
++  const goPage = (p: number) => {
++    setPage(p)
++    gridTop.current?.scrollIntoView?.({ behavior: "smooth", block: "start" })
+   }
+   // En el inventario se ve todo lo que tienes, sin elegir arma.
+-  const catalog = useQuery(
+-    csgoCatalogOptions(me?.id ?? null, {
++  const filter = useMemo(
++    () => ({
+       kind,
+       weapon: inventory ? "" : weapon,
+       q: term,
+       owned: inventory || mine,
+       rarities: rarityList,
+       sort,
+-      limit,
+-    })
++      per: PER,
++    }),
++    // rarityList cambia en cada render: filterKey ya lo lleva.
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++    [filterKey, inventory]
+   )
++  const meId = me?.id ?? null
++  const catalog = useQuery(csgoCatalogOptions(meId, { ...filter, page }))
++  // La lista de la página siguiente se pide antes (solo el texto: las imágenes, al abrirla), así "Siguiente" es inmediato.
++  const qc = useQueryClient()
++  const pages = Math.ceil((catalog.data?.total ?? 0) / PER)
++  useEffect(() => {
++    if (page < pages)
++      void qc.prefetchQuery(
++        csgoCatalogOptions(meId, { ...filter, page: page + 1 })
++      )
++  }, [qc, meId, filter, page, pages])
+   const loadout = useQuery({ ...loadoutOptions, enabled: !!me })
+   const modsQ = useQuery({ ...itemModsOptions, enabled: !!me })
+   // Tus skins de armas, para elegir en cuál va un sticker: solo con la ficha de un sticker tuyo abierta.
+@@ -231,7 +261,7 @@ export function CsgoPanel({
+       kind: "skin",
+       owned: true,
+       sort: "name",
+-      limit: MAX_SHOWN,
++      per: MAX_TARGETS,
+     }),
+     enabled: !!me && open?.kind === "sticker" && open.owned,
+   })
+@@ -723,6 +753,7 @@ export function CsgoPanel({
+       </div>
+ 
+       {/* Catálogo */}
++      <div ref={gridTop} className="-mt-2 scroll-mt-20" aria-hidden />
+       {catalog.isError ? (
+         <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
+           {errorMessage(catalog.error)}
+@@ -755,22 +786,15 @@ export function CsgoPanel({
+           ))}
+         </ul>
+       )}
+-      {total > items.length &&
+-        (items.length < MAX_SHOWN ? (
+-          <Button
+-            variant="outline"
+-            className="self-center"
+-            disabled={catalog.isFetching}
+-            onClick={() => setLimit((n) => Math.min(n + PAGE, MAX_SHOWN))}
+-          >
+-            Ver más ({num(total - items.length)} más)
+-          </Button>
+-        ) : (
+-          <p className="self-center text-xs text-muted-foreground">
+-            Hay {num(total - items.length)} más: busca un nombre o elige una
+-            rareza para encontrarlos.
+-          </p>
+-        ))}
++      {total > PER && (
++        <Pager
++          className="self-center"
++          page={page}
++          pages={pages}
++          busy={catalog.isFetching}
++          onPage={goPage}
++        />
++      )}
+ 
+       <Detail
+         key={open?.id ?? ""}
+@@ -1202,6 +1226,51 @@ function Detail({
+   )
+ }
+ 
++/** Anterior / Página N de M / Siguiente (la API pagina; Daniel, 2026-12-13). */
++function Pager({
++  page,
++  pages,
++  busy,
++  onPage,
++  className,
++}: {
++  page: number
++  pages: number
++  busy: boolean
++  onPage: (p: number) => void
++  className?: string
++}) {
++  return (
++    <nav
++      aria-label="Páginas"
++      className={cn(
++        "flex items-center gap-2 text-xs text-muted-foreground",
++        className
++      )}
++    >
++      <Button
++        size="sm"
++        variant="outline"
++        disabled={busy || page <= 1}
++        onClick={() => onPage(page - 1)}
++      >
++        Anterior
++      </Button>
++      <span className="tabular-nums">
++        Página {num(page)} de {num(pages)}
++      </span>
++      <Button
++        size="sm"
++        variant="outline"
++        disabled={busy || page >= pages}
++        onClick={() => onPage(page + 1)}
++      >
++        Siguiente
++      </Button>
++    </nav>
++  )
++}
++
+ /** Marcas del desgaste, como en el juego. */
+ const WEAR_STOPS = [0, 0.07, 0.15, 0.38, 0.45, 1]
+ 
+@@ -1272,7 +1341,7 @@ function WornEditorBody({
+   )
+   const [slots, setSlots] = useState<(string | null)[]>(() => {
+     const s = [...initial]
+-    if (addSticker && !s.includes(addSticker) && s.includes(null)) {
++    if (addSticker && !s.includes(addSticker)) {
+       const free = s.indexOf(null)
+       s[free === -1 ? 3 : free] = addSticker
+     }
+@@ -1280,17 +1349,32 @@ function WornEditorBody({
+   })
+   const [picking, setPicking] = useState<number | null>(null)
+   const [find, setFind] = useState("")
++  // Tus stickers se buscan y se paginan en la API (Daniel, 2026-12-13): con cientos, no se bajan todas las imágenes.
++  const findTerm = useDeferredValue(find.trim())
++  const [pickPage, setPickPage] = useState(1)
++  const [pickKey, setPickKey] = useState(findTerm)
++  if (pickKey !== findTerm) {
++    setPickKey(findTerm)
++    setPickPage(1)
++  }
+   const mineQ = useQuery({
+     ...csgoCatalogOptions(me?.id ?? null, {
+       kind: "sticker",
+       owned: true,
+-      limit: MAX_SHOWN,
++      q: findTerm,
++      sort: "name",
++      page: pickPage,
++      per: PER_PICK,
+     }),
+-    enabled: canStick && !!me,
++    enabled: canStick && !!me && picking !== null,
+   })
+   const owned = mineQ.data?.items ?? []
++  const pickPages = Math.ceil((mineQ.data?.total ?? 0) / PER_PICK)
++  // Los nombres de lo elegido en otra página siguen a mano.
++  const [picked, setPicked] = useState(() => new Map<string, string>())
+   const names = new Map<string, string>([
+     ...entry.stickers.map((s) => [s.id, s.name] as const),
++    ...picked,
+     ...owned.map((s) => [s.id, s.name] as const),
+   ])
+ 
+@@ -1305,9 +1389,10 @@ function WornEditorBody({
+   const changed = wearChanged || modsChanged || stickersChanged
+   const color = rarityColor(entry.rarity, entry.kind === "knife")
+   const [base, skin] = splitName(entry.name)
+-  const found = find.trim().toLowerCase()
+ 
+   const put = (id: string | null) => {
++    const o = owned.find((x) => x.id === id)
++    if (o) setPicked((m) => new Map(m).set(o.id, o.name))
+     if (picking === null) return
+     // Un sticker comprado se puede repetir en la misma skin y en otras (Daniel, 2026-12-13).
+     setSlots((cur) => cur.map((x, k) => (k === picking ? id : x)))
+@@ -1551,7 +1636,7 @@ function WornEditorBody({
+             </div>
+             {picking !== null && (
+               <div className="flex flex-col gap-2 rounded-lg border bg-muted/30 p-2.5">
+-                {owned.length === 0 ? (
++                {owned.length === 0 && !findTerm ? (
+                   <p className="p-2 text-center text-xs text-muted-foreground">
+                     {mineQ.isPending
+                       ? "Cargando tus stickers..."
+@@ -1570,50 +1655,62 @@ function WornEditorBody({
+                       aria-label="Tus stickers"
+                       className="grid max-h-[220px] grid-cols-[repeat(auto-fill,minmax(92px,1fr))] gap-1.5 overflow-y-auto"
+                     >
+-                      {owned
+-                        .filter(
+-                          (o) => !found || o.name.toLowerCase().includes(found)
++                      {owned.length === 0 && (
++                        <li className="col-span-full p-2 text-center text-xs text-muted-foreground">
++                          {mineQ.isFetching
++                            ? "Buscando..."
++                            : "Ninguno de tus stickers coincide."}
++                        </li>
++                      )}
++                      {owned.map((o) => {
++                        const here = slots.includes(o.id)
++                        const others = o.placed_on.filter(
++                          (x) => x !== entry.item_id
++                        ).length
++                        return (
++                          <li key={o.id}>
++                            <button
++                              type="button"
++                              onClick={() => put(o.id)}
++                              title={o.name}
++                              className={cn(
++                                "flex w-full flex-col items-center gap-0.5 rounded-md border bg-card p-1 text-[10px] transition hover:border-foreground/40",
++                                here && "border-primary"
++                              )}
++                              style={{
++                                boxShadow: `inset 0 -2px 0 ${rarityColor(o.rarity)}`,
++                              }}
++                            >
++                              <GameImage
++                                id={o.id}
++                                weapon={null}
++                                alt=""
++                                className="h-12 w-full"
++                              />
++                              <span className="w-full truncate text-center font-medium">
++                                {splitName(o.name)[0]}
++                              </span>
++                              <span className="text-muted-foreground">
++                                {here
++                                  ? "En esta skin"
++                                  : others
++                                    ? `En ${others} skin${others === 1 ? "" : "s"} más`
++                                    : "Sin usar"}
++                              </span>
++                            </button>
++                          </li>
+                         )
+-                        .map((o) => {
+-                          const here = slots.includes(o.id)
+-                          const others = o.placed_on.filter(
+-                            (x) => x !== entry.item_id
+-                          ).length
+-                          return (
+-                            <li key={o.id}>
+-                              <button
+-                                type="button"
+-                                onClick={() => put(o.id)}
+-                                title={o.name}
+-                                className={cn(
+-                                  "flex w-full flex-col items-center gap-0.5 rounded-md border bg-card p-1 text-[10px] transition hover:border-foreground/40",
+-                                  here && "border-primary"
+-                                )}
+-                                style={{
+-                                  boxShadow: `inset 0 -2px 0 ${rarityColor(o.rarity)}`,
+-                                }}
+-                              >
+-                                <GameImage
+-                                  id={o.id}
+-                                  weapon={null}
+-                                  alt=""
+-                                  className="h-12 w-full"
+-                                />
+-                                <span className="w-full truncate text-center font-medium">
+-                                  {splitName(o.name)[0]}
+-                                </span>
+-                                <span className="text-muted-foreground">
+-                                  {here
+-                                    ? "En esta skin"
+-                                    : others
+-                                      ? `En ${others} skin${others === 1 ? "" : "s"} más`
+-                                      : "Sin usar"}
+-                                </span>
+-                              </button>
+-                            </li>
+-                          )
+-                        })}
++                      })}
+                     </ul>
++                    {pickPages > 1 && (
++                      <Pager
++                        className="self-center"
++                        page={pickPage}
++                        pages={pickPages}
++                        busy={mineQ.isFetching}
++                        onPage={setPickPage}
++                      />
++                    )}
+                   </>
+                 )}
+               </div>
+diff --git a/web/frontend/src/features/shop/csgo.test.tsx b/web/frontend/src/features/shop/csgo.test.tsx
+index fb3c9b2c..b98433d8 100644
+--- a/web/frontend/src/features/shop/csgo.test.tsx
++++ b/web/frontend/src/features/shop/csgo.test.tsx
+@@ -241,6 +241,53 @@ afterAll(() => {
+ })
+ 
+ describe("Tienda › CS:GO", () => {
++  it("el catálogo va de a 60 por página, con Anterior y Siguiente (Daniel, 2026-12-13)", async () => {
++    server.use(
++      http.get(`${API}/api/v1/shop/csgo`, ({ request }) => {
++        const u = new URL(request.url)
++        calls.catalog.push(u.searchParams)
++        const page = Number(u.searchParams.get("page") ?? 1)
++        const per = Number(u.searchParams.get("per") ?? 60)
++        const all = Array.from({ length: 150 }, (_, n) =>
++          knife({ id: `csgo-cuchillo-x${n}`, name: `Cuchillo ${n}` })
++        )
++        return HttpResponse.json({
++          total: all.length,
++          page,
++          per,
++          rarities: {},
++          items: all.slice((page - 1) * per, page * per),
++          weapons: [],
++          vip: false,
++        })
++      })
++    )
++    const user = userEvent.setup()
++    await renderWithRouter(<ShopPage />)
++    await user.click(await screen.findByRole("button", { name: /CS:GO/ }))
++    const pages = await screen.findByRole("navigation", { name: "Páginas" })
++    expect(within(pages).getByText("Página 1 de 3")).toBeInTheDocument()
++    expect(
++      await screen.findByRole("button", { name: "Ver Cuchillo 0" })
++    ).toBeInTheDocument()
++    expect(screen.queryByRole("button", { name: "Ver Cuchillo 60" })).toBeNull()
++    await user.click(within(pages).getByRole("button", { name: "Siguiente" }))
++    expect(
++      await screen.findByRole("button", { name: "Ver Cuchillo 60" })
++    ).toBeInTheDocument()
++    expect(screen.queryByRole("button", { name: "Ver Cuchillo 0" })).toBeNull()
++    // Cada página se pide una vez, y la siguiente antes de tiempo (la 2 con la 1 a la vista, la 3 con la 2).
++    await waitFor(() =>
++      expect(
++        calls.catalog.map((c) => [c.get("page") ?? "1", c.get("per")])
++      ).toEqual([
++        ["1", "60"],
++        ["2", "60"],
++        ["3", "60"],
++      ])
++    )
++  })
++
+   it("los cuchillos se piden sin el arma elegida de las skins (QA 2026-12-10)", async () => {
+     await renderWithRouter(<ShopPage />)
+     await userEvent
+diff --git a/web/frontend/src/features/shop/csgo.ts b/web/frontend/src/features/shop/csgo.ts
+index 43aad8af..8dadd3a7 100644
+--- a/web/frontend/src/features/shop/csgo.ts
++++ b/web/frontend/src/features/shop/csgo.ts
+@@ -26,7 +26,8 @@ export const csgoKeys = {
+   mods: [...shopKeys.all, "csgo", "mods"] as const,
+ }
+ 
+-/** Lo que se pide del catálogo de CS:GO. La API filtra, ordena y pagina (QA 2026-12-10): `limit` crece con "Ver más". */
++/** Lo que se pide del catálogo de CS:GO. La API filtra, ordena y pagina (QA 2026-12-10), de a páginas (Daniel, 2026-12-13):
++ *  nunca se juntan cientos de imágenes en la pantalla. */
+ export type CatalogFilter = {
+   kind: GameKind
+   /** Solo para las skins: el arma elegida. */
+@@ -35,7 +36,8 @@ export type CatalogFilter = {
+   owned?: boolean
+   rarities?: string[]
+   sort?: "rarity" | "price_asc" | "price_desc" | "name"
+-  limit?: number
++  page?: number
++  per?: number
+ }
+ 
+ export const csgoCatalogOptions = (user: string | null, f: CatalogFilter) =>
+@@ -54,7 +56,8 @@ export const csgoCatalogOptions = (user: string | null, f: CatalogFilter) =>
+               ...(f.owned ? { owned: "true" as const } : {}),
+               ...(f.rarities?.length ? { rarity: f.rarities.join(",") } : {}),
+               ...(f.sort ? { sort: f.sort } : {}),
+-              ...(f.limit ? { limit: f.limit } : {}),
++              ...(f.page && f.page > 1 ? { page: f.page } : {}),
++              ...(f.per ? { per: f.per } : {}),
+             },
+           },
+           signal,
