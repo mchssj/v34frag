@@ -2,7 +2,7 @@
 
 Port de los plugins de CMLeague a CS:GO (Legacy, 1.38.8.1), más la base y la web para jugar varios juegos. Está todo en esta carpeta: lo de v34 (`server/`, `supabase/`, `web/`) no se toca, y lo de CSSO sigue en `csso_port/`.
 
-**No hay nada desplegado ni aplicado.** La migración de la base necesita el visto bueno de Daniel. Mientras tanto, el reporter en CS:GO va con `csstv_send "0"`.
+**En producción desde el 2026-12-14, con CS:GO deshabilitado** ([`2026-12-14-csgo-en-produccion`](../docs/bitacora/2026-12-14-csgo-en-produccion/)): los replanteos 178 a 189 y los parches de `web/` (API, web, manual y legales) están en `main`. Falta lo de los servidores de juego, el launcher, el agente 0.7.3, el HUD y las imágenes de la tienda en el R2 (ver "Falta"). El reporter en CS:GO sigue con `csstv_send "0"` hasta que haya un servidor de CS:GO.
 
 ## Al día con main (2026-12-06)
 
@@ -338,6 +338,6 @@ Bitácora: [`2026-12-03-csgo-nombre-stattrak-stickers`](../docs/bitacora/2026-12
 8. **Lo de "Lo que no entra en el 178"** (ELO por juego en el perfil, el historial y Jugar; temporadas por juego; avisos de ELO; torneos y PCW en CS:GO), si se quiere tener completo.
 9. **Probar con un cliente de verdad:** hecho en Windows el 2026-12-10 (ver `docs/bitacora/2026-12-06-csgo-al-dia/GUIA_IMPLEMENTACION.md`, "Con un cliente de verdad"): cuchillo, skins, `!ws` (agrupa por arma), el cambio en la mano y la sincronización entre la base y dos servidores. El sticker se vio en la AK. Faltan el StatTrak en una partida en vivo, ver el nombre al inspeccionar, y Linux.
 10. **Reglas de Valve (GSLT):** dar ítems que el jugador no tiene puede costar el token del servidor. Lo aceptaron Kyan (2026-12-03) y Daniel (2026-12-06), con los tokens de una cuenta secundaria.
-11. **Las imágenes en R2:** subir las de `skins/img/` (ver "La tienda con imágenes") y que la web las tome de ahí, en vez de copiarlas a `public/csgo/` en cada despliegue. Hacerlo es publicarlas: falta que Daniel lo decida.
+11. **Las imágenes en R2:** decidido por Daniel el 2026-12-14: en su bucket `cmleague-descargas`, carpeta `csgo/`. La web ya las pide a `https://descargas.cmleague.lat/csgo/` en producción. Falta subirlas, con un token de R2 que escriba en ese bucket.
 12. **Los tokens (GSLT)** de una cuenta de Steam secundaria (Daniel, 2026-12-06), uno por servidor y uno de repuesto.
 13. **Videos de los clips de CS:GO:** desde el 186 se guardan sin video (Daniel, 2026-12-12). Para grabarlos hace falta un grabador con CS:GO; mientras tanto, el grabador toma solo los de v34.

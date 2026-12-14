@@ -18,7 +18,7 @@ Replanteo `187`, rol `elo_worker`, API y web `aa0a9f73` y `cmleague-elo.timer` e
 
 - Ver un pedido real terminar solo (el primer "Fijar en" deshecho o un `!claim` con ELO), con `journalctl -u cmleague-elo`.
 - Publicar el changelog 2.9.97 en Discord.
-- **Port de CS:GO:** el `178` renombra `elo_apply_match` (ya con el cambio del 187) a `elo_apply_match_base`, y el `186` sigue entrando. Antes de desplegar el port, repetir su ciclo sobre una copia de producción con el 187.
+- ~~**Port de CS:GO** sobre una copia con el 187~~ Hecho el 2026-12-14: el ensayo en producción con `rollback` pasó y se aplicó (ver arriba).
 
 ## Reportes con aviso (2026-12-05): replanteo 176 aplicado el 2026-12-09
 
