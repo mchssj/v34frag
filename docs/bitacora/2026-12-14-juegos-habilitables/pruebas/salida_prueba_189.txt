@@ -1,0 +1,86 @@
+BEGIN
+SET
+INSERT 0 2
+INSERT 0 0
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+DELETE 1
+UPDATE 1
+DELETE 516
+== 1. Sin ser admin no se cambia
+{"sub":"00000000-0000-0000-0000-0000000ddd0a"}
+SET
+SAVEPOINT
+ERROR:  Solo un admin habilita o deshabilita juegos
+CONTEXT:  PL/pgSQL function admin_set_game_enabled(text,boolean) line 4 at RAISE
+ROLLBACK
+== 2. El admin deshabilita CS:GO: avisa una vez (A y el admin sí, B no: apagó Novedades) y saca a B de la cola
+RESET
+{"sub":"2a0f4997-8f9f-4184-b71d-89df7f0f7b27"}
+SET
+t
+RESET
+t
+t
+== 3. Con CS:GO deshabilitado: la tienda, poner, ajustar, presets y la cola dan error
+{"sub":"00000000-0000-0000-0000-0000000ddd0a"}
+SET
+SAVEPOINT
+ERROR:  CS:GO está deshabilitado por ahora: su tienda vuelve cuando se habilite
+CONTEXT:  PL/pgSQL function shop_buy(text) line 9 at RAISE
+ROLLBACK
+ERROR:  CS:GO está deshabilitado por ahora
+CONTEXT:  PL/pgSQL function loadout_set(uuid,text,text,text,real,integer) line 6 at RAISE
+SQL statement "SELECT loadout_set(auth.uid(), p_game, p_slot, p_item, p_wear, p_seed)"
+PL/pgSQL function set_my_loadout(text,text,text,real,integer) line 4 at PERFORM
+ROLLBACK
+ERROR:  CS:GO está deshabilitado por ahora
+CONTEXT:  PL/pgSQL function item_mods_target(uuid,text) line 8 at RAISE
+SQL statement "SELECT item_mods_target(v_uid, p_item)"
+PL/pgSQL function set_my_item_mods(text,text,boolean) line 5 at PERFORM
+ROLLBACK
+ERROR:  CS:GO está deshabilitado por ahora
+CONTEXT:  PL/pgSQL function csgo_preset_save(uuid,text) line 6 at RAISE
+ROLLBACK
+ERROR:  CS:GO está deshabilitado por ahora
+CONTEXT:  PL/pgSQL function mm_join(text,text) line 17 at RAISE
+ROLLBACK
+== 4. Habilitar y deshabilitar 10 veces el mismo día: un aviso de cada tipo
+RESET
+{"sub":"2a0f4997-8f9f-4184-b71d-89df7f0f7b27"}
+SET
+1
+RESET
+t
+== 5. Al otro día vuelve a avisar
+UPDATE 2
+{"sub":"2a0f4997-8f9f-4184-b71d-89df7f0f7b27"}
+SET
+t
+== 6. Habilitado: la tienda vuelve; v34 no se deshabilita; lo mismo no cambia ni avisa
+t
+RESET
+{"sub":"00000000-0000-0000-0000-0000000ddd0a"}
+SET
+t
+RESET
+{"sub":"2a0f4997-8f9f-4184-b71d-89df7f0f7b27"}
+SET
+SAVEPOINT
+ERROR:  CS:S v34 siempre queda habilitado
+CONTEXT:  PL/pgSQL function admin_set_game_enabled(text,boolean) line 8 at RAISE
+ROLLBACK
+ERROR:  No existe ese juego
+CONTEXT:  PL/pgSQL function admin_set_game_enabled(text,boolean) line 7 at RAISE
+ROLLBACK
+RESET
+SET
+ERROR:  permission denied for function admin_set_game_enabled
+ROLLBACK
+RESET
+SET
+t
+ROLLBACK

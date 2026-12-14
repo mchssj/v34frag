@@ -1,0 +1,7 @@
+CMLeague X.Y.Z --  Changelog
+
+JUEGOS
+- Los juegos ahora se pueden habilitar y deshabilitar. Si CS:GO está deshabilitado, aparece apagado en el selector de juego de arriba y la web queda en CS:S v34.
+- Mientras CS:GO está deshabilitado no se puede buscar partida ni usar su tienda. Lo que compraste se conserva y vuelve cuando se habilite. Las partidas que ya empezaron siguen hasta el final.
+- Cuando un juego se habilita o se deshabilita te avisamos en la campana y en Pendientes de "Para ti". Como mucho, un aviso de cada tipo por día.
+- Si no quieres estos avisos, apaga "Novedades" en tus preferencias de notificaciones.
