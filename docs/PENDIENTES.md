@@ -1,6 +1,16 @@
 # Pendientes
 
-Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-12-06** (servidor #4 en Garrys Host).
+Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-12-14** (CS:GO en producción, deshabilitado).
+
+## CS:GO en producción, CMLeague 3.0.0 (2026-12-14): desplegado con CS:GO deshabilitado
+
+Replanteos 178 a 189 en la base (respaldo `20261214T171523Z`), API y web `0c7610b0` desde `main`. CS:GO quedó deshabilitado y sin aviso ([bitácora](bitacora/2026-12-14-csgo-en-produccion/GUIA_IMPLEMENTACION.md)). Falta:
+
+- **Subir las imágenes de la tienda de CS:GO al R2** (`cmleague-descargas/csgo/`, 8640 archivos, 83 MB). La web ya las pide a `descargas.cmleague.lat/csgo/`, pero las llaves del `.env` no escriben en ese bucket: hace falta un token de R2 con escritura.
+- Desplegar el relay del HUD (`desplegar.sh hud`, nombres de las armas de CS:GO), sin mixes en curso.
+- Para jugar: un servidor de CS:GO con sus plugins, sus modos en Administración › Matchmaking, el agente del anticheat 0.7.3 y el launcher (ver "Falta" en `csgo_port/README.md`).
+- Habilitar CS:GO en Administración › Servidores y ELO › Juegos y publicar el changelog 3.0.0.
+- Las ramas del matchmaking no tienen el port (decisión de Daniel).
 
 ## El recálculo del ELO en segundo plano (2026-12-13): desplegado el 2026-12-13
 

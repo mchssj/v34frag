@@ -1,0 +1,867 @@
+BEGIN
+SET
+inicio|2026-12-14 17:14:43.63469+00
+DO
+bloqueos tomados|2026-12-14 17:14:43.637439+00
+SELECT 129
+objetos de supabase_admin|f|111
+objetos de supabase_admin|r|18
+DO
+SET
+===== supabase/178_juegos.sql
+DO
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+ALTER TABLE
+INSERT 0 15
+INSERT 0 1
+CREATE TABLE
+COMMENT
+INSERT 0 3
+ALTER TABLE
+CREATE POLICY
+GRANT
+ALTER TABLE
+ALTER TABLE
+COMMENT
+INSERT 0 4
+INSERT 0 4
+CREATE FUNCTION
+COMMENT
+INSERT 0 2
+INSERT 0 14
+ALTER TABLE
+COMMENT
+ALTER TABLE
+GRANT
+COMMENT
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+REVOKE
+CREATE TRIGGER
+DROP FUNCTION
+DROP FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+GRANT
+
+
+
+ALTER FUNCTION
+REVOKE
+CREATE FUNCTION
+COMMENT
+
+
+CREATE FUNCTION
+COMMENT
+ALTER FUNCTION
+REVOKE
+CREATE FUNCTION
+COMMENT
+
+ALTER FUNCTION
+REVOKE
+CREATE FUNCTION
+
+
+
+CREATE FUNCTION
+COMMENT
+
+CREATE FUNCTION
+COMMENT
+GRANT
+
+
+
+DO
+DO
+NOTIFY
+===== supabase/179_cuchillos_y_skins.sql
+DO
+CREATE FUNCTION
+CREATE TABLE
+ALTER TABLE
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+DO
+
+
+CREATE TABLE
+COMMENT
+ALTER TABLE
+CREATE POLICY
+REVOKE
+GRANT
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+NOTIFY
+===== skins/catalogo_csgo.sql
+INSERT 0 1642
+===== supabase/180_elo_por_juego.sql
+DO
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+ALTER TABLE
+INSERT 0 3
+INSERT 0 5
+
+
+
+
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE FUNCTION
+COMMENT
+REVOKE
+GRANT
+
+
+ALTER FUNCTION
+REVOKE
+
+CREATE FUNCTION
+COMMENT
+
+DO
+NOTIFY
+===== supabase/181_anticheat_juegos.sql
+DO
+CREATE FUNCTION
+CREATE TABLE
+ALTER TABLE
+INSERT 0 2
+ALTER TABLE
+COMMENT
+COMMENT
+
+
+DO
+NOTIFY
+===== supabase/182_nombre_stattrak_stickers.sql
+DO
+CREATE TABLE
+ALTER TABLE
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+COMMENT
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+DO
+CREATE TABLE
+COMMENT
+CREATE TABLE
+COMMENT
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+REVOKE
+GRANT
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+NOTIFY
+===== skins/catalogo_stickers.sql
+INSERT 0 6945
+===== supabase/183_todo_por_juego.sql
+DO
+CREATE TABLE
+ALTER TABLE
+REVOKE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+INSERT 0 8
+ALTER TABLE
+COMMENT
+ALTER TABLE
+COMMENT
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+COMMENT
+CREATE FUNCTION
+COMMENT
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+
+
+
+
+DROP FUNCTION
+DROP FUNCTION
+CREATE FUNCTION
+COMMENT
+REVOKE
+GRANT
+
+
+
+DO
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+CREATE VIEW
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+CREATE FUNCTION
+REVOKE
+
+
+CREATE TABLE
+CREATE INDEX
+COMMENT
+ALTER TABLE
+CREATE POLICY
+REVOKE
+GRANT
+GRANT
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+REVOKE
+
+
+
+
+
+
+
+
+
+
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+DO
+NOTIFY
+===== supabase/184_todo_por_juego_2.sql
+DO
+CREATE TABLE
+ALTER TABLE
+REVOKE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+INSERT 0 11
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+DROP INDEX
+CREATE INDEX
+COMMENT
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+UPDATE 5
+ALTER TABLE
+COMMENT
+ALTER TABLE
+CREATE INDEX
+COMMENT
+CREATE FUNCTION
+COMMENT
+CREATE VIEW
+
+CREATE VIEW
+CREATE VIEW
+
+CREATE VIEW
+CREATE VIEW
+
+CREATE VIEW
+CREATE VIEW
+
+CREATE VIEW
+
+CREATE VIEW
+
+CREATE VIEW
+CREATE VIEW
+
+
+DO
+
+CREATE VIEW
+
+DROP VIEW
+CREATE FUNCTION
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+||
+CREATE VIEW
+CREATE VIEW
+
+CREATE VIEW
+
+
+
+
+
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+REVOKE
+GRANT
+COMMENT
+
+
+
+
+
+
+
+
+
+NOTIFY
+===== supabase/185_todo_por_juego_3a.sql
+DO
+CREATE TABLE
+ALTER TABLE
+REVOKE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+INSERT 0 3
+SELECT 0
+ALTER TABLE
+REVOKE
+ALTER TABLE
+COMMENT
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+INSERT 0 7
+ALTER TABLE
+UPDATE 49
+ALTER TABLE
+ALTER TABLE
+UPDATE 18
+ALTER TABLE
+COMMENT
+COMMENT
+CREATE FUNCTION
+REVOKE
+CREATE TRIGGER
+CREATE TRIGGER
+ALTER TABLE
+ALTER TABLE
+INSERT 0 2
+
+
+
+
+
+
+ALTER TABLE
+COMMENT
+CREATE INDEX
+CREATE FUNCTION
+COMMENT
+
+
+
+
+
+
+DO
+
+
+
+DO
+
+
+
+
+
+
+
+
+
+
+
+
+DO
+DO
+
+
+
+
+
+NOTIFY
+===== supabase/186_todo_por_juego_3b.sql
+DO
+CREATE TABLE
+ALTER TABLE
+REVOKE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+INSERT 0 6
+ALTER TABLE
+ALTER TABLE
+
+
+
+
+
+
+
+
+
+
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+COMMENT
+ALTER TABLE
+COMMENT
+
+
+
+
+
+CREATE FUNCTION
+COMMENT
+
+
+
+
+ALTER TABLE
+COMMENT
+DROP INDEX
+CREATE INDEX
+
+
+
+
+
+
+
+
+
+
+
+CREATE VIEW
+
+COMMENT
+
+
+NOTIFY
+===== supabase/188_inventario_en_perfil.sql
+DO
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TABLE
+COMMENT
+COMMENT
+CREATE INDEX
+ALTER TABLE
+CREATE POLICY
+REVOKE
+GRANT
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+GRANT
+GRANT
+GRANT
+NOTIFY
+===== supabase/189_juegos_habilitables.sql
+DO
+CREATE TABLE
+ALTER TABLE
+REVOKE
+CREATE FUNCTION
+ALTER TABLE
+COMMENT
+CREATE FUNCTION
+CREATE TABLE
+COMMENT
+ALTER TABLE
+REVOKE
+GRANT
+CREATE FUNCTION
+
+
+
+
+
+
+
+
+UPDATE 1
+REVOKE
+REVOKE
+GRANT
+GRANT
+NOTIFY
+RESET
+DO
+funciones de supabase_admin que cambiaron de firma (quedan de postgres)|f f f f
+===== comprobaciones
+juegos|v34=true csso=true csgo=false
+avisos de juego|0
+game_status_notices|0
+modos csgo activos|0
+partidas por juego|v34=1341
+servidores por juego|v34=8
+catalogo csgo|8587
+dueños: funciones de supabase_admin|107
+===== prueba_188.sql
+SAVEPOINT
+UPDATE 1
+INSERT 0 3
+INSERT 0 0
+INSERT 0 4
+INSERT 0 3
+INSERT 0 2
+{"sub":"00000000-0000-0000-0000-0000000ccc0a"}
+SET
+6
+t|t|t|t|t
+== 1. Sin sesión se ve lo puesto (3 lugares, la AK con 2 stickers y su nombre) y las skins de a páginas
+RESET
+
+SET
+t
+== 2. La ficha sin cuenta: account false
+t
+== 3. C (sin VIP) no copia: "Los presets son para VIP"
+RESET
+{"sub":"00000000-0000-0000-0000-0000000ccc0c"}
+SET
+SAVEPOINT
+ROLLBACK
+ERROR:  Los presets son para VIP
+CONTEXT:  PL/pgSQL function csgo_preset_save(uuid,text) line 5 at RAISE
+== 4. B (VIP) copia el de A: 3 lugares, sin StatTrak; nada lo tiene
+RESET
+{"sub":"00000000-0000-0000-0000-0000000ccc0b"}
+SET
+t
+t
+== 5. Usarlo sin nada comprado: 0 puestos y faltan 5 (cuchillo, 2 skins y 2 stickers) con precio
+t
+== 6. B compra el cuchillo, la AK y un sticker: se ponen 2, faltan 2 (la skin del cuchillo y el otro sticker)
+3
+t
+t
+== 7. Usar el preset no toca las armas que no trae: la AWP de B sigue puesta
+1
+t
+t
+t
+== 8. Guardar lo propio, renombrar, listar por nombre y el tope de 10
+t
+t
+t
+8
+SAVEPOINT
+ERROR:  Ya tienes 10 presets: borra uno para guardar otro
+CONTEXT:  PL/pgSQL function csgo_preset_save(uuid,text) line 26 at RAISE
+ERROR:  El nombre del preset va de 1 a 40 caracteres
+CONTEXT:  PL/pgSQL function csgo_preset_name(text) line 4 at RAISE
+PL/pgSQL function csgo_preset_save(uuid,text) line 7 at assignment
+ROLLBACK
+ROLLBACK
+== 9. A oculta su inventario: anon ve hidden, A lo sigue viendo y B no lo copia
+RESET
+{"sub":"00000000-0000-0000-0000-0000000ccc0a"}
+SET
+t
+t
+RESET
+
+SET
+t
+RESET
+{"sub":"00000000-0000-0000-0000-0000000ccc0b"}
+SET
+
+SAVEPOINT
+ROLLBACK
+== 10. Sin VIP, A ya no muestra la skin del cuchillo ni la AK (queda el cuchillo); B no ve los presets de otro
+ERROR:  Este jugador ocultó su inventario
+CONTEXT:  PL/pgSQL function csgo_preset_save(uuid,text) line 15 at RAISE
+RESET
+DELETE 1
+{"sub":"00000000-0000-0000-0000-0000000ccc0a"}
+SET
+t
+t
+t
+== 11. Errores de entrada y permisos de anon
+SAVEPOINT
+ERROR:  Tipo inválido
+CONTEXT:  PL/pgSQL function player_csgo_inventory(uuid,text,integer,integer) line 4 at RAISE
+ROLLBACK
+ERROR:  Van de 1 a 100 por página
+CONTEXT:  PL/pgSQL function player_csgo_inventory(uuid,text,integer,integer) line 6 at RAISE
+ROLLBACK
+RESET
+SET
+ERROR:  permission denied for function csgo_presets
+ROLLBACK
+RESET
+SET
+ROLLBACK
+RESET
+ERROR:  permission denied for function csgo_preset_save
+SET
+ERROR:  permission denied for function csgo_inventory_public
+ROLLBACK
+ROLLBACK
+===== prueba_189.sql
+SAVEPOINT
+UPDATE 1
+INSERT 0 2
+INSERT 0 0
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+DELETE 0
+UPDATE 1
+DELETE 0
+== 1. Sin ser admin no se cambia
+{"sub":"00000000-0000-0000-0000-0000000ddd0a"}
+SET
+SAVEPOINT
+ROLLBACK
+== 2. El admin deshabilita CS:GO: avisa una vez (A y el admin sí, B no: apagó Novedades) y saca a B de la cola
+RESET
+ERROR:  Solo un admin habilita o deshabilita juegos
+CONTEXT:  PL/pgSQL function admin_set_game_enabled(text,boolean) line 4 at RAISE
+{"sub":"2a0f4997-8f9f-4184-b71d-89df7f0f7b27"}
+SET
+t
+RESET
+t
+t
+== 3. Con CS:GO deshabilitado: la tienda, poner, ajustar, presets y la cola dan error
+{"sub":"00000000-0000-0000-0000-0000000ddd0a"}
+SET
+SAVEPOINT
+ROLLBACK
+ERROR:  CS:GO está deshabilitado por ahora: su tienda vuelve cuando se habilite
+CONTEXT:  PL/pgSQL function shop_buy(text) line 9 at RAISE
+ROLLBACK
+ERROR:  CS:GO está deshabilitado por ahora
+CONTEXT:  PL/pgSQL function loadout_set(uuid,text,text,text,real,integer) line 6 at RAISE
+SQL statement "SELECT loadout_set(auth.uid(), p_game, p_slot, p_item, p_wear, p_seed)"
+PL/pgSQL function set_my_loadout(text,text,text,real,integer) line 4 at PERFORM
+ROLLBACK
+ERROR:  CS:GO está deshabilitado por ahora
+CONTEXT:  PL/pgSQL function item_mods_target(uuid,text) line 8 at RAISE
+SQL statement "SELECT item_mods_target(v_uid, p_item)"
+PL/pgSQL function set_my_item_mods(text,text,boolean) line 5 at PERFORM
+ERROR:  CS:GO está deshabilitado por ahora
+CONTEXT:  PL/pgSQL function csgo_preset_save(uuid,text) line 6 at RAISE
+ROLLBACK
+ROLLBACK
+== 4. Habilitar y deshabilitar 10 veces el mismo día: un aviso de cada tipo
+RESET
+{"sub":"2a0f4997-8f9f-4184-b71d-89df7f0f7b27"}
+ERROR:  Ese modo no está habilitado
+CONTEXT:  PL/pgSQL function mm_join(text,text) line 15 at RAISE
+SET
+1
+RESET
+t
+== 5. Al otro día vuelve a avisar
+UPDATE 2
+{"sub":"2a0f4997-8f9f-4184-b71d-89df7f0f7b27"}
+SET
+t
+== 6. Habilitado: la tienda vuelve; v34 no se deshabilita; lo mismo no cambia ni avisa
+t
+RESET
+{"sub":"00000000-0000-0000-0000-0000000ddd0a"}
+SET
+t
+RESET
+{"sub":"2a0f4997-8f9f-4184-b71d-89df7f0f7b27"}
+SET
+SAVEPOINT
+ERROR:  CS:S v34 siempre queda habilitado
+CONTEXT:  PL/pgSQL function admin_set_game_enabled(text,boolean) line 8 at RAISE
+ROLLBACK
+ERROR:  No existe ese juego
+CONTEXT:  PL/pgSQL function admin_set_game_enabled(text,boolean) line 7 at RAISE
+ROLLBACK
+RESET
+SET
+ERROR:  permission denied for function admin_set_game_enabled
+ROLLBACK
+RESET
+SET
+t
+ROLLBACK
+fin|2026-12-14 17:14:45.830701+00
+ROLLBACK
