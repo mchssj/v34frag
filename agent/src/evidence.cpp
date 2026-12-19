@@ -985,7 +985,7 @@ GameState GameScan() {
     }
     g.clientmod = g.pid != 0;
     if (g.clientmod) g.exe = game;
-    if (!g.clientmod) {
+    {
         // 0.7.3 (csgo_port): CS:GO y CSSO. El ejecutable tiene que estar junto a la carpeta de su juego (csgo\ o csso\), como en una
         // instalación de Steam: un programa cualquiera renombrado no cuenta. Si Windows no deja leer la ruta, se acepta sin comprobarlo.
         static const std::wstring csgo = OBF(L"csgo.exe"), csso64 = OBF(L"csso_win64.exe"), csso32 = OBF(L"csso_win32.exe");
@@ -999,6 +999,7 @@ GameState GameScan() {
                 DWORD a = GetFileAttributesW((dir + (isGo ? OBF(L"\\csgo") : OBF(L"\\csso"))).c_str());
                 if (a == INVALID_FILE_ATTRIBUTES || !(a & FILE_ATTRIBUTE_DIRECTORY)) continue;
             }
+            if (g.clientmod) { g.both = true; break; }  // Gana ClientMod; el jugador recibe el aviso
             g.pid = p.pid;
             g.dir = dir;
             g.exe = p.name;
@@ -1006,7 +1007,7 @@ GameState GameScan() {
             g.csso = isSo;
             break;
         }
-        return g;
+        if (!g.clientmod) return g;
     }
 
     // 1. Lo lanzó el arranque del EAC.

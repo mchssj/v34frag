@@ -309,7 +309,13 @@ static void Worker() {
         }
         GameState game = GameScan();
         // Al jugador no se le muestra qué ve el agente (Kyan, 2026-11-27): solo se informa a la API.
-        Update([&](UiState& s) { s.gameOpen = game.pid != 0; s.hl2Open = game.hl2; s.eacOn = game.eac; });
+        Update([&](UiState& s) { s.gameOpen = game.pid != 0; s.hl2Open = game.hl2; s.eacOn = game.eac; s.bothOpen = game.both; });
+        static bool warnedBoth = false;  // Una vez por cada vez que se juntan los dos juegos
+        if (game.both && !warnedBoth) {
+            Log(L"ClientMod y otro juego abiertos a la vez");
+            AcNotice(L"Tienes abiertos ClientMod y CS:GO (o CS Source Offensive) a la vez. Deja abierto solo el juego del servidor donde vas a jugar: con los dos, el servidor de CS:GO te expulsa.");
+        }
+        warnedBoth = game.both;
 
         if (g_wantUnlink) {
             g_wantUnlink = false;
@@ -496,6 +502,7 @@ static bool RenderDemo(const std::wstring& name, const wchar_t* path) {
     else if (name == L"ready-game") { s.screen = Screen::Ready; s.linked = s.online = s.gameOpen = true; }
     else if (name == L"session") { s.screen = Screen::Session; s.linked = s.online = s.gameOpen = s.session = true; }
     else if (name == L"offline") { s.screen = Screen::Offline; s.linked = true; s.gameOpen = true; }
+    else if (name == L"both") { s.screen = Screen::Ready; s.linked = s.online = s.gameOpen = s.bothOpen = true; }
     else if (name == L"eac") { s.screen = Screen::Ready; s.linked = s.online = s.gameOpen = s.eacOn = true; }
     else return false;
     return UiRenderPng(s, path);
@@ -545,7 +552,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
             GameState gs = GameScan();
             outText += L"game\tclientmod=" + std::to_wstring(gs.clientmod) + L"\tpid=" + std::to_wstring(gs.pid) + L"\tdir=" + gs.dir +
                        L"\thl2=" + std::to_wstring(gs.hl2) + L"\teac=" + std::to_wstring(gs.eac) + L"\twhy=" + (gs.eacWhy ? Widen(gs.eacWhy) : L"") +
-                       L"\tservicio=" + std::to_wstring(gs.eacService) + L"\tcsgo=" + std::to_wstring(gs.csgo) + L"\tcsso=" + std::to_wstring(gs.csso) +
+                       L"\tservicio=" + std::to_wstring(gs.eacService) + L"\tcsgo=" + std::to_wstring(gs.csgo) + L"\tcsso=" + std::to_wstring(gs.csso) + L"\tboth=" + std::to_wstring(gs.both) +
                        L"\texe=" + gs.exe + L"\r\n";
             if (!pid) pid = gs.pid;
             ULONGLONG t0 = GetTickCount64();

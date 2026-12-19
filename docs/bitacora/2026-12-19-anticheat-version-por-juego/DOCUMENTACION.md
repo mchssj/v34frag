@@ -25,9 +25,11 @@ flowchart LR
 
 Es la 0.7.2 (sin las marcas falsas de `csrss` y `lsass`, nunca publicada) más el reconocimiento de CS:GO y de CS Source Offensive. `csgo_port/agent/agente_0.7.3_juegos.patch` ya está aplicado en `agent/`.
 
+Si encuentra ClientMod y además CS:GO o CS Source Offensive, sigue informando ClientMod y le avisa al jugador con un globo de Windows y, mientras sigan los dos, con un recuadro en la ventana, que deje abierto solo el juego del servidor donde va a jugar (Daniel, 2026-12-19, después de un `AC-2` en el CS:GO #1 con los dos abiertos).
+
 ## Qué cambia para cada rol
 
-- **Jugador:** `anticheat.md` (la versión de cada juego y `AC-4`) y `jugar-en-csgo.md`.
+- **Jugador:** `anticheat.md` (la versión de cada juego, `AC-4` y el aviso de los dos juegos en `AC-2`) y `jugar-en-csgo.md`.
 - **Admin:** `anticheat.md` (las dos mínimas, y que una versión publicada no devuelve a nadie a una anterior).
 - **Los demás:** sin cambios.
 
@@ -35,3 +37,4 @@ Es la 0.7.2 (sin las marcas falsas de `csrss` y `lsass`, nunca publicada) más e
 
 - **Términos:** que en los servidores de CS:GO se abre CS:GO, y que cada juego pide una versión mínima.
 - **Privacidad:** sin cambios. Ya dice que informa si está abierto ClientMod, CS:GO o CS Source Offensive.
+- **Las dos (Daniel, 2026-12-19):** la sección del anticheat pierde "Todavía no disponible", porque ya se usa en los servidores. Última actualización: 19 de diciembre de 2026.

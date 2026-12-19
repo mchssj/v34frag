@@ -15,15 +15,16 @@
 
 - El programa ve ClientMod y el servidor lo dejó jugar.
 - Las marcas son de los mismos tipos que con la 0.7.1 (`game_file_unknown`, `module_unsigned`, `port_mismatch`) y ninguna es de `csrss` ni `lsass`.
-- **Sin confirmar:** las capturas. Al primer minuto había 0; salen cada 30 a 35 segundos con el juego al frente.
+- **Capturas confirmadas:** la primera a las 19:21 UTC; a las 19:23 había 4 en `ac_screenshots`, todas guardadas (`auto/desktop_duplication`, 1280x1024, unos 120 KB), una cada 30 a 35 segundos y "captura subida" en el `agent.log`. Con el juego minimizado se omiten ("captura omitida: minimizado"), como corresponde.
 
 **Sigue, en orden y con la aprobación de Daniel:**
 
-1. Contar las capturas de esa sesión en `ac_screenshots` y mirar `%LOCALAPPDATA%\CMLeagueAC\agent.log` ("captura subida").
-2. CS:GO #1, sin nadie dentro: pasos 6 de abajo (Bridge de `disabled/` a `plugins/`, cambio de mapa y mínima de CS:GO en `0.7.3`). Daniel entra y se revisa la sesión.
+1. ~~Contar las capturas de esa sesión~~: hecho, ver arriba.
+2. CS:GO #1 (paso 6), hecho a las 19:27 UTC con 0/12 jugadores: `cml_anticheat_bridge.smx` en `plugins/` (igual al del repo, con su `cml_anticheat.cfg` completo y `system2.ext.so`), `changelevel de_dust2` sin errores en el log, y `agent_min_by_game = {"csgo":"0.7.3"}` por `psql`, con su fila en `ac_admin_actions` (`actor` vacío). v34 sigue con la `0.7.0`. La primera vez Daniel salió con AC-2: tenía ClientMod abierto además de CS:GO, y el agente informa ClientMod y no busca CS:GO. Con ClientMod cerrado entró: sesión `e25ca069-972b-4e80-a951-34c843293b7d` abierta a las 19:36 UTC. Esa sesión no tuvo capturas (el juego estuvo minimizado). La siguiente, `144ed8dc-8cc5-4c70-b6ee-f824db158b73` (19:56 UTC, con la 0.7.3 del aviso), sí: 3 capturas guardadas en los primeros 2 minutos y una sola marca, `port_mismatch` (severidad 1). **CS:GO probado.**
+   - **Aviso de los dos juegos (Daniel, 2026-12-19):** el agente sigue informando ClientMod, pero si además ve CS:GO o CSSO avisa que deje abierto solo uno: un globo de Windows una vez (con un juego en pantalla completa Windows lo oculta) y un recuadro en la ventana mientras sigan los dos (`GameState.both`, `UiState.bothOpen`, `--detect` y `--render both`). Compila en 64 y 32 bits; con solo CS:GO, `--detect` da `csgo=1 both=0`. Probado por Daniel con los dos abiertos (2026-12-19): el recuadro sale. **Cambian los SHA-256 de la 0.7.3:** los `.exe` nuevos se vuelven a subir a `anticheat/0.7.3/` y sus hashes se suman a Hashes permitidos (pasos 3 y 4) antes de publicar; la `a644f28893cf…` instalada sigue sirviendo mientras esté en la lista.
 3. Publicar la 0.7.3 (paso 7). El R2 de las descargas es el de `*_R2_APP_DOWNLOAD*` del `.env` o la cuenta de Agus: comprobar cuál sirve `descargas.cmleague.lat`.
 4. Mínima de v34 en `0.7.1` (paso 8).
-5. Preguntado a Daniel, sin respuesta: quitar "Todavía no disponible" del anticheat en `/terminos` y `/privacidad` (web y `.html`), porque ya se usa.
+5. Daniel aprobó quitar "Todavía no disponible" del anticheat en `/terminos` y `/privacidad`: quitado en la web y en los `.html`, y la fecha pasa al 19 de diciembre. Se despliega con la web.
 
 ## Archivos
 

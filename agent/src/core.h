@@ -22,6 +22,7 @@ struct UiState {
     bool online = false;
     bool gameOpen = false;      // Hay un CMLauncher.exe abierto
     bool hl2Open = false;       // Hay un hl2.exe abierto: el servidor expulsa. No se muestra
+    bool bothOpen = false;      // ClientMod y CS:GO o CSSO a la vez: se le dice que deje uno (Daniel, 2026-12-19)
     bool eacOn = false;         // El juego se abrió con el EAC de ClientMod: está prohibido y sí se le dice (AC-6, replanteo 160)
     bool session = false;
     // Perfil de la cuenta vinculada y servidor de la sesión, del latido (replanteo 156)
@@ -38,6 +39,7 @@ struct UiState {
 struct GameState {
     bool clientmod = false; bool hl2 = false; DWORD pid = 0;
     bool csgo = false; bool csso = false;
+    bool both = false;           // ClientMod y CS:GO o CSSO a la vez: se avisa al jugador y se sigue informando ClientMod (Daniel, 2026-12-19)
     std::wstring exe;            // El ejecutable del juego abierto (CMLauncher.exe, csgo.exe, csso_win64.exe o csso_win32.exe)
     std::wstring dir;            // Carpeta de CMLauncher.exe, con su clientmod.ini. Vacía si Windows no dejó leer la ruta
     bool eac = false; const char* eacWhy = nullptr;

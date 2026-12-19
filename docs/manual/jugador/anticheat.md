@@ -57,7 +57,7 @@ Si el servidor te avisa o te saca, te da un código:
 |---|---|
 | `AC-0` | El servidor no pudo leer tu SteamID. Sal y vuelve a entrar |
 | `AC-1` | Abre CMLeague Anticheat y revisa que esté vinculado y con conexión. Tiene que estar en la misma PC del juego. Si el servidor te pidió el `!claim`, vincula tu SteamID; en CS:GO, tu cuenta de Steam en Mi perfil › Vinculación |
-| `AC-2` | Abre el juego con ClientMod (CM Launcher) en la misma PC donde está abierto el anticheat. En un servidor de CS:GO, abre CS:GO |
+| `AC-2` | Abre el juego con ClientMod (CM Launcher) en la misma PC donde está abierto el anticheat. En un servidor de CS:GO, abre CS:GO y cierra ClientMod: con los dos abiertos, el anticheat te avisa que dejes solo uno |
 | `AC-3` | Cierra cualquier otro juego que corra como `hl2.exe` (por ejemplo, otro Counter-Strike: Source o Garry's Mod). Este te saca siempre |
 | `AC-4` | Tu versión es anterior a la que pide ese juego: baja CMLeague Anticheat de nuevo desde la web |
 | `AC-5` | Habla con el staff |

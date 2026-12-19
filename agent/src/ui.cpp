@@ -35,6 +35,9 @@ Look LookOf(const UiState& s) {
     // El EAC de ClientMod está prohibido (replanteo 160). Esto sí se le dice al jugador: es lo único que puede arreglar solo.
     if (s.eacOn && (s.screen == Screen::Ready || s.screen == Screen::Session))
         return {Tone::Warn, L"Desactiva el EAC de ClientMod", L"En CM Launcher, deja gris el botón del anticheat (debajo de Play: Anticheat: Disabled o Not available) y vuelve a abrir el juego."};
+    // Con un juego en pantalla completa Windows oculta el globo: el aviso queda en la ventana mientras sigan los dos.
+    if (s.bothOpen && (s.screen == Screen::Ready || s.screen == Screen::Session))
+        return {Tone::Warn, L"Tienes dos juegos abiertos", L"Cierra ClientMod o CS:GO y deja abierto solo el del servidor donde vas a jugar."};
     switch (s.screen) {
         case Screen::Unlinked: return {Tone::Idle, L"Vincula tu cuenta", L"Inicia sesión en cmleague.lat para jugar los mixes."};
         case Screen::Linking: return {Tone::Warn, L"Confirma en la web", L"Aprueba este código en cmleague.lat."};
