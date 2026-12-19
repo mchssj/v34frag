@@ -13,9 +13,10 @@ import {
   registerLauncherHandlers,
   type LauncherStatus,
 } from "@/lib/launcher"
+import { useGame } from "@/features/shell/lib/game"
 import { AcceptDialog } from "./AcceptDialog"
 import { alertMatchFound, alertServerReady } from "./alert"
-import { fmtClock, modeFullLabel } from "./labels"
+import { fmtClock, modeFullLabel, queueOfGame } from "./labels"
 import { noticePartyDisbanded } from "./PartyMenu"
 import { mmStateOptions, useMmAction, useMmSocket } from "./queries"
 import { useMmSource } from "./source"
@@ -74,7 +75,8 @@ export function GlobalMatchAlerts({ away }: { away?: boolean } = {}) {
 
   const lobby = state?.lobby ?? null
   const accepting = lobby?.status === "accepting"
-  const searching = !!state?.queue && !lobby
+  const game = useGame()
+  const searching = !!queueOfGame(state, game) && !lobby
 
   // Launcher de escritorio: el estado para la bandeja y Discord, y "Aceptar partida" desde la bandeja.
   const status = launcherStatusOf(state)
@@ -160,8 +162,8 @@ export function launcherStatusOf(
 }
 
 /**
- * En la barra de arriba, fuera de Jugar: "Buscando 1:23" mientras estás en la cola (con cancelar) o "Partida en
- * curso" con una sala abierta. Lleva a Jugar.
+ * En la barra de arriba, fuera de Jugar: "Buscando 1:23" mientras estás en la cola del juego elegido (con cancelar) o
+ * "Partida en curso" con una sala abierta, del juego que sea. Lleva a Jugar.
  */
 export function SearchingPill({
   away,
@@ -177,7 +179,7 @@ export function SearchingPill({
     mmStateOptions(source, socketUp, useQueryClient())
   )
   const leave = useMmAction(source, "leave")
-  const queue = state?.queue ?? null
+  const queue = queueOfGame(state, useGame())
   const lobby = state?.lobby ?? null
   const now = useNow(!!queue && !onPlay)
   if (onPlay || (!queue && !lobby)) return null

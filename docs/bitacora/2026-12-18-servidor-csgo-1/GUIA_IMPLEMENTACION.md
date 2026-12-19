@@ -41,6 +41,11 @@ El servidor apareció con los archivos anteriores a la instalación del 18: sin 
 - **Al descomprimir, el servidor se reinició solo** (15:19 UTC, sin jugadores): reemplazar las extensiones en uso lo tira. **Con jugadores, no descomprimir el lote completo**: subir solo los `.smx` y los cfg.
 - Comprobado: 27 plugins y 12 extensiones, licencia válida, `VAC secure mode is activated`, `plugin_version` `2.13.4-juegos` en la base y `csstv_mm "0"`.
 
+## Admins y matchmaking (2026-12-19)
+
+- `admins_simple.ini`: fuera las 7 entradas copiadas de v34 y dentro la cuenta de Steam de daniloev (`99:z`). Falta el resto del staff, con su cuenta de Steam. El menú se abre con `bind "F3" "sm_admin"`.
+- `csstv_mm "1"` en `csstv_reporter.cfg` y en caliente, sin reiniciar y con el servidor vacío. Los modos `csgo_5v5` y `csgo_2v2` siguen apagados: no llega ninguna sala hasta encenderlos.
+
 ## Lo que falta
 
 1. Probar con un cliente: entrar, skins, una partida corta y que llegue a la base como de CS:GO.

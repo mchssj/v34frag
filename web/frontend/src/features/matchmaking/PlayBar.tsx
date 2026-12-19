@@ -40,9 +40,11 @@ import { EloMeter } from "./EloMeter"
 import {
   fmtClock,
   GAME_LABEL,
+  gameOfMode,
   isCountry,
   modeFullLabel,
   modeLabel,
+  queueOfGame,
 } from "./labels"
 import { PrevetoPicker } from "./PrevetoPicker"
 import { mmKeys, useMmAction, useMmMutation } from "./queries"
@@ -75,8 +77,6 @@ export function PlayBar({
   const [noSteam, setNoSteam] = useState<MissingSteam | null>(null)
   const leave = useMmAction(source, "leave")
   const setPref = useMmMutation((p: InvitePref) => source.setInvitePref(p))
-  const queued = !!state.queue
-  const now = useNow(queued)
   const groupSize = state.party?.members.length ?? 1
   const leader = state.party?.members.find((m) => m.is_leader)
   const follower = groupSize > 1 && !leader?.is_me
@@ -84,6 +84,10 @@ export function PlayBar({
   const modeInfo = state.modes.find((m) => m.mode === mode)
   // Varios juegos (replanteo 178): el juego se elige arriba, junto al buscador (useGame); acá, sus modos.
   const game = modeInfo?.game ?? "v34"
+  // Solo una cola por cuenta: la de otro juego no se muestra como "Buscando", pero hay que dejarla antes de buscar acá.
+  const queue = queueOfGame(state, game)
+  const queued = !!queue
+  const now = useNow(queued)
   const gameModes = state.modes.filter((m) => (m.game ?? "v34") === game)
   // Los servidores del juego del modo (QA 2026-12-10): con CS:GO elegido no cuentan los de v34.
   const servers = state.servers.by_game
@@ -186,21 +190,21 @@ export function PlayBar({
             ? `Todavía no hay servidores de ${GAME_LABEL[game] ?? game}`
             : `Servidores: ${servers.free} de ${servers.total} libres`}
         </span>
-        {queued ? (
+        {queue ? (
           <div className="flex w-full flex-col items-center gap-2">
             <span className="flex items-center gap-2 font-semibold">
               <LoaderIcon className="size-4 animate-spin" aria-hidden />
               Buscando{" "}
               <span role="timer" className="font-mono tabular-nums">
-                {fmtClock(now - Date.parse(state.queue!.joined_at))}
+                {fmtClock(now - Date.parse(queue.joined_at))}
               </span>
             </span>
             <span className="text-center text-xs text-muted-foreground">
               {noServer
                 ? "Todos los servidores están ocupados: la partida se arma cuando se libere uno"
-                : `Rival de ±${state.queue!.elo_window ?? "∞"} ELO${
-                    state.queue!.eta_s
-                      ? ` · espera estimada ${fmtClock(state.queue!.eta_s * 1000)}`
+                : `Rival de ±${queue.elo_window ?? "∞"} ELO${
+                    queue.eta_s
+                      ? ` · espera estimada ${fmtClock(queue.eta_s * 1000)}`
                       : ""
                   }`}
             </span>
@@ -214,6 +218,8 @@ export function PlayBar({
             </Button>
             <QueuePing now={now} />
           </div>
+        ) : state.queue ? (
+          <OtherQueue mode={state.queue.mode} />
         ) : (
           <Button
             size="xl"
@@ -270,6 +276,35 @@ export function PlayBar({
           </span>
         )}
       </div>
+    </div>
+  )
+}
+
+/** En la cola de otro juego: se dice de cuál y se puede dejar, sin cambiar el juego elegido arriba. */
+export function OtherQueue({ mode }: { mode: string }) {
+  const source = useMmSource()
+  const leave = useMmAction(source, "leave")
+  const label =
+    gameOfMode(mode) === "v34"
+      ? `${GAME_LABEL.v34} ${mode}`
+      : modeFullLabel(mode)
+  return (
+    <div className="flex w-full flex-col items-center gap-2">
+      <span className="text-center text-xs text-muted-foreground">
+        Estás en la cola de {label}. Déjala para buscar acá.
+      </span>
+      <Button
+        variant="outline"
+        className="w-full"
+        disabled={leave.isPending}
+        onClick={() =>
+          leave.mutate(undefined, {
+            onError: (e) => toast.error(errorMessage(e)),
+          })
+        }
+      >
+        Dejar la cola de {label}
+      </Button>
     </div>
   )
 }

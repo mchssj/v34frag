@@ -4,9 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { renderWithQuery } from "@/test/render"
+import { setGame } from "@/features/shell/lib/game"
 import { alertFriend, alertInvite } from "./alert"
 import { createDemoSource } from "./demo"
 import { buildSlots, slotOrder } from "./GroupSlots"
+import { SearchingPill } from "./MatchAlerts"
 import { PlayPage } from "./PlayPage"
 import { ReconnectBanner } from "./ReconnectBanner"
 import { MmSourceContext } from "./source"
@@ -32,6 +34,8 @@ vi.mock("./alert", () => ({
 }))
 // "Partidas en vivo" es un Link: sin router en la prueba, alcanza con un <a>.
 vi.mock("@tanstack/react-router", () => ({
+  useNavigate: () => vi.fn(),
+  useRouterState: () => "/",
   Link: ({
     to,
     children,
@@ -127,6 +131,74 @@ describe("PlayPage (con la demo)", () => {
     expect(
       screen.getByRole("button", { name: "Avisar en Discord" })
     ).toBeDisabled()
+  })
+
+  describe("la cola de otro juego (Daniel, 2026-12-19)", () => {
+    afterEach(() => act(() => setGame("v34")))
+
+    it("buscando en CS:GO, con v34 elegido no dice Buscando y deja salir de esa cola", async () => {
+      const demo = createDemoSource({ random: () => 0.5 })
+      let queued = true
+      const queue = {
+        mode: "csgo_2v2",
+        region: null,
+        joined_at: new Date().toISOString(),
+        position: 1,
+        elo_window: 150,
+        eta_s: null,
+      }
+      const live = async () => ({
+        ...(await demo.source.stateLive()),
+        queue: queued ? queue : null,
+      })
+      const leave = vi.fn(async () => {
+        queued = false
+        return { ...(await demo.source.state()), queue: null }
+      })
+      const { user } = renderWithQuery(
+        <MmSourceContext
+          value={{ ...demo.source, stateLive: live, leave } as never}
+        >
+          <SearchingPill away />
+          <PlayPage />
+        </MmSourceContext>
+      )
+      const out = await screen.findByRole("button", {
+        name: "Dejar la cola de CS:GO 2v2",
+      })
+      expect(screen.queryByText("Buscando")).toBeNull()
+      expect(screen.queryByRole("timer")).toBeNull()
+      expect(
+        screen.queryByRole("button", { name: "Buscar partida" })
+      ).toBeNull()
+      // Los modos de v34 se siguen viendo y eligiendo.
+      expect(screen.getByRole("radio", { name: "5v5" })).toBeEnabled()
+
+      // Con CS:GO elegido, arriba vuelve a decirlo.
+      act(() => setGame("csgo"))
+      expect(await screen.findByText("Buscando")).toBeInTheDocument()
+      act(() => setGame("v34"))
+      expect(screen.queryByText("Buscando")).toBeNull()
+
+      await user.click(
+        await screen.findByRole("button", { name: out.textContent! })
+      )
+      expect(leave).toHaveBeenCalledOnce()
+      expect(await searchButton()).toBeInTheDocument()
+    })
+
+    it("buscando en v34, con CS:GO elegido tampoco", async () => {
+      const { user } = setup()
+      await user.click(await searchButton())
+      await screen.findByRole("timer")
+      act(() => setGame("csgo"))
+      expect(screen.queryByRole("timer")).toBeNull()
+      expect(
+        screen.getByRole("button", { name: "Dejar la cola de CS:S v34 5v5" })
+      ).toBeInTheDocument()
+      act(() => setGame("v34"))
+      expect(await screen.findByRole("timer")).toBeInTheDocument()
+    })
   })
 
   it("sin ningún servidor del juego no deja buscar (QA 2026-12-11)", async () => {

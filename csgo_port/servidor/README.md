@@ -31,7 +31,7 @@ Nada de esto se versiona.
 | `cfg/sourcemod/csstv_hud.cfg` | `csstv_hud_host "relay.cmleague.lat"`, `csstv_hud_port` y `csstv_hud_key` (de Administración › Servidores) |
 | `cfg/sourcemod/cml_anticheat.cfg` | `cml_ac_api_key` y `cml_ac_server_token` (los mismos del reporter) |
 | `cfg/sourcemod/csstv_calladmin.cfg` | El webhook de Discord, el nombre y la dirección del servidor |
-| `addons/sourcemod/configs/admins_simple.ini` | Los admins y moderadores (grupo `Moderador`, flags `bcdfj`) |
+| `addons/sourcemod/configs/admins_simple.ini` | Los admins y moderadores (grupo `Moderador`, flags `bcdfj`), **con su cuenta real de Steam**. Nunca copiar la lista de v34: sus SteamID pueden ser de la cuenta de otra persona, que entraría como admin |
 
 ## Línea de arranque
 

@@ -38,11 +38,12 @@ import {
   fmtClock,
   fmtDateTime,
   modeFullLabel,
+  queueOfGame,
   secondsLeft,
   stateOfGame,
 } from "./labels"
 import { noticePartyDisbanded } from "./PartyMenu"
-import { ANY_REGION, PlayBar } from "./PlayBar"
+import { ANY_REGION, OtherQueue, PlayBar } from "./PlayBar"
 import { PlayFeed } from "./PlayFeed"
 import { SoundSettingsDialog } from "./SoundSettings"
 import { MatchRoom } from "./room/MatchRoom"
@@ -127,7 +128,7 @@ export function PlayPage() {
     setWatched(null)
     setView("last")
   }
-  if ((state?.queue || lobby) && view !== "play") setView("play")
+  if ((queueOfGame(state, game) || lobby) && view !== "play") setView("play")
 
   return (
     <section className="flex flex-col gap-6">
@@ -271,13 +272,14 @@ function GroupView({ state, socketUp }: { state: MmState; socketUp: boolean }) {
     !!source.sendPartyChat
   const [picked, setPicked] = useState<string | null>(null)
   const [region, setRegion] = useState(ANY_REGION)
-  // Los modos del juego elegido arriba (csgo_port). En cola manda el modo de la cola; si el elegido se apagó, el
-  // primero habilitado de ese juego.
+  // Los modos del juego elegido arriba (csgo_port). En la cola de este juego manda su modo; si el elegido se apagó,
+  // el primero habilitado.
   const game = useGame()
   const gameModes = state.modes.filter((m) => (m.game ?? "v34") === game)
-  const noModes = !state.queue && gameModes.length === 0
+  const queue = queueOfGame(state, game)
+  const noModes = !queue && gameModes.length === 0
   const mode =
-    state.queue?.mode ??
+    queue?.mode ??
     (gameModes.some((m) => m.mode === picked)
       ? picked!
       : (gameModes[0]?.mode ?? state.modes[0]?.mode ?? "5v5"))
@@ -346,10 +348,13 @@ function GroupView({ state, socketUp }: { state: MmState; socketUp: boolean }) {
         </section>
         <div className="border-t p-4 lg:border-t-0 lg:border-l">
           {noModes ? (
-            <p className="text-sm text-muted-foreground">
-              Todavía no hay partidas de {gameLabel(game)}. Elige otro juego
-              arriba, junto al buscador.
-            </p>
+            <div className="flex flex-col gap-4">
+              <p className="text-sm text-muted-foreground">
+                Todavía no hay partidas de {gameLabel(game)}. Elige otro juego
+                arriba, junto al buscador.
+              </p>
+              {state.queue && <OtherQueue mode={state.queue.mode} />}
+            </div>
           ) : (
             <PlayBar
               state={state}

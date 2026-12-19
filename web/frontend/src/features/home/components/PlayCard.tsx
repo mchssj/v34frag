@@ -7,7 +7,11 @@ import type { ReactNode } from "react"
 import { buttonVariants } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { fmtClock, stateOfGame } from "@/features/matchmaking/labels"
+import {
+  fmtClock,
+  queueOfGame,
+  stateOfGame,
+} from "@/features/matchmaking/labels"
 import { useGame } from "@/features/shell/lib/game"
 import { useNow } from "@/features/matchmaking/useNow"
 import { useMmState } from "../lib/useMmState"
@@ -20,7 +24,8 @@ export function PlayCard() {
   const mm = useMmState()
   const game = useGame()
   const state = mm.state && stateOfGame(mm.state, game)
-  const inQueue = !!state?.queue
+  const queue = queueOfGame(state, game)
+  const inQueue = !!queue
   const now = useNow(inQueue || !!state?.penalty)
 
   if (!state) return <Skeleton className="h-[78px] rounded-xl" />
@@ -36,9 +41,8 @@ export function PlayCard() {
         action={<GoPlay primary>Volver a la sala</GoPlay>}
       />
     )
-  if (state.queue) {
-    // El puesto es dentro del modo, que puede ser de un juego distinto del elegido arriba.
-    const { mode, position } = state.queue
+  if (queue) {
+    const { mode, position } = queue
     const inMode = mm.state?.queue_activity?.modes.find((m) => m.mode === mode)
     return (
       <Frame
@@ -47,10 +51,9 @@ export function PlayCard() {
         title="Buscando partida"
         sub={
           <span className="font-mono tabular-nums">
-            {fmtClock(now - Date.parse(state.queue.joined_at))} · puesto{" "}
-            {position} de {inMode?.searching ?? state.queue_size}
-            {state.queue.elo_window !== null &&
-              ` · ±${state.queue.elo_window} ELO`}
+            {fmtClock(now - Date.parse(queue.joined_at))} · puesto {position} de{" "}
+            {inMode?.searching ?? state.queue_size}
+            {queue.elo_window !== null && ` · ±${queue.elo_window} ELO`}
           </span>
         }
         action={<GoPlay>Ver la cola</GoPlay>}

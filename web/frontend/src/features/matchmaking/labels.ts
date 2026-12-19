@@ -150,6 +150,15 @@ export const stateOfGame = (s: MmState, game: string): MmState => {
   }
 }
 
+/**
+ * Mi cola, solo si es de ese juego (Daniel, 2026-12-19): buscando en CS:GO, con v34 elegido no tiene que decir
+ * "Buscando". La cuenta sigue en la cola: Jugar lo avisa con el nombre del juego.
+ */
+export const queueOfGame = (
+  s: Pick<MmState, "queue"> | undefined,
+  game: string
+) => (s?.queue && gameOfMode(s.queue.mode) === game ? s.queue : null)
+
 /** El modo sin el juego delante: "csgo_5v5" → "5v5". */
 export const modeLabel = (mode: string) => mode.replace(/^[a-z0-9]+_/, "")
 

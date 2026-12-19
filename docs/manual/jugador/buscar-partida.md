@@ -20,7 +20,7 @@ El matchmaking arma partidas con jugadores de un nivel parecido al tuyo, elige e
 2. Elige el **Modo de juego** y la **Región del servidor**.
 3. Toca **Buscar partida**.
 
-Mientras buscas puedes seguir usando la web: la búsqueda sigue abierta y te avisamos cuando hay partida. En cualquier página, arriba aparece **Buscando** con el tiempo (tocarlo te lleva a Jugar; la **X** deja de buscar), y el título de la pestaña dice "Buscando partida". Al principio solo te emparejamos con jugadores de ELO cercano; con el paso de los minutos el margen se agranda para que no esperes de más.
+Mientras buscas puedes seguir usando la web: la búsqueda sigue abierta y te avisamos cuando hay partida. En cualquier página, arriba aparece **Buscando** con el tiempo (tocarlo te lleva a Jugar; la **X** deja de buscar), y el título de la pestaña dice "Buscando partida". Solo se ve en el juego en el que buscas: si eliges otro arriba, sigues en la cola y te avisamos igual, y en Jugar aparece **Dejar la cola de…** para salir y buscar en ese otro. Al principio solo te emparejamos con jugadores de ELO cercano; con el paso de los minutos el margen se agranda para que no esperes de más.
 
 Para seguir buscando, la web tiene que quedar abierta, en cualquier página y en cualquier pestaña. Si la cierras o cierras la sesión, sales de la cola sin sanción. Si recargas la página o se te corta internet unos segundos, sigues buscando con tu lugar; mientras no estás, no te armamos partida. Al volver, Jugar te avisa si te sacamos de la cola.
 
