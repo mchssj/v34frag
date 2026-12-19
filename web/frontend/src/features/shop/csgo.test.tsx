@@ -238,6 +238,32 @@ const server = setupServer(
               { def_index: 5030, name: "Sport Gloves", items: 1 },
             ]
           : [],
+      collections:
+        kind === "sticker"
+          ? [
+              {
+                code: "torneo19",
+                group: "tournament",
+                name: "Antwerp 2022 (PGL)",
+                items: 625,
+                signed: 500,
+              },
+              {
+                code: "capsula4016",
+                group: "capsule",
+                name: "Comunidad 1",
+                items: 21,
+                signed: 0,
+              },
+              {
+                code: "sueltos",
+                group: "other",
+                name: "Sueltos",
+                items: 73,
+                signed: 0,
+              },
+            ]
+          : [],
       vip: false,
     })
   }),
@@ -861,6 +887,47 @@ describe("Tienda › CS:GO", () => {
       await screen.findByText("Nada coincide con el filtro.")
     ).toBeInTheDocument()
     expect(screen.queryByText("Todavía no tienes nada de esto.")).toBeNull()
+  })
+
+  it("los stickers se filtran por torneo, autógrafos o cápsula (replanteo 198)", async () => {
+    const user = userEvent.setup()
+    await renderShop()
+    await user.click(await screen.findByRole("button", { name: /CS:GO/ }))
+    const asked = (k: string) => calls.catalog.at(-1)!.get(k)
+    expect(screen.queryByRole("combobox", { name: "Colección" })).toBeNull()
+    await user.click(
+      within(
+        await screen.findByRole("navigation", {
+          name: "Cuchillos, guantes, skins o stickers",
+        })
+      ).getByRole("button", { name: /^Stickers/ })
+    )
+    const pick = async (name: RegExp) => {
+      await user.click(
+        await screen.findByRole("combobox", { name: "Colección" })
+      )
+      await user.click(await screen.findByRole("option", { name }))
+    }
+    await pick(/Antwerp 2022/)
+    await waitFor(() => expect(asked("collection")).toBe("torneo19"))
+    expect(asked("signed")).toBeNull()
+    const kinds = screen.getByRole("group", { name: "Tipo de sticker" })
+    expect(
+      within(kinds).getByRole("button", { name: /Equipos/ })
+    ).toHaveTextContent("125")
+    await user.click(within(kinds).getByRole("button", { name: /Autógrafos/ }))
+    await waitFor(() => expect(asked("signed")).toBe("true"))
+
+    // Una cápsula no tiene autógrafos: el filtro se va con el cambio.
+    await pick(/Comunidad 1/)
+    await waitFor(() => expect(asked("collection")).toBe("capsula4016"))
+    expect(asked("signed")).toBeNull()
+    expect(screen.queryByRole("group", { name: "Tipo de sticker" })).toBeNull()
+
+    await user.click(screen.getByRole("button", { name: "Quitar" }))
+    expect(
+      screen.getByRole("combobox", { name: "Colección" })
+    ).toHaveTextContent("Todas las colecciones")
   })
 
   it("Ajustar: nombre, StatTrak y un sticker en la AK", async () => {

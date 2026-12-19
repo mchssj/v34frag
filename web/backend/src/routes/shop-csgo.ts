@@ -4,6 +4,7 @@ import { currentUser, optionalUser, requireUser } from '../lib/auth';
 import { mustHave } from '../lib/db';
 import { AppError, fromPostgrest } from '../lib/errors';
 import { createRouter } from '../lib/router';
+import { STICKER_COLLECTIONS } from '../lib/sticker-collections';
 import { bearer, errorResponses, json } from '../schemas/common';
 import {
   GameItemList, GameItemQuery, InventoryVisibility, ItemModsList, ItemModsPut, ItemParams, ItemStickersPut, Loadout, LoadoutEntry,
@@ -57,6 +58,10 @@ async function remember<T>(key: string, load: () => Promise<T>): Promise<T> {
 }
 /** Para las pruebas. */
 export const clearCsgoMemo = () => memo.clear();
+
+/** Los autógrafos de un torneo llevan una f al final (replanteo 198): torneo19f → torneo19. */
+const isSigned = (col: string) => /^torneo\d+f$/.test(col);
+const bare = (col: string) => (isSigned(col) ? col.slice(0, -1) : col);
 
 /** "AK-47 | Asiimov" → "AK-47". */
 const weaponName = (name: string) => name.split(' | ')[0]!.replace(/^★\s*/, '');
@@ -200,18 +205,44 @@ export const shopCsgo = createRouter()
     };
     // Cuántos de cada rareza, sin el filtro de rareza (los botones siguen visibles aunque uno esté puesto). Sin "lo mío" no
     // depende de la cuenta: se guarda en memoria y cambiar de página no vuelve a leer todo.
-    const countRarities = async () => {
-      const out: Record<string, number> = {};
-      for (const r of await allRows<{ rarity: string | null }>(() => filtered('rarity').order('id')))
-        if (r.rarity) out[r.rarity] = (out[r.rarity] ?? 0) + 1;
+    // En los stickers, además, por torneo o cápsula (replanteo 198): se lee todo lo buscado una vez y se filtra acá.
+    const isSticker = p.kind === 'sticker';
+    const countAll = async () => {
+      const out = new Map<string, number>(); // "rareza|colección"
+      for (const r of await allRows<{ rarity: string | null; collection?: string | null }>(() => filtered(isSticker ? 'rarity, collection' : 'rarity').order('id'))) {
+        const key = `${r.rarity ?? ''}|${r.collection ?? ''}`;
+        out.set(key, (out.get(key) ?? 0) + 1);
+      }
       return out;
     };
-    const rarities =
+    const counts =
       // Las ofertas son pocas y cambian a una hora fija: tampoco se guardan.
       p.deals || (me && p.owned !== undefined)
-        ? await countRarities()
-        : await remember(`rarities|${p.kind}|${p.kind === 'skin' ? (p.weapon ?? '') : p.kind === 'glove' ? (p.type ?? '') : ''}|${words.join(' ')}`, countRarities);
+        ? await countAll()
+        : await remember(`rarities|${p.kind}|${p.kind === 'skin' ? (p.weapon ?? '') : p.kind === 'glove' ? (p.type ?? '') : ''}|${words.join(' ')}`, countAll);
+    const inCollection = (col: string) =>
+      !isSticker ||
+      ((p.signed === undefined || p.signed === isSigned(col)) &&
+        (!p.collection || (p.collection === 'torneos' ? col.startsWith('torneo') : p.collection === 'capsulas' ? col.startsWith('capsula') : bare(col) === p.collection)));
+    const rarities: Record<string, number> = {};
+    const byCollection = new Map<string, { items: number; signed: number }>();
+    for (const [key, n] of counts) {
+      const [rarity, col] = key.split('|') as [string, string];
+      if (rarity && inCollection(col)) rarities[rarity] = (rarities[rarity] ?? 0) + n;
+      const sum = byCollection.get(bare(col)) ?? { items: 0, signed: 0 };
+      byCollection.set(bare(col), { items: sum.items + n, signed: sum.signed + (isSigned(col) ? n : 0) });
+    }
+    const collections = !isSticker ? [] : STICKER_COLLECTIONS.flatMap((s) => {
+      const n = byCollection.get(s.code);
+      return n ? [{ ...s, ...n }] : [];
+    });
     let q = filtered(FIELDS, 'exact');
+    if (isSticker && p.collection)
+      q = p.collection === 'torneos' ? q.like('collection', 'torneo%')
+        : p.collection === 'capsulas' ? q.like('collection', 'capsula%')
+        : q.in('collection', [p.collection, `${p.collection}f`]);
+    if (isSticker && p.signed !== undefined)
+      q = p.signed ? q.like('collection', 'torneo%f') : q.not('collection', 'like', 'torneo%f');
     if (p.rarity) q = q.in('rarity', p.rarity.split(','));
     const price = p.kind === 'knife' ? 'price' : 'vip_price';
     q =
@@ -283,7 +314,7 @@ export const shopCsgo = createRouter()
         usable: owned && (!r.vip_only || !!me?.vip || !!me?.vipFree.has(r.id!)),
       };
     });
-    return c.json({ items, weapons, types, vip: !!me?.vip, total, page: p.page, per: p.per, rarities }, 200);
+    return c.json({ items, weapons, types, collections, vip: !!me?.vip, total, page: p.page, per: p.per, rarities }, 200);
   })
   .openapi(loadout, async (c) => c.json(toLoadout(mustHave(await c.var.sb.rpc('my_loadout', { p_game: GAME }))), 200))
   .openapi(loadoutPut, async (c) => {

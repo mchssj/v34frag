@@ -94,7 +94,7 @@ Arriba están las **Ofertas**: 15 artículos elegidos al azar, cada uno con un d
 
 Para comprar:
 
-1. En la pestaña **CS:GO**, elige **Cuchillos**, **Guantes** (los puedes filtrar por tipo), **Skins** (con el arma, o **Cuchillos ★**) o **Stickers**, o busca por nombre: alcanza con algunas palabras, en cualquier orden (por ejemplo, `AK redline`). Puedes filtrar por rareza, ordenar y ver **Solo lo que tengo**. Se muestran de a 60: **Siguiente** y **Anterior**, abajo, cambian de página.
+1. En la pestaña **CS:GO**, elige **Cuchillos**, **Guantes** (los puedes filtrar por tipo), **Skins** (con el arma, o **Cuchillos ★**) o **Stickers**, o busca por nombre: alcanza con algunas palabras, en cualquier orden (por ejemplo, `AK redline`). Puedes filtrar por rareza, ordenar y ver **Solo lo que tengo**. Los stickers también se filtran por **Colección**: un major o torneo, una cápsula o los sueltos. Con un torneo, eliges además entre **Equipos** y **Autógrafos**. Se muestran de a 60: **Siguiente** y **Anterior**, abajo, cambian de página.
 2. Toca un artículo para ver su ficha. **Probar en la vista previa** te lo muestra puesto sin comprarlo.
 3. Toca **Comprar**. Si ya lo tenías, en su ficha está **Ponérmelo**.
    - Un **cuchillo**, unos **guantes** o una **skin** te los pone solo.
@@ -155,4 +155,4 @@ Los comandos de siempre funcionan igual. En los servidores de CS:GO hay tres má
 
 ## El anticheat
 
-Si un servidor de CS:GO exige el anticheat, tiene que estar abierto **CS:GO** (no ClientMod), con la versión nueva de la aplicación del anticheat. Ver [El anticheat](/help/jugador/anticheat).
+Si un servidor de CS:GO exige el anticheat, tiene que estar abierto **CS:GO** (no ClientMod), con la versión **0.7.3** o una más nueva de CMLeague Anticheat. Con una anterior, Jugar te pide actualizarlo antes de buscar. Ver [El anticheat](/help/jugador/anticheat).

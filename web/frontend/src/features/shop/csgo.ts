@@ -15,6 +15,8 @@ import { shopKeys } from "./api"
 export type GameItem = Schemas["GameItem"]
 export type LoadoutEntry = Schemas["LoadoutEntry"]
 export type GameKind = GameItem["kind"]
+/** Un torneo o una cápsula de stickers, con cuántos tiene (replanteo 198). */
+export type GameItemCollection = Schemas["GameItemList"]["collections"][number]
 export type LoadoutSticker = LoadoutEntry["stickers"][number]
 export type ItemMods = Schemas["ItemMods"]
 export type InventoryItem = Schemas["CsgoInventoryItem"]
@@ -44,6 +46,10 @@ export type CatalogFilter = {
   weapon?: string
   /** Solo para los guantes: el tipo elegido (su def_index). */
   type?: number
+  /** Solo para los stickers (replanteo 198): un torneo o una cápsula, "torneos" o "capsulas". */
+  collection?: string
+  /** Con un torneo: solo los autógrafos (true) o solo los de equipos (false). */
+  signed?: boolean
   q?: string
   owned?: boolean
   rarities?: string[]
@@ -66,6 +72,12 @@ export const csgoCatalogOptions = (user: string | null, f: CatalogFilter) =>
                 ? { weapon: f.weapon }
                 : {}),
               ...(f.kind === "glove" && f.type ? { type: f.type } : {}),
+              ...(f.kind === "sticker" && f.collection
+                ? { collection: f.collection }
+                : {}),
+              ...(f.kind === "sticker" && f.signed !== undefined
+                ? { signed: f.signed ? ("true" as const) : ("false" as const) }
+                : {}),
               ...(f.q ? { q: f.q } : {}),
               ...(f.owned ? { owned: "true" as const } : {}),
               ...(f.rarities?.length ? { rarity: f.rarities.join(",") } : {}),

@@ -52,6 +52,10 @@ export const GameItemQuery = z.object({
   deals: boolParam('Solo lo que está en oferta hoy'),
   weapon: WeaponClass.optional().openapi({ description: 'Solo las skins de esa arma (o de ese cuchillo). Solo con `kind=skin`' }),
   type: z.coerce.number().int().min(1).max(65535).optional().openapi({ description: 'Solo ese tipo de guantes (su `def_index`). Solo con `kind=glove`' }),
+  collection: z.string().regex(/^(torneos|torneo\d{1,3}|capsulas|capsula\d{1,5}|sueltos)$/).optional().openapi({
+    description: 'Solo los stickers de ese torneo o cápsula (los códigos de `collections`), de todos los `torneos` o de todas las `capsulas`. Solo con `kind=sticker`',
+  }),
+  signed: boolParam('Solo los autógrafos de jugadores (`true`) o los demás (`false`). Solo con `kind=sticker`'),
   owned: boolParam('Solo lo que tienes. Necesita sesión'),
   q: z.string().max(40).optional().openapi({ description: 'Busca en el nombre: todas las palabras, en cualquier orden' }),
   rarity: z
@@ -77,6 +81,12 @@ export const GameItemList = z
     types: z.array(z.object({ def_index: z.number().int(), name: z.string(), items: z.number().int() })).openapi({
       description: 'Los tipos de guantes, para elegir (solo con `kind=glove`)',
     }),
+    collections: z
+      .array(z.object({
+        code: z.string(), group: z.enum(['tournament', 'capsule', 'other']), name: z.string(),
+        items: z.number().int(), signed: z.number().int().openapi({ description: 'Cuántos de esos son autógrafos' }),
+      }))
+      .openapi({ description: 'Los torneos y las cápsulas con algo en lo buscado, sin contar los filtros de colección, autógrafos y rareza (solo con `kind=sticker`)' }),
     vip: z.boolean().openapi({ description: 'Si la cuenta es VIP hoy' }),
     total: z.number().int().openapi({ description: 'Cuántos coinciden en total (items trae la página `page`, de a `per`)' }),
     page: z.number().int(),

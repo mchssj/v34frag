@@ -1,0 +1,6 @@
+CMLeague --  Changelog
+
+Stickers de CS:GO
+- Ahora puedes filtrarlos por major, torneo o cápsula.
+- En los torneos, elige entre los de equipos y los autógrafos de jugadores.
+- Funciona en la tienda y en tu inventario, junto con la búsqueda y la rareza.

@@ -3,6 +3,7 @@
 //   <salida>/catalogo_csgo.json  los cuchillos y las skins (lo usa la web)
 //   <salida>/catalogo_csgo.sql   los insert de shop_items
 //   <salida>/catalogo_guantes.sql   los de los guantes (van después del 192)
+//   <salida>/catalogo_colecciones.sql   el torneo o la cápsula de cada sticker (replanteo 198)
 // Cuchillos: los de items_game (prefab melee) menos el de siempre, el del T, el dorado y el de la Danger Zone.
 // Skins: las combinaciones arma + paint kit que el juego tiene (alternate_icons2), con la rareza de paint_kits_rarity
 // y el nombre de csgo_english.txt. Precios: ver PRECIOS (en mixes). `icon`: el nombre de su imagen en el juego
@@ -174,6 +175,28 @@ const STICKER_SPECIAL = [
   [5000, /^std_crown_foil$/],
   [3000, /^(comm01_howling_dawn|kat2014_.*_holo)$/],
 ];
+// El torneo o la cápsula de cada sticker (replanteo 198): torneo<id> los de equipos, torneo<id>f los autógrafos, capsula<def> los de
+// una cápsula (la primera que lo trae) y sueltos. Los nombres están en web/backend/src/lib/sticker-collections.ts.
+const lootLists = merge(ig.client_loot_lists), revolving = merge(ig.revolving_loot_lists);
+const inList = (l, seen = new Set()) => {
+  if (seen.has(l)) return [];
+  seen.add(l);
+  return Object.keys(merge(lootLists[l])).flatMap((k) => /^\[(.+)\]sticker$/.exec(k)?.[1] ?? (lootLists[k] ? inList(k, seen) : []));
+};
+const capsuleOf = new Map();
+for (const [def, it] of Object.entries(merge(ig.items))) {
+  if (!/^crate_sticker_pack/.test(it.name ?? '')) continue;
+  const serie = revolving[merge(merge(it.attributes)['set supply crate series']).value];
+  for (const l of [it.loot_list_name, serie]) if (l) for (const s of inList(l)) if (!capsuleOf.has(s)) capsuleOf.set(s, def);
+}
+// Los que ninguna cápsula lista, pero son de una por su nombre.
+const CAPSULE_BY_NAME = [[/^comm01_/, 4016], [/^team_roles_/, 4185]];
+const collectionOf = (k) =>
+  k.tournament_event_id ? `torneo${k.tournament_event_id}${Number(k.tournament_player_id) ? 'f' : ''}`
+  : capsuleOf.has(k.name) ? `capsula${capsuleOf.get(k.name)}`
+  : (CAPSULE_BY_NAME.find(([re]) => re.test(k.name))?.[1] ?? 0) ? `capsula${CAPSULE_BY_NAME.find(([re]) => re.test(k.name))[1]}`
+  : 'sueltos';
+const collections = new Map();
 const stickers = [];
 for (const blk of all(ig.sticker_kits)) for (const [id, k] of Object.entries(blk)) {
   if (!/^\d+$/.test(id) || !k.sticker_material || /^(spray|patch)_/.test(k.name)) continue;
@@ -186,6 +209,8 @@ for (const blk of all(ig.sticker_kits)) for (const [id, k] of Object.entries(blk
   const name = /_graffiti$/.test(k.name) ? base.replace(/(?= \| |$)/, ' (Graffiti)') : base;
   const rar = STICKER_PRICE[k.item_rarity] ? k.item_rarity : 'rare';
   const special = STICKER_SPECIAL.find(([, re]) => re.test(k.name));
+  const col = collectionOf(k);
+  collections.set(col, [...(collections.get(col) ?? []), Number(id)]);
   stickers.push({ id: `csgo-sticker-${id}`, sticker_kit: Number(id), name: name.slice(0, 60), rarity: rar,
                   tournament: !!k.tournament_event_id, image: img, vip_price: rebaja(special ? special[0] : STICKER_PRICE[rar]) });
 }
@@ -236,6 +261,13 @@ fs.writeFileSync(path.join(out, 'catalogo_stickers.sql'),
   `insert into public.shop_items (id, kind, name, game, sticker_kit, rarity, vip_only, vip_price, sort) values\n` +
   stickers.map((s, n) => `(${q(s.id)}, 'weapon_sticker', ${q(s.name)}, 'csgo', ${s.sticker_kit}, ${q(s.rarity)}, true, ${s.vip_price}, ${5000 + n})`).join(',\n') +
   '\non conflict (id) do nothing;\n');
+fs.writeFileSync(path.join(out, 'catalogo_colecciones.sql'),
+  `-- Generado por csgo_port/skins/catalogo.mjs. La colección de ${stickers.length} stickers (replanteo 198).\n` +
+  `update public.shop_items i set collection = v.c from (values\n` +
+  [...collections].sort(([a], [b]) => a.localeCompare(b, 'en', { numeric: true }))
+    .map(([c, kits]) => `('${c}', '{${kits.sort((a, b) => a - b).join(',')}}'::int[])`).join(',\n') +
+  `\n) v(c, kits) where i.kind = 'weapon_sticker' and i.sticker_kit = any(v.kits);\n`);
+console.log(`${collections.size} colecciones`);
 console.log(`${stickers.length} stickers`, JSON.stringify(stickers.reduce((r, s) => ((r[s.rarity] = (r[s.rarity] ?? 0) + 1), r), {})));
 fs.writeFileSync(path.join(out, 'catalogo_csgo.sql'),
   `-- Generado por csgo_port/skins/catalogo.mjs (CS:GO 1.38.8.1). ${catalog.knives.length} cuchillos y ${catalog.skins.length} skins.\n` +

@@ -136,8 +136,8 @@ describe('GET /api/v1/shop/csgo: listas de más de 1000 (PGRST_DB_MAX_ROWS)', ()
     expect(body.rarities).toEqual({ rare: 2500 });
     const urls = calls.filter((c) => c.url.includes('/shop_catalog')).map((c) => new URL(c.url).searchParams);
     // Las rarezas se cuentan leyendo solo esa columna, de a 1000; la lista, una vez y hasta el límite.
-    expect(urls.filter((u) => u.get('select') === 'rarity').map((u) => u.get('offset'))).toEqual(['0', '1000', '2000']);
-    expect(urls.filter((u) => u.get('select') !== 'rarity').map((u) => [u.get('offset'), u.get('limit')])).toEqual([['0', '60']]);
+    expect(urls.filter((u) => u.get('select') === 'rarity,collection').map((u) => u.get('offset'))).toEqual(['0', '1000', '2000']);
+    expect(urls.filter((u) => u.get('select') !== 'rarity,collection').map((u) => [u.get('offset'), u.get('limit')])).toEqual([['0', '60']]);
   });
   it('pagina con page y per, y otra página no vuelve a contar las rarezas (Daniel, 2026-12-13)', async () => {
     const calls = postgrest(capped(2500, sticker));
@@ -148,11 +148,43 @@ describe('GET /api/v1/shop/csgo: listas de más de 1000 (PGRST_DB_MAX_ROWS)', ()
     expect([body.page, body.per, body.total, body.items[0]!.id]).toEqual([3, 48, 2500, 'csgo-sticker-97']);
     const urls = calls.filter((c) => c.url.includes('/shop_catalog')).map((c) => new URL(c.url).searchParams);
     // Las rarezas se leyeron una sola vez (3 tandas de 1000), en el primer pedido.
-    expect(urls.filter((u) => u.get('select') === 'rarity')).toHaveLength(3);
-    expect(urls.filter((u) => u.get('select') !== 'rarity').map((u) => [u.get('offset'), u.get('limit')])).toEqual([
+    expect(urls.filter((u) => u.get('select') === 'rarity,collection')).toHaveLength(3);
+    expect(urls.filter((u) => u.get('select') !== 'rarity,collection').map((u) => [u.get('offset'), u.get('limit')])).toEqual([
       ['0', '60'], ['96', '48'],
     ]);
     expect((await makeApp().request('/api/v1/shop/csgo?kind=sticker&per=601', {}, testEnv())).status).toBe(400);
+  });
+  // 10 de Antwerp: 4 de equipos y 6 autógrafos; 5 de la cápsula de la comunidad 1; 3 sueltos (replanteo 198).
+  const cols = [...Array(4).fill('torneo19'), ...Array(6).fill('torneo19f'), ...Array(5).fill('capsula4016'), ...Array(3).fill('sueltos')] as string[];
+  const withCol = (n: number) => ({ ...sticker(n), rarity: n < 4 ? 'ancient' : 'rare', collection: cols[n] }); // las filas van desde la 0
+  it.each([
+    ['', null, { ancient: 4, rare: 14 }],
+    ['&collection=torneo19', ['in.(torneo19,torneo19f)'], { ancient: 4, rare: 6 }],
+    ['&collection=torneo19&signed=true', ['in.(torneo19,torneo19f)', 'like.torneo%f'], { rare: 6 }],
+    ['&collection=torneo19&signed=false', ['in.(torneo19,torneo19f)', 'not.like.torneo%f'], { ancient: 4 }],
+    ['&collection=torneos', ['like.torneo%'], { ancient: 4, rare: 6 }],
+    ['&collection=torneo1', ['in.(torneo1,torneo1f)'], {}],
+    ['&collection=capsulas', ['like.capsula%'], { rare: 5 }],
+    ['&collection=sueltos', ['in.(sueltos,sueltosf)'], { rare: 3 }],
+  ])('filtra por torneo o cápsula y cuenta: "%s" (replanteo 198)', async (query, filters, rarities) => {
+    postgrest(capped(18, withCol));
+    const res = await makeApp().request(`/api/v1/shop/csgo?kind=sticker${query}`, {}, testEnv());
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { collections: { code: string; items: number; signed: number }[]; rarities: Record<string, number> };
+    expect(body.rarities).toEqual(rarities);
+    // Los conteos de las colecciones no cambian al elegir una: se puede pasar de una a otra.
+    expect(body.collections.map((x) => [x.code, x.items, x.signed])).toEqual([['torneo19', 10, 6], ['capsula4016', 5, 0], ['sueltos', 3, 0]]);
+    const list = (globalThis.fetch as unknown as { mock: { calls: [RequestInfo | URL][] } }).mock.calls
+      .map(([i]) => new URL(String(i instanceof Request ? i.url : i)))
+      .find((u) => u.pathname.endsWith('/shop_catalog') && u.searchParams.get('select') !== 'rarity,collection')!;
+    expect(list.searchParams.getAll('collection')).toEqual(filters ?? []);
+  });
+  it('la colección solo vale para los stickers y con un código conocido (replanteo 198)', async () => {
+    const calls = postgrest(capped(3, (n) => ({ ...sticker(n), kind: 'knife', rarity: null })));
+    const res = await makeApp().request('/api/v1/shop/csgo?kind=knife&collection=torneo19&signed=true', {}, testEnv());
+    expect(((await res.json()) as { collections: unknown[] }).collections).toEqual([]);
+    for (const c of calls.filter((c) => c.url.includes('/shop_catalog'))) expect(c.url).not.toContain('torneo19');
+    expect((await makeApp().request('/api/v1/shop/csgo?kind=sticker&collection=otra', {}, testEnv())).status).toBe(400);
   });
   it('los cuchillos no se filtran por el arma de las skins (QA 2026-12-10)', async () => {
     const calls = postgrest(capped(3, (n) => ({ ...sticker(n), id: `csgo-cuchillo-${n}`, kind: 'knife', rarity: null })));

@@ -37,7 +37,9 @@ import { Input } from "@/components/ui/input"
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
@@ -65,6 +67,7 @@ import {
   wearRange,
   weaponImage,
   type GameItem,
+  type GameItemCollection,
   type GameKind,
   type ItemMods,
   type LoadoutEntry,
@@ -198,6 +201,13 @@ export function CsgoPanel({
   const [weapon, setWeapon] = useState("weapon_ak47")
   const [type, setType] = useState<number | null>(null)
   const [group, setGroup] = useState("rifles")
+  // El torneo o la cápsula de los stickers (replanteo 198). Autógrafos o equipos, solo con un torneo.
+  const [collection, setCollection] = useState("")
+  const [signed, setSigned] = useState<boolean | undefined>(undefined)
+  const pickCollection = (c: string) => {
+    setCollection(c)
+    setSigned(undefined)
+  }
   const [q, setQ] = useState("")
   const [rarities, setRarities] = useState<Set<string>>(new Set())
   const [sort, setSort] = useState<Sort>("rarity")
@@ -216,6 +226,8 @@ export function CsgoPanel({
     kind,
     weapon,
     type ?? "",
+    collection,
+    signed ?? "",
     term,
     mine,
     rarityList.join(","),
@@ -238,6 +250,8 @@ export function CsgoPanel({
       kind,
       weapon: inventory ? "" : weapon,
       type: inventory ? undefined : (type ?? undefined),
+      collection,
+      signed,
       q: term,
       owned: inventory || mine,
       rarities: rarityList,
@@ -459,6 +473,14 @@ export function CsgoPanel({
   }, [weapons])
 
   const shownWeapon = weapons.find((w) => w.weapon === weapon)
+  // Vacía si la API todavía no las manda (la web se despliega aparte).
+  const collections = catalog.data?.collections ?? []
+  const collectionName =
+    collection === "torneos"
+      ? "Stickers de torneos"
+      : collection === "capsulas"
+        ? "Stickers de cápsulas"
+        : collections.find((c) => c.code === collection)?.name
 
   return (
     <div className="flex flex-col gap-4 p-3 sm:p-4">
@@ -708,6 +730,17 @@ export function CsgoPanel({
         </nav>
       )}
 
+      {/* Torneo o cápsula de los stickers (replanteo 198) */}
+      {kind === "sticker" && (
+        <StickerCollections
+          all={collections}
+          value={collection}
+          onValue={pickCollection}
+          signed={signed}
+          onSigned={setSigned}
+        />
+      )}
+
       {/* Búsqueda, filtros y orden */}
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
@@ -825,9 +858,8 @@ export function CsgoPanel({
                       : (types.find((t) => t.def_index === type)?.name ??
                         "Guantes")
                     : kind === "sticker"
-                      ? inventory
-                        ? "Tus stickers"
-                        : "Stickers"
+                      ? (collectionName ??
+                        (inventory ? "Tus stickers" : "Stickers"))
                       : "Tus skins"}
           </span>
           <span>{num(total)} artículos</span>
@@ -1080,6 +1112,113 @@ function Card({
         </div>
       </button>
     </li>
+  )
+}
+
+/** "Colección" y, con un torneo, equipos o autógrafos (replanteo 198). */
+function StickerCollections({
+  all,
+  value,
+  onValue,
+  signed,
+  onSigned,
+}: {
+  all: GameItemCollection[]
+  value: string
+  onValue: (code: string) => void
+  signed: boolean | undefined
+  onSigned: (signed: boolean | undefined) => void
+}) {
+  const sum = (l: GameItemCollection[]) => l.reduce((n, c) => n + c.items, 0)
+  const tournaments = all.filter((c) => c.group === "tournament")
+  const capsules = all.filter((c) => c.group === "capsule")
+  const others = all.filter((c) => c.group === "other")
+  // La elegida sigue en la lista aunque la búsqueda nueva no tenga nada de ella.
+  const known = ["", "torneos", "capsulas", ...all.map((c) => c.code)].includes(
+    value
+  )
+  const chosen =
+    value === "torneos"
+      ? tournaments
+      : tournaments.filter((c) => c.code === value)
+  const signedCount = chosen.reduce((n, c) => n + c.signed, 0)
+  const row = (code: string, name: string, n: number) => (
+    <SelectItem key={code} value={code}>
+      {name}
+      <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+        {num(n)}
+      </span>
+    </SelectItem>
+  )
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Select
+        value={value || "all"}
+        onValueChange={(v) => onValue(v === "all" ? "" : v)}
+      >
+        <SelectTrigger className="h-8 w-[290px]" aria-label="Colección">
+          <StickerIcon aria-hidden className="size-3.5" />
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {row("all", "Todas las colecciones", sum(all))}
+          {!known && row(value, "Sin resultados en esta colección", 0)}
+          {tournaments.length > 0 && (
+            <SelectGroup>
+              <SelectLabel>Majors y torneos</SelectLabel>
+              {row("torneos", "Todos los torneos", sum(tournaments))}
+              {tournaments.map((c) => row(c.code, c.name, c.items))}
+            </SelectGroup>
+          )}
+          {capsules.length > 0 && (
+            <SelectGroup>
+              <SelectLabel>Cápsulas</SelectLabel>
+              {row("capsulas", "Todas las cápsulas", sum(capsules))}
+              {capsules.map((c) => row(c.code, c.name, c.items))}
+            </SelectGroup>
+          )}
+          {others.length > 0 && (
+            <SelectGroup>
+              <SelectLabel>Otros</SelectLabel>
+              {others.map((c) => row(c.code, c.name, c.items))}
+            </SelectGroup>
+          )}
+        </SelectContent>
+      </Select>
+      {(signedCount > 0 || signed !== undefined) && (
+        <div
+          role="group"
+          aria-label="Tipo de sticker"
+          className="flex flex-wrap gap-0.5 rounded-lg bg-muted p-[3px]"
+        >
+          {(
+            [
+              [undefined, "Todos", sum(chosen)],
+              [false, "Equipos", sum(chosen) - signedCount],
+              [true, "Autógrafos", signedCount],
+            ] as const
+          ).map(([v, label, n]) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={signed === v}
+              className={cn(seg, signed === v && segOn)}
+              onClick={() => onSigned(v)}
+            >
+              {label}
+              <span className="font-mono text-[10px] font-medium text-muted-foreground tabular-nums">
+                {num(n)}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+      {value && (
+        <Button size="xs" variant="ghost" onClick={() => onValue("")}>
+          <XIcon aria-hidden /> Quitar
+        </Button>
+      )}
+    </div>
   )
 }
 
