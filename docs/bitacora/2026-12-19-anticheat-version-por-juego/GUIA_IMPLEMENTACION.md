@@ -5,6 +5,26 @@
 - **Los `.exe` autorizados** están en la PC de Daniel, en `E:\cmleague-anticheat-0.7.3`. Hay que publicar **esos**: si se compila de nuevo, cambian las huellas.
 - **El `197` se aplica como `supabase_admin`,** porque 4 de las funciones del anticheat son de ese usuario en producción (con `postgres` da "must be owner"). Después, la tabla de respaldo y las dos funciones nuevas pasan a `postgres`. La reversa, igual.
 
+## Fallo encontrado al probar (corregido)
+
+- **"No se pudo instalar" (Daniel, 2026-12-19).** Pasaba al abrir el `.exe` nuevo con el anticheat anterior abierto, aunque solo estuviera junto al reloj: Windows no deja pisar un programa en uso. Ahora el instalador lo cierra, espera a que termine y lo reemplaza; si igual falla, dice cómo cerrarlo (`agent/src/store.cpp`). Es de la misma 0.7.3, recompilada, con sus huellas cambiadas en producción. Confirmado en la PC de Daniel: cerró la anterior y abrió la nueva.
+
+## Dónde quedamos (2026-12-19, 14:20 hora de Daniel)
+
+**Daniel tiene instalada la 0.7.3** (`a644f28893cf…`) y entró con ClientMod al servidor #1. La sesión `53747850-491c-4d02-a1ec-87c6c30b2ab4` se abrió a las 19:18 UTC:
+
+- El programa ve ClientMod y el servidor lo dejó jugar.
+- Las marcas son de los mismos tipos que con la 0.7.1 (`game_file_unknown`, `module_unsigned`, `port_mismatch`) y ninguna es de `csrss` ni `lsass`.
+- **Sin confirmar:** las capturas. Al primer minuto había 0; salen cada 30 a 35 segundos con el juego al frente.
+
+**Sigue, en orden y con la aprobación de Daniel:**
+
+1. Contar las capturas de esa sesión en `ac_screenshots` y mirar `%LOCALAPPDATA%\CMLeagueAC\agent.log` ("captura subida").
+2. CS:GO #1, sin nadie dentro: pasos 6 de abajo (Bridge de `disabled/` a `plugins/`, cambio de mapa y mínima de CS:GO en `0.7.3`). Daniel entra y se revisa la sesión.
+3. Publicar la 0.7.3 (paso 7). El R2 de las descargas es el de `*_R2_APP_DOWNLOAD*` del `.env` o la cuenta de Agus: comprobar cuál sirve `descargas.cmleague.lat`.
+4. Mínima de v34 en `0.7.1` (paso 8).
+5. Preguntado a Daniel, sin respuesta: quitar "Todavía no disponible" del anticheat en `/terminos` y `/privacidad` (web y `.html`), porque ya se usa.
+
 ## Archivos
 
 | Archivo | Cambio |

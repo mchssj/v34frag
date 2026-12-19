@@ -71,12 +71,29 @@ void SaveConsent() {
 
 static std::wstring ShortcutPath() { return KnownFolder(FOLDERID_Programs) + L"\\CMLeague Anticheat.lnk"; }
 
+// Un .exe en uso no se puede pisar: quien bajaba una versión nueva con el anticheat abierto (queda junto al reloj) veía "No se pudo
+// instalar". Le pide a la ventana abierta que se cierre, como al actualizarse sola, y espera a que el proceso termine.
+static void CloseRunning() {
+    HWND wnd = FindWindowW(L"CMLeagueACWindow", nullptr);
+    if (!wnd) return;
+    DWORD pid = 0;
+    GetWindowThreadProcessId(wnd, &pid);
+    HANDLE p = pid ? OpenProcess(SYNCHRONIZE, FALSE, pid) : nullptr;
+    PostMessageW(wnd, WM_CLOSE, 0, 0);
+    if (p) { WaitForSingleObject(p, 15000); CloseHandle(p); }
+}
+
 bool Install(std::wstring* installedExe) {
     wchar_t self[MAX_PATH];
     GetModuleFileNameW(nullptr, self, MAX_PATH);
     std::wstring dir = InstallDir(), exe = dir + L"\\CMLeagueAC.exe";
     SHCreateDirectoryExW(nullptr, dir.c_str(), nullptr);
-    if (_wcsicmp(self, exe.c_str()) != 0 && !CopyFileW(self, exe.c_str(), FALSE)) return false;
+    if (_wcsicmp(self, exe.c_str()) != 0) {
+        CloseRunning();
+        BOOL ok = FALSE;
+        for (int i = 0; i < 10 && !(ok = CopyFileW(self, exe.c_str(), FALSE)); i++) Sleep(300);  // El antivirus lo puede tener un momento
+        if (!ok) return false;
+    }
 
     IShellLinkW* link = nullptr;
     if (SUCCEEDED(CoCreateInstance(CLSID_ShellLink, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&link)))) {

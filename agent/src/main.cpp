@@ -598,11 +598,11 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
     wchar_t self[MAX_PATH];
     GetModuleFileNameW(nullptr, self, MAX_PATH);
     if (!portable && _wcsicmp(self, (InstallDir() + L"\\CMLeagueAC.exe").c_str()) != 0) {
-        int a = MessageBoxW(nullptr, L"¿Instalar CMLeague Anticheat en esta PC?\n\nSe abre como administrador, igual que el juego, y no se abre sola con Windows. Se puede desinstalar desde Configuración de Windows.", AC_NAME, MB_YESNOCANCEL | MB_ICONQUESTION);
+        int a = MessageBoxW(nullptr, L"¿Instalar CMLeague Anticheat en esta PC?\n\nSi ya la tienes abierta, se cierra y se reemplaza por esta versión. Se abre como administrador, igual que el juego, y no se abre sola con Windows. Se puede desinstalar desde Configuración de Windows.", AC_NAME, MB_YESNOCANCEL | MB_ICONQUESTION);
         if (a == IDCANCEL) return 0;
         if (a == IDYES) {
             std::wstring exe;
-            if (!Install(&exe)) { MessageBoxW(nullptr, L"No se pudo instalar.", AC_NAME, MB_ICONERROR); return 1; }
+            if (!Install(&exe)) { MessageBoxW(nullptr, L"No se pudo instalar.\n\nCierra CMLeague Anticheat (clic derecho en su ícono junto al reloj, Salir) y vuelve a intentarlo.", AC_NAME, MB_ICONERROR); return 1; }
             ShellExecuteW(nullptr, L"open", exe.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
             return 0;
         }
