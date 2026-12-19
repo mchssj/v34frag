@@ -167,8 +167,7 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>
           CMLeague Anticheat es una aplicación para Windows que la liga puede
-          exigir en mixes, matchmaking o torneos.{" "}
-          <Wip>Todavía no disponible</Wip> Cuando lo esté:
+          exigir en mixes, matchmaking o torneos.
         </p>
         <ul>
           <li>

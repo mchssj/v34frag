@@ -597,9 +597,6 @@ const SECTIONS: LegalSection[] = [
     title: "CMLeague Anticheat",
     body: (
       <>
-        <p>
-          <Wip>Todavía no disponible</Wip> Cuando lo esté:
-        </p>
         <ul>
           <li>
             Antes de empezar, la aplicación te pide que aceptes los términos y
