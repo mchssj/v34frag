@@ -13,6 +13,17 @@ const EquipKind = z.enum(['knife', 'glove', 'skin']);
 const ItemId = z.string().regex(/^[a-z0-9-]{2,60}$/, 'Artículo inválido');
 const WeaponClass = z.string().regex(/^weapon_[a-z0-9_]{2,40}$/, 'Arma inválida');
 
+/** Una oferta (replanteo 193): el descuento, hasta cuándo y los precios sin ella. */
+const Deal = z
+  .object({
+    pct: z.number().int(),
+    ends_at: z.string(),
+    price: z.number().int().nullable(),
+    vip_points_price: z.number().int().nullable(),
+    vip_price: z.number().int().nullable(),
+  })
+  .openapi('GameItemDeal');
+
 export const GameItem = z
   .object({
     id: z.string(),
@@ -23,10 +34,11 @@ export const GameItem = z
     paint_kit: z.number().int().nullable().openapi({ description: 'La skin (paint kit); null en un cuchillo' }),
     rarity: z.string().nullable(),
     vip_only: z.boolean(),
-    price: z.number().int().nullable().openapi({ description: 'Puntos (cuchillos), con la oferta de la semana' }),
+    price: z.number().int().nullable().openapi({ description: 'Puntos (cuchillos), con la oferta si está en una' }),
     vip_points_price: z.number().int().nullable().openapi({ description: 'Puntos siendo VIP (cuchillos)' }),
     vip_price: z.number().int().nullable().openapi({ description: 'Precio en puntos de las skins, los guantes y los stickers (solo VIP; replanteo 179)' }),
     sticker_kit: z.number().int().nullable().openapi({ description: 'El sticker del juego; null si no es un sticker' }),
+    deal: Deal.nullable().openapi({ description: 'La oferta de hoy (replanteo 193); null si no está en oferta. Los precios de arriba ya la tienen' }),
     placed_on: z.array(z.string()).openapi({
       description: 'Un sticker tuyo: las skins donde lo pusiste (ids). Un sticker comprado va en todas las que quieras',
     }),
@@ -36,7 +48,8 @@ export const GameItem = z
   .openapi('GameItem');
 
 export const GameItemQuery = z.object({
-  kind: GameKind,
+  kind: GameKind.optional().openapi({ description: 'Obligatorio, salvo con `deals`: sin él, las ofertas de todos los tipos' }),
+  deals: boolParam('Solo lo que está en oferta hoy'),
   weapon: WeaponClass.optional().openapi({ description: 'Solo las skins de esa arma (o de ese cuchillo). Solo con `kind=skin`' }),
   type: z.coerce.number().int().min(1).max(65535).optional().openapi({ description: 'Solo ese tipo de guantes (su `def_index`). Solo con `kind=glove`' }),
   owned: boolParam('Solo lo que tienes. Necesita sesión'),
@@ -46,8 +59,8 @@ export const GameItemQuery = z.object({
     .regex(/^[a-z]+(,[a-z]+){0,7}$/)
     .optional()
     .openapi({ description: 'Solo esas rarezas, separadas por coma (`ancient,immortal`)' }),
-  sort: z.enum(['rarity', 'price_asc', 'price_desc', 'name']).default('rarity').openapi({
-    description: '`rarity` (las más raras primero), `price_asc`, `price_desc` o `name`',
+  sort: z.enum(['rarity', 'price_asc', 'price_desc', 'name', 'discount']).default('rarity').openapi({
+    description: '`rarity` (las más raras primero), `price_asc`, `price_desc`, `name` o `discount` (el descuento más grande primero)',
   }),
   // Paginado como los demás listados (Daniel, 2026-12-13): la web muestra de a 60 y no junta cientos de imágenes.
   page: z.coerce.number().int().min(1).max(1000).default(1).openapi({ description: 'Página, desde 1' }),
@@ -193,6 +206,7 @@ export const PresetItem = z
     owned: z.boolean().openapi({ description: 'Lo tienes' }),
     usable: z.boolean().openapi({ description: 'Lo puedes usar hoy' }),
     cost: z.number().int().nullable().openapi({ description: 'Lo que te cuesta en puntos; null si ya no está a la venta' }),
+    cost_before: z.number().int().nullable().openapi({ description: 'Lo que costaba sin la oferta; null si no está en oferta' }),
   })
   .openapi('CsgoPresetItem');
 export const Preset = z

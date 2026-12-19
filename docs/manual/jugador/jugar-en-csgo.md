@@ -73,6 +73,8 @@ Los torneos y las PCW de v34 siguen igual: con **CS:S v34** elegido arriba ves l
 
 En la [Tienda](/shop), la pestaña **CS:GO** tiene los cuchillos, los guantes y las skins de las armas. Lo que te pones se ve en todos los servidores de CS:GO de la liga. Los cosméticos de v34 (marcos, avatares, temas…) no cambian.
 
+Arriba están las **Ofertas**: 15 artículos elegidos al azar, cada uno con un descuento de entre 10 % y 40 %. Cambian cada 2 días a las 00:00 (hora de Argentina), son las mismas para todos y ninguno se repite en la tanda siguiente. Los guantes, las skins y los stickers en oferta siguen siendo solo para VIP; los cuchillos, para todos. Si la oferta termina justo cuando vas a comprar, no se te cobra: te avisamos que el precio cambió.
+
 - **Cuchillos:** para todos, con puntos. Siendo VIP cuestan menos.
 - **Guantes:** solo VIP, con puntos. Se usa el mismo par en los dos equipos. Si se te termina el VIP, quedan en tu inventario pero no se ven en el juego hasta que vuelvas a ser VIP.
 - **Skins:** solo VIP, con puntos, una por una. Si se te termina el VIP, quedan en tu inventario pero no se ven en el juego hasta que vuelvas a ser VIP. La skin de un cuchillo solo se ve con ese cuchillo, que se compra aparte: la tienda te avisa si no lo tienes o no lo llevas puesto.

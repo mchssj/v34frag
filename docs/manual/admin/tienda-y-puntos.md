@@ -14,6 +14,8 @@ En el mismo recuadro, **Lo VIP de un código se usa sin ser VIP** (encendido al 
 
 > **Ojo:** los puntos se calculan con estos valores sobre todos los mixes, también los viejos: cambiarlos cambia el saldo de todas las cuentas al instante. Los precios de lo propio valen para lo que se suba desde ahora. Bajar el tope de lo guardado no borra nada: quien tiene más no puede subir otro hasta borrar los que sobran.
 
+Las ofertas de **CS:GO** van aparte y salen solas: 15 artículos al azar (hasta 5 stickers), de 10 % a 40 %, cada 2 días. No se configuran desde acá.
+
 ## Una cuenta
 
 1. En **Cuentas**, busca por alias o nick. Puedes ordenar por puntos, monedas VIP o mixes, y filtrar las VIP.

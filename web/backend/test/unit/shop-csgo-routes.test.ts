@@ -189,6 +189,49 @@ describe('GET /api/v1/shop/csgo: listas de más de 1000 (PGRST_DB_MAX_ROWS)', ()
   });
 });
 
+describe('Ofertas (replanteo 193)', () => {
+  const ends = '2026-12-21T03:00:00+00:00';
+  const base = { weapon: null, def_index: null, paint_kit: null, vip_reward: false, sticker_kit: null, deal_ends: ends };
+  const rows = [
+    { ...base, id: 'csgo-skin-ak47-801', kind: 'skin', name: 'AK-47 | Asiimov', weapon: 'weapon_ak47', rarity: 'ancient', vip_only: true, price: null,
+      vip_points_price: null, vip_price: 2190, base_price: null, base_vip_points_price: null, base_vip_price: 3000, deal_pct: 27 },
+    { ...base, id: 'csgo-cuchillo-css', kind: 'knife', name: 'Classic Knife', weapon: 'weapon_knife_css', rarity: null, vip_only: false, price: 1575,
+      vip_points_price: 1260, vip_price: null, base_price: 1750, base_vip_points_price: 1400, base_vip_price: null, deal_pct: 10 },
+    { ...base, id: 'csgo-sticker-13', kind: 'weapon_sticker', name: 'Lucky 13', rarity: 'rare', vip_only: true, price: null, vip_points_price: null,
+      vip_price: 90, base_price: null, base_vip_points_price: null, base_vip_price: 100, deal_pct: 10, sticker_kit: 13 },
+  ];
+  const deals = (u: URL) =>
+    u.pathname.endsWith('/rest/v1/shop_catalog') ? Response.json(rows, { headers: { 'Content-Range': '0-2/3' } }) : undefined;
+  it('sin tipo, las ofertas de todos, con el precio de antes', async () => {
+    const calls = postgrest(deals);
+    const res = await makeApp().request('/api/v1/shop/csgo?deals=true&sort=discount&per=15', {}, testEnv());
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { items: { kind: string; vip_price: number; deal: unknown }[]; total: number };
+    expect(body.items.map((i) => i.kind)).toEqual(['skin', 'knife', 'sticker']);
+    expect(body.items[0]).toMatchObject({ vip_price: 2190, deal: { pct: 27, ends_at: ends, price: null, vip_points_price: null, vip_price: 3000 } });
+    expect(body.items[1]).toMatchObject({ price: 1575, vip_points_price: 1260, deal: { pct: 10, price: 1750, vip_points_price: 1400 } });
+    const asked = calls.filter((c) => c.url.includes('/shop_catalog')).map((c) => new URL(c.url).searchParams);
+    for (const u of asked) expect([u.get('deal_pct'), u.get('kind')]).toEqual(['not.is.null', null]);
+    expect(asked.some((u) => u.get('order')?.startsWith('deal_pct.desc'))).toBe(true);
+  });
+  it('las rarezas de las ofertas no se guardan: la tanda cambia a una hora fija', async () => {
+    const calls = postgrest(deals);
+    for (let n = 0; n < 2; n++) await makeApp().request('/api/v1/shop/csgo?deals=true', {}, testEnv());
+    expect(calls.filter((c) => c.url.includes('select=rarity&'))).toHaveLength(2);
+  });
+  it('lo que no está en oferta va con deal null', async () => {
+    postgrest((u) => (u.pathname.endsWith('/shop_catalog')
+      ? Response.json([{ ...rows[1], deal_pct: null, deal_ends: null }], { headers: { 'Content-Range': '0-0/1' } }) : undefined));
+    const body = (await (await makeApp().request('/api/v1/shop/csgo?kind=knife', {}, testEnv())).json()) as { items: { deal: unknown }[] };
+    expect(body.items[0]!.deal).toBeNull();
+  });
+  it('sin tipo ni ofertas, o por precio sin tipo, pide elegir', async () => {
+    postgrest(deals);
+    for (const q of ['', '?deals=false', '?deals=true&sort=price_asc'])
+      expect((await makeApp().request(`/api/v1/shop/csgo${q}`, {}, testEnv())).status).toBe(400);
+  });
+});
+
 describe('Guantes (replanteo 192)', () => {
   const glove = (n: number) => ({
     id: `csgo-guantes-${n}`, kind: 'glove', name: n < 2 ? `Sport Gloves | G${n}` : `Hydra Gloves | G${n}`, weapon: null, def_index: n < 2 ? 5030 : 5035,

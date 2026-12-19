@@ -45,6 +45,8 @@ export type ErrorCode =
   // (replanteo 190) CS:GO: falta la cuenta de Steam (details: `me` y `others`), o ya es de otro jugador.
   | 'STEAM_NOT_LINKED'
   | 'STEAM_ACCOUNT_TAKEN'
+  // (replanteo 193) La oferta terminó mientras se compraba.
+  | 'PRICE_CHANGED'
   | 'INTERNAL';
 
 export class AppError extends Error {
@@ -132,6 +134,9 @@ export function fromPostgrest(err: PostgrestLikeError): AppError {
       return new AppError(403, 'STEAM_NOT_LINKED', err.message, jsonObject(err.details));
     case 'V9002':
       return new AppError(409, 'STEAM_ACCOUNT_TAKEN', err.message);
+    // (replanteo 193) La oferta terminó mientras miraba: no se cobra el precio nuevo sin avisar.
+    case 'V9301':
+      return new AppError(409, 'PRICE_CHANGED', err.message);
     // (replanteo 104) Límite de cambios de bloqueo en 7 días; el detail trae next_change_at.
     case 'V8904':
       return new AppError(409, 'CONFLICT', err.message, jsonObject(err.details));

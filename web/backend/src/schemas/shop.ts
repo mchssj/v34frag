@@ -175,6 +175,9 @@ export const PointsHistory = Envelope(PointsMove).openapi('PointsHistory', { des
 
 // ---------- comprar y equipar ----------
 
+export const BuyQuery = z.object({
+  price: z.coerce.number().int().min(0).max(10_000_000).optional().openapi({ description: 'El precio que se vio. Si ahora cuesta más, no se cobra (replanteo 193)' }),
+});
 export const BuyResult = z
   .object({
     item: z.string(),

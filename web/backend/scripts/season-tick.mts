@@ -12,6 +12,14 @@ if (!url || !key) {
 }
 
 const sb = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+// (replanteo 193) Las ofertas de la tienda de CS:GO: sortea la tanda que falte (casi siempre, ninguna). Va primero y por su
+// cuenta: si falla, la temporada se cierra igual, y hay una tanda de adelanto para que nadie se quede sin ofertas.
+const deals = await sb.rpc('shop_deals_tick');
+if (deals.error) {
+  console.error(`season:tick: ofertas: ${deals.error.code ?? ''} ${deals.error.message}`);
+  process.exitCode = 1;
+} else if ((deals.data as { created: number }).created > 0) console.log(`${new Date().toISOString()} season:tick: ofertas nuevas de CS:GO`);
+
 const { data, error } = await sb.rpc('season_close_due');
 if (error) {
   console.error(`season:tick: ${error.code ?? ''} ${error.message}`);

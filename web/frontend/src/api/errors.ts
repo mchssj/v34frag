@@ -40,6 +40,8 @@ export type ApiErrorCode =
   // (replanteo 190) CS:GO: falta la cuenta de Steam, o ya es de otro jugador.
   | "STEAM_NOT_LINKED"
   | "STEAM_ACCOUNT_TAKEN"
+  // (replanteo 193) La oferta terminó mientras se compraba.
+  | "PRICE_CHANGED"
   | "NETWORK"
 
 export type FieldIssue = { path: string; message: string }
@@ -112,6 +114,7 @@ const KNOWN_CODES = new Set<string>([
   "VPN_BLOCKED",
   "STEAM_NOT_LINKED",
   "STEAM_ACCOUNT_TAKEN",
+  "PRICE_CHANGED",
 ])
 
 const CODE_BY_STATUS: Record<number, ApiErrorCode> = {
@@ -272,6 +275,8 @@ export function errorMessage(
       return e.message || "Para jugar CS:GO vincula tu cuenta de Steam."
     case "STEAM_ACCOUNT_TAKEN":
       return e.message || "Esa cuenta de Steam ya es de otro jugador."
+    case "PRICE_CHANGED":
+      return e.message || "El precio cambió. Míralo de nuevo."
     // Mensajes escritos para el usuario por el backend.
     case "BUSINESS_RULE":
     case "CONFLICT":

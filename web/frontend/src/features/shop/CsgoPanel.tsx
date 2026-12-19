@@ -44,7 +44,7 @@ import {
 import { Slider } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
 
-import { useBuy } from "./api"
+import { priceChanged, useBuy } from "./api"
 import {
   RARITY,
   RARITY_ORDER,
@@ -78,6 +78,7 @@ import {
   stage,
   type PreviewRow,
 } from "./CsgoParts"
+import { CsgoDeals } from "./CsgoDeals"
 import { CsgoPresets } from "./CsgoPresets"
 import type { Points } from "./types"
 
@@ -117,8 +118,20 @@ const SORTS: Record<Sort, string> = {
   name: "Por nombre",
 }
 
-/** Lo que cuesta hoy, en puntos. Las skins y los stickers (solo VIP) cobran su vip_price en puntos (replanteo 179). */
-function cost(i: GameItem, vip: boolean) {
+/** Lo que cuesta hoy, en puntos. Las skins y los stickers (solo VIP) cobran su vip_price en puntos (replanteo 179). En
+ *  oferta (replanteo 193), antes costaba lo que le tocaba a esta cuenta: un VIP, su precio VIP. */
+function cost(
+  i: GameItem,
+  vip: boolean
+): { amount: number; before: number | null } {
+  if (i.deal) {
+    const { price, vip_points_price, vip_price } = i.deal
+    const full = { ...i, price, vip_points_price, vip_price, deal: null }
+    return {
+      amount: cost({ ...i, deal: null }, vip).amount,
+      before: cost(full, vip).amount,
+    }
+  }
   if (i.kind !== "knife") return { amount: i.vip_price ?? 0, before: null }
   const base = i.price ?? 0
   const cut =
@@ -365,18 +378,25 @@ export function CsgoPanel({
   }
 
   const doBuy = (it: GameItem) =>
-    buy.mutate(it.id, {
-      onSuccess: () => {
-        if (it.kind === "sticker") {
+    buy.mutate(
+      { id: it.id, price: cost(it, vip).amount },
+      {
+        onSuccess: () => {
+          if (it.kind === "sticker") {
+            toast.success(`Compraste ${it.name}.`)
+            placeSticker(it.id)
+            return
+          }
           toast.success(`Compraste ${it.name}.`)
-          placeSticker(it.id)
-          return
-        }
-        toast.success(`Compraste ${it.name}.`)
-        put(slotOf(it), it.id, undefined, () => setOpen(null))
-      },
-      onError: (e) => toast.error(errorMessage(e)),
-    })
+          put(slotOf(it), it.id, undefined, () => setOpen(null))
+        },
+        onError: (e) => {
+          toast.error(errorMessage(e))
+          // La ficha abierta tiene el precio de antes: se cierra y las listas se vuelven a pedir.
+          if (priceChanged(e)) setOpen(null)
+        },
+      }
+    )
 
   // "Ajustar": desgaste y semilla, nombre y StatTrak y los stickers, cada cosa solo si cambió.
   const saveAll = async (e: LoadoutEntry, c: EditorChanges) => {
@@ -510,6 +530,22 @@ export function CsgoPanel({
           </nav>
         </div>
       </header>
+
+      {/* Las ofertas (replanteo 193) */}
+      {!inventory && (
+        <CsgoDeals
+          user={meId}
+          card={(i) => (
+            <Card
+              key={i.id}
+              item={i}
+              vip={vip}
+              on={wornIds.has(i.id) || i.placed_on.length > 0}
+              onOpen={() => setOpen(i)}
+            />
+          )}
+        />
+      )}
 
       {/* Los presets (replanteo 188): en el inventario, que es donde está lo tuyo. */}
       {inventory && <CsgoPresets points={points} onVip={onVip} />}
@@ -934,7 +970,7 @@ function Card({
   const label = (sticker && i.rarity && STICKER_RARITY[i.rarity]) || r?.label
   const [base, skin] = splitName(i.name)
   return (
-    <li>
+    <li className="min-w-0">
       <button
         type="button"
         onClick={onOpen}
@@ -991,6 +1027,11 @@ function Card({
               {on ? "Puesto" : "Lo tienes"}
             </span>
           )}
+          {i.deal && !i.owned && (
+            <span className="absolute bottom-2 left-2">
+              <DealBadge pct={i.deal.pct} />
+            </span>
+          )}
         </div>
         <div className="flex flex-1 flex-col gap-1 border-t border-white/5 px-3 pt-2 pb-2.5">
           <p className="truncate text-[11px] text-muted-foreground">
@@ -1039,6 +1080,14 @@ function Card({
         </div>
       </button>
     </li>
+  )
+}
+
+function DealBadge({ pct }: { pct: number }) {
+  return (
+    <span className="rounded bg-primary px-1.5 py-0.5 font-mono text-[11px] font-bold text-primary-foreground tabular-nums">
+      −{pct}%
+    </span>
   )
 }
 
@@ -1173,7 +1222,9 @@ function Detail({
           {!i.owned && (
             <dl className="grid grid-cols-2 gap-2 rounded-lg border bg-muted/40 p-3 text-xs">
               <div>
-                <dt className="text-muted-foreground">Precio</dt>
+                <dt className="flex items-center gap-1.5 text-muted-foreground">
+                  Precio {i.deal && <DealBadge pct={i.deal.pct} />}
+                </dt>
                 <dd className="font-mono text-base font-semibold tabular-nums">
                   {c.before != null && (
                     <s className="mr-1 text-xs font-normal text-muted-foreground">
@@ -1182,6 +1233,17 @@ function Detail({
                   )}
                   {num(c.amount)} puntos
                 </dd>
+                {i.deal && (
+                  <dd className="text-muted-foreground">
+                    Oferta hasta el{" "}
+                    {new Date(i.deal.ends_at).toLocaleString("es", {
+                      day: "numeric",
+                      month: "long",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </dd>
+                )}
               </div>
               {/* Sin VIP, una skin o un sticker no se puede comprar: "Te quedan" haría pensar que sí. */}
               {hasPoints && !(i.vip_only && !vip) && (

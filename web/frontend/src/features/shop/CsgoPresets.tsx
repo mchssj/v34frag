@@ -30,7 +30,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
-import { useBuy } from "./api"
+import { priceChanged, useBuy } from "./api"
 import { GameImage, num, stage } from "./CsgoParts"
 import {
   isKnifeClass,
@@ -252,16 +252,28 @@ function MissingDialog({
                       disabled={!can || buy.isPending}
                       title={can ? undefined : "No te alcanzan los puntos"}
                       onClick={() =>
-                        buy.mutate(m.id, {
-                          onSuccess: () => {
-                            setBought((x) => new Set(x).add(m.id))
-                            toast.success(`Compraste ${m.name}`)
-                          },
-                          onError: (e) => toast.error(errorMessage(e)),
-                        })
+                        buy.mutate(
+                          { id: m.id, price: m.cost! },
+                          {
+                            onSuccess: () => {
+                              setBought((x) => new Set(x).add(m.id))
+                              toast.success(`Compraste ${m.name}`)
+                            },
+                            onError: (e) => {
+                              toast.error(errorMessage(e))
+                              // Con los precios de ahora.
+                              if (priceChanged(e)) onRetry()
+                            },
+                          }
+                        )
                       }
                     >
                       <CoinsIcon aria-hidden className="size-3.5" />
+                      {m.cost_before != null && (
+                        <s className="text-[11px] font-normal opacity-70">
+                          {num(m.cost_before)}
+                        </s>
+                      )}
                       {num(m.cost)}
                     </Button>
                   )}

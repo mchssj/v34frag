@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-query"
 
 import { api, unwrap, type Schemas } from "@/api/client"
+import { ApiError } from "@/api/errors"
 import { profileKeys } from "@/features/profile/api/queries"
 
 // Tienda (replanteo 113, contrato docs/frontend/contrato/tienda.md). El catálogo entero (333 artículos) se pide
@@ -101,14 +102,30 @@ function useRefreshShop() {
   }
 }
 
+/** La oferta terminó mientras miraba: la base no cobró y hay que volver a ver el precio. */
+export const priceChanged = (e: unknown) =>
+  e instanceof ApiError && e.code === "PRICE_CHANGED"
+
 export function useBuy() {
   const refresh = useRefreshShop()
   return useMutation({
-    mutationFn: (id: string) =>
-      unwrap(
-        api.POST("/api/v1/shop/items/{id}/buy", { params: { path: { id } } })
-      ),
+    /** Con `price` (lo que se vio), si ahora cuesta más no se cobra: PRICE_CHANGED (replanteo 193). */
+    mutationFn: (what: string | { id: string; price: number }) => {
+      const { id, price } =
+        typeof what === "string" ? { id: what, price: undefined } : what
+      return unwrap(
+        api.POST("/api/v1/shop/items/{id}/buy", {
+          params: {
+            path: { id },
+            ...(price !== undefined ? { query: { price } } : {}),
+          },
+        })
+      )
+    },
     onSuccess: refresh,
+    onError: (e) => {
+      if (priceChanged(e)) refresh()
+    },
   })
 }
 

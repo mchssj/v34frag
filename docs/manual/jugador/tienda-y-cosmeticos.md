@@ -28,7 +28,7 @@ En la Tienda, **Historial** muestra cada mix, cada compra, cada código que canj
 3. Toca **Probar** (o la imagen) para verlo en la **Vista previa** de arriba, con lo que ya tienes puesto.
 4. Toca **Comprar** y confirma. Si te faltan puntos, la tarjeta te dice cuántos y más o menos cuántos mixes son.
 
-Las **Ofertas de la semana** tienen descuento y cambian cada lunes a las 00:00 (hora de Argentina).
+Las **Ofertas de la semana** tienen descuento y cambian cada lunes a las 00:00 (hora de Argentina). La pestaña **CS:GO** tiene sus propias ofertas: ver [Jugar en CS:GO](/help/jugador/jugar-en-csgo).
 
 Lo que llegó a la tienda en los últimos 3 días lleva la etiqueta **Nuevo** (si ya lo tienes, no). Para ver solo eso, elige **Mostrar › Nuevo**: muestra lo nuevo del tipo que tienes elegido.
 

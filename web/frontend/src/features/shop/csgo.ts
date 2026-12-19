@@ -36,7 +36,10 @@ export const csgoKeys = {
 /** Lo que se pide del catálogo de CS:GO. La API filtra, ordena y pagina (QA 2026-12-10), de a páginas (Daniel, 2026-12-13):
  *  nunca se juntan cientos de imágenes en la pantalla. */
 export type CatalogFilter = {
-  kind: GameKind
+  /** Sin tipo, solo con `deals`: las ofertas de todos. */
+  kind?: GameKind
+  /** Solo lo que está en oferta hoy (replanteo 193). */
+  deals?: boolean
   /** Solo para las skins: el arma elegida. */
   weapon?: string
   /** Solo para los guantes: el tipo elegido (su def_index). */
@@ -44,7 +47,7 @@ export type CatalogFilter = {
   q?: string
   owned?: boolean
   rarities?: string[]
-  sort?: "rarity" | "price_asc" | "price_desc" | "name"
+  sort?: "rarity" | "price_asc" | "price_desc" | "name" | "discount"
   page?: number
   per?: number
 }
@@ -57,7 +60,8 @@ export const csgoCatalogOptions = (user: string | null, f: CatalogFilter) =>
         api.GET("/api/v1/shop/csgo", {
           params: {
             query: {
-              kind: f.kind,
+              ...(f.kind ? { kind: f.kind } : {}),
+              ...(f.deals ? { deals: "true" as const } : {}),
               ...(f.kind === "skin" && f.weapon && !f.q
                 ? { weapon: f.weapon }
                 : {}),

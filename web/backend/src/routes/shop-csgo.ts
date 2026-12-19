@@ -17,13 +17,16 @@ import { mine } from './shop';
 
 const tags = ['Tienda'];
 const GAME = 'csgo';
-const FIELDS = 'id, kind, name, weapon, def_index, paint_kit, rarity, vip_only, vip_reward, price, vip_points_price, vip_price, sticker_kit';
+const FIELDS = 'id, kind, name, weapon, def_index, paint_kit, rarity, vip_only, vip_reward, price, vip_points_price, vip_price, sticker_kit, ' +
+  'base_price, base_vip_points_price, base_vip_price, deal_pct, deal_ends';
 // En la base, los stickers de arma son kind weapon_sticker (replanteo 182): `sticker` ya es el de los perfiles.
 const DB_KIND = { knife: 'knife', glove: 'glove', skin: 'skin', sticker: 'weapon_sticker' } as const;
+const kindOf = (k: string | null) => (k === 'weapon_sticker' ? 'sticker' : k) as keyof typeof DB_KIND;
 type Row = {
   id: string | null; kind: string | null; name: string | null; weapon: string | null; def_index: number | null; paint_kit: number | null;
   rarity: string | null; vip_only: boolean | null; vip_reward: boolean | null; price: number | null; vip_points_price: number | null;
-  vip_price: number | null; sticker_kit: number | null;
+  vip_price: number | null; sticker_kit: number | null; base_price: number | null; base_vip_points_price: number | null;
+  base_vip_price: number | null; deal_pct: number | null; deal_ends: string | null;
 };
 
 /** PostgREST devuelve como mucho 1000 filas por pedido (PGRST_DB_MAX_ROWS): las listas largas (las 1623 skins del
@@ -171,15 +174,20 @@ export const shopCsgo = createRouter()
     const p = c.req.valid('query');
     const u = currentUser(c);
     if (p.owned !== undefined && !u) throw new AppError(401, 'UNAUTHORIZED', 'Inicia sesión para ver lo que tienes.');
-    if (p.kind === 'skin' && !p.weapon && p.owned === undefined && !p.q?.trim())
+    if (!p.kind && p.sort.startsWith('price')) // Los cuchillos tienen su precio en otra columna.
+      throw new AppError(400, 'VALIDATION_ERROR', 'Para ordenar por precio, elige un tipo.');
+    if (p.kind === 'skin' && !p.deals && !p.weapon && p.owned === undefined && !p.q?.trim())
       throw new AppError(400, 'VALIDATION_ERROR', 'Elige un arma, busca un nombre o mira lo que tienes.');
+    if (!p.kind && !p.deals) throw new AppError(400, 'VALIDATION_ERROR', 'Elige qué ver: cuchillos, guantes, skins, stickers u ofertas.');
     const me = u ? await mine(c, u.id) : null;
 
     // Por palabras sueltas, en cualquier orden y sin los signos (QA 2026-12-11): "Crown (Foil)", "crown foil", "AK redline".
     const words = [...new Set((p.q ?? '').toLowerCase().split(/[\s%_*,()\\"|★]+/).filter(Boolean))];
     // Filtra, ordena y pagina la base (QA 2026-12-10): ni los 6945 stickers ni una búsqueda de skins viajan enteros.
     const filtered = (fields: string, count?: 'exact') => {
-      let q = c.var.sb.from('shop_catalog').select(fields, count ? { count } : undefined).eq('game', GAME).eq('kind', DB_KIND[p.kind]);
+      let q = c.var.sb.from('shop_catalog').select(fields, count ? { count } : undefined).eq('game', GAME);
+      if (p.kind) q = q.eq('kind', DB_KIND[p.kind]);
+      if (p.deals) q = q.not('deal_pct', 'is', null);
       // El arma solo vale para las skins: los cuchillos son su propia lista (con weapon_ak47 salía vacía).
       if (p.weapon && p.kind === 'skin') q = q.eq('weapon', p.weapon);
       if (p.type && p.kind === 'glove') q = q.eq('def_index', p.type);
@@ -199,7 +207,8 @@ export const shopCsgo = createRouter()
       return out;
     };
     const rarities =
-      me && p.owned !== undefined
+      // Las ofertas son pocas y cambian a una hora fija: tampoco se guardan.
+      p.deals || (me && p.owned !== undefined)
         ? await countRarities()
         : await remember(`rarities|${p.kind}|${p.kind === 'skin' ? (p.weapon ?? '') : p.kind === 'glove' ? (p.type ?? '') : ''}|${words.join(' ')}`, countRarities);
     let q = filtered(FIELDS, 'exact');
@@ -207,6 +216,7 @@ export const shopCsgo = createRouter()
     const price = p.kind === 'knife' ? 'price' : 'vip_price';
     q =
       p.sort === 'name' ? q.order('name')
+      : p.sort === 'discount' ? q.order('deal_pct', { ascending: false, nullsFirst: false }).order('name')
       : p.sort === 'price_asc' ? q.order(price, { ascending: true }).order('name')
       : p.sort === 'price_desc' ? q.order(price, { ascending: false }).order('name')
       : q.order('rarity_rank', { ascending: false, nullsFirst: false }).order('name');
@@ -219,7 +229,7 @@ export const shopCsgo = createRouter()
 
     // En qué skins tuyas está cada sticker (uno comprado va en todas las que quieras).
     const placed = new Map<string, string[]>();
-    if (u && p.kind === 'sticker') {
+    if (u && rows.some((r) => r.kind === 'weapon_sticker')) {
       const st = mustHave(await c.var.sb.from('game_item_stickers').select('sticker_id, item_id').eq('user_id', u.id)) as
         { sticker_id: string; item_id: string }[];
       for (const s of st) {
@@ -263,9 +273,13 @@ export const shopCsgo = createRouter()
     const items = rows.map((r) => {
       const owned = !!me?.owned.has(r.id!);
       return {
-        id: r.id!, kind: p.kind, name: r.name ?? '', weapon: r.weapon ?? '', def_index: r.def_index,
+        id: r.id!, kind: kindOf(r.kind), name: r.name ?? '', weapon: r.weapon ?? '', def_index: r.def_index,
         paint_kit: r.paint_kit, rarity: r.rarity, vip_only: !!r.vip_only, price: r.price, vip_points_price: r.vip_points_price,
-        vip_price: r.vip_price, sticker_kit: r.sticker_kit, placed_on: placed.get(r.id!) ?? [], owned,
+        vip_price: r.vip_price, sticker_kit: r.sticker_kit,
+        deal: r.deal_pct == null ? null : {
+          pct: r.deal_pct, ends_at: r.deal_ends!, price: r.base_price, vip_points_price: r.base_vip_points_price, vip_price: r.base_vip_price,
+        },
+        placed_on: placed.get(r.id!) ?? [], owned,
         usable: owned && (!r.vip_only || !!me?.vip || !!me?.vipFree.has(r.id!)),
       };
     });

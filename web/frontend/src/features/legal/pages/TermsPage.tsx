@@ -686,10 +686,12 @@ const SECTIONS: LegalSection[] = [
           <li>
             Los cosméticos son una licencia para usarlos en tu perfil de
             CMLeague, no una propiedad. Podemos cambiar sus precios y retirar
-            artículos de la venta. Hacer trampa para ganar puntos o misiones es
-            motivo de sanción y de perder lo ganado: un administrador puede
-            restarte puntos o quitarte un artículo, con el motivo, y lo que
-            pagaste por él no se devuelve.
+            artículos de la venta. Las ofertas son por tiempo limitado; las de
+            CS:GO se eligen al azar. Si compraste algo antes de que entrara en
+            oferta, no se devuelve la diferencia. Hacer trampa para ganar puntos
+            o misiones es motivo de sanción y de perder lo ganado: un
+            administrador puede restarte puntos o quitarte un artículo, con el
+            motivo, y lo que pagaste por él no se devuelve.
           </li>
           <li>
             Los cuchillos, los guantes, las skins y los stickers de CS:GO de la

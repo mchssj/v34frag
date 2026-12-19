@@ -37,6 +37,7 @@ const item = (o: Partial<PresetItem>): PresetItem => ({
   owned: true,
   usable: true,
   cost: 2900,
+  cost_before: null,
   ...o,
 })
 const ak = item({

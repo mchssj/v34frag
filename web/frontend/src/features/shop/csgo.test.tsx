@@ -10,6 +10,7 @@ import { session } from "@/test/fakes"
 import { renderWithRouter } from "@/test/renderWithRouter"
 
 import type { GameItem, LoadoutEntry } from "./csgo"
+import { timeLeft } from "./deals"
 import { ShopPage } from "./ShopPage"
 
 // Pestaña CS:GO de la tienda (replanteo 179).
@@ -29,6 +30,7 @@ const knife = (o: Partial<GameItem>): GameItem => ({
   owned: false,
   usable: false,
   sticker_kit: null,
+  deal: null,
   placed_on: [],
   ...o,
 })
@@ -132,13 +134,15 @@ const wornGloves: LoadoutEntry = {
 const mods = { name_tag: null, stattrak: false, kills: 0, stickers: [] }
 let loadout: LoadoutEntry[] = []
 let itemMods: unknown[] = []
+let deals: GameItem[] = []
 const calls: {
   buy: string[]
+  price: (string | null)[]
   put: unknown[]
   mods: unknown[]
   stickers: unknown[]
   catalog: URLSearchParams[]
-} = { buy: [], put: [], mods: [], stickers: [], catalog: [] }
+} = { buy: [], price: [], put: [], mods: [], stickers: [], catalog: [] }
 const w = { balance: 1000, earned: 1000, mixes: 10, granted: 0, spent: 0 }
 
 const server = setupServer(
@@ -185,6 +189,18 @@ const server = setupServer(
   ),
   http.get(`${API}/api/v1/shop/csgo`, ({ request }) => {
     const u = new URL(request.url)
+    // La franja de ofertas (replanteo 193) pide lo suyo aparte.
+    if (u.searchParams.get("deals"))
+      return HttpResponse.json({
+        items: deals,
+        weapons: [],
+        types: [],
+        rarities: {},
+        vip: true,
+        total: deals.length,
+        page: 1,
+        per: 15,
+      })
     calls.catalog.push(u.searchParams)
     const kind = u.searchParams.get("kind")
     const q = (u.searchParams.get("q") ?? "").toLowerCase()
@@ -273,8 +289,9 @@ const server = setupServer(
       return HttpResponse.json({ items: loadout })
     }
   ),
-  http.post(`${API}/api/v1/shop/items/:id/buy`, ({ params }) => {
+  http.post(`${API}/api/v1/shop/items/:id/buy`, ({ params, request }) => {
     calls.buy.push(String(params.id))
+    calls.price.push(new URL(request.url).searchParams.get("price"))
     return HttpResponse.json({
       item: params.id,
       currency: "points",
@@ -293,6 +310,8 @@ afterEach(() => {
   itemMods = []
   skins[0] = { ...skins[0]!, owned: false, usable: false }
   calls.buy = []
+  calls.price = []
+  deals = []
   calls.put = []
   calls.mods = []
   calls.stickers = []
@@ -309,6 +328,134 @@ const renderShop = () =>
       <ShopPage />
     </TooltipProvider>
   )
+
+describe("Tienda › CS:GO › Ofertas (replanteo 193)", () => {
+  const ends = () => new Date(Date.now() + 33 * 3_600_000 + 5_000).toISOString()
+  const onSale = () => [
+    glove({
+      vip_price: 2190,
+      deal: {
+        pct: 27,
+        ends_at: ends(),
+        price: null,
+        vip_points_price: null,
+        vip_price: 3000,
+      },
+    }),
+    knife({
+      id: "csgo-cuchillo-butterfly",
+      name: "Butterfly Knife",
+      weapon: "weapon_knife_butterfly",
+      def_index: 515,
+      price: 900,
+      vip_points_price: 675,
+      deal: {
+        pct: 10,
+        ends_at: ends(),
+        price: 1000,
+        vip_points_price: 750,
+        vip_price: null,
+      },
+    }),
+  ]
+  const asVip = (vip: boolean) =>
+    server.use(
+      http.get(`${API}/api/v1/me/points`, () =>
+        HttpResponse.json({
+          vip,
+          has_player: true,
+          points: { ...w, balance: 5000 },
+          vip_coins: w,
+        })
+      )
+    )
+  const strip = async () =>
+    within(await screen.findByRole("region", { name: "Ofertas" }))
+
+  it("la franja muestra el descuento, el precio de antes y cuándo cambian; se compra con el precio que se vio", async () => {
+    deals = onSale()
+    asVip(true)
+    const user = userEvent.setup()
+    await renderShop()
+    await user.click(await screen.findByRole("button", { name: /CS:GO/ }))
+    const s = await strip()
+    expect(s.getByText("Cambian en 1 d 9 h")).toBeInTheDocument()
+    const vice = s.getByRole("button", { name: "Ver Sport Gloves | Vice" })
+    expect(vice).toHaveTextContent("−27%")
+    expect(vice).toHaveTextContent(/3.?000.*2.?190/)
+    const butterfly = s.getByRole("button", { name: "Ver Butterfly Knife" })
+    expect(butterfly).toHaveTextContent("−10%")
+    await user.click(butterfly)
+    const dialog = await screen.findByRole("dialog")
+    expect(dialog).toHaveTextContent(/Oferta hasta el/)
+    await user.click(
+      within(dialog).getByRole("button", { name: "Comprar por 900 puntos" })
+    )
+    await waitFor(() => expect(calls.price).toEqual(["900"]))
+    expect(calls.buy).toEqual(["csgo-cuchillo-butterfly"])
+  })
+
+  it("si la oferta terminó mientras miraba, avisa, no cobra y cierra la ficha", async () => {
+    deals = onSale()
+    asVip(true)
+    server.use(
+      http.post(`${API}/api/v1/shop/items/:id/buy`, () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: "PRICE_CHANGED",
+              message: "El precio cambió: ahora cuesta 1000 puntos",
+            },
+          },
+          { status: 409 }
+        )
+      )
+    )
+    const user = userEvent.setup()
+    await renderShop()
+    await user.click(await screen.findByRole("button", { name: /CS:GO/ }))
+    await user.click(
+      (await strip()).getByRole("button", { name: "Ver Butterfly Knife" })
+    )
+    // Al volver a pedir, ya no hay oferta.
+    deals = []
+    await user.click(
+      within(await screen.findByRole("dialog")).getByRole("button", {
+        name: /Comprar por/,
+      })
+    )
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    await waitFor(() =>
+      expect(screen.queryByRole("region", { name: "Ofertas" })).toBeNull()
+    )
+    expect(calls.put).toEqual([])
+  })
+
+  it("sin ofertas no hay franja", async () => {
+    const user = userEvent.setup()
+    await renderShop()
+    await user.click(await screen.findByRole("button", { name: /CS:GO/ }))
+    await screen.findByRole("button", { name: "Ver Butterfly Knife" })
+    expect(screen.queryByRole("region", { name: "Ofertas" })).toBeNull()
+  })
+
+  it("cuánto falta", () => {
+    const min = 60_000
+    expect(
+      [0, 59_000, 3 * min, 60 * min, 312 * min, 1440 * min, 2000 * min].map(
+        timeLeft
+      )
+    ).toEqual([
+      "en menos de un minuto",
+      "en menos de un minuto",
+      "en 3 min",
+      "en 1 h",
+      "en 5 h 12 min",
+      "en 1 d",
+      "en 1 d 9 h",
+    ])
+  })
+})
 
 describe("Tienda › CS:GO", () => {
   // (replanteo 189)
@@ -336,6 +483,8 @@ describe("Tienda › CS:GO", () => {
     server.use(
       http.get(`${API}/api/v1/shop/csgo`, ({ request }) => {
         const u = new URL(request.url)
+        // Sin ofertas: la franja no pide páginas.
+        if (u.searchParams.get("deals")) return HttpResponse.json({ items: [] })
         calls.catalog.push(u.searchParams)
         const page = Number(u.searchParams.get("page") ?? 1)
         const per = Number(u.searchParams.get("per") ?? 60)

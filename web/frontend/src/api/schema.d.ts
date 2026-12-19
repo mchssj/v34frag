@@ -16933,11 +16933,14 @@ export interface paths {
         put?: never;
         /**
          * Comprar
-         * @description Con puntos lo de todos; lo VIP, con monedas VIP y siendo VIP (las skins y los stickers de CS:GO, siendo VIP y con puntos). Sin saldo, ya lo tienes, no se vende, el premio VIP o sin ficha vinculada: `BUSINESS_RULE` con el motivo.
+         * @description Con puntos lo de todos; lo VIP, con monedas VIP y siendo VIP (las skins y los stickers de CS:GO, siendo VIP y con puntos). Sin saldo, ya lo tienes, no se vende, el premio VIP o sin ficha vinculada: `BUSINESS_RULE` con el motivo. Con `price` (lo que se vio), si ahora cuesta más no cobra: `PRICE_CHANGED`.
          */
         post: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description El precio que se vio. Si ahora cuesta más, no se cobra (replanteo 193) */
+                    price?: number | null;
+                };
                 header?: never;
                 path: {
                     id: string;
@@ -16966,6 +16969,15 @@ export interface paths {
                 };
                 /** @description Sin sesión o sesión vencida */
                 401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con un registro existente */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -18173,9 +18185,11 @@ export interface paths {
          */
         get: {
             parameters: {
-                query: {
-                    /** @description `knife` (cuchillo, con puntos), `glove` (guantes, solo VIP, con puntos; replanteo 192), `skin` (solo VIP, con puntos) o `sticker` (de arma, solo VIP, con puntos; replanteo 182) */
-                    kind: "knife" | "glove" | "skin" | "sticker";
+                query?: {
+                    /** @description Obligatorio, salvo con `deals`: sin él, las ofertas de todos los tipos */
+                    kind?: "knife" | "glove" | "skin" | "sticker";
+                    /** @description Solo lo que está en oferta hoy */
+                    deals?: "true" | "false";
                     /** @description Solo las skins de esa arma (o de ese cuchillo). Solo con `kind=skin` */
                     weapon?: string;
                     /** @description Solo ese tipo de guantes (su `def_index`). Solo con `kind=glove` */
@@ -18186,8 +18200,8 @@ export interface paths {
                     q?: string;
                     /** @description Solo esas rarezas, separadas por coma (`ancient,immortal`) */
                     rarity?: string;
-                    /** @description `rarity` (las más raras primero), `price_asc`, `price_desc` o `name` */
-                    sort?: "rarity" | "price_asc" | "price_desc" | "name";
+                    /** @description `rarity` (las más raras primero), `price_asc`, `price_desc`, `name` o `discount` (el descuento más grande primero) */
+                    sort?: "rarity" | "price_asc" | "price_desc" | "name" | "discount";
                     /** @description Página, desde 1 */
                     page?: number;
                     /** @description Cuántos por página (hasta 600; la tienda usa 60 y el selector de skins para un sticker, más, sin imágenes) */
@@ -41971,7 +41985,7 @@ export interface components {
             paint_kit: number | null;
             rarity: string | null;
             vip_only: boolean;
-            /** @description Puntos (cuchillos), con la oferta de la semana */
+            /** @description Puntos (cuchillos), con la oferta si está en una */
             price: number | null;
             /** @description Puntos siendo VIP (cuchillos) */
             vip_points_price: number | null;
@@ -41979,12 +41993,21 @@ export interface components {
             vip_price: number | null;
             /** @description El sticker del juego; null si no es un sticker */
             sticker_kit: number | null;
+            deal: components["schemas"]["GameItemDeal"];
             /** @description Un sticker tuyo: las skins donde lo pusiste (ids). Un sticker comprado va en todas las que quieras */
             placed_on: string[];
             owned: boolean;
             /** @description La tiene y la puede usar hoy (una skin, mientras dura el VIP) */
             usable: boolean;
         };
+        /** @description La oferta de hoy (replanteo 193); null si no está en oferta. Los precios de arriba ya la tienen */
+        GameItemDeal: {
+            pct: number;
+            ends_at: string;
+            price: number | null;
+            vip_points_price: number | null;
+            vip_price: number | null;
+        } | null;
         Loadout: {
             items: components["schemas"]["LoadoutEntry"][];
         };
@@ -42157,6 +42180,8 @@ export interface components {
             usable: boolean;
             /** @description Lo que te cuesta en puntos; null si ya no está a la venta */
             cost: number | null;
+            /** @description Lo que costaba sin la oferta; null si no está en oferta */
+            cost_before: number | null;
         };
         CsgoPresetCreate: {
             name: string;

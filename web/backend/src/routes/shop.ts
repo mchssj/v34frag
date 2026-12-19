@@ -20,6 +20,7 @@ import {
   AdminShopItemList,
   AdminShopItemPatch,
   AdminShopItemQuery,
+  BuyQuery,
   BuyResult,
   COVER_HELP,
   CoverResult,
@@ -103,9 +104,9 @@ const buy = createRoute({
   summary: 'Comprar',
   description:
     'Con puntos lo de todos; lo VIP, con monedas VIP y siendo VIP (las skins y los stickers de CS:GO, siendo VIP y con puntos). Sin saldo, ya lo tienes, no se vende, el premio VIP o sin ficha ' +
-    'vinculada: `BUSINESS_RULE` con el motivo.',
-  request: { params: ItemParam },
-  responses: { 200: { description: 'Compra hecha', ...json(BuyResult) }, ...errorResponses(400, 401) },
+    'vinculada: `BUSINESS_RULE` con el motivo. Con `price` (lo que se vio), si ahora cuesta más no cobra: `PRICE_CHANGED`.',
+  request: { params: ItemParam, query: BuyQuery },
+  responses: { 200: { description: 'Compra hecha', ...json(BuyResult) }, ...errorResponses(400, 401, 409) },
 });
 const myPoints = createRoute({
   method: 'get', path: '/api/v1/me/points', tags, security: bearer, middleware: [requireUser] as const,
@@ -394,7 +395,8 @@ export const shop = createRouter()
     return c.json({ items: [...rows.values()].map((r) => ({ player_id: r.player_id!, vip: !!r.vip, ...toFull(r) })) }, 200);
   })
   .openapi(buy, async (c) => {
-    const r = mustHave(await c.var.sb.rpc('shop_buy', { p_item: c.req.valid('param').id })) as unknown as z.infer<typeof BuyResult>;
+    const { price } = c.req.valid('query');
+    const r = mustHave(await c.var.sb.rpc('shop_buy', { p_item: c.req.valid('param').id, ...(price !== undefined ? { p_expected: price } : {}) })) as unknown as z.infer<typeof BuyResult>;
     return c.json(r, 200);
   })
   .openapi(myPoints, async (c) => c.json(await readPoints(c), 200))

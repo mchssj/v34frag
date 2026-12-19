@@ -8516,6 +8516,45 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"replanteo191_respaldo": {
+                  Row: {
+                    "def": string,"firma": string,"orden": number
+                  }
+                  Insert: {
+                    "def": string,"firma": string,"orden"?: never
+                  }
+                  Update: {
+                    "def"?: string,"firma"?: string,"orden"?: never
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"replanteo192_respaldo": {
+                  Row: {
+                    "def": string,"firma": string,"orden": number
+                  }
+                  Insert: {
+                    "def": string,"firma": string,"orden"?: never
+                  }
+                  Update: {
+                    "def"?: string,"firma"?: string,"orden"?: never
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"replanteo193_respaldo": {
+                  Row: {
+                    "def": string,"firma": string,"orden": number
+                  }
+                  Insert: {
+                    "def": string,"firma": string,"orden"?: never
+                  }
+                  Update: {
+                    "def"?: string,"firma"?: string,"orden"?: never
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"replanteo71_fotos_ficha": {
                   Row: {
                     "photo_url": string,"player_id": string,"saved_at": string
@@ -9053,6 +9092,31 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"shop_deals": {
+                  Row: {
+                    "ends_at": string,"item_id": string,"pct": number,"starts_at": string
+                  }
+                  Insert: {
+                    "ends_at": string,"item_id": string,"pct": number,"starts_at": string
+                  }
+                  Update: {
+                    "ends_at"?: string,"item_id"?: string,"pct"?: number,"starts_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shop_deals_item_id_fkey"
+      columns: ["item_id"]
+isOneToOne: false
+      referencedRelation: "shop_catalog"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shop_deals_item_id_fkey"
+      columns: ["item_id"]
+isOneToOne: false
+      referencedRelation: "shop_items"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"shop_items": {
                   Row: {
@@ -14744,7 +14808,7 @@ isOneToOne: false
                   ]
                 },"shop_catalog": {
                   Row: {
-                    "animated": boolean | null,"base_price": number | null,"collection": string | null,"css_class": string | null,"def_index": number | null,"description": string | null,"file": string | null,"game": string | null,"id": string | null,"is_new": boolean | null,"kind": string | null,"name": string | null,"paint_kit": number | null,"price": number | null,"rarity": string | null,"rarity_rank": number | null,"sort": number | null,"sticker_kit": number | null,"vip_only": boolean | null,"vip_points_price": number | null,"vip_price": number | null,"vip_reward": boolean | null,"weapon": string | null,"weekly": boolean | null,"weekly_ends": string | null
+                    "animated": boolean | null,"base_price": number | null,"base_vip_points_price": number | null,"base_vip_price": number | null,"collection": string | null,"css_class": string | null,"deal_ends": string | null,"deal_pct": number | null,"def_index": number | null,"description": string | null,"file": string | null,"game": string | null,"id": string | null,"is_new": boolean | null,"kind": string | null,"name": string | null,"paint_kit": number | null,"price": number | null,"rarity": string | null,"rarity_rank": number | null,"sort": number | null,"sticker_kit": number | null,"vip_only": boolean | null,"vip_points_price": number | null,"vip_price": number | null,"vip_reward": boolean | null,"weapon": string | null,"weekly": boolean | null,"weekly_ends": string | null
                   }
                   Relationships: [
                     {
@@ -17087,6 +17151,9 @@ isOneToOne: false
 "mm_queue_back":
 { Args: { "p_user": string }; Returns: boolean
                            },
+"mm_queue_by_game":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "mm_queue_drop_away":
 { Args: { "p_grace_s": number,"p_user": string }; Returns: number
                            },
@@ -17651,7 +17718,10 @@ isOneToOne: false
 { Args: { "p_force"?: boolean,"p_tag": string,"p_user": string }; Returns: undefined
                            },
 "shop_buy":
-{ Args: { "p_item": string }; Returns: Json
+{ Args: { "p_expected"?: number,"p_item": string }; Returns: Json
+                           },
+"shop_deals_tick":
+{ Args: { "p_now"?: string }; Returns: Json
                            },
 "shop_weekly":
 { Args: Record<PropertyKey, never>; Returns: string[]

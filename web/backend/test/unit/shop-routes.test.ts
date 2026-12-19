@@ -196,6 +196,19 @@ describe('la cuenta', () => {
     expect((await call('POST', '/api/v1/shop/items/marco-mira/buy', undefined, false)).status).toBe(401);
   });
 
+  it('comprar con el precio que se vio: si cambió, PRICE_CHANGED y no se cobra (replanteo 193)', async () => {
+    const calls = postgrest('user', (url) =>
+      url.pathname.endsWith('/rpc/shop_buy')
+        ? Response.json({ code: 'V9301', message: 'El precio cambió: ahora cuesta 1250 puntos' }, { status: 400 })
+        : undefined,
+    );
+    const res = await call('POST', '/api/v1/shop/items/csgo-skin-ak47-801/buy?price=913');
+    expect(res.status).toBe(409);
+    expect(await json(res)).toMatchObject({ error: { code: 'PRICE_CHANGED', message: 'El precio cambió: ahora cuesta 1250 puntos' } });
+    expect(rpcBody(calls, 'shop_buy')).toEqual({ p_item: 'csgo-skin-ak47-801', p_expected: 913 });
+    expect((await call('POST', '/api/v1/shop/items/csgo-skin-ak47-801/buy?price=-1')).status).toBe(400);
+  });
+
   it('mis puntos: points_summary de la propia cuenta', async () => {
     const summary = {
       vip: false, has_player: true,

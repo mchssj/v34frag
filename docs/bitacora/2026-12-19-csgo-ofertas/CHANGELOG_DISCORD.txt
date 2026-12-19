@@ -1,0 +1,7 @@
+CMLeague X.Y.Z --  Changelog
+
+TIENDA DE CS:GO
+- Llegaron las ofertas: 15 artículos al azar, con entre 10% y 40% de descuento.
+- Cambian cada 2 días, así que si algo te gusta no lo dejes pasar.
+- Pueden salir cuchillos, guantes, skins y hasta 5 stickers.
+- Si la oferta termina justo cuando estás comprando, te avisamos antes de cobrarte.
