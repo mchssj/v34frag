@@ -62,7 +62,7 @@ Si un admin te ajusta el ELO de CS:GO, lo ves en tu perfil, en **Ajustes del ELO
 Cada juego tiene sus torneos y sus PCW. Con **CS:GO** elegido arriba:
 
 - [Torneos](/events) muestra los de CS:GO. Un torneo de CS:GO solo acepta **equipos de CS:GO**: al inscribirte, la web te ofrece solo esos. Ver [Inscribir a tu equipo en un torneo](/help/capitan/inscribir-torneo).
-- Sus partidas se juegan en un **servidor de CS:GO** y con los **mapas de CS:GO** (de_mirage, de_inferno, de_nuke, de_ancient, de_anubis, de_overpass y de_vertigo, según el pool del torneo). En el servidor, `!match` solo vincula una partida de su mismo juego.
+- Sus partidas se juegan en un **servidor de CS:GO** y con los **mapas de CS:GO** (de_mirage, de_inferno, de_nuke, de_ancient, de_anubis, de_overpass, de_vertigo, de_dust2, de_cache y de_cbble, según el pool del torneo). En el servidor, `!match` solo vincula una partida de su mismo juego.
 - La siembra por ranking usa el **ELO de CS:GO** de cada jugador.
 - En un torneo con **draft de capitanes** de CS:GO, el pozo sale del ranking de CS:GO de la temporada, con el ELO de CS:GO, y los equipos que se arman son de CS:GO. Ver [Torneos con draft](/help/jugador/torneos-con-draft).
 - [PCW](/pcw) muestra las publicaciones de CS:GO. Publicas con tu equipo de CS:GO y solo te ofertan equipos de CS:GO. Ver [Publicar y ofertar una PCW](/help/capitan/publicar-y-ofertar-pcw).

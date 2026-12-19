@@ -46,6 +46,10 @@ El servidor apareció con los archivos anteriores a la instalación del 18: sin 
 - `admins_simple.ini`: fuera las 7 entradas copiadas de v34 y dentro la cuenta de Steam de daniloev (`99:z`). Falta el resto del staff, con su cuenta de Steam. El menú se abre con `bind "F3" "sm_admin"`.
 - `csstv_mm "1"` en `csstv_reporter.cfg` y en caliente, sin reiniciar y con el servidor vacío. Los modos `csgo_5v5` y `csgo_2v2` siguen apagados: no llega ninguna sala hasta encenderlos.
 
+## Mapas del 5 vs 5 (2026-12-19)
+
+Pedido por Daniel: sale Vertigo y entran Dust 2, Cache y Cobblestone (`de_cbble`). Quedan 9: Ancient, Anubis, Cache, Cobblestone, Dust 2, Inferno, Mirage, Nuke y Overpass. Los tres nuevos se agregaron al catálogo de CS:GO, sin marcarlos en el veto por defecto de los torneos. Los `.bsp` ya estaban en el servidor. El 2 vs 2 no cambió.
+
 ## Lo que falta
 
 1. Probar con un cliente: entrar, skins, una partida corta y que llegue a la base como de CS:GO.
