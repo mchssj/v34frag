@@ -267,6 +267,7 @@ type QueueSizes = {
   live_matches?: number
   servers?: MmState["servers"]
   levels?: MmState["queue_activity"]["levels"]
+  queue_by_game?: MmState["queue_by_game"]
 }
 type Found = { mode?: string; size?: number; accept_deadline?: string }
 
@@ -283,7 +284,11 @@ export function patchQueueSizes(s: MmState, d: QueueSizes): MmState {
     queue_size: d.size ?? s.queue_size,
     active_players: d.active_players ?? s.active_players,
     live_matches: d.live_matches ?? s.live_matches,
-    servers: d.servers ?? s.servers,
+    // Antes del replanteo 191 el aviso no trae los de cada juego: quedan los que ya había.
+    servers: d.servers
+      ? { by_game: s.servers?.by_game, ...d.servers }
+      : s.servers,
+    queue_by_game: d.queue_by_game ?? s.queue_by_game,
     queue_activity: s.queue_activity && {
       ...s.queue_activity,
       levels: d.levels ?? s.queue_activity.levels,

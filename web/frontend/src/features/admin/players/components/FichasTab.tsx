@@ -65,6 +65,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { AdminSteamAccount } from "@/features/steam/AdminSteamAccount"
 import { PlayerRequired } from "@/features/admin/anticheat/RequiredTab"
 
 const COLUMNS: DataColumn<PlayerSummary>[] = [
@@ -595,6 +596,7 @@ function FichaForm({
 
       {p.has_account && <PlayerRequired playerId={p.id} />}
       <SteamIds p={p} onGoUnlinked={onGoUnlinked} onOpen={onOpen} />
+      <AdminSteamAccount playerId={p.id} alias={p.alias} />
       <Ips p={p} onOpen={onOpen} />
       <Medals playerId={p.id} />
 

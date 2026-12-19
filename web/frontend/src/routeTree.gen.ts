@@ -28,6 +28,7 @@ import { Route as AppPcwRouteImport } from './routes/_app/pcw'
 import { Route as AppPlayRouteImport } from './routes/_app/play'
 import { Route as AppProfileRouteImport } from './routes/_app/profile'
 import { Route as AppShopRouteImport } from './routes/_app/shop'
+import { Route as AppSteamReturnRouteImport } from './routes/_app/steam-return'
 import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-password'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthRegisterRouteImport } from './routes/_auth/register'
@@ -175,6 +176,11 @@ const AppProfileRoute = AppProfileRouteImport.update({
 const AppShopRoute = AppShopRouteImport.update({
   id: '/shop',
   path: '/shop',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSteamReturnRoute = AppSteamReturnRouteImport.update({
+  id: '/steam-return',
+  path: '/steam-return',
   getParentRoute: () => AppRoute,
 } as any)
 const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
@@ -472,6 +478,7 @@ export interface FileRoutesByFullPath {
   '/play': typeof AppPlayRoute
   '/profile': typeof AppProfileRouteWithChildren
   '/shop': typeof AppShopRoute
+  '/steam-return': typeof AppSteamReturnRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
@@ -545,6 +552,7 @@ export interface FileRoutesByTo {
   '/pcw': typeof AppPcwRoute
   '/play': typeof AppPlayRoute
   '/shop': typeof AppShopRoute
+  '/steam-return': typeof AppSteamReturnRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
@@ -622,6 +630,7 @@ export interface FileRoutesById {
   '/_app/play': typeof AppPlayRoute
   '/_app/profile': typeof AppProfileRouteWithChildren
   '/_app/shop': typeof AppShopRoute
+  '/_app/steam-return': typeof AppSteamReturnRoute
   '/_auth/forgot-password': typeof AuthForgotPasswordRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/register': typeof AuthRegisterRoute
@@ -698,6 +707,7 @@ export interface FileRouteTypes {
     | '/play'
     | '/profile'
     | '/shop'
+    | '/steam-return'
     | '/forgot-password'
     | '/login'
     | '/register'
@@ -771,6 +781,7 @@ export interface FileRouteTypes {
     | '/pcw'
     | '/play'
     | '/shop'
+    | '/steam-return'
     | '/forgot-password'
     | '/login'
     | '/register'
@@ -847,6 +858,7 @@ export interface FileRouteTypes {
     | '/_app/play'
     | '/_app/profile'
     | '/_app/shop'
+    | '/_app/steam-return'
     | '/_auth/forgot-password'
     | '/_auth/login'
     | '/_auth/register'
@@ -1057,6 +1069,13 @@ declare module '@tanstack/react-router' {
       path: '/shop'
       fullPath: '/shop'
       preLoaderRoute: typeof AppShopRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/steam-return': {
+      id: '/_app/steam-return'
+      path: '/steam-return'
+      fullPath: '/steam-return'
+      preLoaderRoute: typeof AppSteamReturnRouteImport
       parentRoute: typeof AppRoute
     }
     '/_auth/forgot-password': {
@@ -1524,6 +1543,7 @@ interface AppRouteChildren {
   AppPlayRoute: typeof AppPlayRoute
   AppProfileRoute: typeof AppProfileRouteWithChildren
   AppShopRoute: typeof AppShopRoute
+  AppSteamReturnRoute: typeof AppSteamReturnRoute
   AppAnticheatVincularRoute: typeof AppAnticheatVincularRoute
   AppEventsIdRoute: typeof AppEventsIdRoute
   AppMatchIdRoute: typeof AppMatchIdRoute
@@ -1558,6 +1578,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppPlayRoute: AppPlayRoute,
   AppProfileRoute: AppProfileRouteWithChildren,
   AppShopRoute: AppShopRoute,
+  AppSteamReturnRoute: AppSteamReturnRoute,
   AppAnticheatVincularRoute: AppAnticheatVincularRoute,
   AppEventsIdRoute: AppEventsIdRoute,
   AppMatchIdRoute: AppMatchIdRoute,

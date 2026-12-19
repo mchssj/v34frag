@@ -117,7 +117,7 @@ export const WELCOME_CONTACTS: Row[] = [
     name: "steam",
     label: "Steam",
     placeholder: STEAM_PLACEHOLDER,
-    help: "El link de tu perfil de Steam. Es solo informativo: tu SteamID se vincula con !claim en tu primera partida.",
+    help: "El link de tu perfil de Steam. Es solo informativo: no vincula la cuenta con la que juegas.",
   },
   {
     brand: "faceit",

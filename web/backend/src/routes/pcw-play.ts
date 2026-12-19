@@ -46,16 +46,19 @@ async function sidesOf(sb: Db, teamIds: string[]): Promise<Map<string, SideOut>>
     sb.from('team_members').select('team_id, player:players(id, nick, steam_id)').in('team_id', ids).is('left_at', null).then(mustHave),
   ]);
   const parentIds = [...new Set(teams.map((t) => t.parent_team_id).filter((x): x is string => !!x))];
-  const [parents, ranks, elos] = await Promise.all([
+  const csgo = teams.filter((t) => t.game === 'csgo').map((t) => t.id);
+  const [parents, ranks, elos, csgoElos] = await Promise.all([
     parentIds.length ? sb.from('teams').select('id, name, tag').in('id', parentIds).then(mustHave) : Promise.resolve([]),
     parentIds.length ? sb.from('team_ranking').select('team_id, total_position').in('team_id', parentIds).then(mustHave) : Promise.resolve([]),
     // (replanteo 185) el ELO del juego de cada bando
     Promise.all(
-      [...new Set(teams.map((t) => t.game))].map(async (g) => {
+      [...new Set(teams.map((t) => t.game))].filter((g) => g !== 'csgo').map(async (g) => {
         const inGame = new Set(teams.filter((t) => t.game === g).map((t) => t.id));
         return [g, await eloBySteam(sb, members.filter((m) => inGame.has(m.team_id)).map((m) => m.player?.steam_id), g)] as const;
       }),
     ).then((xs) => new Map(xs)),
+    // (replanteo 190) En CS:GO el ELO va con la cuenta de Steam, que no se lee desde acá: lo da la vista.
+    csgo.length ? sb.from('team_members_view').select('player_id, elo').in('team_id', csgo).eq('active', true).then(mustHave) : Promise.resolve([]),
   ]);
   return new Map(
     teams.map((t) => {
@@ -72,7 +75,7 @@ async function sidesOf(sb: Db, teamIds: string[]): Promise<Map<string, SideOut>>
               player_id: m.player!.id,
               alias: m.player!.nick,
               guest: false,
-              elo: (m.player!.steam_id ? elos.get(t.game)?.get(m.player!.steam_id) : undefined) ?? null,
+              elo: t.game === 'csgo' ? (csgoElos.find((e) => e.player_id === m.player!.id)?.elo ?? null) : (m.player!.steam_id ? elos.get(t.game)?.get(m.player!.steam_id) : undefined) ?? null,
             })),
           ...((t.guests as string[] | null) ?? []).map((g) => ({ player_id: null, alias: g, guest: true, elo: null })),
         ],

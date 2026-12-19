@@ -42,6 +42,9 @@ export type ErrorCode =
   | 'CODE_BANNED'
   // (replanteo 165) Freno de VPN: la web muestra qué hacer.
   | 'VPN_BLOCKED'
+  // (replanteo 190) CS:GO: falta la cuenta de Steam (details: `me` y `others`), o ya es de otro jugador.
+  | 'STEAM_NOT_LINKED'
+  | 'STEAM_ACCOUNT_TAKEN'
   | 'INTERNAL';
 
 export class AppError extends Error {
@@ -124,6 +127,11 @@ export function fromPostgrest(err: PostgrestLikeError): AppError {
     // (replanteo 165) Conexión por VPN, proxy o datacenter con el freno activo.
     case 'V6501':
       return new AppError(403, 'VPN_BLOCKED', err.message);
+    // (replanteo 190) La cuenta oficial de Steam, para CS:GO.
+    case 'V9001':
+      return new AppError(403, 'STEAM_NOT_LINKED', err.message, jsonObject(err.details));
+    case 'V9002':
+      return new AppError(409, 'STEAM_ACCOUNT_TAKEN', err.message);
     // (replanteo 104) Límite de cambios de bloqueo en 7 días; el detail trae next_change_at.
     case 'V8904':
       return new AppError(409, 'CONFLICT', err.message, jsonObject(err.details));

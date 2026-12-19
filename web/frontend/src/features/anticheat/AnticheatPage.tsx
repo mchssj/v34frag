@@ -25,9 +25,10 @@ const STEPS: { title: string; text: ReactNode }[] = [
     text: (
       <>
         Toca <strong>Vincular con cmleague.lat</strong> y aprueba en la web el
-        código que te muestra. Tu SteamID también tiene que estar vinculado (
+        código que te muestra. Tu SteamID (en CS:GO, tu cuenta de Steam) también
+        tiene que estar vinculado (
         <Link to="/profile/link" className={link}>
-          Vincular mi SteamID
+          Ir a Vinculación
         </Link>
         ).
       </>

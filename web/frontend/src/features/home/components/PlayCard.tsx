@@ -36,7 +36,10 @@ export function PlayCard() {
         action={<GoPlay primary>Volver a la sala</GoPlay>}
       />
     )
-  if (state.queue)
+  if (state.queue) {
+    // El puesto es dentro del modo, que puede ser de un juego distinto del elegido arriba.
+    const { mode, position } = state.queue
+    const inMode = mm.state?.queue_activity?.modes.find((m) => m.mode === mode)
     return (
       <Frame
         highlight
@@ -45,7 +48,7 @@ export function PlayCard() {
         sub={
           <span className="font-mono tabular-nums">
             {fmtClock(now - Date.parse(state.queue.joined_at))} · puesto{" "}
-            {state.queue.position} de {state.queue_size}
+            {position} de {inMode?.searching ?? state.queue_size}
             {state.queue.elo_window !== null &&
               ` · ±${state.queue.elo_window} ELO`}
           </span>
@@ -53,6 +56,7 @@ export function PlayCard() {
         action={<GoPlay>Ver la cola</GoPlay>}
       />
     )
+  }
   if (state.ban)
     return (
       <Frame

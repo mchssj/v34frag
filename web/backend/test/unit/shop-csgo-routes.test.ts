@@ -188,3 +188,56 @@ describe('GET /api/v1/shop/csgo: listas de más de 1000 (PGRST_DB_MAX_ROWS)', ()
     ]);
   });
 });
+
+describe('Guantes (replanteo 192)', () => {
+  const glove = (n: number) => ({
+    id: `csgo-guantes-${n}`, kind: 'glove', name: n < 2 ? `Sport Gloves | G${n}` : `Hydra Gloves | G${n}`, weapon: null, def_index: n < 2 ? 5030 : 5035,
+    paint_kit: 10000 + n, rarity: 'unusual', vip_only: true, vip_reward: false, price: null, vip_points_price: null, vip_price: 3000, sticker_kit: null,
+  });
+  const gloves = (u: URL) => {
+    if (!u.pathname.endsWith('/rest/v1/shop_catalog')) return undefined;
+    const type = u.searchParams.get('def_index');
+    const rows = [0, 1, 2].map(glove).filter((g) => !type || type === `eq.${g.def_index}`);
+    return Response.json(rows, { headers: { 'Content-Range': `0-${rows.length - 1}/${rows.length}` } });
+  };
+  it('el catálogo trae los guantes y sus tipos, y filtra por tipo', async () => {
+    const calls = postgrest(gloves);
+    const all = await makeApp().request('/api/v1/shop/csgo?kind=glove', {}, testEnv());
+    expect(all.status).toBe(200);
+    const body = (await all.json()) as { items: { kind: string; weapon: string }[]; types: unknown; weapons: unknown[]; total: number };
+    expect([body.total, body.items[0]!.kind, body.items[0]!.weapon, body.weapons]).toEqual([3, 'glove', '', []]);
+    const types = [{ def_index: 5035, name: 'Hydra Gloves', items: 1 }, { def_index: 5030, name: 'Sport Gloves', items: 2 }];
+    expect(body.types).toEqual(types);
+    const one = (await (await makeApp().request('/api/v1/shop/csgo?kind=glove&type=5030', {}, testEnv())).json()) as typeof body & { rarities: unknown };
+    // El selector sigue mostrando todos los tipos, y las rarezas son las del tipo elegido.
+    expect([one.total, one.types, one.rarities]).toEqual([2, types, { unusual: 2 }]);
+    expect(calls.filter((c) => c.url.includes('/shop_catalog')).every((c) => new URL(c.url).searchParams.get('kind') === 'eq.glove')).toBe(true);
+  });
+  it('el tipo solo vale para los guantes, y tiene que ser un número', async () => {
+    const calls = postgrest(gloves);
+    expect((await makeApp().request('/api/v1/shop/csgo?kind=knife&type=5030', {}, testEnv())).status).toBe(200);
+    for (const c of calls.filter((c) => c.url.includes('/shop_catalog'))) expect(new URL(c.url).searchParams.get('def_index')).toBeNull();
+    expect((await makeApp().request('/api/v1/shop/csgo?kind=glove&type=hydra', {}, testEnv())).status).toBe(400);
+  });
+  it('una página que pasa del final es una lista vacía con el total, no un error', async () => {
+    postgrest((u) => {
+      if (Number(u.searchParams.get('offset') ?? 0) > 0)
+        return Response.json({ code: 'PGRST103', message: 'Requested range not satisfiable' }, { status: 416 });
+      return gloves(u);
+    });
+    const res = await makeApp().request('/api/v1/shop/csgo?kind=glove&type=5030&page=2', {}, testEnv());
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ items: [], total: 2, page: 2 });
+  });
+  it('se ponen en el lugar gloves', async () => {
+    const worn = { ...entry, slot: 'gloves', item_id: 'csgo-guantes-5030-10048', kind: 'glove', weapon: null, def_index: 5030, stickers: [] };
+    const calls = postgrest((u) => (u.pathname.endsWith('/rpc/set_my_loadout') ? Response.json([worn]) : undefined));
+    const res = await put('/api/v1/shop/csgo/loadout', { slot: 'gloves', item: 'csgo-guantes-5030-10048', wear: 0.06, seed: 7 });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ items: [worn] });
+    expect(JSON.parse(calls.find((c) => c.url.includes('/rpc/set_my_loadout'))!.body!)).toEqual({
+      p_game: 'csgo', p_slot: 'gloves', p_item: 'csgo-guantes-5030-10048', p_wear: 0.06, p_seed: 7,
+    });
+    expect((await put('/api/v1/shop/csgo/loadout', { slot: 'guantes', item: null })).status).toBe(400);
+  });
+});

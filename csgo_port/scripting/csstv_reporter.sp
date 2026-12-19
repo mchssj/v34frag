@@ -31,6 +31,7 @@
 
 #include <sourcemod>
 #include <sdktools>
+#include <cstrike>
 #undef REQUIRE_EXTENSIONS
 #include <system2>
 #define REQUIRE_EXTENSIONS
@@ -38,7 +39,7 @@
 #include <adminmenu>
 #define REQUIRE_PLUGIN
 
-#define PLUGIN_VERSION "2.13.3-juegos"
+#define PLUGIN_VERSION "2.13.4-juegos"
 // Prefijo de los mensajes: [<csstv_chat_tag>] en verde. Se usa siempre como argumento "%s".
 char g_sTag[32] = "CMLeague";
 char g_sPrefix[48] = "\x04[CMLeague]\x01";
@@ -983,6 +984,16 @@ void SwapTeams()
  */
 void MoveToTeam(int client, int to)
 {
+	// CS:GO: ChangeClientTeam mata al que está vivo y deja a algunos sin reaparecer con el reinicio (Daniel, 2026-12-18:
+	// después del cuchillo quedaron 2 de 5). CS_SwitchTeam cambia de lado sin matar ni sacar a nadie de la ronda.
+	int from = GetClientTeam(client);
+	if (Game_IsCSGO() && (from == TEAM_T || from == TEAM_CT) && (to == TEAM_T || to == TEAM_CT))
+	{
+		CS_SwitchTeam(client, to);
+		if (IsPlayerAlive(client))
+			CS_UpdateClientModel(client);
+		return;
+	}
 	// CSSO no tiene m_iClass ni menú de modelos (como CS:GO): con ChangeClientTeam alcanza, y el
 	// jugador reaparece con el reinicio o la próxima ronda.
 	if (!HasEntProp(client, Prop_Send, "m_iClass"))
@@ -1157,6 +1168,27 @@ public Action Timer_AfterFinish(Handle timer)
 // Eventos
 // ---------------------------------------------------------------------------
 
+/** CS:GO: después de un reinicio de la partida, el que está en un equipo y no reapareció, reaparece. */
+public Action Timer_RespawnMissing(Handle timer)
+{
+	if (g_State == State_Warmup || g_State == State_Finished)
+		return Plugin_Stop;
+	int n;
+	for (int i = 1; i <= MaxClients; i++)
+	{
+		if (!IsClientInGame(i) || IsClientSourceTV(i) || IsPlayerAlive(i))
+			continue;
+		int team = GetClientTeam(i);
+		if (team != TEAM_T && team != TEAM_CT)
+			continue;
+		CS_RespawnPlayer(i);
+		n++;
+	}
+	if (n)
+		LogMessage("Partida %s: %d jugadores no habían reaparecido con el reinicio; reaparecen ahora.", g_sMatchUid, n);
+	return Plugin_Stop;
+}
+
 public void Event_RoundStart(Event event, const char[] name, bool dontBroadcast)
 {
 	Stats_RoundStart();
@@ -1165,6 +1197,8 @@ public void Event_RoundStart(Event event, const char[] name, bool dontBroadcast)
 	Qol_ScheduleScoreSync();
 	if (g_bRestarting)
 	{
+		if (Game_IsCSGO())
+			CreateTimer(0.2, Timer_RespawnMissing, _, TIMER_FLAG_NO_MAPCHANGE);
 		g_iRestartsLeft--;
 		if (g_iRestartsLeft > 0)
 		{

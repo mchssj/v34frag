@@ -6,6 +6,7 @@ import { useState } from "react"
 import { toast } from "sonner"
 
 import { errorMessage } from "@/api/errors"
+import { idLabel, type Game } from "@/features/shell/lib/game"
 import { ConfirmDialog } from "@/components/brand/ConfirmDialog"
 import { PlayerAvatar } from "@/components/brand/PlayerAvatar"
 import { Badge } from "@/components/ui/badge"
@@ -45,12 +46,14 @@ export function Roster({
   members,
   maxMembers,
   isLeader,
+  game,
 }: {
   teamId: string
   teamName: string
   members: RosterEntry[]
   maxMembers: number | null
   isLeader: boolean
+  game: Game
 }) {
   const [confirm, setConfirm] = useState<Confirm>(null)
 
@@ -80,6 +83,7 @@ export function Roster({
                 teamId={teamId}
                 member={m}
                 isLeader={isLeader}
+                game={game}
                 onConfirm={(kind) => setConfirm({ kind, member: m })}
               />
             ))}
@@ -108,11 +112,13 @@ function RosterRow({
   teamId,
   member,
   isLeader,
+  game,
   onConfirm,
 }: {
   teamId: string
   member: RosterEntry
   isLeader: boolean
+  game: Game
   onConfirm: (kind: "captain" | "kick") => void
 }) {
   const status = statusOf(member)
@@ -170,6 +176,7 @@ function RosterRow({
       </span>
       {isLeader && (
         <RowMenu
+          game={game}
           teamId={teamId}
           member={member}
           status={status}
@@ -184,11 +191,13 @@ function RowMenu({
   teamId,
   member,
   status,
+  game,
   onConfirm,
 }: {
   teamId: string
   member: RosterEntry
   status: RosterStatus
+  game: Game
   onConfirm: (kind: "captain" | "kick") => void
 }) {
   const setRole = useSetMemberRole()
@@ -248,7 +257,7 @@ function RowMenu({
               </span>
               {!member.has_steam && (
                 <span className="pl-6 text-[11px] text-muted-foreground">
-                  Necesita SteamID vinculado
+                  Necesita {idLabel(game)}
                 </span>
               )}
             </DropdownMenuItem>

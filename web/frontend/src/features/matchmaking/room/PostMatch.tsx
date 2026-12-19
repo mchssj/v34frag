@@ -1,9 +1,12 @@
+import { useState } from "react"
 import { cn } from "cn"
 import { RotateCcwIcon, ThumbsUpIcon, UserPlusIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { errorMessage } from "@/api/errors"
 import { LevelBadge } from "@/components/brand/LevelBadge"
+import { SteamLinkDialog } from "@/features/steam/SteamLinkDialog"
+import { missingSteam, type MissingSteam } from "@/features/steam/lib"
 import { Button } from "@/components/ui/button"
 import { LEVEL_FLOORS } from "@/features/player/lib/labels"
 import { useMmMutation } from "../queries"
@@ -92,20 +95,28 @@ export function PlayAgain({
 }) {
   const source = useMmSource()
   const join = useMmMutation(() => source.join(lobby.mode, lobby.region))
+  const [noSteam, setNoSteam] = useState<MissingSteam | null>(null)
   return (
-    <Button
-      size="md"
-      disabled={join.isPending}
-      onClick={() =>
-        join.mutate(undefined, {
-          onSuccess: onDone,
-          onError: (e) => toast.error(errorMessage(e)),
-        })
-      }
-    >
-      <RotateCcwIcon aria-hidden />
-      Jugar de nuevo
-    </Button>
+    <>
+      <Button
+        size="md"
+        disabled={join.isPending}
+        onClick={() =>
+          join.mutate(undefined, {
+            onSuccess: onDone,
+            onError: (e) => {
+              const missing = missingSteam(e)
+              if (missing) setNoSteam(missing)
+              else toast.error(errorMessage(e))
+            },
+          })
+        }
+      >
+        <RotateCcwIcon aria-hidden />
+        Jugar de nuevo
+      </Button>
+      <SteamLinkDialog missing={noSteam} onClose={() => setNoSteam(null)} />
+    </>
   )
 }
 

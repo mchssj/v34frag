@@ -1,14 +1,42 @@
 # Pendientes
 
-Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-12-14** (CS:GO en producción, deshabilitado).
+Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-12-18** (servidor de CS:GO #1).
+
+## Cuenta oficial de Steam para CS:GO (2026-12-18): implementada en local, sin desplegar
+
+[Plan](bitacora/2026-12-18-steam-oficial-csgo/PLAN.md). Conviene hacerlo antes de abrir CS:GO, mientras no haya partidas ni `!claim` de CS:GO. Está en la rama `feat/steam-csgo` (worktree `v34frag-steamcsgo`), sin commit, con su `GUIA_IMPLEMENTACION.md`. Falta:
+
+- Un grupo de dos, una sala y un reemplazo de CS:GO, y los plugins en un servidor de CS:GO.
+- Commit y despliegue: replanteo `190`, API (necesita `SUPABASE_SERVICE_KEY`), web y CS:GO #1. Los servidores de v34 no se tocan.
+- Va en la misma tanda el replanteo `191` y su cambio en la web: la cola de cada juego por separado ([`2026-12-18-cola-por-juego`](bitacora/2026-12-18-cola-por-juego/), en el worktree).
+- **Antes de abrir el CS:GO #1 a jugadores:** subirle el `csstv_reporter.smx` con el arreglo del cambio de lado (sin él, después del cuchillo y del medio tiempo quedan jugadores muertos) y su `csstv_reporter.cfg` con `csstv_alive_hud "0"`.
+- **v34, reporter 2.13.4 (sin desplegar ni probar en el juego):** la respuesta final de `!claim` y `!match` iba a la consola y ahora va al chat. Está en el worktree `v34frag-steamcsgo`; va a #1, #2, #3 y #4 en la misma tanda.
+- **Para la próxima sesión en el servidor local de CS:GO (`E:\csgo_ds`):** mirar los colores del chat y los guantes (abajo).
+- **Guantes de CS:GO** ([`2026-12-18-csgo-guantes`](bitacora/2026-12-18-csgo-guantes/), en el worktree): base, API y web hechas y probadas en local. Falta:
+  - **Verlos en el juego, antes de desplegar nada.** El servidor local ya tiene `cml_skins.smx` 1.3.0 (2026-12-19); el plugin de prueba está en `E:\csgo_ds\respaldo-2026-12-19-guantes\` y se borra al terminar. Si no se ven bien, no se despliega.
+  - Commit y despliegue: replanteo `192` y `catalogo_guantes.sql` (después del `191`), 72 imágenes al R2, API, web y `cml_skins.smx` al CS:GO #1.
+  - Al terminar, volver a deshabilitar CS:GO en la base local.
+- El detalle de una partida del matchmaking se rompe si su modo no tiene mapas (`veto.pool` nulo, `MatchRoom.tsx:42`). Pasa en la copia local y el código es igual en `main`: ver si pasa en producción.
+
+`STEAM_WEB_API_KEY` ya no hace falta: se puede revocar y sacar del `.env`.
+
+## Servidor de CS:GO #1 en MVZG (2026-12-18): en línea, oculto y sin matchmaking
+
+"CM League CS:GO #1" (`38935e89`, `190.104.34.3:27050`, GOTV `27068`), fila `0576110e-…` con `game = 'csgo'` ([bitácora](bitacora/2026-12-18-servidor-csgo-1/GUIA_IMPLEMENTACION.md)). Entra a Steam con el GSLT (App ID `4465480`) y se reporta en la base. Falta:
+
+- Probarlo con un cliente (el CS:GO independiente): entrar, `!knife`, `!ws`, stickers, una partida corta que llegue como de CS:GO, el HUD y "Ver en TV".
+- Después, mostrarlo (`listed`), activar los modos de CS:GO, `mm_enabled` y `csstv_mm "1"`.
+- `PTERO_KEY_38935e89` en el Worker de demos.
+- Sin commit: la bitácora y los cambios de `csgo_port/` (App ID del GSLT y `sv_maxcmdrate`).
 
 ## CS:GO en producción, CMLeague 3.0.0 (2026-12-14): desplegado con CS:GO deshabilitado
 
 Replanteos 178 a 189 en la base (respaldo `20261214T171523Z`), API y web `0c7610b0` desde `main`. CS:GO quedó deshabilitado y sin aviso ([bitácora](bitacora/2026-12-14-csgo-en-produccion/GUIA_IMPLEMENTACION.md)). Falta:
 
-- **Subir las imágenes de la tienda de CS:GO al R2** (`cmleague-descargas/csgo/`, 8640 archivos, 83 MB). La web ya las pide a `descargas.cmleague.lat/csgo/`, pero las llaves del `.env` no escriben en ese bucket: hace falta un token de R2 con escritura.
+- ~~Subir las imágenes de la tienda de CS:GO al R2~~ **Hecho el 2026-12-15:** las 8640 en `cmleague-descargas/csgo/`, verificadas en `descargas.cmleague.lat/csgo/`. Ojo: el bucket está en la cuenta de Cloudflare de Agus (`fedc1b83…`, la de `cloudflare/demo-worker/wrangler.toml`), no en la de `CF_ACCOUNT_ID_CLIPS`: con esa cuenta R2 responde `AccessDenied` aunque la llave `*_R2_APP_DOWNLOAD` esté bien.
 - Desplegar el relay del HUD (`desplegar.sh hud`, nombres de las armas de CS:GO), sin mixes en curso.
-- Para jugar: un servidor de CS:GO con sus plugins, sus modos en Administración › Matchmaking, el agente del anticheat 0.7.3 y el launcher (ver "Falta" en `csgo_port/README.md`).
+- Para jugar: ~~un servidor de CS:GO con sus plugins~~ (hecho el 2026-12-18, ver abajo), sus modos en Administración › Matchmaking, el agente del anticheat 0.7.3 y el launcher (ver "Falta" en `csgo_port/README.md`).
+- CS:GO figura **habilitado** en `games` desde el 2026-12-16 (02:36 UTC, lo hizo un admin), aunque los modos `csgo_5v5` y `csgo_2v2` siguen inactivos.
 - Habilitar CS:GO en Administración › Servidores y ELO › Juegos y publicar el changelog 3.0.0.
 - Las ramas del matchmaking no tienen el port (decisión de Daniel).
 

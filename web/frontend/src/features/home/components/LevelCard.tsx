@@ -15,6 +15,7 @@ import {
   recentMatchesOptions,
 } from "@/features/player/api/queries"
 import { myProfileOptions } from "@/features/profile/api/queries"
+import { mySteamOptions } from "@/features/steam/api"
 import { levelProgress, weekDelta, winRate } from "../lib/home"
 import { Box, BoxLink } from "./Box"
 import { EloChart } from "./EloChart"
@@ -26,6 +27,8 @@ const HISTORY = 50
 export function LevelCard() {
   const profile = useQuery(myProfileOptions)
   const nick = profile.data?.player?.nick
+  const csgo = useGame() === "csgo"
+  const steam = useQuery({ ...mySteamOptions, enabled: csgo })
 
   if (profile.isPending)
     return (
@@ -33,7 +36,7 @@ export function LevelCard() {
         <Skeleton className="mx-4 mb-4 h-56 rounded-lg" />
       </Box>
     )
-  if (!nick)
+  if (!nick || (csgo && steam.data === null))
     return (
       <Box title="Tu nivel">
         <EmptyState
@@ -46,8 +49,14 @@ export function LevelCard() {
             </Button>
           }
         >
-          Vincula tu SteamID con <span className="font-mono">!claim</span> en el
-          servidor para que tus partidas sumen ELO.
+          {csgo ? (
+            "Vincula tu cuenta de Steam para jugar CS:GO y sumar ELO."
+          ) : (
+            <>
+              Vincula tu SteamID con <span className="font-mono">!claim</span>{" "}
+              en el servidor para que tus partidas sumen ELO.
+            </>
+          )}
         </EmptyState>
       </Box>
     )

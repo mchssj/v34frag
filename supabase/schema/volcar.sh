@@ -14,7 +14,8 @@ export PGHOST="${PGHOST:-$(leer PG_HOST)}" PGPORT="${PGPORT:-$(leer PG_PORT)}" P
        PGPASSWORD="${PGPASSWORD:-$(leer PG_PASSWORD)}" PGDATABASE=postgres
 
 tmp="$(mktemp)"
-pg_dump --schema-only --schema=public --no-owner -f "$tmp"
+# interno (replanteo 190): funciones que usan las vistas de public. No tiene tablas.
+pg_dump --schema-only --schema=public --schema=interno --no-owner -f "$tmp"
 
 # Limpieza para poder cargarlo en una Supabase local:
 #  - \restrict / \unrestrict: metacomandos de psql 18 que el psql del contenedor no conoce.

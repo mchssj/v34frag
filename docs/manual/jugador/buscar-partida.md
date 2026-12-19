@@ -9,7 +9,8 @@ El matchmaking arma partidas con jugadores de un nivel parecido al tuyo, elige e
 ## Antes de buscar
 
 - Confirma tu correo: sin eso no puedes jugar.
-- No necesitas tener tu SteamID vinculado: lo haces con `!claim` en el chat de tu primera partida (ver [Vincular tu SteamID](/help/jugador/vincular-steamid)).
+- En **CS:S v34** no necesitas tener tu SteamID vinculado: lo haces con `!claim` en el chat de tu primera partida.
+- En **CS:GO** sí necesitas tu cuenta de Steam vinculada. Si no la tienes, al tocar **Buscar partida** la web te ofrece vincularla. En grupo, la necesitan todos: la web te dice a quién le falta. Cómo se hace: [Vincular tu cuenta del juego](/help/jugador/vincular-steamid).
 - Si tienes una sanción del matchmaking o un baneo en los servidores, la web te lo dice en lugar del botón.
 - Desactiva la VPN o el proxy. Desde una VPN, un proxy o un servidor en la nube, la web puede no dejarte buscar partida, unirte a un grupo ni aceptar una: te dice "Desactiva la VPN o el proxy para buscar partida". Los relevos de privacidad, como iCloud Private Relay o la app 1.1.1.1, sí funcionan. Si no usas ninguna y te sale el aviso, escríbenos por Discord.
 
@@ -91,7 +92,7 @@ Con el servidor listo, la **Sala de la partida** te muestra la dirección y la c
 - Toca **Copiar connect** y pega el comando en la consola del juego (º). **Conectar** hace lo mismo: copia el comando, porque ClientMod no se abre desde la web.
 - Con el [launcher de CMLeague](/help/jugador/launcher) para Windows, **Conectar** abre ClientMod ya conectado a la sala, con la contraseña.
 
-Tienes **{{mm.conectar}}** para conectarte; la sala muestra cuánto queda y quiénes ya entraron. Si todavía no vinculaste tu SteamID, o entraste desde otra PC, escribe en el chat el `!claim` que te muestra la sala.
+Tienes **{{mm.conectar}}** para conectarte; la sala muestra cuánto queda y quiénes ya entraron. En CS:S v34, si todavía no vinculaste tu SteamID o entraste desde otra PC, escribe en el chat el `!claim` que te muestra la sala.
 
 La partida arranca cuando todos están listos: al entrar a tu equipo quedas listo solo, y si necesitas un momento escribes `!unready` (y `!ready` para volver). Si ya entraron todos cuando se termina el tiempo para conectarse, la partida no se cancela: tienen **3 minutos** desde que entró el último para el `!ready`, y la sala muestra cuánto queda. Si en ese tiempo no arranca, se cancela sin sanción para nadie.
 
@@ -117,7 +118,7 @@ Cuando alguien abandona, puede salir un aviso en el Discord de la liga con un li
 
 ### Entrar como reemplazo
 
-1. Abre el link del aviso de Discord. Tienes que haber iniciado sesión y poder buscar partida: SteamID vinculado, sin sanciones y sin otra sala.
+1. Abre el link del aviso de Discord. Tienes que haber iniciado sesión y poder buscar partida: tu cuenta del juego vinculada, sin sanciones y sin otra sala.
 2. Ves la sala de la partida: el marcador, los dos equipos y, en el equipo del que se fue, un lugar libre que dice **Aquí entrarías tú**. La IP y la contraseña del servidor todavía no se ven.
 3. Toca **Entrar como reemplazo**. El link es de un solo uso: si otro llegó antes, la página te lo dice. Vence a los {{mm.reemplazo_link}}.
 4. Te lleva a la sala: tu fila ocupa el lugar del que se fue, con la etiqueta **Reemplazo**, y arriba ves **Entra al servidor** con la cuenta regresiva. Ahí están el servidor y la contraseña. Tienes {{mm.conectar}} para entrar. Si no entras, se te sanciona como a quien no se conecta a su partida y se busca otro reemplazo.

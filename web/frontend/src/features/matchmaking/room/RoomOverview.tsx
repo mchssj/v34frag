@@ -260,7 +260,11 @@ function PlayerCard({
               <Badge
                 variant="warn"
                 size="xs"
-                title="Todavía no vinculó su SteamID: tiene que escribir !claim en el chat de la partida"
+                title={
+                  gameOfMode(lobby.mode) === "csgo"
+                    ? "No tiene su cuenta de Steam vinculada"
+                    : "Todavía no vinculó su SteamID: tiene que escribir !claim en el chat de la partida"
+                }
               >
                 Sin vincular
               </Badge>
@@ -630,6 +634,7 @@ function Center({
       {/* (replanteo 58) Desde otra PC el SteamID cambia: el !claim lo suma al instante a la ficha. */}
       {live &&
         !needsClaim(lobby) &&
+        gameOfMode(lobby.mode) !== "csgo" &&
         ["assigned", "connecting"].includes(lobby.status) &&
         lobby.players.some((p) => p.is_me) && (
           <p className="text-xs text-muted-foreground">

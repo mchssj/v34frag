@@ -1,6 +1,6 @@
 ---
 titulo: Usuarios, roles y fichas
-resumen: Las cuentas (alias, rol, VIP, streamer), las palabras bloqueadas, los correos temporales bloqueados, el freno de VPN, las fichas de jugador y los pedidos de SteamID.
+resumen: Las cuentas (alias, rol, VIP, streamer), las palabras bloqueadas, los correos temporales bloqueados, el freno de VPN, las fichas de jugador, la cuenta de Steam de CS:GO y los pedidos de SteamID.
 orden: 7
 ---
 
@@ -9,7 +9,7 @@ Hay dos cosas distintas:
 - La **cuenta** es con lo que alguien entra a la web: email, alias y rol. Se maneja en Administración › [Usuarios](/admin/users).
 - La **ficha** es el jugador del juego: sus SteamID, sus partidas, su ELO. Se maneja en Administración › [Jugadores](/admin/players).
 
-Una cuenta se une con su ficha cuando el jugador vincula su SteamID con `!claim`.
+Una cuenta se une con su ficha cuando el jugador vincula su SteamID con `!claim` (CS:S v34) o su cuenta de Steam desde la web (CS:GO).
 
 ## Cuentas
 
@@ -95,7 +95,24 @@ Antes de agregarlo, la web revisa de quién es:
 
 Sirve cuando un jugador no puede usar `!claim` porque le sale "Ese SteamID es de otra ficha": búscalo aquí y verás en cuál está.
 
+## La cuenta de Steam de CS:GO
+
+En CS:GO cada ficha tiene **una** cuenta oficial de Steam, aparte de sus SteamID de ClientMod. La vincula el jugador desde la web y después solo un admin puede cambiarla o quitarla. En el detalle de la ficha, sección **Cuenta de Steam (CS:GO)**:
+
+| Botón | Cuándo usarlo | Qué pasa |
+|---|---|---|
+| **Poner una cuenta** | El jugador no puede vincularla solo | Queda vinculada. Si esa cuenta ya jugó en CS:GO, sus partidas y su ELO pasan a la ficha |
+| **Cambiar cuenta** | El jugador usa otra cuenta de Steam | Sus partidas y su ELO de CS:GO siguen en la ficha |
+| **Quitar cuenta** | La cuenta era de otra persona | Las partidas y el ELO de CS:GO se van con la cuenta y quedan sin ficha hasta que alguien la vincule |
+
+Escribe el SteamID64 (17 números) o el link del perfil que termina en ese número, y un motivo. **Ver cambios** muestra quién hizo cada uno, cuándo y por qué. No se puede poner una cuenta que ya es de otra ficha ni quitarla mientras el jugador está en una sala de CS:GO.
+
+El mismo número puede aparecer como SteamID de ClientMod en una ficha y como cuenta de Steam en otra: no son lo mismo y no se mezclan.
+
 ## Pedidos de SteamID
+
+Son solo de CS:S v34.
+
 
 Cuando un jugador llegó al tope de SteamID por ficha (hoy {{claim.max_steam_ids}}) y quiere sumar otro, o pide desvincular uno, el pedido aparece en **Pedidos de SteamID**:
 

@@ -49,7 +49,7 @@ Para pedirle un arma a un compañero no hay comando: se hace con la **R** y la *
 |---|---|
 | `!calladmin <motivo>` | Avisa a los moderadores en Discord. Sin motivo abre un menú |
 | `!admins` | Qué admins y moderadores están conectados |
-| `!claim <código>` | Vincula tu SteamID con tu cuenta (ver [Vincular tu SteamID](/help/jugador/vincular-steamid)) |
+| `!claim <código>` | En CS:S v34, vincula tu SteamID con tu cuenta. En CS:GO no vincula: solo te dice si tu cuenta de Steam ya está vinculada, y eso se hace en la web, en Mi perfil › Vinculación (ver [Vincular tu cuenta del juego](/help/jugador/vincular-steamid)) |
 | `!as` | Elige si la M4A1 y la USP aparecen con silenciador |
 | `!status` | Cómo está configurada la partida |
 
@@ -59,9 +59,10 @@ Para pedirle un arma a un compañero no hay comando: se hace con la **R** y la *
 
 | Comando | Qué hace |
 |---|---|
-| `!knife` | Elige tu cuchillo entre los que tienes, o vuelve al de siempre |
-| `!ws` | Elige la skin de cada arma entre las que tienes |
+| `!knife` | Elige tu cuchillo entre los que tienes, o vuelve al de siempre. El menú sigue abierto después de elegir (igual en `!gloves` y `!ws`) |
+| `!gloves` | Elige tus guantes entre los que tienes: primero el tipo y después el acabado. También vuelves a los de siempre. Son VIP |
+| `!ws` | Elige la skin de cada arma entre las que tienes. La de un cuchillo solo se ve con ese cuchillo puesto: el menú te dice si no lo tienes o no lo llevas |
 
-Los cuchillos y las skins se compran en la tienda. Ver [Jugar en CS:GO](/help/jugador/jugar-en-csgo).
+Los cuchillos, los guantes y las skins se compran en la tienda. Ver [Jugar en CS:GO](/help/jugador/jugar-en-csgo).
 
 Los comandos del deathmatch, el retake y el 2v2 están en [Deathmatch, retake y 2v2](/help/jugador/otros-modos).

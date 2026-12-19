@@ -17,6 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { STATUS_LABEL, statusOf } from "@/features/teams/lib/model"
 import { teamMembersOptions } from "@/features/teams/api/queries"
 import type { RosterEntry } from "@/features/teams/types"
+import { idLabel } from "@/features/shell/lib/game"
 import { modeText, type MyTeamRef } from "../lib/model"
 import { useRegisterTeam, useUnregisterTeam } from "../api/queries"
 import type { EventDetail, Registration } from "../types"
@@ -24,9 +25,9 @@ import type { EventDetail, Registration } from "../types"
 const ORDER = { player: 0, sub: 1, coach: 2 }
 
 /** Por qué un jugador no se puede inscribir (null si puede). */
-function blockedReason(m: RosterEntry) {
+function blockedReason(m: RosterEntry, game: string) {
   if (statusOf(m) === "coach") return "El coach no se inscribe"
-  if (!m.has_steam) return "Sin SteamID vinculado"
+  if (!m.has_steam) return `Sin ${idLabel(game)}`
   return null
 }
 
@@ -61,7 +62,8 @@ export function RegisterDialog({
           </DialogTitle>
           <DialogDescription className="text-pretty">
             {modeText(event)}. Elige los inscritos de {event.name} entre los
-            miembros del roster con SteamID; el coach no se inscribe.
+            miembros del roster con {idLabel(event.game)}; el coach no se
+            inscribe.
           </DialogDescription>
         </div>
         {teams.length > 1 && (
@@ -130,7 +132,9 @@ function RosterPicker({
       ? Object.fromEntries(initial.map((p) => [p.player_id, p.role]))
       : Object.fromEntries(
           roster
-            .filter((m) => statusOf(m) === "player" && !blockedReason(m))
+            .filter(
+              (m) => statusOf(m) === "player" && !blockedReason(m, event.game)
+            )
             .slice(0, event.players_per_team)
             .map((m) => [m.player_id, "active" as const])
         ))
@@ -179,7 +183,7 @@ function RosterPicker({
       ) : (
         <ul className="-mx-1 flex max-h-[min(50vh,420px)] flex-col overflow-y-auto">
           {roster.map((m) => {
-            const reason = blockedReason(m)
+            const reason = blockedReason(m, event.game)
             const slot = slots[m.player_id]
             return (
               <li

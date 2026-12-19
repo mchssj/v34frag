@@ -35,6 +35,8 @@ import {
   useRequestUnlink,
 } from "@/features/onboarding/api/queries"
 import type { SteamStatus } from "@/features/onboarding/types"
+import { useGame } from "@/features/shell/lib/game"
+import { SteamAccountCard } from "@/features/steam/SteamAccountCard"
 import { timeAgo } from "@/features/shell/notifications/lib/model"
 import {
   claimOutcome,
@@ -51,7 +53,20 @@ import {
 } from "../lib/schemas"
 import { CardFooter, CardTitle, SectionCard } from "../components/ui"
 
+/** Con qué se reconoce al jugador, según el juego elegido arriba (replanteo 190). */
 export function LinkSection() {
+  const game = useGame()
+  if (game === "csgo")
+    return (
+      <>
+        <SteamAccountCard />
+        <AccountsCard />
+      </>
+    )
+  return <ClientModSection />
+}
+
+function ClientModSection() {
   const steam = useQuery(steamStatusOptions)
   const requests = useQuery(mySteamRequestsOptions)
   if (!steam.data || !requests.data)

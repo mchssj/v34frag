@@ -353,8 +353,8 @@ export function CsgoPresets({
             {total} de {max}
           </span>
           <InfoTip label="Qué son los presets">
-            Equipos guardados: cuchillo, skins, desgaste, semilla, stickers y
-            nombre. Cópialos del perfil de cualquier jugador (pestaña
+            Equipos guardados: cuchillo, guantes, skins, desgaste, semilla,
+            stickers y nombre. Cópialos del perfil de cualquier jugador (pestaña
             Inventario, con el juego CS:GO elegido) o guarda el tuyo. Usar uno
             te pone lo que tienes; lo demás se compra aparte. Son para VIP.
           </InfoTip>
@@ -463,7 +463,7 @@ export function CsgoPresets({
         open={creating}
         onOpenChange={setCreating}
         title="Guardar lo que tienes puesto"
-        description="Se guarda tu cuchillo, tus skins (con desgaste, semilla, stickers y nombre) para volver a ponértelo cuando quieras."
+        description="Se guarda tu cuchillo, tus guantes y tus skins (con desgaste, semilla, stickers y nombre) para volver a ponértelo cuando quieras."
         initial="Mi equipo"
         busy={save.isPending}
         submit="Guardar"

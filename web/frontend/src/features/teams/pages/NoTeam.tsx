@@ -71,7 +71,9 @@ export function NoTeam({
           {game === "v34"
             ? "Crea un equipo oficial o acepta una invitación para inscribirte en torneos y sumar puntos en el ranking."
             : `Crea un equipo oficial o acepta una invitación para inscribirte en los torneos de ${gameLabel(game)} y sumar puntos en su ranking. Los equipos son por juego: los de otro no cuentan aquí.`}{" "}
-          Necesitas SteamID vinculado.
+          {game === "csgo"
+            ? "Necesitas tu cuenta de Steam vinculada."
+            : "Necesitas SteamID vinculado."}
         </p>
         {/* (replanteo 173) El equipo de draft no es un equipo oficial: el camino a él va acá. */}
         {game === "v34" && <DraftTeams className="w-full" />}

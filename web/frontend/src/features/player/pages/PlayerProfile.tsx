@@ -194,7 +194,8 @@ function PlayerHeader({ p }: { p: PlayerDetail }) {
       : null
   const photo = p.photo_url ?? d?.avatar_url ?? null
   // Los equipos, del juego elegido arriba (replanteo 183).
-  const [first, ...rest] = teamsOf(p.teams, useGame())
+  const game = useGame()
+  const [first, ...rest] = teamsOf(p.teams, game)
   // (replanteo 113) Lo equipado en la tienda: portada, tema, marco, efecto de nombre y stickers.
   const cos = p.cosmetics
 
@@ -269,7 +270,11 @@ function PlayerHeader({ p }: { p: PlayerDetail }) {
                 shape="soft"
                 size="md"
                 className="text-inherit"
-                title="Tiene al menos un SteamID vinculado"
+                title={
+                  game === "csgo"
+                    ? "Tiene su cuenta de Steam vinculada"
+                    : "Tiene al menos un SteamID vinculado"
+                }
               >
                 <BadgeCheckIcon aria-hidden className="size-3 text-win" />
                 Steam vinculado

@@ -5,6 +5,7 @@ import {
   CheckIcon,
   CoinsIcon,
   EyeIcon,
+  HandIcon,
   LockIcon,
   SearchIcon,
   SparklesIcon,
@@ -24,6 +25,7 @@ import { toast } from "sonner"
 
 import { errorMessage } from "@/api/errors"
 import { useMe } from "@/auth/queries"
+import { InfoTip } from "@/components/brand/InfoTip"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -60,6 +62,7 @@ import {
   useSetMods,
   useSetStickers,
   wearName,
+  wearRange,
   weaponImage,
   type GameItem,
   type GameKind,
@@ -79,8 +82,8 @@ import { CsgoPresets } from "./CsgoPresets"
 import type { Points } from "./types"
 
 // Pestaña "CS:GO" de la tienda y del inventario (replanteo 179): cuchillos con puntos (el VIP paga menos) y
-// skins y stickers solo VIP, también con puntos (Daniel, 2026-12-06), uno por uno. Lo puesto se ve en los servidores de CS:GO desde la próxima vez que
-// aparezcas; en el juego se cambia con !knife y !ws.
+// guantes (replanteo 192), skins y stickers solo VIP, también con puntos (Daniel, 2026-12-06), uno por uno. Lo puesto se ve en los servidores de CS:GO desde la próxima vez que
+// aparezcas; en el juego se cambia con !knife, !gloves y !ws.
 //
 // Las imágenes salen de los archivos del juego (csgo_port/skins/imagenes.mjs; en producción, en el R2: ver itemImage): una por skin y por
 // cuchillo, y una por arma para el selector.
@@ -129,20 +132,32 @@ function cost(i: GameItem, vip: boolean) {
 }
 
 const slotOf = (i: { kind: string; weapon: string | null }) =>
-  i.kind === "knife" ? "knife" : (i.weapon ?? "")
+  i.kind === "knife"
+    ? "knife"
+    : i.kind === "glove"
+      ? "gloves"
+      : (i.weapon ?? "")
+
+/** Lo que va en una pestaña: su nombre y su ícono. */
+const TABS: { kind: GameKind; label: string; Icon: typeof SwordIcon }[] = [
+  { kind: "knife", label: "Cuchillos", Icon: SwordIcon },
+  { kind: "glove", label: "Guantes", Icon: HandIcon },
+  { kind: "skin", label: "Skins", Icon: SparklesIcon },
+  { kind: "sticker", label: "Stickers", Icon: StickerIcon },
+]
 
 /** Una skin o un cuchillo tuyo que no tienes puesto, como lo puesto, para "Ajustar" (Daniel, 2026-12-13): el desgaste y
  *  la semilla son de lo puesto en cada arma, así que acá van los de siempre y el editor no los muestra. */
 const entryOf = (i: GameItem, m: ItemMods | undefined): LoadoutEntry => ({
   slot: slotOf(i),
   item_id: i.id,
-  kind: i.kind === "knife" ? "knife" : "skin",
+  kind: i.kind === "sticker" ? "skin" : i.kind,
   name: i.name,
   weapon: i.weapon || null,
   def_index: i.def_index,
   paint_kit: i.paint_kit,
   rarity: i.rarity,
-  wear: 0.0001,
+  wear: wearRange(i.kind)[0] || 0.0001,
   seed: 0,
   usable: i.usable,
   name_tag: m?.name_tag ?? null,
@@ -168,6 +183,7 @@ export function CsgoPanel({
   const me = useMe().data
   const [kind, setKind] = useState<GameKind>("knife")
   const [weapon, setWeapon] = useState("weapon_ak47")
+  const [type, setType] = useState<number | null>(null)
   const [group, setGroup] = useState("rifles")
   const [q, setQ] = useState("")
   const [rarities, setRarities] = useState<Set<string>>(new Set())
@@ -183,9 +199,15 @@ export function CsgoPanel({
   const term = q.trim()
   // La API filtra, ordena y pagina (QA 2026-12-10). Con otro filtro se vuelve a la primera página.
   const rarityList = [...rarities].sort()
-  const filterKey = [kind, weapon, term, mine, rarityList.join(","), sort].join(
-    "|"
-  )
+  const filterKey = [
+    kind,
+    weapon,
+    type ?? "",
+    term,
+    mine,
+    rarityList.join(","),
+    sort,
+  ].join("|")
   const [page, setPage] = useState(1)
   const [pageKey, setPageKey] = useState(filterKey)
   if (pageKey !== filterKey) {
@@ -202,6 +224,7 @@ export function CsgoPanel({
     () => ({
       kind,
       weapon: inventory ? "" : weapon,
+      type: inventory ? undefined : (type ?? undefined),
       q: term,
       owned: inventory || mine,
       rarities: rarityList,
@@ -217,12 +240,14 @@ export function CsgoPanel({
   // La lista de la página siguiente se pide antes (solo el texto: las imágenes, al abrirla), así "Siguiente" es inmediato.
   const qc = useQueryClient()
   const pages = Math.ceil((catalog.data?.total ?? 0) / PER)
+  // Con otro filtro, hasta que responde se ve lo anterior: su cantidad de páginas no sirve para el nuevo.
+  const stale = catalog.isPlaceholderData
   useEffect(() => {
-    if (page < pages)
+    if (!stale && page < pages)
       void qc.prefetchQuery(
         csgoCatalogOptions(meId, { ...filter, page: page + 1 })
       )
-  }, [qc, meId, filter, page, pages])
+  }, [qc, meId, filter, page, pages, stale])
   const loadout = useQuery({ ...loadoutOptions, enabled: !!me })
   const modsQ = useQuery({ ...itemModsOptions, enabled: !!me })
   // Tus skins de armas, para elegir en cuál va un sticker: solo con la ficha de un sticker tuyo abierta.
@@ -235,6 +260,16 @@ export function CsgoPanel({
     }),
     enabled: !!me && open?.kind === "sticker" && open.owned,
   })
+  // Una skin de cuchillo solo se ve con ese cuchillo: al abrirla se mira si lo tienes (Daniel, 2026-12-18).
+  const knifeSkin = open?.kind === "skin" && isKnifeClass(open.weapon)
+  const myKnivesQ = useQuery({
+    ...csgoCatalogOptions(me?.id ?? null, {
+      kind: "knife",
+      owned: true,
+      per: MAX_TARGETS,
+    }),
+    enabled: !!me && knifeSkin,
+  })
   const buy = useBuy()
   const setLoadout = useSetLoadout()
   const setMods = useSetMods()
@@ -242,8 +277,21 @@ export function CsgoPanel({
 
   const vip = catalog.data?.vip ?? points?.vip ?? false
   const weapons = useMemo(() => catalog.data?.weapons ?? [], [catalog.data])
+  const types = catalog.data?.types ?? []
+  const allGloves = types.reduce((n, t) => n + t.items, 0)
   const worn = loadout.data?.items ?? []
   const wornIds = new Set(worn.map((w) => w.item_id))
+  const wornKnife = worn.find((w) => w.slot === "knife")?.weapon
+  const openKnife = myKnivesQ.data?.items.find((k) => k.weapon === open?.weapon)
+  // Solo con las dos respuestas: si no, diría que no lo tienes mientras carga.
+  const knifeNotice: KnifeNotice | null =
+    !me || !knifeSkin || !myKnivesQ.data || !loadout.data
+      ? null
+      : !openKnife
+        ? { state: "missing" }
+        : wornKnife !== open.weapon
+          ? { state: "unworn", knife: openKnife }
+          : null
   const all = useMemo(() => catalog.data?.items ?? [], [catalog.data])
 
   // Cuántos hay de cada rareza en lo buscado (sin el filtro de rareza) y la lista, ya filtrada y ordenada por la API.
@@ -265,9 +313,13 @@ export function CsgoPanel({
         onSuccess: () => {
           after?.()
           toast.success(
-            item
-              ? "Listo: en el servidor se ve desde la próxima ronda."
-              : "Volviste al de siempre."
+            !item
+              ? slot === "gloves"
+                ? "Volviste a los de siempre."
+                : "Volviste al de siempre."
+              : isKnifeClass(slot) && slot !== wornKnife
+                ? "Guardada: se ve cuando te pongas ese cuchillo."
+                : "Listo: en el servidor se ve desde la próxima ronda."
           )
         },
         onError: (e) => toast.error(errorMessage(e)),
@@ -398,12 +450,15 @@ export function CsgoPanel({
               Arsenal CS:GO
             </p>
             <h3 className="text-lg font-bold tracking-tight">
-              {inventory ? "Tus cuchillos y skins" : "Cuchillos y skins"}
+              {inventory
+                ? "Tus cuchillos, guantes y skins"
+                : "Cuchillos, guantes y skins"}
             </h3>
             <p className="text-xs text-muted-foreground">
               Lo que cambias acá se ve en los servidores de CS:GO desde la
               próxima ronda, sin reconectarte. En el juego:{" "}
-              <span className="font-mono">!knife</span> y{" "}
+              <span className="font-mono">!knife</span>,{" "}
+              <span className="font-mono">!gloves</span> y{" "}
               <span className="font-mono">!ws</span>.
             </p>
           </div>
@@ -420,15 +475,15 @@ export function CsgoPanel({
             </dl>
           )}
           <nav
-            aria-label="Cuchillos o skins"
+            aria-label="Cuchillos, guantes, skins o stickers"
             className="flex gap-0.5 rounded-lg bg-muted p-[3px] max-sm:w-full"
           >
-            {(["knife", "skin", "sticker"] as const).map((k) => (
+            {TABS.map(({ kind: k, label, Icon }) => (
               <button
                 key={k}
                 type="button"
                 aria-pressed={kind === k}
-                // En el celular se reparten el ancho, sin ícono: los tres entran (QA 2026-12-11).
+                // En el celular se reparten el ancho, sin ícono: entran todos (QA 2026-12-11).
                 className={cn(
                   seg,
                   "max-sm:flex-1 max-sm:justify-center max-sm:px-1 max-sm:[&>svg]:hidden",
@@ -440,20 +495,13 @@ export function CsgoPanel({
                   setQ("")
                 }}
               >
-                {k === "knife" ? (
-                  <SwordIcon aria-hidden className="size-3.5" />
-                ) : k === "skin" ? (
-                  <SparklesIcon aria-hidden className="size-3.5" />
-                ) : (
-                  <StickerIcon aria-hidden className="size-3.5" />
-                )}
-                {k === "knife"
-                  ? "Cuchillos"
-                  : k === "skin"
-                    ? "Skins"
-                    : "Stickers"}
+                <Icon aria-hidden className="size-3.5" />
+                {label}
                 {k !== "knife" && (
-                  <span className="text-[11px]" style={{ color: GOLD }}>
+                  <span
+                    className="text-[11px] max-sm:hidden"
+                    style={{ color: GOLD }}
+                  >
                     VIP
                   </span>
                 )}
@@ -475,9 +523,7 @@ export function CsgoPanel({
           <h3 className="text-sm font-semibold">Tu equipo en CS:GO</h3>
           <ul className="flex snap-x gap-2 overflow-x-auto pb-1">
             {[...worn]
-              .sort((a, b) =>
-                a.slot === "knife" ? -1 : b.slot === "knife" ? 1 : 0
-              )
+              .sort((a, b) => wornRank(a) - wornRank(b))
               .map((w) => {
                 const color = rarityColor(w.rarity, w.kind === "knife")
                 const [base, skin] = splitName(w.name)
@@ -511,7 +557,7 @@ export function CsgoPanel({
                         <p className="truncate text-sm font-semibold">
                           {skin ?? base}
                         </p>
-                        {w.kind === "skin" && (
+                        {w.kind !== "knife" && (
                           <p className="font-mono text-[10px] text-muted-foreground tabular-nums">
                             {wearName(w.wear)} · {w.wear.toFixed(3)} · semilla{" "}
                             {w.seed}
@@ -601,6 +647,31 @@ export function CsgoPanel({
         </section>
       )}
 
+      {/* Tipo de guantes */}
+      {kind === "glove" && !inventory && types.length > 0 && (
+        <nav
+          aria-label="Tipo de guantes"
+          className="flex flex-wrap gap-0.5 self-start rounded-lg bg-muted p-[3px]"
+        >
+          {[{ def_index: null, name: "Todos", items: allGloves }, ...types].map(
+            (t) => (
+              <button
+                key={t.def_index ?? "all"}
+                type="button"
+                aria-pressed={type === t.def_index}
+                className={cn(seg, type === t.def_index && segOn)}
+                onClick={() => setType(t.def_index)}
+              >
+                {t.name}
+                <span className="font-mono text-[10px] font-medium text-muted-foreground tabular-nums">
+                  {t.items}
+                </span>
+              </button>
+            )
+          )}
+        </nav>
+      )}
+
       {/* Búsqueda, filtros y orden */}
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
@@ -611,9 +682,11 @@ export function CsgoPanel({
               placeholder={
                 kind === "knife"
                   ? "Buscar cuchillo..."
-                  : kind === "sticker"
-                    ? "Buscar sticker, equipo o jugador (Crown, Holo, Katowice 2014, s1mple...)"
-                    : "Buscar skin en todas las armas (Asiimov, Fade, Dragon Lore...)"
+                  : kind === "glove"
+                    ? "Buscar guantes (Vice, Pandora's Box, Fade...)"
+                    : kind === "sticker"
+                      ? "Buscar sticker, equipo o jugador (Crown, Holo, Katowice 2014, s1mple...)"
+                      : "Buscar skin en todas las armas (Asiimov, Fade, Dragon Lore...)"
               }
               value={q}
               // El tope de la API: con más, da error.
@@ -703,16 +776,23 @@ export function CsgoPanel({
             {term
               ? kind === "sticker"
                 ? `"${term}" en los stickers`
-                : `"${term}" en todas las armas`
+                : kind === "glove"
+                  ? `"${term}" en los guantes`
+                  : `"${term}" en todas las armas`
               : kind === "skin" && !inventory
                 ? (shownWeapon?.name ?? "")
                 : kind === "knife"
                   ? "Cuchillos"
-                  : kind === "sticker"
+                  : kind === "glove"
                     ? inventory
-                      ? "Tus stickers"
-                      : "Stickers"
-                    : "Tus skins"}
+                      ? "Tus guantes"
+                      : (types.find((t) => t.def_index === type)?.name ??
+                        "Guantes")
+                    : kind === "sticker"
+                      ? inventory
+                        ? "Tus stickers"
+                        : "Stickers"
+                      : "Tus skins"}
           </span>
           <span>{num(total)} artículos</span>
           <span className="ml-auto">
@@ -799,6 +879,15 @@ export function CsgoPanel({
         }
         onPut={(it) => put(slotOf(it), it.id, undefined, () => setOpen(null))}
         onVip={onVip}
+        knifeNotice={knifeNotice}
+        onKnife={(name) => {
+          setOpen(null)
+          setKind("knife")
+          setQ(name)
+          setRarities(new Set())
+          setMine(false)
+        }}
+        onWearKnife={(k) => put("knife", k.id)}
         onSkins={(w) => {
           setOpen(null)
           setKind("skin")
@@ -819,6 +908,12 @@ export function CsgoPanel({
     </div>
   )
 }
+
+/** Lo puesto, en orden: el cuchillo, los guantes y las armas. */
+const wornRank = (w: LoadoutEntry) =>
+  w.slot === "knife" ? 0 : w.slot === "gloves" ? 1 : 2
+
+type KnifeNotice = { state: "missing" } | { state: "unworn"; knife: GameItem }
 
 function Card({
   item: i,
@@ -901,7 +996,7 @@ function Card({
           <p className="truncate text-[11px] text-muted-foreground">
             {sticker
               ? (skin ?? "Sticker")
-              : knife && i.kind === "skin"
+              : (knife && i.kind === "skin") || i.kind === "glove"
                 ? `★ ${base}`
                 : skin
                   ? base
@@ -962,6 +1057,9 @@ function Detail({
   onVip,
   onSkins,
   trying,
+  knifeNotice,
+  onKnife,
+  onWearKnife,
   onTry,
   placedOn,
   stickerTargets,
@@ -982,6 +1080,10 @@ function Detail({
   onPut: (i: GameItem) => void
   onVip: () => void
   onSkins: (weapon: string) => void
+  /** Una skin de un cuchillo que no tienes o no llevas puesto. */
+  knifeNotice: KnifeNotice | null
+  onKnife: (name: string) => void
+  onWearKnife: (k: GameItem) => void
   trying: boolean
   onTry?: (i: GameItem) => void
   /** Un sticker tuyo: los nombres de las skins donde está. */
@@ -994,6 +1096,7 @@ function Detail({
   const [target, setTarget] = useState("")
   if (!i) return null
   const c = cost(i, vip)
+  const glove = i.kind === "glove"
   const sticker = i.kind === "sticker"
   const knife = !sticker && (i.kind === "knife" || isKnifeClass(i.weapon))
   const color = rarityColor(i.rarity, knife)
@@ -1044,7 +1147,11 @@ function Detail({
                 </span>
               )}
               <span className="text-muted-foreground">
-                {sticker ? (skin ?? "Sticker") : knife ? `★ ${base}` : base}
+                {sticker
+                  ? (skin ?? "Sticker")
+                  : knife || glove
+                    ? `★ ${base}`
+                    : base}
               </span>
             </p>
             <DialogTitle className="mt-1 text-xl font-bold tracking-tight">
@@ -1057,7 +1164,9 @@ function Detail({
                   : "Se compra una vez y lo pones en todas tus skins de armas que quieras (no en los cuchillos), hasta 4 por skin. Cada skin guarda los suyos, aunque no la tengas puesta."
                 : i.kind === "knife"
                   ? "Reemplaza el cuchillo de siempre en los servidores de CS:GO. Le puedes poner una de sus skins."
-                  : `Va en tu ${base}${knife ? "" : " en los servidores de CS:GO"}. Eliges el desgaste y el dibujo (semilla) en "Tu equipo"; el nombre, el StatTrak y los stickers, en «Ajustar».`}
+                  : glove
+                    ? "Reemplazan los guantes de siempre en los servidores de CS:GO, en los dos equipos. Con ellos puestos, eliges el desgaste y el dibujo (semilla) en «Ajustar»."
+                    : `Va en tu ${base}${knife ? "" : " en los servidores de CS:GO"}. Eliges el desgaste y el dibujo (semilla) en "Tu equipo"; el nombre, el StatTrak y los stickers, en «Ajustar».`}
             </DialogDescription>
           </div>
 
@@ -1091,6 +1200,48 @@ function Detail({
                 </div>
               )}
             </dl>
+          )}
+
+          {knifeNotice && (
+            <div
+              role="status"
+              className="flex flex-wrap items-center gap-2 rounded-lg border p-3 text-xs"
+              style={{ borderColor: `${GOLD}66`, background: `${GOLD}14` }}
+            >
+              <p className="min-w-0 flex-1 basis-60">
+                {knifeNotice.state === "missing" ? (
+                  <>
+                    <strong>No tienes el cuchillo {base}.</strong> Esta skin
+                    solo se ve con ese cuchillo, que se compra aparte.
+                  </>
+                ) : (
+                  <>
+                    <strong>No llevas puesto el cuchillo {base}.</strong> Esta
+                    skin solo se ve con ese cuchillo.
+                  </>
+                )}
+              </p>
+              {knifeNotice.state === "unworn" ? (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => onWearKnife(knifeNotice.knife)}
+                >
+                  Ponerme el cuchillo
+                </Button>
+              ) : (
+                !inventory && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => onKnife(base)}
+                  >
+                    Ver el cuchillo
+                  </Button>
+                )
+              )}
+            </div>
           )}
 
           <div className="flex flex-wrap items-center justify-end gap-2">
@@ -1148,7 +1299,8 @@ function Detail({
                 )}
               </div>
             )}
-            {!sticker && i.owned && i.usable && (
+            {/* De unos guantes solo se ajustan el desgaste y la semilla, con ellos puestos. */}
+            {!sticker && i.owned && i.usable && (!glove || on) && (
               <Button variant="outline" onClick={() => onAdjust(i)}>
                 <SparklesIcon aria-hidden /> Ajustar
               </Button>
@@ -1166,15 +1318,17 @@ function Detail({
             {i.owned && sticker ? null : i.owned ? (
               on ? (
                 <Button variant="secondary" disabled>
-                  <CheckIcon aria-hidden /> Lo tienes puesto
+                  <CheckIcon aria-hidden />{" "}
+                  {glove ? "Los tienes puestos" : "Lo tienes puesto"}
                 </Button>
               ) : !i.usable ? (
                 <Button variant="outline" onClick={onVip}>
-                  <LockIcon aria-hidden /> Hazte VIP para usarla
+                  <LockIcon aria-hidden /> Hazte VIP para{" "}
+                  {glove ? "usarlos" : "usarla"}
                 </Button>
               ) : (
                 <Button disabled={busy} onClick={() => onPut(i)}>
-                  Ponérmelo
+                  {glove ? "Ponérmelos" : "Ponérmelo"}
                 </Button>
               )
             ) : inventory ? null : i.vip_only && !vip ? (
@@ -1259,7 +1413,9 @@ function WornEditorBody({
 }) {
   const me = useMe().data
   // El desgaste y la semilla son de lo puesto en cada arma: con una skin que no tienes puesta no se eligen.
-  const isSkin = entry.kind === "skin" && worn
+  const glove = entry.kind === "glove"
+  const isSkin = entry.kind !== "knife" && worn
+  const [wearMin, wearMax] = wearRange(entry.kind)
   const canStick = takesStickers(entry)
   const [wear, setWear] = useState(entry.wear)
   const [seed, setSeed] = useState(String(entry.seed))
@@ -1276,6 +1432,7 @@ function WornEditorBody({
     }
     return s
   })
+  const stops = WEAR_STOPS.map((x) => Math.min(wearMax, Math.max(wearMin, x)))
   const [picking, setPicking] = useState<number | null>(null)
   const [find, setFind] = useState("")
   // Tus stickers se buscan y se paginan en la API (Daniel, 2026-12-13): con cientos, no se bajan todas las imágenes.
@@ -1330,7 +1487,15 @@ function WornEditorBody({
   }
 
   return (
-    <DialogContent className="max-h-[92vh] gap-0 overflow-hidden overflow-y-auto p-0 sm:max-w-[560px]">
+    <DialogContent
+      className="max-h-[92vh] gap-0 overflow-hidden overflow-y-auto p-0 sm:max-w-[560px]"
+      // En los guantes lo primero enfocable es una "i", y al enfocarla se abre sola su explicación.
+      onOpenAutoFocus={(e) => {
+        if (!glove) return
+        e.preventDefault()
+        ;(e.currentTarget as HTMLElement | null)?.focus()
+      }}
+    >
       <div
         className="relative flex h-[220px] items-center justify-center"
         style={stage(color)}
@@ -1399,7 +1564,9 @@ function WornEditorBody({
           </DialogTitle>
           <DialogDescription className="mt-1 text-xs">
             {!entry.usable
-              ? "Está puesto pero hoy no se ve: hace falta ser VIP."
+              ? glove
+                ? "Están puestos pero hoy no se ven: hace falta ser VIP."
+                : "Está puesto pero hoy no se ve: hace falta ser VIP."
               : worn
                 ? "Lo que cambies se ve en el servidor desde la próxima ronda, sin reconectarte."
                 : "No la tienes puesta: lo que cambies queda guardado en esta skin y se ve cuando te la pongas. El desgaste y la semilla se eligen con la skin puesta."}
@@ -1407,59 +1574,71 @@ function WornEditorBody({
         </div>
 
         {/* Nombre y StatTrak (replanteo 182) */}
-        <div className="grid gap-3 rounded-lg border bg-muted/30 p-3 sm:grid-cols-[1fr_auto]">
-          <label className="flex flex-col gap-1 text-xs font-medium">
-            <span className="flex items-baseline justify-between">
-              Nombre
-              <span
-                className={cn(
-                  "font-mono text-[10px] tabular-nums",
-                  tag.length > 20 ? "text-destructive" : "text-muted-foreground"
-                )}
-              >
-                {tag.length}/20
+        {!glove && (
+          <div className="grid gap-3 rounded-lg border bg-muted/30 p-3 sm:grid-cols-[1fr_auto]">
+            <label className="flex flex-col gap-1 text-xs font-medium">
+              <span className="flex items-baseline justify-between">
+                Nombre
+                <span
+                  className={cn(
+                    "font-mono text-[10px] tabular-nums",
+                    tag.length > 20
+                      ? "text-destructive"
+                      : "text-muted-foreground"
+                  )}
+                >
+                  {tag.length}/20
+                </span>
               </span>
-            </span>
-            <Input
-              className="h-8"
-              placeholder="Sin nombre"
-              maxLength={20}
-              value={name}
-              disabled={!entry.usable}
-              aria-invalid={!nameOk}
-              onChange={(e) => setName(e.target.value)}
-            />
-            {!nameOk && (
-              <span className="text-[11px] font-normal text-destructive">
-                Hasta 20 caracteres, sin comillas, barras, &lt; &gt;, % ni ;.
+              <Input
+                className="h-8"
+                placeholder="Sin nombre"
+                maxLength={20}
+                value={name}
+                disabled={!entry.usable}
+                aria-invalid={!nameOk}
+                onChange={(e) => setName(e.target.value)}
+              />
+              {!nameOk && (
+                <span className="text-[11px] font-normal text-destructive">
+                  Hasta 20 caracteres, sin comillas, barras, &lt; &gt;, % ni ;.
+                </span>
+              )}
+            </label>
+            <label className="flex items-center gap-2.5 self-end text-xs font-medium sm:pb-1.5">
+              <Switch
+                checked={stattrak}
+                disabled={!entry.usable}
+                onCheckedChange={setStattrak}
+                aria-label="StatTrak"
+              />
+              <span>
+                StatTrak™
+                <span className="block font-mono text-[10px] font-normal text-muted-foreground tabular-nums">
+                  {num(entry.kills)} kills
+                </span>
               </span>
-            )}
-          </label>
-          <label className="flex items-center gap-2.5 self-end text-xs font-medium sm:pb-1.5">
-            <Switch
-              checked={stattrak}
-              disabled={!entry.usable}
-              onCheckedChange={setStattrak}
-              aria-label="StatTrak"
-            />
-            <span>
-              StatTrak™
-              <span className="block font-mono text-[10px] font-normal text-muted-foreground tabular-nums">
-                {num(entry.kills)} kills
-              </span>
-            </span>
-          </label>
-          <p className="text-[11px] text-muted-foreground sm:col-span-2">
-            El StatTrak cuenta tus kills con esta arma en los servidores de
-            CS:GO. Si lo apagas, el contador se guarda.
-          </p>
-        </div>
+            </label>
+            <p className="text-[11px] text-muted-foreground sm:col-span-2">
+              El StatTrak cuenta tus kills con esta arma en los servidores de
+              CS:GO. Si lo apagas, el contador se guarda.
+            </p>
+          </div>
+        )}
 
         {isSkin && (
           <>
             <div className="flex flex-col gap-2">
               <div className="flex items-baseline justify-between text-xs">
-                <span className="font-medium">Desgaste</span>
+                <span className="flex items-center gap-1 font-medium">
+                  Desgaste
+                  <InfoTip>
+                    Cuánto se ve gastada la pintura: más a la izquierda, más
+                    nueva.
+                    {glove &&
+                      " En los guantes va de 0.06 a 0.80, como en el juego."}
+                  </InfoTip>
+                </span>
                 <span className="font-mono tabular-nums">
                   <span className="font-semibold">{wearName(wear)}</span> ·{" "}
                   {wear.toFixed(3)}
@@ -1467,29 +1646,39 @@ function WornEditorBody({
               </div>
               <Slider
                 aria-label="Desgaste"
-                min={0}
-                max={1}
+                min={wearMin}
+                max={wearMax}
                 step={0.001}
                 value={[wear]}
-                onValueChange={(v) => setWear(v[0] ?? 0)}
+                onValueChange={(v) => setWear(v[0] ?? wearMin)}
               />
               <div className="flex text-[10px] text-muted-foreground">
-                {WEAR_STOPS.slice(0, -1).map((a, k) => (
+                {stops.slice(0, -1).map((a, k) => (
                   <button
                     key={a}
                     type="button"
                     className="truncate text-left hover:text-foreground"
-                    style={{ width: `${(WEAR_STOPS[k + 1]! - a) * 100}%` }}
+                    style={{
+                      width: `${((stops[k + 1]! - a) / (wearMax - wearMin)) * 100}%`,
+                    }}
                     onClick={() => setWear(a === 0 ? 0.0001 : a)}
                     title={wearName(a)}
                   >
-                    {["RF", "CN", "AD", "BD", "Deplorable"][k]}
+                    {/* En los guantes, "recién fabricado" es solo 0.06: sin lugar para el texto. */}
+                    {(stops[k + 1]! - a) / (wearMax - wearMin) > 0.03 &&
+                      ["RF", "CN", "AD", "BD", "Deplorable"][k]}
                   </button>
                 ))}
               </div>
             </div>
             <label className="flex items-center justify-between gap-3 text-xs font-medium">
-              Semilla (el dibujo, de 0 a 1000)
+              <span className="flex items-center gap-1">
+                Semilla (el dibujo, de 0 a 1000)
+                <InfoTip>
+                  Mueve el dibujo: con otro número, la misma pintura queda
+                  ubicada distinto. En algunas casi no se nota.
+                </InfoTip>
+              </span>
               <Input
                 className="h-8 w-24 font-mono"
                 type="number"
@@ -1655,7 +1844,8 @@ function WornEditorBody({
               disabled={busy}
               onClick={() => onRemove(entry)}
             >
-              <XIcon aria-hidden /> Volver al de siempre
+              <XIcon aria-hidden />{" "}
+              {glove ? "Volver a los de siempre" : "Volver al de siempre"}
             </Button>
           )}
           <Button

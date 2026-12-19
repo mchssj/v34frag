@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
-import { useGame } from "@/features/shell/lib/game"
+import { idLabel, useGame } from "@/features/shell/lib/game"
 import { Link } from "@tanstack/react-router"
 import {
   DownloadIcon,
@@ -21,6 +21,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
+import { mySteamOptions } from "@/features/steam/api"
 import { useVip } from "@/features/vip/useVip"
 import { VipDialog } from "@/features/vip/VipDialog"
 import { VipLock } from "@/features/vip/VipLock"
@@ -58,16 +59,20 @@ const STAT_KEYS = Object.keys(STATS) as StatKey[]
 
 export function CardSection() {
   const [period, setPeriod] = useState<CardPeriod>("season")
-  const q = useQuery(cardOptions(period, useGame()))
+  const game = useGame()
+  const q = useQuery(cardOptions(period, game))
+  const steam = useQuery({ ...mySteamOptions, enabled: game === "csgo" })
   const { vip, ready } = useVip()
+  // En CS:GO la ficha puede existir por v34 y faltarle la cuenta de Steam.
+  const missingSteam = game === "csgo" && steam.data === null
 
   if (q.isPending || !ready)
     return <Skeleton className="h-[560px] rounded-xl" />
-  if (q.isError)
-    return isApiError(q.error, "PLAYER_NOT_LINKED") ? (
+  if (q.isError || missingSteam)
+    return missingSteam || isApiError(q.error, "PLAYER_NOT_LINKED") ? (
       <EmptyState
         icon={ImageIcon}
-        title="Vincula tu SteamID para tener tu tarjeta"
+        title={`Vincula tu ${idLabel(game)} para tener tu tarjeta`}
         action={
           <Button asChild variant="outline" size="sm">
             <Link to="/profile/link">Ir a Vinculación</Link>

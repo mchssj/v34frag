@@ -401,7 +401,7 @@ export function ShopPage({
       {points && !points.has_player && (
         <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
           Todavía no tienes tu ficha de jugador vinculada: los puntos salen de
-          tus mixes. Usa <code>!claim</code> en el servidor desde{" "}
+          tus mixes. Vincúlala en{" "}
           <Link to="/profile/link" className="underline">
             Mi perfil › Vincular
           </Link>

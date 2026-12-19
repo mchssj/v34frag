@@ -4,7 +4,7 @@
 # de antes y ya no sirven).
 #
 #   copiar  pg_dump de solo lectura de producción (por el túnel de PG_* del .env de la raíz):
-#           el esquema public completo (estructura y datos), los datos de auth.users, y las políticas de Storage
+#           los esquemas public e interno (replanteo 190) completos (estructura y datos), los datos de auth.users, y las políticas de Storage
 #           y los triggers de auth.users que dependen de public. Queda en ~/.v34frag/prod-copy/AAAA-MM-DD/
 #           (o $PROD_COPY_DIR): tiene emails y hashes de contraseñas, nunca va al repo ni sale de esta máquina.
 #   cargar  BORRA el public local y carga la última copia (o la carpeta que se le pase). auth.users se reemplaza.
@@ -32,7 +32,7 @@ copiar() {
   psql -At -c 'select 1' >/dev/null || { echo "No llego a producción: ¿está abierto el túnel?" >&2; exit 1; }
   destino="$copias/$(date -u +%Y-%m-%d)"
   mkdir -p "$destino"
-  pg_dump --schema=public --no-owner | limpiar > "$destino/public_completo.sql"
+  pg_dump --schema=public --schema=interno --no-owner | limpiar > "$destino/public_completo.sql"
   pg_dump --data-only --table=auth.users --no-owner | limpiar > "$destino/auth.sql"
   # Lo de afuera de public que depende de public: se borra con el drop schema y hay que recrearlo.
   psql -At > "$destino/recrear_dependencias.sql" <<'SQL'
@@ -54,7 +54,7 @@ cargar() {
     [[ -f "$dir/$f" ]] || { echo "Falta $dir/$f: correr '$0 copiar'" >&2; exit 1; }
   done
   echo "Cargando la copia del $(cat "$dir/FECHA") en $contenedor (se borra el public local)..."
-  local_sql -c 'drop schema if exists public cascade;' 2>/dev/null
+  local_sql -c 'drop schema if exists interno, public cascade;' 2>/dev/null
   # auth.users antes que public: las claves foráneas de public a auth.users se validan al cargarlas.
   # (Con public borrado ya no está el trigger que crea profiles al insertar una cuenta.)
   { echo 'set session_replication_role = replica;'; echo 'truncate auth.users cascade;'; cat "$dir/auth.sql"; } |

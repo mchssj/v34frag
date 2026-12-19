@@ -45,7 +45,7 @@ En **Catálogo** buscas por nombre o id y filtras por tipo, por colección y por
 
 ### Lo de CS:GO
 
-Los cuchillos, las skins y los stickers de CS:GO no aparecen en el catálogo: se ven en la pestaña **CS:GO** de la [Tienda](/shop). Por ahora sus precios se cambian pidiéndoselo al equipo técnico.
+Los cuchillos, los guantes, las skins y los stickers de CS:GO no aparecen en el catálogo: se ven en la pestaña **CS:GO** de la [Tienda](/shop). Por ahora sus precios se cambian pidiéndoselo al equipo técnico.
 
 ## Códigos y sorteos
 

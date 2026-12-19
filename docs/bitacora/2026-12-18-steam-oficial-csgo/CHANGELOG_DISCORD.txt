@@ -1,0 +1,18 @@
+CMLeague X.Y.Z --  Changelog
+
+CS:GO: TU CUENTA DE STEAM
+- Para jugar CS:GO ahora vinculas tu cuenta oficial de Steam desde la web, con un clic. Está en Mi perfil > Vinculación, con CS:GO elegido arriba.
+- La necesitas para buscar partida de CS:GO. Si no la tienes, al tocar "Buscar partida" te ofrecemos vincularla ahí mismo. En grupo, la necesitan todos.
+- Inicias sesión en la página de Steam: nosotros nunca vemos tu contraseña.
+- Vincula la cuenta donde tienes CS:GO. El juego es gratis, pero tenerlo instalado corre por tu cuenta.
+- Es una cuenta por jugador. Tu cuenta de Steam es información pública: queda en los datos de las partidas que juegas, aunque tu perfil no la muestre.
+- Si necesitas cambiarla, escríbele a un admin.
+
+CS:S V34
+- Todo sigue igual: tu SteamID se vincula con !claim en el servidor.
+
+CS:GO: EN EL SERVIDOR
+- Al cambiar de lado ya aparecen todos los jugadores. Antes, después del cuchillo, algunos podían quedar muertos en la primera ronda.
+- Los mensajes del chat tienen colores, como en CS:S v34.
+- !knife y !ws se quedan abiertos después de elegir, y !ws te avisa si una skin es de un cuchillo que no tienes o no llevas puesto. La tienda también te lo avisa.
+- Quitamos el contador blanco de vivos: CS:GO ya lo muestra arriba.

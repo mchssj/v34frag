@@ -2,6 +2,7 @@
 // Uso: node catalogo.mjs "<carpeta csgo del servidor>" <salida>
 //   <salida>/catalogo_csgo.json  los cuchillos y las skins (lo usa la web)
 //   <salida>/catalogo_csgo.sql   los insert de shop_items
+//   <salida>/catalogo_guantes.sql   los de los guantes (van después del 192)
 // Cuchillos: los de items_game (prefab melee) menos el de siempre, el del T, el dorado y el de la Danger Zone.
 // Skins: las combinaciones arma + paint kit que el juego tiene (alternate_icons2), con la rareza de paint_kits_rarity
 // y el nombre de csgo_english.txt. Precios: ver PRECIOS (en mixes). `icon`: el nombre de su imagen en el juego
@@ -190,11 +191,29 @@ for (const blk of all(ig.sticker_kits)) for (const [id, k] of Object.entries(blk
 }
 stickers.sort((a, b) => a.sticker_kit - b.sticker_kit);
 
+// Guantes (replanteo 192): los de items_game con prefab hands_paintable y los acabados que tienen ícono con ellos. Solo VIP,
+// todos al mismo precio (plan docs/bitacora/2026-12-18-csgo-guantes): el juego no da una rareza que los distinga.
+const GLOVE_PRICE = 3000;
+const gloveTypes = Object.entries(items)
+  .filter(([def, it]) => /^\d+$/.test(def) && prefabChain(it.prefab).includes('hands_paintable'))
+  .map(([def, it]) => ({ def: Number(def), cls: it.name, name: itemName(it).replace(/^★\s*/, '') }));
+const gloves = [];
+for (const v of Object.values(merge(ig.alternate_icons2?.weapon_icons ?? {}))) {
+  const m = /^econ\/default_generated\/([a-z0-9_]+)_light$/.exec(v.icon_path ?? '');
+  const t = m && gloveTypes.find((g) => m[1].startsWith(g.cls + '_'));
+  const kit = t && kits[m[1].slice(t.cls.length + 1)];
+  if (!kit || gloves.some((g) => g.def_index === t.def && g.paint_kit === kit.id)) continue;
+  gloves.push({ id: `csgo-guantes-${t.def}-${kit.id}`, def_index: t.def, paint_kit: kit.id, rarity: 'unusual',
+                name: `${t.name} | ${kit.name}`, icon: m[1], vip_price: GLOVE_PRICE });
+}
+gloves.sort((a, b) => a.name.localeCompare(b.name));
+
 const catalog = {
   knives: knives.map(([c, w]) => ({ id: idKnife(c), weapon: c, def_index: w.def, name: w.name, price: knifePrice(c), vip_points_price: r50(knifePrice(c) * PRECIOS.knife_vip) })),
   skins: skins.map((s) => ({ id: idSkin(s), weapon: s.weapon, paint_kit: s.paint_kit, rarity: s.rarity, name: s.name.slice(0, 60), icon: s.icon,
                              vip_price: skinPrice(s) })),
   stickers,
+  gloves,
 };
 fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(path.join(out, 'catalogo_csgo.json'), JSON.stringify(catalog, null, 1) + '\n');
@@ -204,6 +223,13 @@ const rows = [
   ...catalog.knives.map((k, n) => `(${q(k.id)}, 'knife', ${q(k.name)}, 'csgo', ${q(k.weapon)}, ${k.def_index}, null, null, false, ${k.price}, null, ${k.vip_points_price}, ${n})`),
   ...catalog.skins.map((s, n) => `(${q(s.id)}, 'skin', ${q(s.name)}, 'csgo', ${q(s.weapon)}, null, ${s.paint_kit}, ${q(s.rarity)}, true, null, ${s.vip_price}, null, ${1000 + n})`),
 ];
+// Los guantes, en otro archivo: van después del 192 (el tipo glove).
+fs.writeFileSync(path.join(out, 'catalogo_guantes.sql'),
+  `-- Generado por csgo_port/skins/catalogo.mjs (CS:GO 1.38.8.1). ${gloves.length} guantes. Va después del 192.\n` +
+  `insert into public.shop_items (id, kind, name, game, def_index, paint_kit, rarity, vip_only, vip_price, sort) values\n` +
+  gloves.map((g, n) => `(${q(g.id)}, 'glove', ${q(g.name)}, 'csgo', ${g.def_index}, ${g.paint_kit}, ${q(g.rarity)}, true, ${g.vip_price}, ${500 + n})`).join(',\n') +
+  '\non conflict (id) do nothing;\n');
+console.log(`${gloves.length} guantes`);
 // Los stickers, en otro archivo: van después del 182 (sticker_kit y el tipo weapon_sticker).
 fs.writeFileSync(path.join(out, 'catalogo_stickers.sql'),
   `-- Generado por csgo_port/skins/catalogo.mjs (CS:GO 1.38.8.1). ${stickers.length} stickers. Va después del 182.\n` +

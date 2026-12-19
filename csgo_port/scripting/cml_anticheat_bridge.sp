@@ -25,7 +25,7 @@
 #include <system2>
 #include "csstv/game.inc"
 
-#define PLUGIN_VERSION "1.4.1-juegos"
+#define PLUGIN_VERSION "1.4.2-juegos"
 #define KICK_GRACE     20.0
 #define RECHECK        60.0
 #define STALE_SECONDS  300
@@ -299,13 +299,13 @@ void Enforce(int client, const char[] why, const char[] code = "AC-1", bool alwa
 	{
 		g_bWarned[client] = true;
 		if (StrEqual(code, "AC-1"))
-			PrintToChat(client, "\x04[CMLeague]\x01 Para jugar aquí abre CMLeague Anticheat y vincula tu cuenta. Tienes %d segundos.", RoundToFloor(KICK_GRACE));
+			PrintToChat(client, " \x04[CMLeague]\x01 Para jugar aquí abre CMLeague Anticheat y vincula tu cuenta. Tienes %d segundos.", RoundToFloor(KICK_GRACE));
 		else if (StrEqual(code, "AC-0"))
-			PrintToChat(client, "\x04[CMLeague]\x01 No pudimos leer tu SteamID. Vuelve a entrar al servidor. Tienes %d segundos.", RoundToFloor(KICK_GRACE));
+			PrintToChat(client, " \x04[CMLeague]\x01 No pudimos leer tu SteamID. Vuelve a entrar al servidor. Tienes %d segundos.", RoundToFloor(KICK_GRACE));
 		else if (StrEqual(code, "AC-6"))
-			PrintToChat(client, "\x04[CMLeague]\x01 Apaga el anticheat de ClientMod (EAC): en CM Launcher, debajo de Play tiene que decir Disabled o Not available. Después vuelve a abrir el juego (AC-6). Tienes %d segundos.", RoundToFloor(KICK_GRACE));
+			PrintToChat(client, " \x04[CMLeague]\x01 Apaga el anticheat de ClientMod (EAC): en CM Launcher, debajo de Play tiene que decir Disabled o Not available. Después vuelve a abrir el juego (AC-6). Tienes %d segundos.", RoundToFloor(KICK_GRACE));
 		else
-			PrintToChat(client, "\x04[CMLeague]\x01 CMLeague Anticheat no te deja jugar (%s). Tienes %d segundos.", code, RoundToFloor(KICK_GRACE));
+			PrintToChat(client, " \x04[CMLeague]\x01 CMLeague Anticheat no te deja jugar (%s). Tienes %d segundos.", code, RoundToFloor(KICK_GRACE));
 		CreateTimer(KICK_GRACE, Timer_Recheck, GetClientUserId(client), TIMER_FLAG_NO_MAPCHANGE);
 		return;
 	}
@@ -320,8 +320,8 @@ void Enforce(int client, const char[] why, const char[] code = "AC-1", bool alwa
 		KickClient(client, "CMLeague Anticheat no te deja jugar (%s). Si crees que es un error, habla con el staff", code);
 }
 
-// SteamID sin vincular (no_profile): no se sabe de quién es, así que tampoco si tiene el anticheat. 90 segundos desde que entró
-// para que escriba !claim (Daniel, 2026-11-28; antes un minuto); el aviso dice qué hacer, como AC-0 y AC-6. Pasado eso, AC-1.
+// Cuenta de Steam sin vincular (no_profile): no se sabe de quién es, así que tampoco si tiene el anticheat. 90 segundos desde que entró
+// para que la vincule en la web (en v34, para que escriba !claim; Daniel, 2026-11-28; antes un minuto); el aviso dice qué hacer, como AC-0 y AC-6. Pasado eso, AC-1.
 void EnforceClaim(int client)
 {
 	if (MixesOpen())
@@ -332,13 +332,13 @@ void EnforceClaim(int client)
 		if (!g_bClaimNoticed[client])
 		{
 			g_bClaimNoticed[client] = true;
-			PrintToChat(client, "[CMLeague] Vincula tu SteamID: escribe en el chat el !claim que te muestra la sala o Mi perfil en cmleague.lat. Tienes %d segundos.", left);
+			PrintToChat(client, "[CMLeague] Vincula tu cuenta de Steam en cmleague.lat: Mi perfil > Vinculación, con CS:GO elegido arriba. Tienes %d segundos.", left);
 		}
 		CreateTimer(float(left) + 1.0, Timer_Recheck, GetClientUserId(client), TIMER_FLAG_NO_MAPCHANGE);
 		return;
 	}
-	LogMessage("%L expulsado: SteamID sin vincular (AC-1).", client);
-	KickClient(client, "Para jugar aquí vincula tu SteamID con !claim y abre CMLeague Anticheat (cmleague.lat)");
+	LogMessage("%L expulsado: cuenta de Steam sin vincular (AC-1).", client);
+	KickClient(client, "Para jugar aquí vincula tu cuenta de Steam en Mi perfil > Vinculación (cmleague.lat) y abre CMLeague Anticheat");
 }
 
 void OnServiceDown(int client)

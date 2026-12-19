@@ -1,6 +1,6 @@
 ---
 titulo: Jugar en CS:GO
-resumen: Elegir CS:GO arriba, tu ELO, ranking, perfil, temporadas y medallas de CS:GO, torneos, draft y PCW de CS:GO, cuchillos, skins, nombre, StatTrak y stickers en la tienda, tu inventario en el perfil, los presets (VIP) y el anticheat con CS:GO.
+resumen: Elegir CS:GO arriba, tu ELO, ranking, perfil, temporadas y medallas de CS:GO, torneos, draft y PCW de CS:GO, cuchillos, guantes, skins, nombre, StatTrak y stickers en la tienda, tu inventario en el perfil, los presets (VIP) y el anticheat con CS:GO.
 orden: 26
 ---
 
@@ -9,7 +9,8 @@ Además de CS:S v34, la liga tiene servidores de **CS:GO** (la versión Legacy d
 ## Antes de empezar
 
 - Necesitas **CS:GO Legacy** instalado desde Steam. Desde [la app de escritorio](/help/jugador/launcher), al aceptar una partida de CS:GO, se abre el juego conectado al servidor.
-- Tu cuenta tiene que estar vinculada a tu SteamID, como para v34. Ver [Vincular tu SteamID](/help/jugador/vincular-steamid).
+- Para buscar partida necesitas tu **cuenta oficial de Steam** vinculada, desde **Mi perfil** › [Vinculación](/profile/link) con CS:GO elegido arriba. No es el SteamID de v34: aunque ya hayas hecho el `!claim` ahí, en CS:GO tienes que vincular Steam. Ver [Vincular tu cuenta del juego](/help/jugador/vincular-steamid).
+- Esa cuenta tiene que tener CS:GO. Es gratis y corre por tu cuenta: la web no lo revisa.
 
 ## Elegir el juego
 
@@ -68,24 +69,27 @@ Cada juego tiene sus torneos y sus PCW. Con **CS:GO** elegido arriba:
 
 Los torneos y las PCW de v34 siguen igual: con **CS:S v34** elegido arriba ves los de siempre.
 
-## Cuchillos y skins
+## Cuchillos, guantes y skins
 
-En la [Tienda](/shop), la pestaña **CS:GO** tiene los cuchillos y las skins de las armas. Lo que te pones se ve en todos los servidores de CS:GO de la liga. Los cosméticos de v34 (marcos, avatares, temas…) no cambian.
+En la [Tienda](/shop), la pestaña **CS:GO** tiene los cuchillos, los guantes y las skins de las armas. Lo que te pones se ve en todos los servidores de CS:GO de la liga. Los cosméticos de v34 (marcos, avatares, temas…) no cambian.
 
 - **Cuchillos:** para todos, con puntos. Siendo VIP cuestan menos.
-- **Skins:** solo VIP, con puntos, una por una. Si se te termina el VIP, quedan en tu inventario pero no se ven en el juego hasta que vuelvas a ser VIP.
+- **Guantes:** solo VIP, con puntos. Se usa el mismo par en los dos equipos. Si se te termina el VIP, quedan en tu inventario pero no se ven en el juego hasta que vuelvas a ser VIP.
+- **Skins:** solo VIP, con puntos, una por una. Si se te termina el VIP, quedan en tu inventario pero no se ven en el juego hasta que vuelvas a ser VIP. La skin de un cuchillo solo se ve con ese cuchillo, que se compra aparte: la tienda te avisa si no lo tienes o no lo llevas puesto.
 - **Stickers:** solo VIP, con puntos. Cada sticker se compra una vez y lo pones en todas tus skins de armas que quieras, hasta 4 por skin (no en cuchillos), y también repetido en la misma. Cada skin guarda los suyos: si te cambias de skin, la otra los conserva. Quitar un sticker es gratis y sigue siendo tuyo.
 
 Para comprar:
 
-1. En la pestaña **CS:GO**, elige el arma (o **Cuchillos ★**), o busca por nombre: alcanza con algunas palabras, en cualquier orden (por ejemplo, `AK redline`). Puedes filtrar por rareza, ordenar y ver **Solo lo que tengo**. Se muestran de a 60: **Siguiente** y **Anterior**, abajo, cambian de página.
+1. En la pestaña **CS:GO**, elige **Cuchillos**, **Guantes** (los puedes filtrar por tipo), **Skins** (con el arma, o **Cuchillos ★**) o **Stickers**, o busca por nombre: alcanza con algunas palabras, en cualquier orden (por ejemplo, `AK redline`). Puedes filtrar por rareza, ordenar y ver **Solo lo que tengo**. Se muestran de a 60: **Siguiente** y **Anterior**, abajo, cambian de página.
 2. Toca un artículo para ver su ficha. **Probar en la vista previa** te lo muestra puesto sin comprarlo.
 3. Toca **Comprar**. Si ya lo tenías, en su ficha está **Ponérmelo**.
-   - Un **cuchillo** o una **skin** te lo pone solo.
+   - Un **cuchillo**, unos **guantes** o una **skin** te los pone solo.
    - Con un **sticker** se abre **Ajustar** en la skin de arma que tienes puesta, con el sticker elegido: toca **Guardar** para ponerlo. Si cierras sin guardar, el sticker queda en tu inventario.
 4. Para poner un sticker que ya tienes, ábrelo, elige en cuál de tus skins de armas va (la tengas puesta o no) y toca **Ponerlo**.
 
-En **Tu equipo en CS:GO** ves lo que tienes puesto. Toca algo para **Ajustar**. También puedes ajustar un cuchillo o una skin que tienes pero no te pusiste: ábrelo y toca **Ajustar**. Eso es todo, menos el desgaste y la semilla, que se eligen con la skin puesta:
+En **Tu equipo en CS:GO** ves lo que tienes puesto. Toca algo para **Ajustar**. También puedes ajustar un cuchillo o una skin que tienes pero no te pusiste: ábrelo y toca **Ajustar**. Eso es todo, menos el desgaste y la semilla, que se eligen con la skin puesta. En los **guantes** solo se ajustan el desgaste (de 0.06 a 0.80) y la semilla, con ellos puestos; no llevan nombre, StatTrak ni stickers.
+
+En lo demás puedes cambiar:
 
 - el **desgaste** (de nuevo de fábrica a muy usado) y la **semilla**, que cambia el dibujo;
 - un **nombre** propio, de hasta 20 letras (gratis);
@@ -98,8 +102,8 @@ Lo que cambias en la web se ve en el juego desde la ronda siguiente, sin reconec
 
 Con **CS:GO** elegido arriba, el perfil de cada jugador tiene la pestaña **Inventario**:
 
-- **Lo que tiene puesto:** su cuchillo y la skin de cada arma, con sus stickers, su nombre y su StatTrak, como se ve en los servidores. Lo que no puede usar (por ejemplo, una skin sin VIP) no aparece.
-- **Todo lo que compró:** sus **Skins**, sus **Cuchillos** y sus **Stickers**, de lo más raro a lo menos, de a 30. **Puesto** marca lo que tiene puesto.
+- **Lo que tiene puesto:** su cuchillo, sus guantes y la skin de cada arma, con sus stickers, su nombre y su StatTrak, como se ve en los servidores. Lo que no puede usar (por ejemplo, una skin sin VIP) no aparece.
+- **Todo lo que compró:** sus **Skins**, sus **Cuchillos**, sus **Guantes** y sus **Stickers**, de lo más raro a lo menos, de a 30. **Puesto** marca lo que tiene puesto.
 
 Lo ve cualquiera, también sin iniciar sesión. Un jugador sin cuenta en la web no tiene inventario y no muestra la pestaña.
 
@@ -109,7 +113,7 @@ En tu perfil, pestaña **Inventario**, apaga **Mostrar mi inventario en el perfi
 
 ### Copiar un equipo como preset (VIP)
 
-Un **preset** es un equipo guardado: el cuchillo y las skins, con su desgaste, su semilla, sus stickers y su nombre. El StatTrak no se copia: el contador es de cada uno.
+Un **preset** es un equipo guardado: el cuchillo, los guantes y las skins, con su desgaste, su semilla, sus stickers y su nombre. El StatTrak no se copia: el contador es de cada uno.
 
 1. Abre el perfil del jugador, con **CS:GO** elegido arriba, y entra a **Inventario**.
 2. Toca **Copiar como preset** (en tu perfil dice **Guardar como preset**). Sin VIP dice **Hazte VIP para copiarlo**.
@@ -127,12 +131,13 @@ En **Presets** también puedes **Guardar lo que tengo puesto**, **Renombrar** y 
 
 ## En el servidor
 
-Los comandos de siempre funcionan igual. En los servidores de CS:GO hay dos más, para elegir sin salir del juego:
+Los comandos de siempre funcionan igual. En los servidores de CS:GO hay tres más, para elegir sin salir del juego:
 
 | Comando | Qué hace |
 |---|---|
-| `!knife` | Elige el cuchillo entre los que tienes, o vuelve al de siempre |
-| `!ws` | Elige la skin de cada arma entre las que tienes |
+| `!knife` | Elige el cuchillo entre los que tienes, o vuelve al de siempre. El menú sigue abierto después de elegir (igual en `!gloves` y `!ws`) |
+| `!gloves` | Elige tus guantes entre los que tienes: primero el tipo y después el acabado. También vuelves a los de siempre. Son VIP |
+| `!ws` | Elige la skin de cada arma entre las que tienes. La de un cuchillo solo se ve con ese cuchillo puesto: el menú te dice si no lo tienes o no lo llevas |
 
 ## El anticheat
 

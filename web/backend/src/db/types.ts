@@ -1519,6 +1519,19 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"elo_recompute_requests": {
+                  Row: {
+                    "attempts": number,"duration_ms": number | null,"error": string | null,"error_at": string | null,"finished_at": string | null,"id": number,"matches": number | null,"reasons": (string)[],"requested_at": string,"requested_by": string | null,"started_at": string | null
+                  }
+                  Insert: {
+                    "attempts"?: number,"duration_ms"?: number | null,"error"?: string | null,"error_at"?: string | null,"finished_at"?: string | null,"id"?: never,"matches"?: number | null,"reasons"?: (string)[],"requested_at"?: string,"requested_by"?: string | null,"started_at"?: string | null
+                  }
+                  Update: {
+                    "attempts"?: number,"duration_ms"?: number | null,"error"?: string | null,"error_at"?: string | null,"finished_at"?: string | null,"id"?: never,"matches"?: number | null,"reasons"?: (string)[],"requested_at"?: string,"requested_by"?: string | null,"started_at"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"email_domain_blocks": {
                   Row: {
                     "blocked": boolean,"created_at": string,"domain": string,"reason": string | null,"source": string,"updated_at": string,"updated_by": string | null
@@ -2624,6 +2637,175 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"game_loadout_presets": {
+                  Row: {
+                    "created_at": string,"game": string,"id": string,"items": NonNullable<Json>,"name": string,"source_player": string | null,"updated_at": string,"user_id": string,"csgo_preset_json": Json | null
+                  }
+                  Insert: {
+                    "created_at"?: string,"game": string,"id"?: string,"items": NonNullable<Json>,"name": string,"source_player"?: string | null,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"game"?: string,"id"?: string,"items"?: NonNullable<Json>,"name"?: string,"source_player"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "game_loadout_presets_game_fkey"
+      columns: ["game"]
+isOneToOne: false
+      referencedRelation: "games"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "game_loadout_presets_game_fkey"
+      columns: ["game"]
+isOneToOne: false
+      referencedRelation: "mix_stats_by_game"
+      referencedColumns: ["game"]
+    },{
+      foreignKeyName: "game_loadout_presets_game_fkey"
+      columns: ["game"]
+isOneToOne: false
+      referencedRelation: "player_filters_by_game"
+      referencedColumns: ["game"]
+    },{
+      foreignKeyName: "game_loadout_presets_game_fkey"
+      columns: ["game"]
+isOneToOne: false
+      referencedRelation: "player_overview_by_game"
+      referencedColumns: ["game"]
+    },{
+      foreignKeyName: "game_loadout_presets_game_fkey"
+      columns: ["game"]
+isOneToOne: false
+      referencedRelation: "player_ranking_by_game"
+      referencedColumns: ["game"]
+    },{
+      foreignKeyName: "game_loadout_presets_game_fkey"
+      columns: ["game"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search_by_game"
+      referencedColumns: ["game"]
+    },{
+      foreignKeyName: "game_loadout_presets_game_fkey"
+      columns: ["game"]
+isOneToOne: false
+      referencedRelation: "season_list_by_game"
+      referencedColumns: ["game"]
+    },{
+      foreignKeyName: "game_loadout_presets_source_player_fkey"
+      columns: ["source_player"]
+isOneToOne: false
+      referencedRelation: "admin_team_list"
+      referencedColumns: ["captain_player_id"]
+    },{
+      foreignKeyName: "game_loadout_presets_source_player_fkey"
+      columns: ["source_player"]
+isOneToOne: false
+      referencedRelation: "admin_user_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "game_loadout_presets_source_player_fkey"
+      columns: ["source_player"]
+isOneToOne: false
+      referencedRelation: "match_clip_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "game_loadout_presets_source_player_fkey"
+      columns: ["source_player"]
+isOneToOne: false
+      referencedRelation: "match_clip_ranked"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "game_loadout_presets_source_player_fkey"
+      columns: ["source_player"]
+isOneToOne: false
+      referencedRelation: "player_cosmetics_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "game_loadout_presets_source_player_fkey"
+      columns: ["source_player"]
+isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "game_loadout_presets_source_player_fkey"
+      columns: ["source_player"]
+isOneToOne: false
+      referencedRelation: "player_filters_by_game"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "game_loadout_presets_source_player_fkey"
+      columns: ["source_player"]
+isOneToOne: false
+      referencedRelation: "player_overview"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "game_loadout_presets_source_player_fkey"
+      columns: ["source_player"]
+isOneToOne: false
+      referencedRelation: "player_overview_by_game"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "game_loadout_presets_source_player_fkey"
+      columns: ["source_player"]
+isOneToOne: false
+      referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "game_loadout_presets_source_player_fkey"
+      columns: ["source_player"]
+isOneToOne: false
+      referencedRelation: "player_ranking_by_game"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "game_loadout_presets_source_player_fkey"
+      columns: ["source_player"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "game_loadout_presets_source_player_fkey"
+      columns: ["source_player"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search_by_game"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "game_loadout_presets_source_player_fkey"
+      columns: ["source_player"]
+isOneToOne: false
+      referencedRelation: "players"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "game_loadout_presets_source_player_fkey"
+      columns: ["source_player"]
+isOneToOne: false
+      referencedRelation: "vip_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "game_loadout_presets_source_player_fkey"
+      columns: ["source_player"]
+isOneToOne: false
+      referencedRelation: "vip_status"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "game_loadout_presets_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "admin_user_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "game_loadout_presets_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "game_loadout_presets_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"game_loadouts": {
                   Row: {
                     "game": string,"item_id": string,"seed": number,"slot": string,"updated_at": string,"user_id": string,"wear": number
@@ -2819,6 +3001,61 @@ isOneToOne: false
       referencedColumns: ["game"]
     }
                   ]
+                },"game_status_notices": {
+                  Row: {
+                    "at": string,"day": string,"game": string,"kind": string
+                  }
+                  Insert: {
+                    "at"?: string,"day": string,"game": string,"kind": string
+                  }
+                  Update: {
+                    "at"?: string,"day"?: string,"game"?: string,"kind"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "game_status_notices_game_fkey"
+      columns: ["game"]
+isOneToOne: false
+      referencedRelation: "games"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "game_status_notices_game_fkey"
+      columns: ["game"]
+isOneToOne: false
+      referencedRelation: "mix_stats_by_game"
+      referencedColumns: ["game"]
+    },{
+      foreignKeyName: "game_status_notices_game_fkey"
+      columns: ["game"]
+isOneToOne: false
+      referencedRelation: "player_filters_by_game"
+      referencedColumns: ["game"]
+    },{
+      foreignKeyName: "game_status_notices_game_fkey"
+      columns: ["game"]
+isOneToOne: false
+      referencedRelation: "player_overview_by_game"
+      referencedColumns: ["game"]
+    },{
+      foreignKeyName: "game_status_notices_game_fkey"
+      columns: ["game"]
+isOneToOne: false
+      referencedRelation: "player_ranking_by_game"
+      referencedColumns: ["game"]
+    },{
+      foreignKeyName: "game_status_notices_game_fkey"
+      columns: ["game"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search_by_game"
+      referencedColumns: ["game"]
+    },{
+      foreignKeyName: "game_status_notices_game_fkey"
+      columns: ["game"]
+isOneToOne: false
+      referencedRelation: "season_list_by_game"
+      referencedColumns: ["game"]
+    }
+                  ]
                 },"games": {
                   Row: {
                     "code": string,"enabled": boolean,"enabled_changed_at": string | null,"enabled_changed_by": string | null,"name": string,"sort": number
@@ -2830,7 +3067,25 @@ isOneToOne: false
                     "code"?: string,"enabled"?: boolean,"enabled_changed_at"?: string | null,"enabled_changed_by"?: string | null,"name"?: string,"sort"?: number
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "games_enabled_changed_by_fkey"
+      columns: ["enabled_changed_by"]
+isOneToOne: false
+      referencedRelation: "admin_user_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "games_enabled_changed_by_fkey"
+      columns: ["enabled_changed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "games_enabled_changed_by_fkey"
+      columns: ["enabled_changed_by"]
+isOneToOne: false
+      referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"hud_relays": {
                   Row: {
@@ -7283,6 +7538,133 @@ isOneToOne: true
       referencedColumns: ["player_id"]
     }
                   ]
+                },"player_steam_accounts": {
+                  Row: {
+                    "linked_at": string,"linked_by": string | null,"player_id": string,"source": string,"steam_id": string
+                  }
+                  Insert: {
+                    "linked_at"?: string,"linked_by"?: string | null,"player_id": string,"source": string,"steam_id": string
+                  }
+                  Update: {
+                    "linked_at"?: string,"linked_by"?: string | null,"player_id"?: string,"source"?: string,"steam_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "player_steam_accounts_linked_by_fkey"
+      columns: ["linked_by"]
+isOneToOne: false
+      referencedRelation: "admin_user_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "player_steam_accounts_linked_by_fkey"
+      columns: ["linked_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "player_steam_accounts_linked_by_fkey"
+      columns: ["linked_by"]
+isOneToOne: false
+      referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "player_steam_accounts_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: true
+      referencedRelation: "admin_team_list"
+      referencedColumns: ["captain_player_id"]
+    },{
+      foreignKeyName: "player_steam_accounts_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: true
+      referencedRelation: "admin_user_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "player_steam_accounts_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: true
+      referencedRelation: "match_clip_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "player_steam_accounts_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: true
+      referencedRelation: "match_clip_ranked"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "player_steam_accounts_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: true
+      referencedRelation: "player_cosmetics_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "player_steam_accounts_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: true
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "player_steam_accounts_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: true
+      referencedRelation: "player_filters_by_game"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "player_steam_accounts_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: true
+      referencedRelation: "player_overview"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "player_steam_accounts_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: true
+      referencedRelation: "player_overview_by_game"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "player_steam_accounts_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: true
+      referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "player_steam_accounts_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: true
+      referencedRelation: "player_ranking_by_game"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "player_steam_accounts_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: true
+      referencedRelation: "player_ranking_search"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "player_steam_accounts_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: true
+      referencedRelation: "player_ranking_search_by_game"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "player_steam_accounts_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: true
+      referencedRelation: "players"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "player_steam_accounts_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: true
+      referencedRelation: "vip_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "player_steam_accounts_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: true
+      referencedRelation: "vip_status"
+      referencedColumns: ["player_id"]
+    }
+                  ]
                 },"players": {
                   Row: {
                     "achievements": string | null,"bio": string | null,"id": string,"nick": string,"photo_url": string | null,"primary_steam_changed_at": string | null,"primary_team_id": string | null,"privacy": string,"steam_added_at": string | null,"steam_id": string | null,"team_history": string | null,"user_id": string | null,"verified": string | null,"verified_at": string | null,"verified_by": string | null,"verified_note": string | null
@@ -8108,6 +8490,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"replanteo189_respaldo": {
+                  Row: {
+                    "acl": (unknown)[] | null,"comentario": string | null,"def": string,"firma": string,"orden": number
+                  }
+                  Insert: {
+                    "acl"?: (unknown)[] | null,"comentario"?: string | null,"def": string,"firma": string,"orden"?: never
+                  }
+                  Update: {
+                    "acl"?: (unknown)[] | null,"comentario"?: string | null,"def"?: string,"firma"?: string,"orden"?: never
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"replanteo190_respaldo": {
+                  Row: {
+                    "acl": (unknown)[] | null,"comentario": string | null,"def": string,"firma": string,"orden": number,"tipo": string
+                  }
+                  Insert: {
+                    "acl"?: (unknown)[] | null,"comentario"?: string | null,"def": string,"firma": string,"orden"?: never,"tipo"?: string
+                  }
+                  Update: {
+                    "acl"?: (unknown)[] | null,"comentario"?: string | null,"def"?: string,"firma"?: string,"orden"?: never,"tipo"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"replanteo71_fotos_ficha": {
                   Row: {
                     "photo_url": string,"player_id": string,"saved_at": string
@@ -8713,6 +9121,164 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"steam_account_log": {
+                  Row: {
+                    "action": string,"actor_id": string | null,"at": string,"id": number,"new_steam_id": string | null,"old_steam_id": string | null,"player_id": string | null,"reason": string | null,"source": string
+                  }
+                  Insert: {
+                    "action": string,"actor_id"?: string | null,"at"?: string,"id"?: never,"new_steam_id"?: string | null,"old_steam_id"?: string | null,"player_id"?: string | null,"reason"?: string | null,"source": string
+                  }
+                  Update: {
+                    "action"?: string,"actor_id"?: string | null,"at"?: string,"id"?: never,"new_steam_id"?: string | null,"old_steam_id"?: string | null,"player_id"?: string | null,"reason"?: string | null,"source"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "steam_account_log_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "admin_user_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "steam_account_log_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "steam_account_log_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "steam_account_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "admin_team_list"
+      referencedColumns: ["captain_player_id"]
+    },{
+      foreignKeyName: "steam_account_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "admin_user_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "steam_account_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "match_clip_list"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "steam_account_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "match_clip_ranked"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "steam_account_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_cosmetics_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "steam_account_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_filters"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "steam_account_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_filters_by_game"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "steam_account_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_overview"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "steam_account_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_overview_by_game"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "steam_account_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "steam_account_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_by_game"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "steam_account_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "steam_account_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "player_ranking_search_by_game"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "steam_account_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "players"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "steam_account_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "vip_public"
+      referencedColumns: ["player_id"]
+    },{
+      foreignKeyName: "steam_account_log_player_id_fkey"
+      columns: ["player_id"]
+isOneToOne: false
+      referencedRelation: "vip_status"
+      referencedColumns: ["player_id"]
+    }
+                  ]
+                },"steam_link_states": {
+                  Row: {
+                    "expires_at": string,"state_hash": string,"user_id": string
+                  }
+                  Insert: {
+                    "expires_at"?: string,"state_hash": string,"user_id": string
+                  }
+                  Update: {
+                    "expires_at"?: string,"state_hash"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "steam_link_states_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "admin_user_list"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "steam_link_states_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "steam_link_states_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"steam_requests": {
                   Row: {
@@ -14945,14 +15511,23 @@ isOneToOne: false
 "admin_remove_steam":
 { Args: { "p_steam": string }; Returns: undefined
                            },
+"admin_remove_steam_account":
+{ Args: { "p_player": string,"p_reason": string }; Returns: undefined
+                           },
 "admin_revoke_streamer":
 { Args: { "p_user": string }; Returns: undefined
+                           },
+"admin_set_game_enabled":
+{ Args: { "p_enabled": boolean,"p_game": string }; Returns: Json
                            },
 "admin_set_primary_steam":
 { Args: { "p_steam": string }; Returns: undefined
                            },
 "admin_set_server_hud":
 { Args: { "p_enabled": boolean,"p_port": number,"p_server": string }; Returns: undefined
+                           },
+"admin_set_steam_account":
+{ Args: { "p_player": string,"p_reason": string,"p_steam": string }; Returns: undefined
                            },
 "admin_shop_item_update":
 { Args: { "p_changes": Json,"p_item": string }; Returns: Json
@@ -15328,6 +15903,45 @@ isOneToOne: false
                            },
 "create_server_token":
 { Args: { "p_name": string }; Returns: string
+                           },
+"csgo_inventory_public":
+{ Args: { "p_user": string }; Returns: boolean
+                           },
+"csgo_item_cost":
+{ Args: { "p_item": string,"p_user": string }; Returns: number
+                           },
+"csgo_item_stickers":
+{ Args: { "p_item": string,"p_user": string }; Returns: Json
+                           },
+"csgo_loadout_snapshot":
+{ Args: { "p_user": string }; Returns: Json
+                           },
+"csgo_preset_apply":
+{ Args: { "p_id": string }; Returns: Json
+                           },
+"csgo_preset_delete":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"csgo_preset_item":
+{ Args: { "p_item": string,"p_user": string }; Returns: Json
+                           },
+"csgo_preset_json":
+{ Args: { "p": Database["public"]['Tables']["game_loadout_presets"]['Row'] }; Returns: Json
+                           },
+"csgo_preset_name":
+{ Args: { "p_name": string }; Returns: string
+                           },
+"csgo_preset_rename":
+{ Args: { "p_id": string,"p_name": string }; Returns: Json
+                           },
+"csgo_preset_save":
+{ Args: { "p_player": string | null,"p_name": string }; Returns: Json
+                           },
+"csgo_presets":
+{ Args: { "p_page"?: number,"p_per"?: number,"p_sort"?: string }; Returns: Json
+                           },
+"csgo_visible_loadout":
+{ Args: { "p_user": string }; Returns: Json
                            },
 "csstv_after_ingest":
 { Args: { "p": Json,"p_match": string,"p_source": string }; Returns: undefined
@@ -15883,6 +16497,9 @@ isOneToOne: false
                            },
 "event_visible":
 { Args: { "p_event": string }; Returns: boolean
+                           },
+"game_enabled":
+{ Args: { "p_game": string }; Returns: boolean
                            },
 "game_ranking":
 { Args: { "p_game": string,"p_limit"?: number,"p_offset"?: number }; Returns: {
@@ -16614,33 +17231,6 @@ isOneToOne: false
 "my_item_mods":
 { Args: { "p_game": string }; Returns: Json
                            },
-"admin_set_game_enabled":
-{ Args: { "p_game": string,"p_enabled": boolean }; Returns: Json
-                           },
-"game_enabled":
-{ Args: { "p_game": string }; Returns: boolean
-                           },
-"csgo_preset_apply":
-{ Args: { "p_id": string }; Returns: Json
-                           },
-"csgo_preset_delete":
-{ Args: { "p_id": string }; Returns: undefined
-                           },
-"csgo_preset_rename":
-{ Args: { "p_id": string,"p_name": string }; Returns: Json
-                           },
-"csgo_preset_save":
-{ Args: { "p_player": string | null,"p_name": string }; Returns: Json
-                           },
-"csgo_presets":
-{ Args: { "p_sort"?: string,"p_page"?: number,"p_per"?: number }; Returns: Json
-                           },
-"player_csgo_inventory":
-{ Args: { "p_player": string,"p_kind"?: string,"p_page"?: number,"p_per"?: number }; Returns: Json
-                           },
-"set_my_csgo_inventory_public":
-{ Args: { "p_public": boolean }; Returns: boolean
-                           },
 "my_loadout":
 { Args: { "p_game": string }; Returns: Json
                            },
@@ -16747,6 +17337,9 @@ isOneToOne: false
                            },
 "player_card":
 { Args: { "p_from"?: string,"p_game"?: string,"p_player": string }; Returns: Json
+                           },
+"player_csgo_inventory":
+{ Args: { "p_kind"?: string,"p_page"?: number,"p_per"?: number,"p_player": string }; Returns: Json
                            },
 "player_featured_clips_list":
 { Args: { "p_player": string }; Returns: string[]
@@ -17009,6 +17602,9 @@ isOneToOne: false
 "set_my_cosmetics":
 { Args: { "p_data": Json }; Returns: Json
                            },
+"set_my_csgo_inventory_public":
+{ Args: { "p_public": boolean }; Returns: boolean
+                           },
 "set_my_item_mods":
 { Args: { "p_item": string,"p_name"?: string,"p_stattrak"?: boolean }; Returns: Json
                            },
@@ -17101,6 +17697,15 @@ isOneToOne: false
                            },
 "steam_history_to":
 { Args: { "p_player": string,"p_steam": string }; Returns: undefined
+                           },
+"steam_link_begin":
+{ Args: { "p_state_hash": string,"p_user": string }; Returns: undefined
+                           },
+"steam_link_save":
+{ Args: { "p_steam": string,"p_user": string }; Returns: undefined
+                           },
+"steam_link_take":
+{ Args: { "p_state_hash": string,"p_user": string }; Returns: boolean
                            },
 "steam_make_primary":
 { Args: { "p_by": string,"p_steam": string }; Returns: undefined

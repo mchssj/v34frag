@@ -4,10 +4,12 @@ import { boolParam } from '../lib/list';
 // Cuchillos y skins de CS:GO (replanteo 179, bitácora docs/bitacora/2026-12-03-csgo-cuchillos-y-skins). Se compran por la
 // ruta de siempre (POST /api/v1/shop/items/{id}/buy) y se equipan acá; el servidor los lee con csstv_loadout.
 
-const GameKind = z.enum(['knife', 'skin', 'sticker']).openapi({
-  description: '`knife` (cuchillo, con puntos), `skin` (solo VIP, con puntos) o `sticker` (de arma, solo VIP, con puntos; replanteo 182)',
+const GameKind = z.enum(['knife', 'glove', 'skin', 'sticker']).openapi({
+  description:
+    '`knife` (cuchillo, con puntos), `glove` (guantes, solo VIP, con puntos; replanteo 192), `skin` (solo VIP, con puntos) o `sticker` ' +
+    '(de arma, solo VIP, con puntos; replanteo 182)',
 });
-const EquipKind = z.enum(['knife', 'skin']);
+const EquipKind = z.enum(['knife', 'glove', 'skin']);
 const ItemId = z.string().regex(/^[a-z0-9-]{2,60}$/, 'Artículo inválido');
 const WeaponClass = z.string().regex(/^weapon_[a-z0-9_]{2,40}$/, 'Arma inválida');
 
@@ -16,14 +18,14 @@ export const GameItem = z
     id: z.string(),
     kind: GameKind,
     name: z.string(),
-    weapon: z.string().openapi({ description: 'Clase del arma (`weapon_ak47`, `weapon_knife_karambit`…); vacío en un sticker' }),
-    def_index: z.number().int().nullable().openapi({ description: 'Índice del cuchillo; null en una skin' }),
+    weapon: z.string().openapi({ description: 'Clase del arma (`weapon_ak47`, `weapon_knife_karambit`…); vacío en un sticker y en los guantes' }),
+    def_index: z.number().int().nullable().openapi({ description: 'Índice del cuchillo o del tipo de guantes; null en una skin' }),
     paint_kit: z.number().int().nullable().openapi({ description: 'La skin (paint kit); null en un cuchillo' }),
     rarity: z.string().nullable(),
     vip_only: z.boolean(),
     price: z.number().int().nullable().openapi({ description: 'Puntos (cuchillos), con la oferta de la semana' }),
     vip_points_price: z.number().int().nullable().openapi({ description: 'Puntos siendo VIP (cuchillos)' }),
-    vip_price: z.number().int().nullable().openapi({ description: 'Precio en puntos de las skins y los stickers (solo VIP; replanteo 179)' }),
+    vip_price: z.number().int().nullable().openapi({ description: 'Precio en puntos de las skins, los guantes y los stickers (solo VIP; replanteo 179)' }),
     sticker_kit: z.number().int().nullable().openapi({ description: 'El sticker del juego; null si no es un sticker' }),
     placed_on: z.array(z.string()).openapi({
       description: 'Un sticker tuyo: las skins donde lo pusiste (ids). Un sticker comprado va en todas las que quieras',
@@ -36,6 +38,7 @@ export const GameItem = z
 export const GameItemQuery = z.object({
   kind: GameKind,
   weapon: WeaponClass.optional().openapi({ description: 'Solo las skins de esa arma (o de ese cuchillo). Solo con `kind=skin`' }),
+  type: z.coerce.number().int().min(1).max(65535).optional().openapi({ description: 'Solo ese tipo de guantes (su `def_index`). Solo con `kind=glove`' }),
   owned: boolParam('Solo lo que tienes. Necesita sesión'),
   q: z.string().max(40).optional().openapi({ description: 'Busca en el nombre: todas las palabras, en cualquier orden' }),
   rarity: z
@@ -58,6 +61,9 @@ export const GameItemList = z
     weapons: z.array(z.object({ weapon: z.string(), name: z.string(), skins: z.number().int() })).openapi({
       description: 'Las armas con skins, para elegir (solo con `kind=skin`)',
     }),
+    types: z.array(z.object({ def_index: z.number().int(), name: z.string(), items: z.number().int() })).openapi({
+      description: 'Los tipos de guantes, para elegir (solo con `kind=glove`)',
+    }),
     vip: z.boolean().openapi({ description: 'Si la cuenta es VIP hoy' }),
     total: z.number().int().openapi({ description: 'Cuántos coinciden en total (items trae la página `page`, de a `per`)' }),
     page: z.number().int(),
@@ -72,7 +78,7 @@ const StickerOn = z.object({ pos: z.number().int(), id: z.string(), name: z.stri
 
 export const LoadoutEntry = z
   .object({
-    slot: z.string().openapi({ description: '`knife` o la clase del arma' }),
+    slot: z.string().openapi({ description: '`knife`, `gloves` o la clase del arma' }),
     item_id: z.string(),
     kind: EquipKind,
     name: z.string(),
@@ -107,9 +113,9 @@ export const ItemModsList = z.object({ items: z.array(ItemMods) }).openapi('Item
 
 export const LoadoutPut = z
   .object({
-    slot: z.union([z.literal('knife'), WeaponClass]),
+    slot: z.union([z.literal('knife'), z.literal('gloves'), WeaponClass]),
     item: ItemId.nullable().openapi({ description: 'null: el de siempre (saca lo puesto)' }),
-    wear: z.number().min(0).max(1).optional().openapi({ description: 'Desgaste, de 0 (nueva) a 1' }),
+    wear: z.number().min(0).max(1).optional().openapi({ description: 'Desgaste, de 0 (nueva) a 1; en los guantes, de 0.06 a 0.80' }),
     seed: z.number().int().min(0).max(1000).optional().openapi({ description: 'Semilla del dibujo' }),
   })
   .openapi('LoadoutPut');
@@ -165,7 +171,7 @@ export const PlayerInventory = z
     total: z.number().int(),
     page: z.number().int(),
     per: z.number().int(),
-    counts: z.record(z.string(), z.number().int()).openapi({ description: 'Cuántos tiene de cada tipo (knife, skin, sticker)' }),
+    counts: z.record(z.string(), z.number().int()).openapi({ description: 'Cuántos tiene de cada tipo (knife, glove, skin, sticker)' }),
   })
   .openapi('PlayerCsgoInventory');
 export const InventoryVisibility = z

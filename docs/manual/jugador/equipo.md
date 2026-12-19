@@ -8,7 +8,7 @@ Con un equipo puedes inscribirte en torneos y sumar puntos en el ranking de equi
 
 **Cada equipo es de un juego.** Mi equipo, Buscar equipo y el ranking de equipos muestran los del juego elegido arriba, junto al buscador (**CS:S v34** o **CS:GO**). Puedes tener equipo, ser capitán y elegir un principal en cada uno. Si no ves tu equipo, revisa qué juego tienes elegido.
 
-> **Ojo:** para entrar a un equipo o crear uno necesitas tu SteamID vinculado (ver [Vincular tu SteamID](/help/jugador/vincular-steamid)).
+> **Ojo:** para entrar a un equipo o crear uno necesitas tu SteamID vinculado o, si el equipo es de CS:GO, tu cuenta de Steam (ver [Vincular tu cuenta del juego](/help/jugador/vincular-steamid)).
 
 ## Pedir entrar a un equipo
 

@@ -16,6 +16,7 @@ import {
   useSecondsLeft,
   type ClaimCode,
 } from "@/features/onboarding/lib/claim"
+import { gameOfMode } from "../labels"
 import type { MmLobby } from "../types"
 
 // Matchmaking sin SteamID vinculado (bitácora 2026-11-02-mm-claim-en-sala): quien entra a una sala sin
@@ -33,6 +34,8 @@ const CLAIM_STATUSES: MmLobby["status"][] = [
 /** Si quien mira está en la sala sin SteamID vinculado. Sin `linked` (API vieja, demo), se toma como vinculado. */
 export function needsClaim(lobby: MmLobby) {
   return (
+    // En CS:GO la cuenta se vincula en la web antes de buscar (replanteo 190): no hay !claim que mostrar.
+    gameOfMode(lobby.mode) !== "csgo" &&
     CLAIM_STATUSES.includes(lobby.status) &&
     lobby.players.some((p) => p.is_me && p.linked === false)
   )

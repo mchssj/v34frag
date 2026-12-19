@@ -3473,6 +3473,498 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/steam/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mi cuenta de Steam (CS:GO) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description La cuenta, o `null` si no hay */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MySteamAccount"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/steam/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Empezar a vincular la cuenta de Steam
+         * @description Devuelve la dirección del inicio de sesión de Steam. Vale 10 minutos y una sola vez, para esta cuenta.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description A dónde ir */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SteamLinkStart"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Demasiados intentos */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No disponible en este despliegue */
+                501: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/steam/link/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Terminar de vincular la cuenta de Steam
+         * @description Recibe lo que trajo Steam al volver, lo confirma con Steam y guarda la cuenta. `STEAM_ACCOUNT_TAKEN`: ya es de otro jugador.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SteamLinkCompleteBody"];
+                };
+            };
+            responses: {
+                /** @description Vinculada */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MySteamAccount"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con un registro existente */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Demasiados intentos */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No disponible en este despliegue */
+                501: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/players/{id}/steam-account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** La cuenta de Steam (CS:GO) de una ficha */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description La cuenta, o `null` */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MySteamAccount"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /**
+         * Poner o cambiar la cuenta de Steam de una ficha
+         * @description Al cambiarla, las partidas y el ELO de CS:GO siguen en la ficha.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AdminSteamAccountBody"];
+                };
+            };
+            responses: {
+                /** @description La cuenta nueva */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MySteamAccount"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con un registro existente */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/players/{id}/steam-account/log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cambios de la cuenta de Steam de una ficha */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Página, desde 1 */
+                    page?: number;
+                    /** @description Elementos por página (máximo 100) */
+                    per?: number;
+                    /** @description Campo de orden: `at` */
+                    sort?: "at";
+                    /** @description `asc` o `desc` */
+                    order?: "asc" | "desc";
+                    action?: "link" | "change" | "remove";
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Registro */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SteamAccountLogList"];
+                    };
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/players/{id}/steam-account/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Quitar la cuenta de Steam de una ficha
+         * @description Para cuando la cuenta era de otra persona: sus partidas y su ELO de CS:GO quedan con la cuenta, no con la ficha.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AdminSteamRemoveBody"];
+                };
+            };
+            responses: {
+                /** @description Hecho */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ranking/players": {
         parameters: {
             query?: never;
@@ -17676,16 +18168,18 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Cuchillos y skins de CS:GO
-         * @description Los cuchillos (con puntos, más baratos siendo VIP) o las skins (solo VIP, con puntos) a la venta. Las skins, de un arma (`weapon`), lo que tienes (`owned`) o lo que coincide con `q`. Con sesión, cada uno dice si lo tienes y si lo puedes usar. Se compran con `POST /api/v1/shop/items/{id}/buy`.
+         * Cuchillos, guantes, skins y stickers de CS:GO
+         * @description Los cuchillos (con puntos, más baratos siendo VIP), los guantes, las skins o los stickers (solo VIP, con puntos) a la venta. Los guantes, todos o de un tipo (`type`). Las skins, de un arma (`weapon`), lo que tienes (`owned`) o lo que coincide con `q`. Con sesión, cada uno dice si lo tienes y si lo puedes usar. Se compran con `POST /api/v1/shop/items/{id}/buy`.
          */
         get: {
             parameters: {
                 query: {
-                    /** @description `knife` (cuchillo, con puntos), `skin` (solo VIP, con puntos) o `sticker` (de arma, solo VIP, con puntos; replanteo 182) */
-                    kind: "knife" | "skin" | "sticker";
+                    /** @description `knife` (cuchillo, con puntos), `glove` (guantes, solo VIP, con puntos; replanteo 192), `skin` (solo VIP, con puntos) o `sticker` (de arma, solo VIP, con puntos; replanteo 182) */
+                    kind: "knife" | "glove" | "skin" | "sticker";
                     /** @description Solo las skins de esa arma (o de ese cuchillo). Solo con `kind=skin` */
                     weapon?: string;
+                    /** @description Solo ese tipo de guantes (su `def_index`). Solo con `kind=glove` */
+                    type?: number;
                     /** @description Solo lo que tienes. Necesita sesión */
                     owned?: "true" | "false";
                     /** @description Busca en el nombre: todas las palabras, en cualquier orden */
@@ -17750,7 +18244,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Mi cuchillo y mis skins de CS:GO
+         * Mi cuchillo, mis guantes y mis skins de CS:GO
          * @description Lo que tienes puesto en los servidores de CS:GO.
          */
         get: {
@@ -17783,8 +18277,8 @@ export interface paths {
             };
         };
         /**
-         * Poner o sacar un cuchillo o una skin
-         * @description `slot` es `knife` o la clase del arma (la skin de un cuchillo va en la clase de ese cuchillo). `item` null vuelve al de siempre. Sin el artículo, sin VIP para una skin o en el lugar equivocado: error con el motivo. Vale desde la próxima vez que aparezcas en el servidor.
+         * Poner o sacar un cuchillo, unos guantes o una skin
+         * @description `slot` es `knife`, `gloves` o la clase del arma (la skin de un cuchillo va en la clase de ese cuchillo). `item` null vuelve al de siempre. Sin el artículo, sin VIP para una skin o en el lugar equivocado: error con el motivo. Vale desde la próxima vez que aparezcas en el servidor.
          */
         put: {
             parameters: {
@@ -18050,8 +18544,8 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    /** @description `knife` (cuchillo, con puntos), `skin` (solo VIP, con puntos) o `sticker` (de arma, solo VIP, con puntos; replanteo 182) */
-                    kind?: "knife" | "skin" | "sticker";
+                    /** @description `knife` (cuchillo, con puntos), `glove` (guantes, solo VIP, con puntos; replanteo 192), `skin` (solo VIP, con puntos) o `sticker` (de arma, solo VIP, con puntos; replanteo 182) */
+                    kind?: "knife" | "glove" | "skin" | "sticker";
                     /** @description Página, desde 1 */
                     page?: number;
                     /** @description Cuántos por página (hasta 100) */
@@ -37749,6 +38243,70 @@ export interface components {
             /** @description Tope de SteamID por ficha que se pueden pedir con `!claim` (de 1 a 4) */
             max_steam_ids: number;
         };
+        MySteamAccount: {
+            account: components["schemas"]["SteamAccount"];
+        };
+        SteamAccount: {
+            /**
+             * @description SteamID64 de la cuenta oficial de Steam
+             * @example 76561198000000001
+             */
+            steam_id: string;
+            /**
+             * @description `openid`: desde la web; `admin`: la puso un admin
+             * @enum {string}
+             */
+            source: "openid" | "admin";
+            linked_at: string;
+        } | null;
+        SteamLinkStart: {
+            /** @description A dónde mandar al navegador para iniciar sesión en Steam */
+            url: string;
+        };
+        SteamLinkCompleteBody: {
+            /** @description El `state` con el que volvió Steam */
+            state: string;
+            /** @description Los parámetros `openid.*` con los que volvió Steam, sin cambios */
+            openid: {
+                [key: string]: string;
+            };
+        };
+        SteamAccountLogList: {
+            items: components["schemas"]["SteamAccountLogEntry"][];
+            /** @description Total con los filtros aplicados */
+            total: number;
+            page: number;
+            per: number;
+            sort: string;
+            /** @enum {string} */
+            order: "asc" | "desc";
+        };
+        SteamAccountLogEntry: {
+            id: number;
+            at: string;
+            /** @enum {string} */
+            action: "link" | "change" | "remove";
+            /** @enum {string} */
+            source: "openid" | "admin";
+            old_steam_id: string | null;
+            new_steam_id: string | null;
+            actor: {
+                /** Format: uuid */
+                id: string;
+                alias: string | null;
+            } | null;
+            reason: string | null;
+        };
+        AdminSteamAccountBody: {
+            /** @description SteamID64 o link `steamcommunity.com/profiles/…` */
+            steam: string;
+            /** @description Motivo, queda en el registro */
+            reason: string;
+        };
+        AdminSteamRemoveBody: {
+            /** @description Motivo, queda en el registro */
+            reason: string;
+        };
         RankingPlayerList: {
             items: components["schemas"]["RankingPlayer"][];
             /** @description Total con los filtros aplicados */
@@ -41380,6 +41938,12 @@ export interface components {
                 name: string;
                 skins: number;
             }[];
+            /** @description Los tipos de guantes, para elegir (solo con `kind=glove`) */
+            types: {
+                def_index: number;
+                name: string;
+                items: number;
+            }[];
             /** @description Si la cuenta es VIP hoy */
             vip: boolean;
             /** @description Cuántos coinciden en total (items trae la página `page`, de a `per`) */
@@ -41394,14 +41958,14 @@ export interface components {
         GameItem: {
             id: string;
             /**
-             * @description `knife` (cuchillo, con puntos), `skin` (solo VIP, con puntos) o `sticker` (de arma, solo VIP, con puntos; replanteo 182)
+             * @description `knife` (cuchillo, con puntos), `glove` (guantes, solo VIP, con puntos; replanteo 192), `skin` (solo VIP, con puntos) o `sticker` (de arma, solo VIP, con puntos; replanteo 182)
              * @enum {string}
              */
-            kind: "knife" | "skin" | "sticker";
+            kind: "knife" | "glove" | "skin" | "sticker";
             name: string;
-            /** @description Clase del arma (`weapon_ak47`, `weapon_knife_karambit`…); vacío en un sticker */
+            /** @description Clase del arma (`weapon_ak47`, `weapon_knife_karambit`…); vacío en un sticker y en los guantes */
             weapon: string;
-            /** @description Índice del cuchillo; null en una skin */
+            /** @description Índice del cuchillo o del tipo de guantes; null en una skin */
             def_index: number | null;
             /** @description La skin (paint kit); null en un cuchillo */
             paint_kit: number | null;
@@ -41411,7 +41975,7 @@ export interface components {
             price: number | null;
             /** @description Puntos siendo VIP (cuchillos) */
             vip_points_price: number | null;
-            /** @description Precio en puntos de las skins y los stickers (solo VIP; replanteo 179) */
+            /** @description Precio en puntos de las skins, los guantes y los stickers (solo VIP; replanteo 179) */
             vip_price: number | null;
             /** @description El sticker del juego; null si no es un sticker */
             sticker_kit: number | null;
@@ -41425,11 +41989,11 @@ export interface components {
             items: components["schemas"]["LoadoutEntry"][];
         };
         LoadoutEntry: {
-            /** @description `knife` o la clase del arma */
+            /** @description `knife`, `gloves` o la clase del arma */
             slot: string;
             item_id: string;
             /** @enum {string} */
-            kind: "knife" | "skin";
+            kind: "knife" | "glove" | "skin";
             name: string;
             weapon: string | null;
             def_index: number | null;
@@ -41454,10 +42018,10 @@ export interface components {
             }[];
         };
         LoadoutPut: {
-            slot: "knife" | string;
+            slot: "knife" | "gloves" | string;
             /** @description null: el de siempre (saca lo puesto) */
             item: string | null;
-            /** @description Desgaste, de 0 (nueva) a 1 */
+            /** @description Desgaste, de 0 (nueva) a 1; en los guantes, de 0.06 a 0.80 */
             wear?: number;
             /** @description Semilla del dibujo */
             seed?: number;
@@ -41503,7 +42067,7 @@ export interface components {
             total: number;
             page: number;
             per: number;
-            /** @description Cuántos tiene de cada tipo (knife, skin, sticker) */
+            /** @description Cuántos tiene de cada tipo (knife, glove, skin, sticker) */
             counts: {
                 [key: string]: number;
             };
@@ -41511,10 +42075,10 @@ export interface components {
         CsgoInventoryItem: {
             id: string;
             /**
-             * @description `knife` (cuchillo, con puntos), `skin` (solo VIP, con puntos) o `sticker` (de arma, solo VIP, con puntos; replanteo 182)
+             * @description `knife` (cuchillo, con puntos), `glove` (guantes, solo VIP, con puntos; replanteo 192), `skin` (solo VIP, con puntos) o `sticker` (de arma, solo VIP, con puntos; replanteo 182)
              * @enum {string}
              */
-            kind: "knife" | "skin" | "sticker";
+            kind: "knife" | "glove" | "skin" | "sticker";
             name: string;
             /** @description Clase del arma; vacío en un sticker */
             weapon: string;
@@ -41576,10 +42140,10 @@ export interface components {
         CsgoPresetItem: {
             id: string;
             /**
-             * @description `knife` (cuchillo, con puntos), `skin` (solo VIP, con puntos) o `sticker` (de arma, solo VIP, con puntos; replanteo 182)
+             * @description `knife` (cuchillo, con puntos), `glove` (guantes, solo VIP, con puntos; replanteo 192), `skin` (solo VIP, con puntos) o `sticker` (de arma, solo VIP, con puntos; replanteo 182)
              * @enum {string}
              */
-            kind: "knife" | "skin" | "sticker";
+            kind: "knife" | "glove" | "skin" | "sticker";
             name: string;
             weapon: string;
             def_index: number | null;

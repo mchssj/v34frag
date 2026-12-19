@@ -28,7 +28,7 @@ export const teamKeys = {
   myDraft: ["teams", "mine", "draft"] as const,
   myInvites: ["teams", "my-invites"] as const,
   myRequest: ["teams", "my-request"] as const,
-  players: (q: string) => ["teams", "players", q] as const,
+  players: (q: string, game: string) => ["teams", "players", game, q] as const,
 }
 
 export function teamDetailOptions(id: string) {
@@ -262,14 +262,23 @@ export const myTeamRequestOptions = queryOptions({
 })
 
 /** Jugadores por alias, para invitar. */
-export function invitablePlayersOptions(q: string) {
+export function invitablePlayersOptions(q: string, game: string) {
   return queryOptions({
-    queryKey: teamKeys.players(q),
+    queryKey: teamKeys.players(q, game),
     queryFn: async ({ signal }) =>
       (
         await unwrap(
           api.GET("/api/v1/players", {
-            params: { query: { q, per: 8, sort: "elo", order: "desc" } },
+            // Cada juego tiene lo suyo: en CS:GO, "puede entrar" es tener la cuenta de Steam.
+            params: {
+              query: {
+                q,
+                per: 8,
+                sort: "elo",
+                order: "desc",
+                ...(game === "csgo" && { game }),
+              },
+            },
             signal,
           })
         )

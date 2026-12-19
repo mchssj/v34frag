@@ -121,12 +121,33 @@ export const gameOfMode = (mode: string): "v34" | "csso" | "csgo" => {
   return g === "csgo" || g === "csso" ? g : "v34"
 }
 
-/** El estado con lo que frena a quien mira en ese juego (replanteo 183): la exclusión, la sanción y por qué no puede entrar. */
+/**
+ * El estado de ese juego: lo que frena a quien mira (replanteo 183: la exclusión, la sanción y por qué no puede entrar)
+ * y quiénes buscan, los activos, las partidas en vivo y los servidores (replanteo 191). Los totales suman los juegos.
+ */
 export const stateOfGame = (s: MmState, game: string): MmState => {
   const g = s.by_game?.[game]
-  return g
+  const own = g
     ? { ...s, ban: g.ban, penalty: g.penalty, block_reason: g.block_reason }
     : s
+  const q = s.queue_by_game?.[game]
+  if (!q) return own
+  const ofGame = (x: { mode: string }) => gameOfMode(x.mode) === game
+  const { by_game: servers } = s.servers
+  return {
+    ...own,
+    queue_size: q.size,
+    active_players: q.active_players,
+    live_matches: q.live_matches,
+    servers: servers
+      ? { ...(servers[game] ?? { free: 0, total: 0 }), by_game: servers }
+      : s.servers,
+    queue_activity: {
+      levels: q.levels,
+      modes: s.queue_activity.modes.filter(ofGame),
+      players: s.queue_activity.players.filter(ofGame),
+    },
+  }
 }
 
 /** El modo sin el juego delante: "csgo_5v5" → "5v5". */

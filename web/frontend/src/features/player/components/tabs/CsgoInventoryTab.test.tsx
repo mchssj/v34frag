@@ -76,7 +76,7 @@ const inv = (o: Partial<PlayerInventory> = {}): PlayerInventory => ({
   total: 31,
   page: 1,
   per: 30,
-  counts: { skin: 31, knife: 1, sticker: 2 },
+  counts: { skin: 31, knife: 1, glove: 4, sticker: 2 },
   ...o,
 })
 let current = inv()
@@ -178,6 +178,8 @@ describe("Perfil › Inventario (CS:GO)", () => {
     await screen.findByText("Página 1 de 2")
     expect(calls.pages.at(-1)?.get("kind")).toBe("sticker")
     expect(calls.pages.at(-1)?.get("page")).toBe("1")
+    await user.click(screen.getByRole("radio", { name: "Guantes (4)" }))
+    await waitFor(() => expect(calls.pages.at(-1)?.get("kind")).toBe("glove"))
     // No es tuyo: sin el interruptor.
     expect(screen.queryByRole("switch")).toBeNull()
   })

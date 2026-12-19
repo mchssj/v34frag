@@ -1,15 +1,14 @@
 /**
- * !claim: vincular el SteamID del jugador a su cuenta de la web
- * (plan: docs/bitacora/2026-10-18-plugin-claim; reglas: docs/bitacora/2026-10-16-claim-steamid).
+ * !claim en CS:GO: solo avisa, no vincula (Daniel, 2026-12-18). La cuenta de Steam se vincula en la web, en Mi perfil ›
+ * Vinculación (docs/bitacora/2026-12-18-steam-oficial-csgo). Queda el comando porque quien viene de v34 lo escribe por
+ * costumbre: le dice si su cuenta ya está vinculada o dónde vincularla.
  *
- *  - !claim <código>: el código de 6 caracteres que la cuenta genera en Mi perfil (vale 10 minutos).
- *    El primer SteamID de la cuenta queda vinculado al instante; uno adicional queda como pedido
- *    que aprueba un admin. Las reglas las aplica la base (claim_with_code).
  *  - En cualquier momento (calentamiento o partida). Un pedido cada 10 segundos por jugador.
- *  - La respuesta va solo al jugador.
+ *  - La respuesta va solo al jugador y siempre al chat (QolChat): llega después de la consulta, cuando ReplyToCommand ya
+ *    no sabe que lo escribió en el chat y la manda a la consola (Daniel, 2026-12-18). Lo que escriba después del comando se ignora.
  *
- * claim_with_code responde siempre 200 con { ok, pending, message, alias }: un "no" llega en
- * message, y un error HTTP o sin conexión es una falla de la web.
+ * Lo responde la base (claim_with_code, que sabe que este servidor es de CS:GO), siempre con 200 y { ok, message, alias }:
+ * ok es que ya está vinculada.
  */
 
 #if defined _csstv_claim_included
@@ -17,7 +16,6 @@
 #endif
 #define _csstv_claim_included
 
-#define CLAIM_CODE_LEN 6
 #define CLAIM_COOLDOWN 10
 
 int g_iClaimLast[MAXPLAYERS + 1];   // GetTime() del último pedido del jugador
@@ -25,9 +23,8 @@ ConVar g_cvClaim;
 
 void Claim_Init()
 {
-	// En 0 hasta el corte: claim_with_code es del replanteo y no existe en la base de producción.
-	g_cvClaim = CreateConVar("csstv_claim", "1", "!claim habilitado (0 hasta que la web nueva esté en producción).", _, true, 0.0, true, 1.0);
-	RegConsoleCmd("sm_claim", Cmd_Claim, "Vincular tu SteamID a tu cuenta de la web: !claim <código> (el código está en Mi perfil).");
+	g_cvClaim = CreateConVar("csstv_claim", "1", "!claim habilitado: dice si tu cuenta de Steam está vinculada.", _, true, 0.0, true, 1.0);
+	RegConsoleCmd("sm_claim", Cmd_Claim, "Te dice si tu cuenta de Steam está vinculada con la web (se vincula en cmleague.lat, Mi perfil, Vinculación).");
 }
 
 void Claim_ClientReset(int client)
@@ -44,66 +41,44 @@ public Action Cmd_Claim(int client, int args)
 		License_Reply(client);
 		return Plugin_Handled;
 	}
-	if (!g_cvClaim.BoolValue)
+	// Sin poder consultar la base, al menos dónde se vincula.
+	if (!g_cvClaim.BoolValue || !g_cvSend.BoolValue || !Http_Available() || !Http_Configured())
 	{
-		QolReply(client, "[%s] !claim todavía no está disponible: llega con la web nueva.", g_sTag);
-		return Plugin_Handled;
-	}
-	if (!g_cvSend.BoolValue || !Http_Available() || !Http_Configured())
-	{
-		QolReply(client, "[%s] !claim no está disponible en este servidor.", g_sTag);
-		return Plugin_Handled;
-	}
-
-	char code[16];
-	GetCmdArg(1, code, sizeof(code));
-	if (args == 0 || !Claim_NormalizeCode(code))
-	{
-		QolReply(client, "[%s] Generá tu código en la web ({#amarillo}Mi perfil{#normal}) y escribí {#amarillo}!claim <código>{#normal} (6 letras o números).", g_sTag);
+		Claim_Where(client);
 		return Plugin_Handled;
 	}
 
 	char steam[40];
 	if (!Link_ClientKey(client, steam, sizeof(steam)))
 	{
-		QolReply(client, "[%s] {#rojo}El servidor no tiene tu SteamID{#normal}: no se puede vincular. Reconectá y probá de nuevo.", g_sTag);
+		QolReply(client, "[%s] {#rojo}Steam todavía no confirmó tu cuenta{#normal}: espera unos segundos y prueba de nuevo.", g_sTag);
 		return Plugin_Handled;
 	}
 
 	int now = GetTime();
 	if (g_iClaimLast[client] && now - g_iClaimLast[client] < CLAIM_COOLDOWN)
 	{
-		QolReply(client, "[%s] Esperá %d segundos antes de probar de nuevo.", g_sTag, CLAIM_COOLDOWN - (now - g_iClaimLast[client]));
+		QolReply(client, "[%s] Espera %d segundos antes de probar de nuevo.", g_sTag, CLAIM_COOLDOWN - (now - g_iClaimLast[client]));
 		return Plugin_Handled;
 	}
 	g_iClaimLast[client] = now;
-	Claim_Send(client, steam, code);
+	Claim_Send(client, steam);
 	return Plugin_Handled;
 }
 
-/** Deja el código en mayúsculas; false si no tiene la forma de un código. */
-bool Claim_NormalizeCode(char[] code)
+void Claim_Where(int client)
 {
-	TrimString(code);
-	if (strlen(code) != CLAIM_CODE_LEN)
-		return false;
-	for (int i = 0; i < CLAIM_CODE_LEN; i++)
-	{
-		code[i] = CharToUpper(code[i]);
-		if (!IsCharAlpha(code[i]) && !IsCharNumeric(code[i]))
-			return false;
-	}
-	return true;
+	QolChat(client, "%s Vincula tu cuenta de Steam en cmleague.lat: {#amarillo}Mi perfil > Vinculación{#normal}, con CS:GO elegido arriba.", PREFIX);
 }
 
-void Claim_Send(int client, const char[] steam, const char[] code)
+void Claim_Send(int client, const char[] steam)
 {
-	char url[256], key[512], token[128], nick[MAX_NAME_LENGTH], nickJson[MAX_NAME_LENGTH * 2], body[512];
+	char url[256], key[512], token[128], body[512];
 	g_cvApiUrl.GetString(url, sizeof(url));
 	int rpc = StrContains(url, "/rpc/", false);
 	if (rpc == -1)
 	{
-		QolReply(client, "[%s] !claim no está disponible en este servidor.", g_sTag);
+		Claim_Where(client);
 		return;
 	}
 	url[rpc + 5] = '\0';
@@ -111,9 +86,7 @@ void Claim_Send(int client, const char[] steam, const char[] code)
 	g_cvApiKey.GetString(key, sizeof(key));
 	g_cvToken.GetString(token, sizeof(token));
 	SanitizeId(token);
-	GetClientName(client, nick, sizeof(nick));
-	Claim_SafeNick(nick, nickJson, sizeof(nickJson));
-	Format(body, sizeof(body), "{\"p_token\":\"%s\",\"p_steam\":\"%s\",\"p_code\":\"%s\",\"p_nick\":\"%s\"}", token, steam, code, nickJson);
+	Format(body, sizeof(body), "{\"p_token\":\"%s\",\"p_steam\":\"%s\",\"p_code\":\"\"}", token, steam);
 
 	System2HTTPRequest req = new System2HTTPRequest(Claim_OnResponse, "%s", url);
 	req.SetHeader("apikey", "%s", key);
@@ -125,7 +98,6 @@ void Claim_Send(int client, const char[] steam, const char[] code)
 	req.Any = GetClientUserId(client);
 	req.POST();
 	delete req;
-	QolReply(client, "[%s] Vinculando tu SteamID…", g_sTag);
 }
 
 public void Claim_OnResponse(bool success, const char[] error, System2HTTPRequest request, System2HTTPResponse response, HTTPRequestMethod method)
@@ -140,39 +112,27 @@ public void Claim_OnResponse(bool success, const char[] error, System2HTTPReques
 	{
 		LogError("claim_with_code: %s %s", status ? "HTTP" : "sin conexión", status ? text : error);
 		if (client)
-			QolReply(client, "[%s] No se pudo consultar la web (%s). Probá de nuevo.", g_sTag, status ? "error del servidor" : "sin conexión");
+			Claim_Where(client);
 		return;
 	}
 
-	char ok[8], pending[8], message[192], alias[64];
+	if (!client)
+		return;
+	char ok[8], message[192], alias[64];
 	Claim_JsonField(text, "ok", ok, sizeof(ok));
-	Claim_JsonField(text, "pending", pending, sizeof(pending));
 	Claim_JsonField(text, "message", message, sizeof(message));
 	Claim_JsonField(text, "alias", alias, sizeof(alias));
 	ReplaceString(message, sizeof(message), "{", "(");   // que la base no pueda meter colores
 	ReplaceString(alias, sizeof(alias), "{", "(");
-	if (!message[0])
-		strcopy(message, sizeof(message), "No se pudo vincular: probá de nuevo en un rato");
-
-	bool isOk = StrEqual(ok, "true"), isPending = StrEqual(pending, "true");
-	if (client)
+	if (!StrEqual(ok, "true") || !message[0])
 	{
-		char auth[40];
-		if (!Link_ClientKey(client, auth, sizeof(auth)))
-			strcopy(auth, sizeof(auth), "?");
-		LogMessage("!claim de %N [%s]: %s", client, auth, message);
-		if (isOk && !isPending)
-		{
-			Mm_OnClaimLinked();
-			WebNick_Request(client);
-		}
-		if (isOk && !isPending && alias[0])
-			QolReply(client, "[%s] {#verde}%s{#normal} (cuenta {#amarillo}%s{#normal}).", g_sTag, message, alias);
-		else
-			QolReply(client, "[%s] %s%s{#normal}.", g_sTag, isPending ? "{#amarillo}" : (isOk ? "{#verde}" : "{#rojo}"), message);
+		Claim_Where(client);
+		return;
 	}
-	else
-		LogMessage("!claim de un jugador que ya se fue: %s", message);
+	// Si la vinculó recién en la web, con esto toma su nombre y su equipo sin esperar.
+	Mm_OnClaimLinked();
+	WebNick_Request(client);
+	QolChat(client, "%s {#verde}%s{#normal} (cuenta {#amarillo}%s{#normal}).", PREFIX, message, alias);
 }
 
 /**

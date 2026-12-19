@@ -465,8 +465,18 @@ export type MmState = {
   block_reason: string | null
   /** (replanteo 183) Lo mismo por juego: `ban`, `penalty` y `block_reason` de arriba son los de v34. */
   by_game?: Record<string, MmGameBlocks>
+  /** (replanteo 191) La cola de cada juego; `queue_size`, `active_players`, `live_matches` y los niveles suman todos. */
+  queue_by_game?: Record<string, MmGameQueue>
   /** (replanteo 165) La conexión está frenada por VPN, proxy o datacenter. Solo viene en el estado completo. */
   vpn_blocked?: boolean
+}
+
+/** (replanteo 191) Quiénes buscan y juegan en un juego. */
+export type MmGameQueue = {
+  size: number
+  active_players: number
+  live_matches: number
+  levels: MmState["queue_activity"]["levels"]
 }
 
 /** Evento del socket: solo el tipo y la sala; el estado se vuelve a pedir por REST. */

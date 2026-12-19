@@ -53,7 +53,8 @@ pg -c "create role mm_listener login noinherit password '$MM_LISTENER_PASSWORD';
 paso "2. Esquema de public"
 # Sin CREATE SCHEMA public (ya existe) ni los permisos por defecto de supabase_admin: los trae la imagen, iguales, y
 # postgres no es superusuario para cambiarlos.
-dump --schema-only --schema=public --no-owner |
+# interno (replanteo 190): funciones que usan las vistas de public; no tiene tablas, así que no va en los datos.
+dump --schema-only --schema=public --schema=interno --no-owner |
   sed -e '/^CREATE SCHEMA public;$/d' -e '/^ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin /d' > "$dir/public_esquema.sql"
 # (2026-11-12, bitácora 2026-11-12-permisos-funciones) Sin los permisos por defecto de Supabase mientras se carga: si no,
 # cada objeto nace con permisos para anon y authenticated, y el volcado no trae los revoke (pg_dump compara con los
@@ -113,7 +114,7 @@ echo "   $(wc -l < "$dir/huella_vps.txt") tablas idénticas, $(awk -F'|' '{s+=$2
 permisos() {
   "$1" -At <<'SQL'
 select o.n || '|' || coalesce(array_to_string(array(select x::text from unnest(o.acl) x order by 1), ','), '')
-  from (select p.oid::regprocedure::text n, p.proacl acl from pg_proc p where p.pronamespace = 'public'::regnamespace
+  from (select p.oid::regprocedure::text n, p.proacl acl from pg_proc p where p.pronamespace in (select oid from pg_namespace where nspname in ('public', 'interno'))
         union all select c.oid::regclass::text, c.relacl from pg_class c where c.relnamespace = 'public'::regnamespace
         union all select a.attrelid::regclass::text || '.' || a.attname, a.attacl from pg_attribute a
                     join pg_class c on c.oid = a.attrelid where c.relnamespace = 'public'::regnamespace and a.attnum > 0) o

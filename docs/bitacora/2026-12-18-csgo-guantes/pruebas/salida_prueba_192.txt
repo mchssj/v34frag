@@ -1,0 +1,31 @@
+NOTICE:  OK   72 guantes en el catálogo, VIP a 3000 y de 8 tipos
+NOTICE:  OK   un guante sin paint kit no entra  [new row for relation "shop_items" violates check constraint "shop_items_guantes"]
+NOTICE:  OK   un guante que no es VIP no entra  [new row for relation "shop_items" violates check constraint "shop_items_guantes"]
+NOTICE:  OK   un guante sin juego no entra  [new row for relation "shop_items" violates check constraint "shop_items_de_juego"]
+NOTICE:  OK   sin VIP no se compran  [Los artículos VIP se compran siendo VIP]
+NOTICE:  OK   sin comprarlos no se ponen  [Los guantes se usan siendo VIP y comprándolos en la tienda]
+NOTICE:  OK   cada par cobra 3000 puntos
+NOTICE:  OK   se ponen, con 0.06 de desgaste y semilla 0
+NOTICE:  OK   no van en el lugar del cuchillo  [Ese artículo no va en ese lugar]
+NOTICE:  OK   no van en un arma  [Ese artículo no va en ese lugar]
+NOTICE:  OK   un cuchillo no va en los guantes  [Ese artículo no va en ese lugar]
+NOTICE:  OK   una skin no va en los guantes  [Ese artículo no va en ese lugar]
+NOTICE:  OK   desgaste 0.05: no  [El desgaste de los guantes va de 0.06 a 0.80]
+NOTICE:  OK   desgaste 0.81: no  [El desgaste de los guantes va de 0.06 a 0.80]
+NOTICE:  OK   los dos extremos (0.06 y 0.80) valen
+NOTICE:  OK   volver a ponerlos guarda el desgaste
+NOTICE:  OK   el servidor recibe los puestos: G 5030 10048 0.8000 321
+NOTICE:  OK   y los que tiene
+NOTICE:  OK   el cuchillo y la skin siguen igual
+NOTICE:  OK   !gloves los cambia desde el juego, con el desgaste de siempre
+NOTICE:  OK   y los saca
+NOTICE:  OK   sin nombre ni StatTrak  [Solo se personalizan los cuchillos y las skins de CS:GO]
+NOTICE:  OK   sin stickers  [Solo se personalizan los cuchillos y las skins de CS:GO]
+NOTICE:  OK   perfil: 2 guantes, uno puesto
+NOTICE:  OK   preset: cuchillo, guantes y armas, en ese orden
+NOTICE:  OK   usar el preset devuelve los guantes con su desgaste y semilla
+NOTICE:  OK   sin VIP no se ven en el servidor ni en el perfil
+NOTICE:  OK   pero siguen siendo suyos
+NOTICE:  OK   sin VIP no se cambian  [Los guantes se usan siendo VIP y comprándolos en la tienda]
+NOTICE:  OK   inversa: funciones, reglas y artículos como antes
+NOTICE:  OK   inversa: los 2 pares comprados quedan copiados y sus puntos vuelven

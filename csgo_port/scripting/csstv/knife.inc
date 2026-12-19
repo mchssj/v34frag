@@ -234,18 +234,18 @@ void Knife_Choose(int client, bool swap)
 		return;
 	if (g_State != State_Knife || !g_bKnifeChoosing)
 	{
-		QolReply(client, "[%s] !stay y !switch solo sirven después de ganar la ronda de cuchillo.", g_sTag);
+		QolChat(client, "%s !stay y !switch solo sirven después de ganar la ronda de cuchillo.", PREFIX);
 		return;
 	}
 	if (!IsTeamSide(GetClientTeam(client)) || TeamIndexOf(client) != g_iKnifeWinner)
 	{
-		QolReply(client, "[%s] Solo puede elegir el %s, que ganó la ronda de cuchillo.", g_sTag, g_sTeam[g_iKnifeWinner]);
+		QolChat(client, "%s Solo puede elegir el %s, que ganó la ronda de cuchillo.", PREFIX, g_sTeam[g_iKnifeWinner]);
 		return;
 	}
 	int cap = Knife_Captain();
 	if (cap && cap != client)
 	{
-		QolReply(client, "[%s] El lado lo elige el capitán, %N.", g_sTag, cap);
+		QolChat(client, "%s El lado lo elige el capitán, %N.", PREFIX, cap);
 		return;
 	}
 	Knife_Decide(client, swap);

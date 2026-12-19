@@ -59,6 +59,7 @@ import { roster } from './routes/roster';
 import { seasons } from './routes/seasons';
 import { servers } from './routes/servers';
 import { site } from './routes/site';
+import { steam } from './routes/steam';
 import { system } from './routes/system';
 import { teams } from './routes/teams';
 
@@ -115,6 +116,7 @@ export function createApp(options: AppOptions = {}) {
   app.route('/', account);
   app.route('/', community); // (replanteo 86 y 87) visitas al perfil y la página del Equipo
   app.route('/', claim); // antes que players: /players/unclaimed no es un {id}
+  app.route('/', steam); // (replanteo 190) la cuenta oficial de Steam, para CS:GO
   app.route('/', ranking); // antes que players: /players/compare no es un {id}
   app.route('/', medals); // antes que players: /players/{id}/medals/progress
   app.route('/', pins); // (replanteo 123) antes que players: /players/{id}/showcase

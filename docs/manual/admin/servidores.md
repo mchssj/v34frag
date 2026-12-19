@@ -68,7 +68,7 @@ Mientras un juego está **deshabilitado**:
 
 - Sale apagado, con la marca "Deshabilitado", en el selector de juego de arriba. Quien lo tenía elegido pasa solo a CS:S v34, y vuelve a CS:GO cuando lo habilitas.
 - Nadie puede buscar partida en sus modos. Al deshabilitarlo, se saca de la cola a quien estaba buscando. Las salas y las partidas que ya empezaron siguen hasta el final.
-- Su tienda no vende, no deja poner ni ajustar cuchillos y skins, ni guardar o usar presets. La pestaña **CS:GO** de la Tienda y del Inventario sale apagada. Lo comprado se conserva.
+- Su tienda no vende, no deja poner ni ajustar cuchillos, guantes y skins, ni guardar o usar presets. La pestaña **CS:GO** de la Tienda y del Inventario sale apagada. Lo comprado se conserva.
 - Tú, como admin, lo puedes seguir eligiendo arriba para preparar sus servidores, sus modos y el matchmaking antes de abrirlo. La tienda y la cola te lo rechazan igual.
 - Los servidores de juego no se tocan.
 

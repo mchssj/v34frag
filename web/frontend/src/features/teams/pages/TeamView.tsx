@@ -51,7 +51,7 @@ import {
   titlesOf,
   winRate,
 } from "../lib/model"
-import { asGame, gameLabel } from "@/features/shell/lib/game"
+import { asGame, gameLabel, idLabel } from "@/features/shell/lib/game"
 import {
   championsOptions,
   myInvitesOptions,
@@ -234,6 +234,7 @@ export function TeamView({
           members={roster}
           maxMembers={team.max_members}
           isLeader={isLeader}
+          game={asGame(team.game)}
         />
         {isLeader && <JoinRequests teamId={team.id} />}
       </div>
@@ -463,7 +464,7 @@ function LeaderLeaveDialog({
               <DialogDescription className="text-pretty">
                 {heirs.length === 0
                   ? `Eres el único miembro de ${team.name}.`
-                  : `Nadie más en ${team.name} tiene su SteamID vinculado.`}{" "}
+                  : `Nadie más en ${team.name} tiene su ${idLabel(team.game)} en CMLeague.`}{" "}
                 Para salir, invita a alguien y cédele el liderazgo. Disolver el
                 equipo todavía no está disponible.
               </DialogDescription>
@@ -488,7 +489,8 @@ function LeaderLeaveDialog({
               </DialogTitle>
               <DialogDescription className="text-pretty">
                 Va a invitar jugadores, gestionar el roster e inscribir a{" "}
-                {team.name} en torneos. Necesita su SteamID vinculado.
+                {team.name} en torneos. Necesita tener su {idLabel(team.game)}{" "}
+                en CMLeague.
               </DialogDescription>
             </div>
             <div
@@ -526,7 +528,7 @@ function LeaderLeaveDialog({
                         ? [STATUS_LABEL[statusOf(m)], m.game_role]
                             .filter(Boolean)
                             .join(" · ")
-                        : "Sin SteamID vinculado"}
+                        : `Sin ${idLabel(team.game)}`}
                     </span>
                   </span>
                   <span

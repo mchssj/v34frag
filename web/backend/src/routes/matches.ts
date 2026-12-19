@@ -406,12 +406,14 @@ export const matches = createRouter()
     const fichas = linked.length ? mustHave(await sb.from('players').select('id, nick, steam_id').in('id', linked)) : [];
     const aliases = new Map(fichas.map((p) => [p.id, p.nick]));
     const primary = new Map(fichas.map((p) => [p.id, p.steam_id]));
-    const steamOf = (s: { player_id: string | null; steam_id: string }) => (s.player_id ? primary.get(s.player_id) : s.steam_id);
+    const steamOf = (s: { player_id: string | null; steam_id: string }) => 
+      // (replanteo 190) En CS:GO el ELO va con la cuenta de Steam con la que jugó, no con el SteamID de v34 de la ficha.
+      s.player_id && m.game !== 'csgo' ? primary.get(s.player_id) : s.steam_id;
     const elos = await eloBySteam(sb, [...stats, ...seriesStats].map(steamOf), m.game);
     const lineOf = (s: StatRow, clutches: z.infer<typeof PlayerLine>['clutches']): z.infer<typeof PlayerLine> => ({
       player_id: s.player_id, alias: s.player_id ? (aliases.get(s.player_id) ?? null) : null, game_nick: s.nick, side: s.team,
       // Sin ficha: el SteamID64 enlaza a su perfil sin reclamar (bots y NOSTEAM no tienen).
-      steam_id: !s.player_id && STEAM64.test(s.steam_id) ? s.steam_id : null,
+      steam_id: m.game !== 'csgo' && !s.player_id && STEAM64.test(s.steam_id) ? s.steam_id : null,
       kills: s.kills, deaths: s.deaths, assists: s.assists, headshots: s.headshots, damage: s.damage, rounds: s.rounds,
       rating: s.rating, elo_delta: s.elo_delta,
       ...eloLevel(elos, steamOf(s)),

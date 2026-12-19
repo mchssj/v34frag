@@ -28,7 +28,7 @@ Tiene que estar abierto **en la misma PC donde juegas**.
 
 Puedes vincular el anticheat con tu cuenta aunque todavía no tengas el SteamID: queda en tu cuenta y ya puedes buscar partida. El SteamID lo vinculas después, en tu primera partida.
 
-El servidor sabe que el anticheat es tuyo por tu SteamID, así que tiene que estar vinculado a tu cuenta (ver [Vincular tu SteamID](/help/jugador/vincular-steamid)). Si entras con uno que no lo está, por ejemplo en tu primera partida o desde otra PC, el servidor te avisa en el chat y tienes **90 segundos** desde que entraste para escribir el `!claim` que te muestra la sala. Apenas lo escribes, el servidor te vuelve a revisar. Si no lo escribes en ese tiempo, te saca con `AC-1`.
+El servidor sabe que el anticheat es tuyo por tu SteamID, así que tiene que estar vinculado a tu cuenta (ver [Vincular tu cuenta del juego](/help/jugador/vincular-steamid)). En CS:GO es tu cuenta de Steam y se vincula desde la web. En CS:S v34, si entras con uno que no lo está, por ejemplo en tu primera partida o desde otra PC, el servidor te avisa en el chat y tienes **90 segundos** desde que entraste para escribir el `!claim` que te muestra la sala. Apenas lo escribes, el servidor te vuelve a revisar. Si no lo escribes en ese tiempo, te saca con `AC-1`.
 
 ## ClientMod, sin su anticheat
 
@@ -45,7 +45,7 @@ Si el servidor te avisa o te saca, te da un código:
 | Código | Qué hacer |
 |---|---|
 | `AC-0` | El servidor no pudo leer tu SteamID. Sal y vuelve a entrar |
-| `AC-1` | Abre CMLeague Anticheat y revisa que esté vinculado y con conexión. Tiene que estar en la misma PC del juego. Si el servidor te pidió el `!claim`, vincula tu SteamID |
+| `AC-1` | Abre CMLeague Anticheat y revisa que esté vinculado y con conexión. Tiene que estar en la misma PC del juego. Si el servidor te pidió el `!claim`, vincula tu SteamID; en CS:GO, tu cuenta de Steam en Mi perfil › Vinculación |
 | `AC-2` | Abre el juego con ClientMod (CM Launcher) en la misma PC donde está abierto el anticheat. En un servidor de CS:GO, abre CS:GO (y ten la versión del anticheat que lo reconoce) |
 | `AC-3` | Cierra cualquier otro juego que corra como `hl2.exe` (por ejemplo, otro Counter-Strike: Source o Garry's Mod). Este te saca siempre |
 | `AC-4` | Actualiza CMLeague Anticheat a la última versión, bajándolo de nuevo desde la web |

@@ -389,6 +389,7 @@ native int CM_GetClientModAuth(int client);   // clientmod.inc: 2 = ClientMod, 3
 static const char g_sColorTag[][] = { "{#normal}", "{#verde}", "{#rojo}", "{#amarillo}" };
 static const char g_sColorRgb[][] = { "\x01", "\x073EFF3E", "\x07FF4040", "\x07FFD700" };
 static const char g_sColorBasic[][] = { "\x01", "\x04", "\x01", "\x01" };
+static const char g_sColorCsgo[][] = { "\x01", "\x04", "\x07", "\x09" };   // la paleta de CS:GO (no acepta RGB)
 
 bool ChatUsesRgb(int client)
 {
@@ -406,7 +407,7 @@ bool ChatUsesRgb(int client)
 void ApplyColorTags(char[] text, int len, bool rgb, bool strip = false)
 {
 	for (int i = 0; i < sizeof(g_sColorTag); i++)
-		ReplaceString(text, len, g_sColorTag[i], strip ? "" : (rgb ? g_sColorRgb[i] : g_sColorBasic[i]), false);
+		ReplaceString(text, len, g_sColorTag[i], strip ? "" : (rgb ? g_sColorRgb[i] : (GetUserMessageType() == UM_Protobuf ? g_sColorCsgo[i] : g_sColorBasic[i])), false);
 }
 
 /** Respuesta a quien usó el comando: en el chat, o en la consola del servidor si fue la consola. */

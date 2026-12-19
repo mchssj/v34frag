@@ -125,7 +125,7 @@ export const rowOf = (w: LoadoutEntry): PreviewRow => ({
   rarity: w.rarity,
   knife: w.kind === "knife" || isKnifeClass(w.weapon ?? ""),
   trying: false,
-  wear: w.kind === "skin" ? w.wear : null,
+  wear: w.kind === "knife" ? null : w.wear,
   name_tag: w.name_tag,
   stattrak: w.stattrak,
   kills: w.kills,
@@ -152,9 +152,17 @@ export function LoadoutShowcase({
   limit?: number
 }) {
   const knifeRow = rows.find((r) => r.slot === "knife") ?? null
-  // Primero el cuchillo, después su skin y después las armas.
+  // Primero el cuchillo, después su skin, los guantes y las armas.
   const rank = (r: PreviewRow) =>
-    r.slot === "knife" ? 0 : r.knife ? 1 : r.trying ? 2 : 3
+    r.slot === "knife"
+      ? 0
+      : r.knife
+        ? 1
+        : r.slot === "gloves"
+          ? 2
+          : r.trying
+            ? 3
+            : 4
   rows.sort((a, b) => rank(a) - rank(b))
 
   const hero = rows.find((r) => r.trying) ?? knifeRow ?? rows[0] ?? null
@@ -240,7 +248,7 @@ export function LoadoutShowcase({
                   {r?.label ?? "★ Cuchillo"}
                 </span>
                 <span className="text-muted-foreground">
-                  {shown.knife ? `★ ${base}` : base}
+                  {shown.knife || shown.slot === "gloves" ? `★ ${base}` : base}
                 </span>
               </p>
               <p className="truncate text-lg font-bold tracking-tight">
@@ -264,7 +272,7 @@ export function LoadoutShowcase({
         <p className="text-xs font-semibold text-muted-foreground">{title}</p>
         {rows.length === 0 ? (
           <p className="rounded-lg border border-dashed p-4 text-xs text-muted-foreground">
-            El cuchillo y las armas de siempre.
+            El cuchillo, los guantes y las armas de siempre.
           </p>
         ) : (
           <ul aria-label={listLabel} className="flex flex-col gap-1.5">
@@ -297,7 +305,7 @@ export function LoadoutShowcase({
                     <p className="truncate text-[11px] text-muted-foreground">
                       {row.slot === "knife"
                         ? "Cuchillo"
-                        : row.knife
+                        : row.knife || row.slot === "gloves"
                           ? `★ ${b}`
                           : b}
                     </p>

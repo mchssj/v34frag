@@ -33,7 +33,7 @@ La primera vez que entras, la web te propone completar tu perfil en unos pasos. 
 - **Foto y nombre:** tu foto aparece en el ranking, los planteles y el chat. El nombre real es opcional.
 - **Estilo de juego:** tu puesto preferido (IGL, AWPer, entry, rifler, support o lurker) y tu país. Los capitanes buscan jugadores por puesto.
 - **Contactos:** Discord, Steam y FACEIT. Los ven los usuarios con sesión iniciada y sirven para que te inviten a equipos y prácticas.
-- **Vinculación:** el `!claim` que une tu cuenta de Steam con la web. Lo haces en tu primera partida (ver [Vincular tu SteamID](/help/jugador/vincular-steamid)).
+- **Vinculación:** en CS:S v34, el `!claim` que une tu SteamID con la web, en tu primera partida. En CS:GO, tu cuenta de Steam, desde la web (ver [Vincular tu cuenta del juego](/help/jugador/vincular-steamid)).
 
 ## 4. La guía de la web
 
@@ -51,7 +51,7 @@ Todo se cambia en **Mi perfil**, desde el menú de tu cuenta:
 |---|---|
 | [Perfil](/profile) | Alias, foto, nombre real, país, puesto y contactos |
 | [Privacidad](/profile/privacy) | Si tu nombre real y tus redes son públicos o privados |
-| [Vinculación](/profile/link) | Tus cuentas de Steam |
+| [Vinculación](/profile/link) | Tus SteamID de CS:S v34 o, con CS:GO elegido arriba, tu cuenta de Steam |
 | [Clips](/profile/clips) | Los clips destacados de tu ficha (ver [Clips, demos y lo más destacado](/help/jugador/clips-y-demos)) |
 | [Preferencias](/profile/preferences) | Tema claro u oscuro, efectos y notificaciones |
 | [Cuenta](/profile/account) | Contraseña y cerrar sesión |

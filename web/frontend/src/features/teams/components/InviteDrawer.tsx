@@ -1,4 +1,4 @@
-import { teamsOf, useGame } from "@/features/shell/lib/game"
+import { idLabel, teamsOf, useGame } from "@/features/shell/lib/game"
 import { useQuery } from "@tanstack/react-query"
 import { cn } from "cn"
 import { AtSignIcon, SendIcon } from "lucide-react"
@@ -27,10 +27,10 @@ import type { PlayerSummary } from "../types"
 const MESSAGE_MAX = 200
 
 /** Por qué un jugador no puede recibir la invitación, o null si puede. */
-function blockedReason(p: PlayerSummary, memberIds: Set<string>) {
+function blockedReason(p: PlayerSummary, memberIds: Set<string>, game: string) {
   if (memberIds.has(p.id)) return "Ya está en el roster"
   if (!p.has_account || !p.has_steam)
-    return "Sin cuenta o SteamID: no puede entrar"
+    return `Sin cuenta o ${idLabel(game)}: no puede entrar`
   return null
 }
 
@@ -55,7 +55,7 @@ export function InviteDrawer({
   const [selected, setSelected] = useState<PlayerSummary | null>(null)
   const [role, setRole] = useState<RosterStatus>("player")
   const [message, setMessage] = useState("")
-  const players = useQuery(invitablePlayersOptions(deferred)).data
+  const players = useQuery(invitablePlayersOptions(deferred, game)).data
   const invite = useInvitePlayer()
   const members = new Set(memberIds)
 
@@ -133,7 +133,7 @@ export function InviteDrawer({
                 </li>
               )}
               {players.map((p) => {
-                const blocked = blockedReason(p, members)
+                const blocked = blockedReason(p, members, game)
                 const also = teamsOf(p.teams, game).find((t) => t.id !== teamId)
                 const meta =
                   blocked ?? (also ? `También en ${also.name}` : "Puede entrar")

@@ -37,6 +37,9 @@ export type ApiErrorCode =
   | "CODE_BANNED"
   // (replanteo 165) Conexión por VPN, proxy o datacenter con el freno activo.
   | "VPN_BLOCKED"
+  // (replanteo 190) CS:GO: falta la cuenta de Steam, o ya es de otro jugador.
+  | "STEAM_NOT_LINKED"
+  | "STEAM_ACCOUNT_TAKEN"
   | "NETWORK"
 
 export type FieldIssue = { path: string; message: string }
@@ -46,6 +49,7 @@ type ApiErrorInit = {
   code: ApiErrorCode
   message: string
   details?: FieldIssue[]
+  data?: Record<string, unknown> | null
   requestId?: string | null
   retryAfter?: number | null
 }
@@ -54,6 +58,8 @@ export class ApiError extends Error {
   readonly status: number
   readonly code: ApiErrorCode
   readonly details: FieldIssue[]
+  /** `details` cuando es un objeto (los datos propios de ese error), no una lista de campos. */
+  readonly data: Record<string, unknown> | null
   readonly requestId: string | null
   /** Segundos de espera (header Retry-After), solo en RATE_LIMITED. */
   readonly retryAfter: number | null
@@ -64,6 +70,7 @@ export class ApiError extends Error {
     this.status = init.status
     this.code = init.code
     this.details = init.details ?? []
+    this.data = init.data ?? null
     this.requestId = init.requestId ?? null
     this.retryAfter = init.retryAfter ?? null
   }
@@ -103,6 +110,8 @@ const KNOWN_CODES = new Set<string>([
   "CODE_NO_PLAYER",
   "CODE_BANNED",
   "VPN_BLOCKED",
+  "STEAM_NOT_LINKED",
+  "STEAM_ACCOUNT_TAKEN",
 ])
 
 const CODE_BY_STATUS: Record<number, ApiErrorCode> = {
@@ -153,6 +162,12 @@ export function errorFromResponse(response: Response, body: unknown): ApiError {
     code,
     message: typeof err?.message === "string" ? err.message : "",
     details: parseDetails(err?.details),
+    data:
+      err?.details &&
+      typeof err.details === "object" &&
+      !Array.isArray(err.details)
+        ? (err.details as Record<string, unknown>)
+        : null,
     requestId:
       (typeof err?.requestId === "string" ? err.requestId : null) ??
       response.headers.get("X-Request-Id"),
@@ -253,6 +268,10 @@ export function errorMessage(
         e.message ||
         "Desactiva la VPN o el proxy. Si crees que es un error, escríbenos por Discord."
       )
+    case "STEAM_NOT_LINKED":
+      return e.message || "Para jugar CS:GO vincula tu cuenta de Steam."
+    case "STEAM_ACCOUNT_TAKEN":
+      return e.message || "Esa cuenta de Steam ya es de otro jugador."
     // Mensajes escritos para el usuario por el backend.
     case "BUSINESS_RULE":
     case "CONFLICT":

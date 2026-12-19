@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from "@testing-library/react"
 import type { ReactNode } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { stateOfGame } from "./labels"
 import {
   acceptOptimistic,
   applyMmEvent,
@@ -286,6 +287,67 @@ describe("avisos livianos", () => {
     expect(next.queue_activity.levels).toBe(levels)
     // Lo que no trae el aviso (la lista de quiénes buscan) queda como estaba.
     expect(next.queue_activity.players).toEqual([])
+  })
+
+  it("el aviso trae la cola de cada juego, y stateOfGame da la del elegido (replanteo 191)", () => {
+    const queue = (size: number) => ({
+      size,
+      active_players: size + 10,
+      live_matches: 0,
+      levels: [{ label: "Nivel 1 a 3", count: size }],
+    })
+    const prev = {
+      ...base(),
+      modes: [
+        { mode: "5v5", players_per_team: 5 },
+        { mode: "csgo_5v5", players_per_team: 5 },
+      ],
+      servers: { total: 4, free: 4 },
+      queue_activity: {
+        modes: [
+          { mode: "5v5", searching: 9, missing: 1 },
+          { mode: "csgo_5v5", searching: 0, missing: 10 },
+        ],
+        levels: [],
+        players: [
+          { player_id: "a", nick: "a", level: 3, mode: "5v5" },
+          { player_id: "b", nick: "b", level: 3, mode: "csgo_5v5" },
+        ],
+      },
+    } as unknown as MmState
+    const next = patchQueueSizes(prev, {
+      size: 10,
+      by_mode: { "5v5": 9, csgo_5v5: 1 },
+      servers: {
+        total: 4,
+        free: 2,
+        by_game: { v34: { total: 3, free: 1 }, csgo: { total: 1, free: 1 } },
+      },
+      queue_by_game: { v34: queue(9), csgo: queue(1) },
+    })
+    const csgo = stateOfGame(next, "csgo")
+    expect(csgo).toMatchObject({
+      queue_size: 1,
+      active_players: 11,
+      servers: { total: 1, free: 1 },
+    })
+    expect(csgo.queue_activity.players.map((p) => p.nick)).toEqual(["b"])
+    expect(csgo.queue_activity.modes).toEqual([
+      { mode: "csgo_5v5", searching: 1, missing: 9 },
+    ])
+    const v34 = stateOfGame(next, "v34")
+    expect(v34).toMatchObject({ queue_size: 9, active_players: 19 })
+    expect(v34.queue_activity.players.map((p) => p.nick)).toEqual(["a"])
+  })
+
+  it("con un aviso sin los servidores por juego quedan los que ya había", () => {
+    const by_game = { csgo: { total: 1, free: 1 } }
+    const prev = {
+      ...base(),
+      servers: { total: 4, free: 4, by_game },
+    } as unknown as MmState
+    const next = patchQueueSizes(prev, { servers: { total: 4, free: 3 } })
+    expect(next.servers).toEqual({ total: 4, free: 3, by_game })
   })
 
   it("con el aviso viejo (solo tamaños) lo demás queda como estaba", () => {

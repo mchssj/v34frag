@@ -1,8 +1,8 @@
 // Imágenes de la tienda de CS:GO: las saca del cliente de CS:GO (pak01_dir.vpk) y las pasa a WebP de 320×240,
 // con el navegador (Edge o Chromium por Playwright), sin instalar nada más.
 //
-// Uso: node imagenes.mjs "<carpeta csgo del cliente>" <playwright> <salida> [stickers]
-//   con "stickers", solo las de los stickers (replanteo 182)
+// Uso: node imagenes.mjs "<carpeta csgo del cliente>" <playwright> <salida> [stickers|guantes]
+//   con "stickers", solo las de los stickers (replanteo 182); con "guantes", solo las de los guantes (replanteo 192)
 //   <salida>/<id del artículo>.webp   cada skin y cada cuchillo del catálogo (catalogo_csgo.json)
 //   <salida>/weapon_<arma>.webp       cada arma sin skin, para el selector de armas
 //   <salida>/csgo-sticker-<kit>.webp  cada sticker (200×150)
@@ -11,12 +11,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import { readVpk } from './vpk.mjs';
 
 const [dir, pw, out, only] = process.argv.slice(2);
 if (!dir || !pw || !out) { console.error('Uso: node imagenes.mjs <carpeta csgo> <playwright> <salida>'); process.exit(1); }
 const { chromium } = createRequire(import.meta.url)(pw);
-const here = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+const here = path.dirname(fileURLToPath(import.meta.url));
 const cat = JSON.parse(fs.readFileSync(path.join(here, 'catalogo_csgo.json'), 'utf8'));
 const vpk = readVpk(path.join(dir, 'pak01_dir.vpk'));
 
@@ -25,8 +26,9 @@ for (const s of cat.skins) jobs.push([`${s.id}.webp`, `resource/flash/econ/defau
 const clases = new Set([...cat.knives.map((k) => k.weapon), ...cat.skins.map((s) => s.weapon)]);
 for (const k of cat.knives) jobs.push([`${k.id}.webp`, `resource/flash/econ/weapons/base_weapons/${k.weapon}.png`]);
 for (const c of clases) jobs.push([`${c}.webp`, `resource/flash/econ/weapons/base_weapons/${c}.png`]);
-if (only === 'stickers') jobs = [];
-for (const s of cat.stickers ?? []) jobs.push([`${s.id}.webp`, s.image, 200, 150]);
+if (only) jobs = [];
+if (only !== 'stickers') for (const g of cat.gloves ?? []) jobs.push([`${g.id}.webp`, `resource/flash/econ/default_generated/${g.icon}_light_large.png`]);
+if (only !== 'guantes') for (const s of cat.stickers ?? []) jobs.push([`${s.id}.webp`, s.image, 200, 150]);
 
 const faltan = jobs.filter(([, f]) => !vpk.files.has(f));
 if (faltan.length) console.warn('sin imagen en el juego:', faltan.map(([o]) => o).join(', '));

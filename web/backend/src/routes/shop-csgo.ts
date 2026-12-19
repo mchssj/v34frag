@@ -19,7 +19,7 @@ const tags = ['Tienda'];
 const GAME = 'csgo';
 const FIELDS = 'id, kind, name, weapon, def_index, paint_kit, rarity, vip_only, vip_reward, price, vip_points_price, vip_price, sticker_kit';
 // En la base, los stickers de arma son kind weapon_sticker (replanteo 182): `sticker` ya es el de los perfiles.
-const DB_KIND = { knife: 'knife', skin: 'skin', sticker: 'weapon_sticker' } as const;
+const DB_KIND = { knife: 'knife', glove: 'glove', skin: 'skin', sticker: 'weapon_sticker' } as const;
 type Row = {
   id: string | null; kind: string | null; name: string | null; weapon: string | null; def_index: number | null; paint_kit: number | null;
   rarity: string | null; vip_only: boolean | null; vip_reward: boolean | null; price: number | null; vip_points_price: number | null;
@@ -60,24 +60,24 @@ const weaponName = (name: string) => name.split(' | ')[0]!.replace(/^★\s*/, ''
 
 const catalog = createRoute({
   method: 'get', path: '/api/v1/shop/csgo', tags, middleware: [optionalUser] as const,
-  summary: 'Cuchillos y skins de CS:GO',
+  summary: 'Cuchillos, guantes, skins y stickers de CS:GO',
   description:
-    'Los cuchillos (con puntos, más baratos siendo VIP) o las skins (solo VIP, con puntos) a la venta. Las skins, de un arma ' +
-    '(`weapon`), lo que tienes (`owned`) o lo que coincide con `q`. Con sesión, cada uno dice si lo tienes y si lo puedes usar. ' +
+    'Los cuchillos (con puntos, más baratos siendo VIP), los guantes, las skins o los stickers (solo VIP, con puntos) a la venta. Los ' +
+    'guantes, todos o de un tipo (`type`). Las skins, de un arma (`weapon`), lo que tienes (`owned`) o lo que coincide con `q`. Con sesión, cada uno dice si lo tienes y si lo puedes usar. ' +
     'Se compran con `POST /api/v1/shop/items/{id}/buy`.',
   request: { query: GameItemQuery },
   responses: { 200: { description: 'Catálogo', ...json(GameItemList) }, ...errorResponses(400, 401) },
 });
 const loadout = createRoute({
   method: 'get', path: '/api/v1/shop/csgo/loadout', tags, security: bearer, middleware: [requireUser] as const,
-  summary: 'Mi cuchillo y mis skins de CS:GO', description: 'Lo que tienes puesto en los servidores de CS:GO.',
+  summary: 'Mi cuchillo, mis guantes y mis skins de CS:GO', description: 'Lo que tienes puesto en los servidores de CS:GO.',
   responses: { 200: { description: 'Lo puesto', ...json(Loadout) }, ...errorResponses(401) },
 });
 const loadoutPut = createRoute({
   method: 'put', path: '/api/v1/shop/csgo/loadout', tags, security: bearer, middleware: [requireUser] as const,
-  summary: 'Poner o sacar un cuchillo o una skin',
+  summary: 'Poner o sacar un cuchillo, unos guantes o una skin',
   description:
-    '`slot` es `knife` o la clase del arma (la skin de un cuchillo va en la clase de ese cuchillo). `item` null vuelve al de ' +
+    '`slot` es `knife`, `gloves` o la clase del arma (la skin de un cuchillo va en la clase de ese cuchillo). `item` null vuelve al de ' +
     'siempre. Sin el artículo, sin VIP para una skin o en el lugar equivocado: error con el motivo. Vale desde la próxima vez que ' +
     'aparezcas en el servidor.',
   request: { body: { content: { 'application/json': { schema: LoadoutPut } }, required: true } },
@@ -182,6 +182,7 @@ export const shopCsgo = createRouter()
       let q = c.var.sb.from('shop_catalog').select(fields, count ? { count } : undefined).eq('game', GAME).eq('kind', DB_KIND[p.kind]);
       // El arma solo vale para las skins: los cuchillos son su propia lista (con weapon_ak47 salía vacía).
       if (p.weapon && p.kind === 'skin') q = q.eq('weapon', p.weapon);
+      if (p.type && p.kind === 'glove') q = q.eq('def_index', p.type);
       for (const w of words) q = q.ilike('name', `%${w}%`);
       if (me && p.owned !== undefined) {
         const ids = [...me.owned];
@@ -200,7 +201,7 @@ export const shopCsgo = createRouter()
     const rarities =
       me && p.owned !== undefined
         ? await countRarities()
-        : await remember(`rarities|${p.kind}|${p.kind === 'skin' ? (p.weapon ?? '') : ''}|${words.join(' ')}`, countRarities);
+        : await remember(`rarities|${p.kind}|${p.kind === 'skin' ? (p.weapon ?? '') : p.kind === 'glove' ? (p.type ?? '') : ''}|${words.join(' ')}`, countRarities);
     let q = filtered(FIELDS, 'exact');
     if (p.rarity) q = q.in('rarity', p.rarity.split(','));
     const price = p.kind === 'knife' ? 'price' : 'vip_price';
@@ -211,8 +212,10 @@ export const shopCsgo = createRouter()
       : q.order('rarity_rank', { ascending: false, nullsFirst: false }).order('name');
     const from = (p.page - 1) * p.per;
     const res = await q.range(from, from + p.per - 1);
-    const rows = mustHave(res) as unknown as Row[];
-    const total = res.count ?? rows.length;
+    // Una página que pasa del final (PostgREST responde 416, PGRST103): vacía, con el total real, como los demás listados.
+    const past = res.error?.code === 'PGRST103';
+    const rows = past ? [] : (mustHave(res) as unknown as Row[]);
+    const total = past ? ((await q.range(0, 0)).count ?? 0) : (res.count ?? rows.length);
 
     // En qué skins tuyas está cada sticker (uno comprado va en todas las que quieras).
     const placed = new Map<string, string[]>();
@@ -242,6 +245,21 @@ export const shopCsgo = createRouter()
         return [...by.values()].sort((a, b) => a.name.localeCompare(b.name));
       });
 
+    // Los tipos de guantes (para el filtro), solo con kind=glove.
+    let types: { def_index: number; name: string; items: number }[] = [];
+    if (p.kind === 'glove')
+      types = await remember('types', async () => {
+        const by = new Map<number, { def_index: number; name: string; items: number }>();
+        for (const r of await allRows<Row>(() =>
+          c.var.sb.from('shop_catalog').select('def_index, name').eq('game', GAME).eq('kind', 'glove').order('id'),
+        )) {
+          const t = by.get(r.def_index!) ?? { def_index: r.def_index!, name: weaponName(r.name ?? ''), items: 0 };
+          t.items++;
+          by.set(r.def_index!, t);
+        }
+        return [...by.values()].sort((a, b) => a.name.localeCompare(b.name));
+      });
+
     const items = rows.map((r) => {
       const owned = !!me?.owned.has(r.id!);
       return {
@@ -251,7 +269,7 @@ export const shopCsgo = createRouter()
         usable: owned && (!r.vip_only || !!me?.vip || !!me?.vipFree.has(r.id!)),
       };
     });
-    return c.json({ items, weapons, vip: !!me?.vip, total, page: p.page, per: p.per, rarities }, 200);
+    return c.json({ items, weapons, types, vip: !!me?.vip, total, page: p.page, per: p.per, rarities }, 200);
   })
   .openapi(loadout, async (c) => c.json(toLoadout(mustHave(await c.var.sb.rpc('my_loadout', { p_game: GAME }))), 200))
   .openapi(loadoutPut, async (c) => {

@@ -70,6 +70,10 @@ export const asGame = (g: string | null | undefined): Game =>
 /** El juego elegido arriba, fuera de un componente (los loaders de las rutas). */
 export const currentGame = read
 
+/** Con qué se reconoce a un jugador en ese juego (replanteo 190): en CS:GO, su cuenta de Steam; en v34, su SteamID. */
+export const idLabel = (g: string | null | undefined) =>
+  g === "csgo" ? "cuenta de Steam" : "SteamID"
+
 /** Dónde vale un baneo: `null` es en todos los juegos (replanteo 183). */
 export const scopeLabel = (g: string | null) =>
   g === null ? "Todos los juegos" : (GAME_LABEL[g] ?? g)

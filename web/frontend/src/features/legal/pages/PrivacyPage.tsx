@@ -58,6 +58,10 @@ const PROVIDERS: [string, ReactNode][] = [
   ["Resend", "Envío de los correos de la cuenta"],
   ["Google Drive", "Los videos de los clips"],
   [
+    "Steam (Valve)",
+    "Confirmar que la cuenta de Steam que vinculas para CS:GO es tuya: inicias sesión en su página y Steam nos dice solo el número de la cuenta. No le mandamos tus datos de CMLeague",
+  ],
+  [
     "Discord",
     "Avisos de !calladmin al staff, el aviso de la cola del matchmaking en #avisos (con el tag de quien avisa) y publicación de clips en el canal de la liga",
   ],
@@ -82,6 +86,14 @@ const RETENTION: [string, string][] = [
   [
     "Lista de IP usadas por cada SteamID",
     "Mientras sea necesaria para detectar evasión de baneos",
+  ],
+  [
+    "Tu cuenta de Steam de CS:GO",
+    "Mientras tengas la cuenta o hasta que un admin la quite",
+  ],
+  [
+    "Cambios de tu cuenta de Steam (la anterior, la nueva, quién los hizo, el motivo y cuándo)",
+    "Mientras exista tu ficha, para detectar evasión de baneos",
   ],
   ["Baneos y sanciones", "Sin plazo: se levantan, no se borran"],
   [
@@ -182,6 +194,12 @@ const SECTIONS: LegalSection[] = [
             Tu <em>tag</em> y lo que agregues a tu perfil: nombre real, país,
             rol en el juego, links de Steam, FACEIT y Discord, avatar, portada,
             biografía, preferencias y nivel de privacidad del perfil.
+          </li>
+          <li>
+            Si vinculas tu cuenta de Steam para jugar CS:GO: su número
+            (SteamID64), cuándo y cómo la vinculaste y, si un admin la cambia o
+            la quita, quién, cuándo y por qué. Nunca vemos tu contraseña de
+            Steam ni pedimos tu lista de juegos o de amigos.
           </li>
           <li>La fecha de tu última visita y tus notificaciones.</li>
           <li>
@@ -328,25 +346,27 @@ const SECTIONS: LegalSection[] = [
             calculan de tus partidas.
           </li>
           <li>
-            En CS:GO, los cuchillos, las skins y los stickers que tienes
-            puestos, con su desgaste, su semilla, el nombre que les pongas y el
-            contador de StatTrak, que suma tus bajas con esa arma. Los ven en el
-            juego todos los que juegan contigo. Las skins y los stickers VIP
-            solo se ven mientras eres VIP.
+            En CS:GO, los cuchillos, los guantes, las skins y los stickers que
+            tienes puestos, con su desgaste, su semilla, el nombre que les
+            pongas y el contador de StatTrak, que suma tus bajas con esa arma.
+            Los ven en el juego todos los que juegan contigo. Los guantes, las
+            skins y los stickers VIP solo se ven mientras eres VIP.
           </li>
           <li>
             En CS:GO, tu inventario (lo que tienes puesto y todo lo que
-            compraste: cuchillos, skins y stickers, con su nombre, su StatTrak y
-            sus stickers) se ve en tu perfil, para cualquiera, también sin
-            sesión, y quien es VIP puede copiar lo que tienes puesto como
-            preset. Lo puedes ocultar en tu perfil, en la pestaña Inventario con
-            CS:GO elegido arriba: oculto, solo lo ves tú y nadie lo copia.
+            compraste: cuchillos, guantes, skins y stickers, con su nombre, su
+            StatTrak y sus stickers) se ve en tu perfil, para cualquiera,
+            también sin sesión, y quien es VIP puede copiar lo que tienes puesto
+            como preset. Lo puedes ocultar en tu perfil, en la pestaña
+            Inventario con CS:GO elegido arriba: oculto, solo lo ves tú y nadie
+            lo copia.
           </li>
           <li>
             Los presets de CS:GO que guardas siendo VIP: su nombre, lo que
-            guardan (cuchillo, skins, desgaste, semilla, stickers y nombre) y de
-            qué jugador los copiaste. Solo los ves tú; quien te copió no ve tus
-            presets ni sabe que lo copiaste, y tú tampoco lo sabes de otros.
+            guardan (cuchillo, guantes, skins, desgaste, semilla, stickers y
+            nombre) y de qué jugador los copiaste. Solo los ves tú; quien te
+            copió no ve tus presets ni sabe que lo copiaste, y tú tampoco lo
+            sabes de otros.
           </li>
           <li>
             Los avatares y los fondos de miniperfil que subes: el archivo,
@@ -447,6 +467,13 @@ const SECTIONS: LegalSection[] = [
           El resto de tu perfil (nombre real, país, redes, biografía) se muestra
           según el nivel de privacidad que elijas: público, solo miembros o
           privado.
+        </p>
+        <p>
+          La cuenta de Steam que vinculas para CS:GO es información pública. Tu
+          perfil no la muestra, pero, igual que el SteamID de CS:S v34, el
+          número queda en los datos públicos de cada partida que juegas (las
+          estadísticas, el ELO y la demo), y en el servidor lo ven los demás
+          jugadores. Con ese número se llega a tu perfil de Steam.
         </p>
         <p>
           En los servidores de la liga, si tu SteamID está vinculado a tu perfil

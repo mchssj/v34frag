@@ -45,9 +45,14 @@ function statusWith(lastCode: { code: string; expires_at: string } | null) {
   )
 }
 
-const lobbyWith = (status: MmLobby["status"], me: Partial<MmPlayer>): MmLobby =>
+const lobbyWith = (
+  status: MmLobby["status"],
+  me: Partial<MmPlayer>,
+  mode = "5v5"
+): MmLobby =>
   ({
     status,
+    mode,
     players: [
       { is_me: true, ...me },
       { is_me: false, linked: false },
@@ -55,6 +60,12 @@ const lobbyWith = (status: MmLobby["status"], me: Partial<MmPlayer>): MmLobby =>
   }) as MmLobby
 
 describe("needsClaim", () => {
+  it("en CS:GO no hay !claim: la cuenta se vincula en la web", () => {
+    expect(
+      needsClaim(lobbyWith("connecting", { linked: false }, "csgo_5v5"))
+    ).toBe(false)
+  })
+
   it("solo para quien mira, sin vincular y antes de que arranque", () => {
     expect(needsClaim(lobbyWith("connecting", { linked: false }))).toBe(true)
     expect(needsClaim(lobbyWith("veto", { linked: false }))).toBe(true)

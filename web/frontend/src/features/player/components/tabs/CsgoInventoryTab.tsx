@@ -45,6 +45,7 @@ const PER = 30
 const KINDS: { value: GameKind; label: string }[] = [
   { value: "skin", label: "Skins" },
   { value: "knife", label: "Cuchillos" },
+  { value: "glove", label: "Guantes" },
   { value: "sticker", label: "Stickers" },
 ]
 
@@ -117,8 +118,8 @@ function ItemCard({ i }: { i: InventoryItem }) {
         <p className="truncate text-[11px] text-muted-foreground">
           {i.name_tag
             ? `“${i.name_tag}”`
-            : i.kind === "skin"
-              ? knife
+            : i.kind === "skin" || i.kind === "glove"
+              ? knife || i.kind === "glove"
                 ? `★ ${base}`
                 : base
               : " "}
@@ -297,7 +298,9 @@ export function CsgoInventory({
               ? "No tiene skins."
               : kind === "knife"
                 ? "No tiene cuchillos."
-                : "No tiene stickers."}
+                : kind === "glove"
+                  ? "No tiene guantes."
+                  : "No tiene stickers."}
           </p>
         ) : (
           <ul
@@ -327,7 +330,7 @@ export function CsgoInventory({
         open={naming}
         onOpenChange={setNaming}
         title={inv.mine ? "Guardar tu equipo" : `Copiar el equipo de ${alias}`}
-        description="Se guarda el cuchillo y las skins (con desgaste, semilla, stickers y nombre), sin el StatTrak. Copiar no te da los artículos: al usarlo se pone lo que tienes y ves lo que falta, con su precio."
+        description="Se guardan el cuchillo, los guantes y las skins (con desgaste, semilla, stickers y nombre), sin el StatTrak. Copiar no te da los artículos: al usarlo se pone lo que tienes y ves lo que falta, con su precio."
         initial={name}
         busy={save.isPending}
         submit="Guardar"

@@ -27,6 +27,9 @@ Base (después del 177; si `main` ya usó esos números, se corren al siguiente 
 9. `supabase/186_todo_por_juego_3b.sql`
 10. `supabase/188_inventario_en_perfil.sql`: el inventario de CS:GO en el perfil y los presets (Daniel, 2026-12-14). Va después del 187 de `main`. Ver [`2026-12-14-csgo-inventario-en-perfil`](../docs/bitacora/2026-12-14-csgo-inventario-en-perfil/).
 11. `supabase/189_juegos_habilitables.sql`: habilitar y deshabilitar juegos desde Administración, con un aviso a todos como máximo una vez por día de cada tipo (Daniel, 2026-12-14). Ver [`2026-12-14-juegos-habilitables`](../docs/bitacora/2026-12-14-juegos-habilitables/).
+11b. `supabase/190_steam_oficial_csgo.sql`: la cuenta oficial de Steam para CS:GO, aparte del SteamID de ClientMod (Daniel, 2026-12-18). Va en la misma tanda que la API y la web. **Solo en local.** Ver [`2026-12-18-steam-oficial-csgo`](../docs/bitacora/2026-12-18-steam-oficial-csgo/).
+11c. `supabase/191_cola_por_juego.sql`: la cola de cada juego por separado en Jugar e Inicio (Daniel, 2026-12-18). Va después del 190. **Solo en local.** Ver [`2026-12-18-cola-por-juego`](../docs/bitacora/2026-12-18-cola-por-juego/).
+11d. `supabase/192_guantes.sql` y `skins/catalogo_guantes.sql`: los 72 guantes de la tienda (Daniel, 2026-12-18). Van después del 191. **Solo en local.** Ver [`2026-12-18-csgo-guantes`](../docs/bitacora/2026-12-18-csgo-guantes/).
 
 Web, launcher y HUD, desde la raíz con `git apply`, en este orden:
 
@@ -67,7 +70,7 @@ Web, launcher y HUD, desde la raíz con `git apply`, en este orden:
 | `supabase/178_juegos.sql` | Replanteo 178: varios juegos en la base (modos, servidores, partidas y ELO por juego) |
 | `supabase/reversas/178_juegos.sql` | La inversa |
 | `web/178_juegos.patch` | La API y la web para varios juegos, como parche sobre `web/` |
-| `scripting/cml_skins.sp` | Cuchillos y skins de la tienda (`!knife` y `!ws`), solo CS:GO. Ver "Cuchillos y skins" |
+| `scripting/cml_skins.sp` | Cuchillos, guantes y skins de la tienda (`!knife`, `!gloves` y `!ws`), solo CS:GO. Ver "Cuchillos y skins" |
 | `supabase/179_cuchillos_y_skins.sql` | Replanteo 179: cuchillos y skins en la tienda (después del 178), con su inversa en `supabase/reversas/` |
 | `skins/` | `catalogo.mjs`, que arma el catálogo con los archivos del juego, y lo que genera: `catalogo_csgo.sql` y `catalogo_csgo.json`. `imagenes.mjs` y `vpk.mjs` sacan las imágenes del cliente a `skins/img/`, que no va en el repo |
 | `web/tienda_csgo_imagenes.patch` | La tienda de CS:GO rehecha, con imágenes (va después de `179_cuchillos_y_skins.patch`). Ver "La tienda con imágenes" |
@@ -75,6 +78,9 @@ Web, launcher y HUD, desde la raíz con `git apply`, en este orden:
 | `supabase/182_nombre_stattrak_stickers.sql` | Replanteo 182: nombre, StatTrak y stickers (después del 179), con su inversa en `supabase/reversas/`. Después, `skins/catalogo_stickers.sql` (6945 stickers) |
 | `web/182_nombre_stattrak_stickers.patch` | La API y el editor "Ajustar" con nombre, StatTrak y stickers, y la pestaña Stickers (va después de `tienda_csgo_vista_previa.patch`). Ver "Nombre, StatTrak y stickers" |
 | `supabase/189_juegos_habilitables.sql` | Replanteo 189: juegos habilitables (`games.enabled`, los bloqueos de la cola y la tienda y el aviso de una vez por día), con su inversa en `supabase/reversas/` |
+| `supabase/190_steam_oficial_csgo.sql` | Replanteo 190: la cuenta oficial de Steam de cada ficha para CS:GO (`player_steam_accounts`) y el esquema `interno`, con su inversa en `supabase/reversas/` |
+| `supabase/191_cola_por_juego.sql` | Replanteo 191: quiénes buscan, los activos, las partidas en vivo y los servidores de cada juego, con su inversa en `supabase/reversas/` |
+| `supabase/192_guantes.sql` | Replanteo 192: el tipo `glove` de la tienda y el lugar `gloves`, con su inversa en `supabase/reversas/`. Después, `skins/catalogo_guantes.sql` (72 guantes) |
 | `supabase/188_inventario_en_perfil.sql` | Replanteo 188: el inventario de CS:GO en el perfil (público, se puede ocultar) y los presets de los VIP, con su inversa en `supabase/reversas/` |
 | `web/inventario_en_perfil.patch` | La pestaña Inventario del perfil y los presets en Inventario (va después de `tienda_csgo_paginas.patch`) |
 | `web/juegos_habilitables.patch` | La pestaña Juegos de Administración, el selector y la tienda con los juegos deshabilitados, y sus avisos (va después de `inventario_en_perfil.patch`) |
@@ -273,7 +279,8 @@ Bitácora: [`2026-12-03-csgo-cuchillos-y-skins`](../docs/bitacora/2026-12-03-csg
 
 - **Cuchillos:** para todos, con puntos, por categoría (de 1750 a 3600; 20 % menos siendo VIP). Ver "Precios".
 - **Skins:** solo VIP, una por una, con puntos (de 200 a 5750 por rareza; las de cuchillo, por acabado, de 700 a 4500). Si se termina el VIP, quedan en el inventario pero no se ven.
-- **Dónde se eligen:** en la tienda de la web (pestaña "CS:GO") y en el juego, con `!knife` y `!ws`. Se guarda en la base y vale en todos los servidores de CS:GO.
+- **Guantes:** solo VIP, 3000 puntos cada par, el mismo para T y CT (replanteo 192, cml_skins 1.3.0).
+- **Dónde se eligen:** en la tienda de la web (pestaña "CS:GO") y en el juego, con `!knife`, `!gloves` y `!ws`. Se guarda en la base y vale en todos los servidores de CS:GO.
 
 **Reglas de Valve:** dar ítems que el jugador no tiene va contra las reglas de servidores de Valve y puede costar el token del servidor (GSLT). Kyan decidió seguir igual el 2026-12-03, como la mayoría de los servidores con plugins de skins. Si bloquean un token, se saca `cml_skins.smx` y se pone otro.
 
@@ -281,7 +288,7 @@ Bitácora: [`2026-12-03-csgo-cuchillos-y-skins`](../docs/bitacora/2026-12-03-csg
 
 1. `plugins/cml_skins.smx` a `addons/sourcemod/plugins/`. Usa los cvars del reporter (`csstv_api_url`, `csstv_api_key`, `csstv_server_token`) y no le pide nada a la base con `csstv_send "0"`.
 2. En `addons/sourcemod/configs/core.cfg`: `"FollowCSGOServerGuidelines" "no"`. Con "yes", SourceMod no deja dar cuchillos que no son el de siempre.
-3. `cml_skins "0"` lo apaga sin sacar el plugin.
+3. `cml_skins "0"` lo apaga sin sacar el plugin, y `cml_gloves "0"` apaga solo los guantes.
 
 Al entrar, el plugin pide `csstv_loadout` (cuchillo, skins y lo que tiene la cuenta, una línea por cosa). Al aparecer cambia el cuchillo y le pone la skin a cada arma que agarra (`m_nFallbackPaintKit`, desgaste y semilla), y se la vuelve a dar en el momento para que se vea, con la misma munición. Un arma tirada conserva la skin de su dueño.
 
@@ -330,7 +337,7 @@ Bitácora: [`2026-12-03-csgo-nombre-stattrak-stickers`](../docs/bitacora/2026-12
 
 1. ~~Recompilar los `.smx`~~: hecho el 2026-12-08 con el `spcomp` 1.12.0.7264 (los 10, sin avisos).
 2. **Aprobación y despliegue:** el visto bueno de Daniel a los replanteos 178 a 186; aplicarlos (ver "Orden para aplicar") y aplicar los parches en las ramas que digan las reglas del matchmaking.
-3. **Un servidor de CS:GO real** (Windows o Linux) en Administración › Servidores, con su juego, GSLT y `csstv_send "1"`; PTaH para los stickers.
+3. ~~**Un servidor de CS:GO real**~~ **Hecho el 2026-12-18:** "CM League CS:GO #1" en MVZG (`38935e89`, `190.104.34.3:27050`, Linux), oculto y sin matchmaking hasta probarlo con jugadores ([`2026-12-18-servidor-csgo-1`](../docs/bitacora/2026-12-18-servidor-csgo-1/)).
 4. **Activar los modos de CS:GO** (`game_modes.active`) cuando haya servidor.
 5. **Anticheat:** compilar y publicar el agente 0.7.3 (64 y 32 bits, con sus hashes en Administración › Anticheat), aplicar el 181 y después pasar el Bridge `1.4.1-juegos` de `disabled/` a `plugins/` en los servidores de CS:GO.
 6. **Launcher:** `cargo check` con los parches (en la PC de Daniel no hay Rust). Los clips siguen siendo solo de ClientMod.
@@ -338,6 +345,6 @@ Bitácora: [`2026-12-03-csgo-nombre-stattrak-stickers`](../docs/bitacora/2026-12
 8. **Lo de "Lo que no entra en el 178"** (ELO por juego en el perfil, el historial y Jugar; temporadas por juego; avisos de ELO; torneos y PCW en CS:GO), si se quiere tener completo.
 9. **Probar con un cliente de verdad:** hecho en Windows el 2026-12-10 (ver `docs/bitacora/2026-12-06-csgo-al-dia/GUIA_IMPLEMENTACION.md`, "Con un cliente de verdad"): cuchillo, skins, `!ws` (agrupa por arma), el cambio en la mano y la sincronización entre la base y dos servidores. El sticker se vio en la AK. Faltan el StatTrak en una partida en vivo, ver el nombre al inspeccionar, y Linux.
 10. **Reglas de Valve (GSLT):** dar ítems que el jugador no tiene puede costar el token del servidor. Lo aceptaron Kyan (2026-12-03) y Daniel (2026-12-06), con los tokens de una cuenta secundaria.
-11. **Las imágenes en R2:** decidido por Daniel el 2026-12-14: en su bucket `cmleague-descargas`, carpeta `csgo/`. La web ya las pide a `https://descargas.cmleague.lat/csgo/` en producción. Falta subirlas, con un token de R2 que escriba en ese bucket.
-12. **Los tokens (GSLT)** de una cuenta de Steam secundaria (Daniel, 2026-12-06), uno por servidor y uno de repuesto.
+11. ~~Las imágenes en R2~~ **Hecho el 2026-12-15:** en `cmleague-descargas`, carpeta `csgo/`; la web las pide a `https://descargas.cmleague.lat/csgo/` en producción. Si cambia el catálogo, subir también las nuevas; el bucket está en la cuenta de Cloudflare de Agus (`fedc1b83…`, la de `cloudflare/demo-worker/wrangler.toml`), no en la de `CF_ACCOUNT_ID_CLIPS`: con esa cuenta R2 responde `AccessDenied` aunque la llave `*_R2_APP_DOWNLOAD` esté bien.
+12. **Los tokens (GSLT)** de una cuenta de Steam secundaria (Daniel, 2026-12-06), uno por servidor y uno de repuesto, **con App ID `4465480`** (no `730`). Hechos el 2026-12-18 (`CSGO_GLST_1` y `CSGO_GLST_REPUESTO` en el `.env`).
 13. **Videos de los clips de CS:GO:** desde el 186 se guardan sin video (Daniel, 2026-12-12). Para grabarlos hace falta un grabador con CS:GO; mientras tanto, el grabador toma solo los de v34.

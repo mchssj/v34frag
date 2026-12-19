@@ -1,0 +1,9 @@
+CMLeague X.Y.Z --  Changelog
+
+CS:GO: GUANTES
+- La tienda de CS:GO ahora tiene guantes: 72 para elegir, de 8 tipos. Están en la pestaña CS:GO, en Guantes.
+- Son para VIP y se compran con puntos, 3000 cada par. Usas el mismo par en T y en CT.
+- Puedes elegir el desgaste y la semilla (el dibujo) con los guantes puestos, en Ajustar.
+- En el servidor, escribe !gloves para cambiarlos sin salir del juego.
+- También se ven en tu inventario, en tu perfil y en los presets.
+- Si se te termina el VIP, siguen siendo tuyos y vuelven a verse cuando lo renueves.

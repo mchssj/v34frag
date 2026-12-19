@@ -564,7 +564,7 @@ public Action Cmd_Armas(int client, int args)
 	Tag(tag, sizeof(tag));
 	if (!g_cvWarmGuns.BoolValue || !InWarmup())
 	{
-		PrintToChat(client, "\x04[%s]\x01 !armas es para el calentamiento.", tag);
+		PrintToChat(client, " \x04[%s]\x01 !armas es para el calentamiento.", tag);
 		return Plugin_Handled;
 	}
 	if (args > 0)   // !armas awp: directo, sin el menú
@@ -582,7 +582,7 @@ public Action Cmd_Armas(int client, int args)
 				return Plugin_Handled;
 			}
 		}
-		PrintToChat(client, "\x04[%s]\x01 No conozco esa arma. Escribí !armas para ver la lista.", tag);
+		PrintToChat(client, " \x04[%s]\x01 No conozco esa arma. Escribí !armas para ver la lista.", tag);
 		return Plugin_Handled;
 	}
 	Menu m = new Menu(Menu_Armas);
@@ -607,7 +607,7 @@ void WarmGuns_Choose(int client, int gun)
 	Tag(tag, sizeof(tag));
 	char wn[40];
 	WarmName(gun, wn, sizeof(wn));
-	PrintToChat(client, "\x04[%s]\x01 En el calentamiento aparecés con: \x04%s\x01.", tag, wn);
+	PrintToChat(client, " \x04[%s]\x01 En el calentamiento aparecés con: \x04%s\x01.", tag, wn);
 }
 
 public int Menu_Armas(Menu menu, MenuAction action, int client, int item)
@@ -678,7 +678,7 @@ void RoundBest_Show()
 		Format(msg, sizeof(msg), "más daño \x04%N\x01 (%d).", bestDmg, g_iDamage[bestDmg]);
 	else
 		Format(msg, sizeof(msg), "más kills \x04%N\x01 (%d).", bestKills, g_iKills[bestKills]);
-	PrintToChatAll("\x04[%s]\x01 Mejor de la ronda: %s", tag, msg);
+	PrintToChatAll(" \x04[%s]\x01 Mejor de la ronda: %s", tag, msg);
 	strcopy(g_sLastBest, sizeof(g_sLastBest), msg);
 	ReplaceString(g_sLastBest, sizeof(g_sLastBest), "\x04", "");
 	ReplaceString(g_sLastBest, sizeof(g_sLastBest), "\x01", "");
@@ -737,7 +737,7 @@ public Action Timer_C4Afk(Handle timer, int round)
 	Tag(tag, sizeof(tag));
 	for (int i = 1; i <= MaxClients; i++)
 		if (IsClientInGame(i) && GetClientTeam(i) == TEAM_T)
-			PrintToChat(i, "\x04[%s]\x01 %N no se movió en %d segundos: tiró la C4.", tag, client, g_cvC4Afk.IntValue);
+			PrintToChat(i, " \x04[%s]\x01 %N no se movió en %d segundos: tiró la C4.", tag, client, g_cvC4Afk.IntValue);
 	PrintCenterText(client, "Tiraste la C4 por estar quieto.");
 	return Plugin_Stop;
 }
@@ -857,7 +857,7 @@ public Action Timer_Restore(Handle timer, int userid)
 	Tag(tag, sizeof(tag));
 	if (!StringToInt(f[2]))
 	{
-		PrintToChat(client, "\x04[%s]\x01 Volviste: recuperaste tu plata ($%d).", tag, money);
+		PrintToChat(client, " \x04[%s]\x01 Volviste: recuperaste tu plata ($%d).", tag, money);
 		return Plugin_Stop;
 	}
 	if (f[9][0])
@@ -884,7 +884,7 @@ public Action Timer_Restore(Handle timer, int userid)
 	for (int k = 0; k < 3; k++)
 		for (int c = Ammo(client, AMMO_HE + k); c < StringToInt(f[6 + k]); c++)
 			GivePlayerItem(client, nades[k]);
-	PrintToChat(client, "\x04[%s]\x01 Volviste: recuperaste tu plata y tu equipo.", tag);
+	PrintToChat(client, " \x04[%s]\x01 Volviste: recuperaste tu plata y tu equipo.", tag);
 	return Plugin_Stop;
 }
 
@@ -997,7 +997,7 @@ public Action Timer_Eq(Handle timer, int round)
 	{
 		if (IsClientInGame(v) && !IsFakeClient(v) && (GetClientTeam(v) == TEAM_T || GetClientTeam(v) == TEAM_CT))
 		{
-			PrintToChat(v, "\x04— Equipo —");
+			PrintToChat(v, " \x04— Equipo —");
 			Eq_ShowTo(v, GetClientTeam(v));
 		}
 	}
@@ -1080,7 +1080,7 @@ public Action Timer_SpecMoney(Handle timer, int round)
 		bool tv = IsClientSourceTV(i);
 		if (!tv && (IsFakeClient(i) || GetClientTeam(i) > 1 || IsCoach(i)))
 			continue;
-		PrintToChat(i, "\x04[%s]\x01 Plata · %s · %s", tag, ct, t);
+		PrintToChat(i, " \x04[%s]\x01 Plata · %s · %s", tag, ct, t);
 	}
 	return Plugin_Stop;
 }
@@ -1149,9 +1149,9 @@ void Ace_RoundEnd()
 		if (k < 4 || !IsClientInGame(i))
 			continue;
 		if (k >= 5)
-			PrintToChatAll("\x04[%s]\x01 ¡\x04%N\x01 hizo un \x04ACE\x01!", tag, i);
+			PrintToChatAll(" \x04[%s]\x01 ¡\x04%N\x01 hizo un \x04ACE\x01!", tag, i);
 		else
-			PrintToChatAll("\x04[%s]\x01 \x04%N\x01 hizo 4 kills en la ronda.", tag, i);
+			PrintToChatAll(" \x04[%s]\x01 \x04%N\x01 hizo 4 kills en la ronda.", tag, i);
 		Format(g_sLastAce, sizeof(g_sLastAce), "%N %d", i, k);
 	}
 }
@@ -1173,7 +1173,7 @@ public Action Timer_C4Holder(Handle timer, int round)
 			Format(g_sLastC4, sizeof(g_sLastC4), "la tiene %N", i);
 			for (int j = 1; j <= MaxClients; j++)
 				if (IsClientInGame(j) && GetClientTeam(j) == TEAM_T)
-					PrintToChat(j, "\x04[%s]\x01 La C4 la tiene \x04%N\x01.", tag, i);
+					PrintToChat(j, " \x04[%s]\x01 La C4 la tiene \x04%N\x01.", tag, i);
 			break;
 		}
 	}
@@ -1200,9 +1200,9 @@ public void Frame_BombDropped(int userid)
 		if (!IsClientInGame(j) || GetClientTeam(j) != TEAM_T)
 			continue;
 		if (place[0])
-			PrintToChat(j, "\x04[%s]\x01 %N murió con la C4: quedó en \x04%s\x01.", tag, client, place);
+			PrintToChat(j, " \x04[%s]\x01 %N murió con la C4: quedó en \x04%s\x01.", tag, client, place);
 		else
-			PrintToChat(j, "\x04[%s]\x01 %N murió con la C4: quedó donde cayó.", tag, client);
+			PrintToChat(j, " \x04[%s]\x01 %N murió con la C4: quedó donde cayó.", tag, client);
 	}
 }
 
@@ -1246,7 +1246,7 @@ public Action Cmd_Say(int client, const char[] command, int argc)
 		return Plugin_Continue;
 	char tag[32];
 	Tag(tag, sizeof(tag));
-	PrintToChat(client, "\x04[%s]\x01 Durante la partida los espectadores no escriben en el chat general.", tag);
+	PrintToChat(client, " \x04[%s]\x01 Durante la partida los espectadores no escriben en el chat general.", tag);
 	return Plugin_Handled;
 }
 
@@ -1278,7 +1278,7 @@ public Action Cmd_Suicide(int client, const char[] command, int argc)
 		return Plugin_Continue;
 	char tag[32];
 	Tag(tag, sizeof(tag));
-	PrintToChat(client, "\x04[%s]\x01 Durante la partida no te podés suicidar con %s.", tag, command);
+	PrintToChat(client, " \x04[%s]\x01 Durante la partida no te podés suicidar con %s.", tag, command);
 	return Plugin_Handled;
 }
 
@@ -1321,7 +1321,7 @@ public Action Event_Disconnect(Event event, const char[] name, bool dontBroadcas
 	char tag[32];
 	Tag(tag, sizeof(tag));
 	Format(g_sLastBye, sizeof(g_sLastBye), "%N %d/%d", client, GetClientFrags(client), GetClientDeaths(client));
-	PrintToChatAll("\x04[%s]\x01 %N se fue de la partida (%d/%d).", tag, client, GetClientFrags(client), GetClientDeaths(client));
+	PrintToChatAll(" \x04[%s]\x01 %N se fue de la partida (%d/%d).", tag, client, GetClientFrags(client), GetClientDeaths(client));
 	return Plugin_Continue;
 }
 
@@ -1335,7 +1335,7 @@ void Clutch_RoundEnd(int winner)
 		return;
 	char tag[32];
 	Tag(tag, sizeof(tag));
-	PrintToChatAll("\x04[%s]\x01 ¡\x04%N\x01 ganó el clutch 1 vs %d!", tag, client, g_iClutchVs[winner]);
+	PrintToChatAll(" \x04[%s]\x01 ¡\x04%N\x01 ganó el clutch 1 vs %d!", tag, client, g_iClutchVs[winner]);
 }
 
 // ---------------------------------------------------------------------------
@@ -1371,7 +1371,7 @@ public Action Cmd_Nades(int client, int args)
 			GivePlayerItem(client, inc);
 		}
 	}
-	PrintToChat(client, "\x04[Granadas]\x01 Práctica prendida: granadas infinitas y con trayectoria. !rethrow vuelve a donde tiraste la última. !nades para apagarla.");
+	PrintToChat(client, " \x04[Granadas]\x01 Práctica prendida: granadas infinitas y con trayectoria. !rethrow vuelve a donde tiraste la última. !nades para apagarla.");
 	return Plugin_Handled;
 }
 
@@ -1379,7 +1379,7 @@ void Nades_Off(int client, bool auto)
 {
 	g_bNades[client] = false;
 	if (IsClientInGame(client))
-		PrintToChat(client, "\x04[Granadas]\x01 Práctica apagada%s.", auto ? ": se terminó el calentamiento" : "");
+		PrintToChat(client, " \x04[Granadas]\x01 Práctica apagada%s.", auto ? ": se terminó el calentamiento" : "");
 }
 
 public Action Cmd_Rethrow(int client, int args)

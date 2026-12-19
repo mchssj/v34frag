@@ -106,8 +106,9 @@ void Qol_Init()
 	g_cvChatColors   = CreateConVar("csstv_chat_colors", "1", "Colores del chat: 0 solo básicos, 1 RGB para quien usa ClientMod (detectado con su API), 2 siempre RGB.", _, true, 0.0, true, 2.0);
 	g_cvChatTag      = CreateConVar("csstv_chat_tag", "CMLeague", "Texto del prefijo de los mensajes: [CMLeague].");
 	g_cvChatTag.AddChangeHook(OnChatTagChanged);
+	OnChatTagChanged(g_cvChatTag, "", g_sTag);   // el prefijo de CS:GO (lleva un espacio antes del color)
 	g_cvLockTeams    = CreateConVar("csstv_lock_teams", "1", "Durante la partida: no se puede cambiar de equipo, y elegir modelo estando vivo no mata al jugador.", _, true, 0.0, true, 1.0);
-	g_cvAliveHud     = CreateConVar("csstv_alive_hud", "1", "Contador de vivos (CT 5 vs 4 T) fijo durante la partida: 0 no, 1 arriba al centro (HudMsg), 2 en el centro de la pantalla.", _, true, 0.0, true, 2.0);
+	g_cvAliveHud     = CreateConVar("csstv_alive_hud", Game_IsCSGO() ? "0" : "1", "Contador de vivos (CT 5 vs 4 T) fijo durante la partida: 0 no, 1 arriba al centro (HudMsg), 2 en el centro de la pantalla.", _, true, 0.0, true, 2.0);
 	g_cvBombFrags    = CreateConVar("csstv_bomb_frags", "3", "Puntos que el juego suma en el TAB al desactivar o hacer explotar la bomba y que el plugin descuenta (0 = no tocar).", _, true, 0.0, true, 10.0);
 	g_cvCreditsInterval = CreateConVar("csstv_credits_interval", "720", "Segundos entre los mensajes de créditos del plugin (0 = nunca).", _, true, 0.0, true, 7200.0);
 	g_cvCreditsInterval.AddChangeHook(OnCreditsIntervalChanged);
@@ -153,7 +154,8 @@ bool QolTarget(int client)
 public void OnChatTagChanged(ConVar cv, const char[] oldValue, const char[] newValue)
 {
 	strcopy(g_sTag, sizeof(g_sTag), newValue[0] ? newValue : "CMLeague");
-	Format(g_sPrefix, sizeof(g_sPrefix), "\x04[%s]\x01", g_sTag);
+	// En CS:GO, un color al principio del mensaje no se ve sin un espacio antes.
+	Format(g_sPrefix, sizeof(g_sPrefix), "%s\x04[%s]\x01", Game_IsCSGO() ? " " : "", g_sTag);
 }
 
 /*
@@ -161,7 +163,8 @@ public void OnChatTagChanged(ConVar cv, const char[] oldValue, const char[] newV
  * convierten al enviar:
  *  - ClientMod acepta colores RGB (\x07RRGGBB) en mensajes SayText2;
  *  - el cliente original de v34 no: ahí {#verde} pasa a ser el verde básico
- *    (\x04) y las demás etiquetas, el color normal.
+ *    (\x04) y las demás etiquetas, el color normal;
+ *  - CS:GO no acepta RGB, pero tiene su paleta (\x01 a \x10): ahí va el color más parecido al de ClientMod.
  * Quién usa ClientMod lo dice la API de ClientMod (clientmod.smx), si está cargada.
  */
 native int CM_GetClientModAuth(int client);   // clientmod.inc: 2 = ClientMod, 3 = ClientMod desactualizado
@@ -169,6 +172,7 @@ native int CM_GetClientModAuth(int client);   // clientmod.inc: 2 = ClientMod, 3
 static const char g_sColorTag[][] = { "{#normal}", "{#verde}", "{#rojo}", "{#amarillo}", "{#ct}", "{#t}", "{#gris}" };
 static const char g_sColorRgb[][] = { "\x01", "\x073EFF3E", "\x07FF4040", "\x07FFD700", "\x0799CCFF", "\x07EAB93D", "\x079A9A9A" };
 static const char g_sColorBasic[][] = { "\x01", "\x04", "\x01", "\x01", "\x01", "\x01", "\x01" };
+static const char g_sColorCsgo[][] = { "\x01", "\x04", "\x07", "\x09", "\x0B", "\x10", "\x08" };
 
 bool ChatUsesRgb(int client)
 {
@@ -186,14 +190,14 @@ bool ChatUsesRgb(int client)
 void ApplyColorTags(char[] text, int len, bool rgb, bool strip = false)
 {
 	for (int i = 0; i < sizeof(g_sColorTag); i++)
-		ReplaceString(text, len, g_sColorTag[i], strip ? "" : (rgb ? g_sColorRgb[i] : g_sColorBasic[i]), false);
+		ReplaceString(text, len, g_sColorTag[i], strip ? "" : (rgb ? g_sColorRgb[i] : (GetUserMessageType() == UM_Protobuf ? g_sColorCsgo[i] : g_sColorBasic[i])), false);
 }
 
 /** Envía un mensaje con etiquetas de color a un jugador, según su cliente. */
 void ColorSend(int client, const char[] text)
 {
 	char buf[256];
-	strcopy(buf, sizeof(buf), text);
+	Format(buf, sizeof(buf), "%s%s", Game_IsCSGO() && text[0] != ' ' ? " " : "", text);   // en CS:GO, el color inicial necesita un espacio antes
 #if defined CSSTV_DEBUG
 	char plain[256];
 	strcopy(plain, sizeof(plain), text);

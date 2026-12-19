@@ -36,7 +36,7 @@
 
 ## Falta
 
-1. **Las imágenes de la tienda en el R2** (8640 archivos, 83 MB, de `v34frag-csgoweb/web/frontend/public/csgo/` o de `csgo_port/skins/img/`) a `cmleague-descargas/csgo/`, con `Content-Type: image/webp` y `Cache-Control: public, max-age=604800, stale-while-revalidate=86400`. Las llaves del `.env` (`*_R2_APP_DOWNLOAD`) dan `AccessDenied` en ese bucket: hace falta un token con escritura. Hasta entonces, la tienda de CS:GO se ve sin imágenes (solo la ve un admin: CS:GO está deshabilitado).
+1. ~~Las imágenes de la tienda en el R2~~ **Hecho el 2026-12-15:** 8640 archivos (66 952 350 bytes) de `v34frag-csgoweb/web/frontend/public/csgo/` a `cmleague-descargas/csgo/`, con `aws s3 sync`, `Content-Type: image/webp` y `Cache-Control: public, max-age=604800, stale-while-revalidate=86400`. Coinciden la cantidad y el tamaño, y 42 bajadas de la dirección pública tienen el mismo hash. Ojo: el bucket está en la cuenta de Cloudflare de Agus (`fedc1b83…`, la de `cloudflare/demo-worker/wrangler.toml`), no en la de `CF_ACCOUNT_ID_CLIPS`: con esa cuenta R2 responde `AccessDenied` aunque la llave `*_R2_APP_DOWNLOAD` esté bien.
 2. **El relay del HUD** (`hud_armas_csgo`, nombres de las armas de CS:GO) quedó en `main` sin desplegar: `desplegar.sh hud`, sin mixes en curso. No cambia nada para v34.
 3. **El cambio de `deploy/vps/Caddyfile`** (caché para `/csgo/*`) quedó en `main` y no se copió al VPS: con las imágenes en R2 ya no hace falta.
 4. **Para jugar CS:GO** (otra tanda): un servidor de CS:GO con sus plugins, prender sus modos en Administración › Matchmaking, el agente del anticheat 0.7.3 y el Bridge con juegos, el launcher y los clips. Ver "Falta" en `csgo_port/README.md`.

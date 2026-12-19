@@ -33,6 +33,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { SteamLinkDialog } from "@/features/steam/SteamLinkDialog"
+import { missingSteam, type MissingSteam } from "@/features/steam/lib"
 import { askNotificationPermission, notificationsBlocked } from "./alert"
 import { EloMeter } from "./EloMeter"
 import {
@@ -69,6 +71,8 @@ export function PlayBar({
   const join = useMmMutation(() =>
     source.join(mode, region === ANY_REGION ? null : region)
   )
+  // CS:GO sin la cuenta de Steam vinculada (replanteo 190): en vez del error, la ventana para vincularla.
+  const [noSteam, setNoSteam] = useState<MissingSteam | null>(null)
   const leave = useMmAction(source, "leave")
   const setPref = useMmMutation((p: InvitePref) => source.setInvitePref(p))
   const queued = !!state.queue
@@ -229,7 +233,11 @@ export function PlayBar({
             onClick={() => {
               askNotificationPermission()
               join.mutate(undefined, {
-                onError: (e) => toast.error(errorMessage(e)),
+                onError: (e) => {
+                  const missing = missingSteam(e)
+                  if (missing) setNoSteam(missing)
+                  else toast.error(errorMessage(e))
+                },
               })
             }}
           >
@@ -248,6 +256,7 @@ export function PlayBar({
             {leader?.nick} es el líder y busca por el grupo.
           </span>
         )}
+        <SteamLinkDialog missing={noSteam} onClose={() => setNoSteam(null)} />
         <AnticheatLine anticheat={state.anticheat} />
         {state.block_reason && (
           <span className="text-center text-xs text-destructive">

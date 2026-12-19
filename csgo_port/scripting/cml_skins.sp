@@ -15,6 +15,12 @@
  *   extensión PTaH (atributos 113+4n y 114+4n del arma); sin ella, todo lo demás funciona igual y los stickers no se
  *   ven. Las kills con un arma con StatTrak (suya, contra el otro equipo, fuera del calentamiento) suben el contador
  *   en el momento y se mandan a la base (csstv_stattrak) al terminar la ronda y al salir.
+ * - Desde la 1.2.3 (Daniel, 2026-12-18) los menús siguen abiertos después de elegir, en la misma página, y !ws dice qué
+ *   skins son de un cuchillo que no tiene o no lleva puesto: solo se ven con ese cuchillo.
+ * - Desde la 1.3.0 (plan docs/bitacora/2026-12-18-csgo-guantes, replanteo 192): los guantes, solo VIP y un par para T y CT.
+ *   Al aparecer, después del cuchillo y las armas, se crea un wearable_item con el tipo, el acabado, el desgaste y la
+ *   semilla, se vacía el modelo de brazos del mapa (con él no se ven) y se vuelve a sacar el arma. !gloves: elegir el tipo
+ *   y después el acabado. cml_gloves "0" apaga solo los guantes.
  *
  * Solo CS:GO, con FollowCSGOServerGuidelines "no" en addons/sourcemod/configs/core.cfg (si no, SourceMod no deja
  * dar otros cuchillos). Con csstv_send "0" no le pide nada a la base (igual que el reporter).
@@ -38,8 +44,14 @@
 #pragma newdecls required
 #pragma dynamic 262144   // la respuesta de un VIP con muchas skins puede tener unos 100 KB
 
-#define PLUGIN_VERSION "1.2.1"
+#define PLUGIN_VERSION "1.3.0"
 #define MAX_ENT 2048
+#define REOPEN_NONE  0
+#define REOPEN_KNIFE 1
+#define REOPEN_SKINS 2
+#define REOPEN_SKINS_OFF 3   // igual, pero eligió "Sin skin": sin el aviso del cuchillo
+#define REOPEN_GLOVES 4
+#define REOPEN_GLOVE_TYPES 5
 
 public Plugin myinfo =
 {
@@ -50,7 +62,7 @@ public Plugin myinfo =
 	url = ""
 };
 
-ConVar g_cvEnabled, g_cvRefresh;
+ConVar g_cvEnabled, g_cvRefresh, g_cvGloves;
 ConVar g_cvApiUrl, g_cvApiKey, g_cvToken, g_cvSend;
 
 int g_iKnifeDef[MAXPLAYERS + 1];                   // 0: el de siempre
@@ -61,6 +73,8 @@ ArrayList g_hOwnSkins[MAXPLAYERS + 1];              // "item_id clase paint_kit|
 bool g_bLoaded[MAXPLAYERS + 1];
 bool g_bGiving[MAXPLAYERS + 1];
 char g_sMenuClass[MAXPLAYERS + 1][48];
+int g_iReopen[MAXPLAYERS + 1];                     // el menú que se vuelve a abrir cuando la base guarda: REOPEN_*
+int g_iReopenAt[MAXPLAYERS + 1];                   // … y desde qué opción (la página donde estaba)
 bool g_bTest[MAXPLAYERS + 1];                      // un bot cargado con cml_skins_fake: su StatTrak cuenta (pruebas)
 float g_fAsked[MAXPLAYERS + 1];                    // cuándo se le pidió a la base por última vez
 char g_sSteamTest[MAXPLAYERS + 1][32];             // SteamID de cml_skins_pedir: en LAN (STEAM_ID_LAN) no hay uno real (pruebas)
@@ -71,16 +85,29 @@ StringMap g_hPending[MAXPLAYERS + 1];               // clase → kills todavía 
 int g_iSig[MAX_ENT + 1];                           // lo que se le puso a cada arma dada (firma) …
 int g_iSigRef[MAX_ENT + 1];                        // … para esa entidad (y no otra con el mismo índice) …
 int g_iSigOwner[MAX_ENT + 1];                      // … y para ese jugador (userid)
+// Guantes (1.3.0)
+int g_iGloveDef[MAXPLAYERS + 1];                   // el tipo elegido; 0: los de siempre
+int g_iGloveKit[MAXPLAYERS + 1];
+float g_fGloveWear[MAXPLAYERS + 1];
+int g_iGloveSeed[MAXPLAYERS + 1];
+ArrayList g_hOwnGloves[MAXPLAYERS + 1];             // "item_id def paint_kit|nombre"
+int g_iGloveMenu[MAXPLAYERS + 1];                  // el tipo abierto en !gloves
+int g_iGloveEnt[MAXPLAYERS + 1] = { INVALID_ENT_REFERENCE, ... };   // los que tiene puestos …
+char g_sGloveSig[MAXPLAYERS + 1][48];              // … y qué son: si no cambió nada, no se vuelven a crear
+char g_sArms[MAXPLAYERS + 1][PLATFORM_MAX_PATH];   // los brazos del mapa, para devolverlos
+bool g_bGloveBody[MAXPLAYERS + 1];                 // se le cambió el cuerpo (m_nBody) y hay que devolverlo
 
 public void OnPluginStart()
 {
 	Game_Init();
 	g_cvEnabled = CreateConVar("cml_skins", "1", "Cuchillos y skins de la tienda (solo CS:GO).", _, true, 0.0, true, 1.0);
 	g_cvRefresh = CreateConVar("cml_skins_refresh", "20", "Segundos mínimos entre dos pedidos a la base por jugador al empezar cada ronda (lo que cambie en la web se ve desde la ronda siguiente). 0: solo al entrar.", _, true, 0.0);
+	g_cvGloves = CreateConVar("cml_gloves", "1", "Guantes de la tienda. 0: apaga solo los guantes (con cml_skins 0 se apaga todo).", _, true, 0.0, true, 1.0);
 	AutoExecConfig(true, "cml_skins");
 
 	RegConsoleCmd("sm_knife", Cmd_Knife, "Elegir uno de tus cuchillos de la tienda");
 	RegConsoleCmd("sm_ws", Cmd_Ws, "Elegir las skins de tus armas (VIP)");
+	RegConsoleCmd("sm_gloves", Cmd_Gloves, "Elegir tus guantes de la tienda (VIP)");
 	RegServerCmd("cml_skins_fake", Cmd_Fake, "Solo pruebas: cml_skins_fake <userid> \"<línea>;<línea>…\" (como si la base respondiera eso).");
 	RegServerCmd("cml_skins_estado", Cmd_Estado, "Solo pruebas: cml_skins_estado <userid> (las armas que tiene, con su índice y su skin).");
 	RegServerCmd("cml_skins_pedir", Cmd_Pedir, "Solo pruebas: cml_skins_pedir <userid> <SteamID> (pide a la base lo de ese SteamID).");
@@ -89,6 +116,10 @@ public void OnPluginStart()
 	HookEvent("round_start", Event_RoundStart, EventHookMode_PostNoCopy);
 	HookEvent("round_end", Event_RoundEnd, EventHookMode_PostNoCopy);
 	HookEvent("player_death", Event_PlayerDeath);
+	HookEvent("player_death", Event_GlovesEnd);
+	HookEvent("player_team", Event_GlovesEnd);
+	g_cvGloves.AddChangeHook(OnGlovesChanged);
+	g_cvEnabled.AddChangeHook(OnGlovesChanged);
 
 	for (int c = 1; c <= MaxClients; c++)
 	{
@@ -99,6 +130,7 @@ public void OnPluginStart()
 		g_hSkins[c] = new StringMap();
 		g_hOwnKnives[c] = new ArrayList(ByteCountToCells(128));
 		g_hOwnSkins[c] = new ArrayList(ByteCountToCells(128));
+		g_hOwnGloves[c] = new ArrayList(ByteCountToCells(128));
 		if (IsClientInGame(c))
 		{
 			OnClientPutInServer(c);
@@ -118,6 +150,14 @@ public void OnConfigsExecuted()
 			Request(c, "");
 }
 
+/** Sin el plugin, nadie puede quedar con los guantes puestos ni sin los brazos del mapa. */
+public void OnPluginEnd()
+{
+	for (int c = 1; c <= MaxClients; c++)
+		if (IsClientInGame(c))
+			RemoveGloves(c, true);
+}
+
 bool Active()
 {
 	return Game_IsCSGO() && g_cvEnabled.BoolValue;
@@ -130,6 +170,8 @@ void Reset(int client)
 	g_hSkins[client].Clear();
 	g_hOwnKnives[client].Clear();
 	g_hOwnSkins[client].Clear();
+	g_iGloveDef[client] = 0;
+	g_hOwnGloves[client].Clear();
 	g_hNames[client].Clear();
 	g_hStat[client].Clear();
 	g_hStickers[client].Clear();
@@ -162,6 +204,10 @@ public void OnClientPutInServer(int client)
 	g_bTest[client] = false;
 	g_fAsked[client] = 0.0;
 	g_sSteamTest[client][0] = '\0';
+	g_iReopen[client] = REOPEN_NONE;
+	g_iGloveEnt[client] = INVALID_ENT_REFERENCE;
+	g_bGloveBody[client] = false;
+	g_sArms[client][0] = '\0';
 	SDKHook(client, SDKHook_WeaponEquipPost, OnWeaponEquipPost);
 }
 
@@ -173,6 +219,7 @@ public void OnClientPostAdminCheck(int client)
 public void OnClientDisconnect(int client)
 {
 	SendKills(client);
+	RemoveGloves(client, false);
 	Reset(client);
 	g_hPending[client].Clear();
 }
@@ -362,13 +409,13 @@ void RequestSet(int client, const char[] slot, const char[] item)
 	char steam[32];
 	if (!g_sSteamTest[client][0] && !GetClientAuthId(client, AuthId_SteamID64, steam, sizeof(steam)))
 	{
-		PrintToChat(client, " \x07[CMLeague]\x01 Steam todavía no confirmó tu cuenta: prueba de nuevo en unos segundos.");
+		PrintToChat(client, " \x04[CMLeague]\x01 Steam todavía no confirmó tu cuenta: prueba de nuevo en unos segundos.");
 		return;
 	}
-	System2HTTPRequest req = NewRequest(client, "csstv_loadout_set", "", extra, OnResponse);
+	System2HTTPRequest req = NewRequest(client, "csstv_loadout_set", "", extra, OnSetResponse);
 	if (req == null)
 	{
-		PrintToChat(client, " \x07[CMLeague]\x01 No se pudo guardar: este servidor no está conectado a la web.");
+		PrintToChat(client, " \x04[CMLeague]\x01 No se pudo guardar: este servidor no está conectado a la web.");
 		return;
 	}
 	req.POST();
@@ -378,8 +425,37 @@ void RequestSet(int client, const char[] slot, const char[] item)
 public void OnResponse(bool success, const char[] error, System2HTTPRequest request, System2HTTPResponse response, HTTPRequestMethod method)
 {
 	int client = GetClientOfUserId(request.Any);
+	if (client)
+		Receive(client, success, error, response, false);
+}
+
+/** Lo que eligió en !knife o !ws: con lo guardado ya puesto, se le vuelve a abrir el menú donde estaba. */
+public void OnSetResponse(bool success, const char[] error, System2HTTPRequest request, System2HTTPResponse response, HTTPRequestMethod method)
+{
+	int client = GetClientOfUserId(request.Any);
 	if (!client)
 		return;
+	int reopen = g_iReopen[client];
+	g_iReopen[client] = REOPEN_NONE;
+	if (!Receive(client, success, error, response, true))
+		return;
+	if (reopen == REOPEN_SKINS)
+		KnifeSkinHint(client, g_sMenuClass[client]);
+	if (GetClientMenu(client) != MenuSource_None)   // ya abrió otro: no se lo tapa
+		return;
+	if (reopen == REOPEN_KNIFE)
+		ShowKnives(client, g_iReopenAt[client]);
+	else if (reopen == REOPEN_SKINS || reopen == REOPEN_SKINS_OFF)
+		ShowSkins(client, g_iReopenAt[client]);
+	else if (reopen == REOPEN_GLOVES)
+		ShowGloves(client, g_iReopenAt[client]);
+	else if (reopen == REOPEN_GLOVE_TYPES)
+		ShowGloveTypes(client, g_iReopenAt[client]);
+}
+
+/** true si la base respondió bien. saving: lo pidió el jugador desde un menú, así que siempre se le dice si falló. */
+bool Receive(int client, bool success, const char[] error, System2HTTPResponse response, bool saving)
+{
 	int status = success && response != null ? response.StatusCode : 0;
 	int len = response != null ? response.ContentLength + 1 : 1;
 	if (len < 2)
@@ -393,14 +469,17 @@ public void OnResponse(bool success, const char[] error, System2HTTPRequest requ
 		strcopy(msg, sizeof(msg), status ? text : error);
 		LogError("csstv_loadout: %s %s", status ? "HTTP" : "sin conexión", msg);
 		if (StrContains(msg, "no tiene una ficha") != -1)
-			PrintToChat(client, " \x07[CMLeague]\x01 Tu SteamID no tiene una ficha en la web: vincúlala para usar la tienda.");
+			PrintToChat(client, " \x04[CMLeague]\x01 Vincula tu cuenta de Steam en cmleague.lat (Mi perfil > Vinculación) para usar la tienda.");
 		else if (StrContains(msg, "siendo VIP") != -1)
-			PrintToChat(client, " \x07[CMLeague]\x01 Las skins se usan siendo VIP.");
-		return;
+			PrintToChat(client, " \x04[CMLeague]\x01 %s se usan siendo VIP.", StrContains(msg, "guantes") != -1 ? "Los guantes" : "Las skins");
+		else if (saving)
+			PrintToChat(client, " \x04[CMLeague]\x01 No se pudo guardar. Prueba de nuevo en unos segundos.");
+		return false;
 	}
 	Load(client, text);
 	if (IsPlayerAlive(client))
 		ApplyAll(client);
+	return true;
 }
 
 /** La respuesta: un arreglo JSON de líneas ("K 507 weapon_knife_karambit", …). */
@@ -496,6 +575,15 @@ void AddLine(int client, const char[] line)
 		g_hOwnKnives[client].PushString(line[2]);
 	else if (StrEqual(p[0], "s"))
 		g_hOwnSkins[client].PushString(line[2]);
+	else if (StrEqual(p[0], "G") && parts >= 5)
+	{
+		g_iGloveDef[client] = StringToInt(p[1]);
+		g_iGloveKit[client] = StringToInt(p[2]);
+		g_fGloveWear[client] = StringToFloat(p[3]);
+		g_iGloveSeed[client] = StringToInt(p[4]);
+	}
+	else if (StrEqual(p[0], "g"))
+		g_hOwnGloves[client].PushString(line[2]);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -505,7 +593,11 @@ void AddLine(int client, const char[] line)
 public void Event_PlayerSpawn(Event event, const char[] name, bool dontBroadcast)
 {
 	int client = GetClientOfUserId(event.GetInt("userid"));
-	if (client && Active())
+	if (!client)
+		return;
+	RemoveGloves(client, false);   // al aparecer el juego vuelve a poner los brazos del mapa: se arman de nuevo
+	g_sArms[client][0] = '\0';
+	if (Active())
 		CreateTimer(0.2, T_Apply, GetClientUserId(client), TIMER_FLAG_NO_MAPCHANGE);
 }
 
@@ -539,6 +631,135 @@ void ApplyAll(int client)
 				SetEntProp(w, Prop_Send, "m_nFallbackStatTrak", kills);
 		}
 	}
+	// Los guantes, cuando el juego ya terminó de sacar el arma que se acaba de dar.
+	CreateTimer(0.3, T_Gloves, GetClientUserId(client), TIMER_FLAG_NO_MAPCHANGE);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Guantes (1.3.0)
+// ---------------------------------------------------------------------------------------------------------------
+
+public Action T_Gloves(Handle t, int userid)
+{
+	int client = GetClientOfUserId(userid);
+	if (client && IsClientInGame(client) && IsPlayerAlive(client) && g_bLoaded[client])
+		ApplyGloves(client);
+	return Plugin_Stop;
+}
+
+public void OnGlovesChanged(ConVar cv, const char[] old, const char[] now)
+{
+	for (int c = 1; c <= MaxClients; c++)
+		if (IsClientInGame(c) && IsPlayerAlive(c) && g_bLoaded[c])
+			ApplyGloves(c);
+}
+
+/** Al morir o cambiar de equipo se borra la entidad, para no dejar guantes sueltos. */
+public void Event_GlovesEnd(Event event, const char[] name, bool dontBroadcast)
+{
+	int client = GetClientOfUserId(event.GetInt("userid"));
+	if (client)
+		RemoveGloves(client, false);
+}
+
+/** Pone los elegidos, o devuelve los de siempre. Si ya los tiene así, no toca nada. */
+void ApplyGloves(int client)
+{
+	bool has = EntRefToEntIndex(g_iGloveEnt[client]) != INVALID_ENT_REFERENCE;
+	if (!Active() || !g_cvGloves.BoolValue || g_iGloveDef[client] == 0)
+	{
+		if (has || g_bGloveBody[client])
+		{
+			RemoveGloves(client, true);
+			RefreshHands(client);
+		}
+		return;
+	}
+	char sig[48];
+	Format(sig, sizeof(sig), "%d %d %.4f %d", g_iGloveDef[client], g_iGloveKit[client], g_fGloveWear[client], g_iGloveSeed[client]);
+	if (has && StrEqual(sig, g_sGloveSig[client]))
+		return;
+	RemoveGloves(client, false);
+	int ent = CreateEntityByName("wearable_item");
+	if (ent == -1)
+	{
+		LogError("cml_gloves: no se pudo crear wearable_item");
+		return;
+	}
+	char arms[PLATFORM_MAX_PATH];
+	GetEntPropString(client, Prop_Send, "m_szArmsModel", arms, sizeof(arms));
+	if (arms[0])
+	{
+		strcopy(g_sArms[client], sizeof(g_sArms[]), arms);
+		SetEntPropString(client, Prop_Send, "m_szArmsModel", "");
+	}
+	SetEntProp(ent, Prop_Send, "m_iItemDefinitionIndex", g_iGloveDef[client]);
+	SetEntProp(ent, Prop_Send, "m_iItemIDLow", -1);
+	SetEntProp(ent, Prop_Send, "m_iItemIDHigh", 0);
+	SetEntProp(ent, Prop_Send, "m_nFallbackPaintKit", g_iGloveKit[client]);
+	SetEntPropFloat(ent, Prop_Send, "m_flFallbackWear", g_fGloveWear[client]);
+	SetEntProp(ent, Prop_Send, "m_nFallbackSeed", g_iGloveSeed[client]);
+	SetEntPropEnt(ent, Prop_Data, "m_hOwnerEntity", client);
+	SetEntPropEnt(ent, Prop_Data, "m_hParent", client);
+	SetEntPropEnt(ent, Prop_Data, "m_hMoveParent", client);
+	SetEntProp(ent, Prop_Send, "m_bInitialized", 1);
+	DispatchSpawn(ent);
+	SetEntPropEnt(client, Prop_Send, "m_hMyWearables", ent, 0);
+	SetEntProp(client, Prop_Send, "m_nBody", 1);   // el modelo del jugador, sin sus propios guantes
+	g_bGloveBody[client] = true;
+	g_iGloveEnt[client] = EntIndexToEntRef(ent);
+	strcopy(g_sGloveSig[client], sizeof(g_sGloveSig[]), sig);
+	RefreshHands(client);
+}
+
+/** Borra la entidad. restore: además le devuelve los brazos del mapa y su cuerpo. */
+void RemoveGloves(int client, bool restore)
+{
+	int ent = EntRefToEntIndex(g_iGloveEnt[client]);
+	g_iGloveEnt[client] = INVALID_ENT_REFERENCE;
+	g_sGloveSig[client][0] = '\0';
+	if (ent != INVALID_ENT_REFERENCE)
+	{
+		if (IsClientInGame(client))
+			SetEntPropEnt(client, Prop_Send, "m_hMyWearables", -1, 0);
+		AcceptEntityInput(ent, "Kill");
+	}
+	if (!restore || !g_bGloveBody[client] || !IsClientInGame(client))
+		return;
+	g_bGloveBody[client] = false;
+	SetEntProp(client, Prop_Send, "m_nBody", 0);
+	if (g_sArms[client][0])
+		SetEntPropString(client, Prop_Send, "m_szArmsModel", g_sArms[client]);
+}
+
+/** Guarda y vuelve a sacar el arma, para que el cliente arme de nuevo los brazos. */
+void RefreshHands(int client)
+{
+	if (!IsPlayerAlive(client))
+		return;
+	int weapon = GetEntPropEnt(client, Prop_Send, "m_hActiveWeapon");
+	if (weapon == -1)
+		return;
+	SetEntPropEnt(client, Prop_Send, "m_hActiveWeapon", -1);
+	DataPack dp;
+	CreateDataTimer(0.1, T_Hands, dp, TIMER_FLAG_NO_MAPCHANGE);
+	dp.WriteCell(GetClientUserId(client));
+	dp.WriteCell(EntIndexToEntRef(weapon));
+}
+
+public Action T_Hands(Handle t, DataPack dp)
+{
+	dp.Reset();
+	int client = GetClientOfUserId(dp.ReadCell());
+	int weapon = EntRefToEntIndex(dp.ReadCell());
+	if (!client || !IsClientInGame(client) || !IsPlayerAlive(client) || GetEntPropEnt(client, Prop_Send, "m_hActiveWeapon") != -1)
+		return Plugin_Stop;   // ya sacó otra
+	// Si justo la perdió, el cuchillo: no puede quedar con las manos vacías.
+	if (weapon == INVALID_ENT_REFERENCE || GetEntPropEnt(weapon, Prop_Send, "m_hOwnerEntity") != client)
+		weapon = GetPlayerWeaponSlot(client, CS_SLOT_KNIFE);
+	if (weapon != -1)
+		SetEntPropEnt(client, Prop_Send, "m_hActiveWeapon", weapon);
+	return Plugin_Stop;
 }
 
 /** El cuchillo elegido, o el de siempre si sacó el suyo. */
@@ -751,7 +972,7 @@ bool CanUseMenu(int client)
 		return false;
 	if (!g_bLoaded[client])
 	{
-		PrintToChat(client, " \x07[CMLeague]\x01 Todavía no llegó lo tuyo de la web. Prueba en unos segundos.");
+		PrintToChat(client, " \x04[CMLeague]\x01 Todavía no llegó lo tuyo de la web. Prueba en unos segundos.");
 		Request(client, "");
 		return false;
 	}
@@ -760,8 +981,17 @@ bool CanUseMenu(int client)
 
 public Action Cmd_Knife(int client, int args)
 {
-	if (!CanUseMenu(client))
-		return Plugin_Handled;
+	if (CanUseMenu(client))
+	{
+		if (g_hOwnKnives[client].Length == 0)
+			PrintToChat(client, " \x04[CMLeague]\x01 Los cuchillos se compran con puntos en la tienda de la web.");
+		ShowKnives(client, 0);
+	}
+	return Plugin_Handled;
+}
+
+void ShowKnives(int client, int at)
+{
 	Menu m = new Menu(Menu_Knife);
 	m.SetTitle("Tu cuchillo");
 	m.AddItem("", g_iKnifeDef[client] == 0 ? "El de siempre (puesto)" : "El de siempre");
@@ -776,10 +1006,7 @@ public Action Cmd_Knife(int client, int args)
 		Format(label, sizeof(label), "%s%s", row[bar + 1], on ? " (puesto)" : "");
 		m.AddItem(p[0], label);
 	}
-	if (g_hOwnKnives[client].Length == 0)
-		PrintToChat(client, " \x07[CMLeague]\x01 Los cuchillos se compran con puntos en la tienda de la web.");
-	m.Display(client, 30);
-	return Plugin_Handled;
+	m.DisplayAt(client, at, 30);
 }
 
 public int Menu_Knife(Menu m, MenuAction action, int client, int item)
@@ -790,6 +1017,8 @@ public int Menu_Knife(Menu m, MenuAction action, int client, int item)
 	{
 		char id[64];
 		m.GetItem(item, id, sizeof(id));
+		g_iReopen[client] = REOPEN_KNIFE;
+		g_iReopenAt[client] = GetMenuSelectionPosition();
 		RequestSet(client, "knife", id);
 	}
 	return 0;
@@ -801,7 +1030,7 @@ public Action Cmd_Ws(int client, int args)
 		return Plugin_Handled;
 	if (g_hOwnSkins[client].Length == 0)
 	{
-		PrintToChat(client, " \x07[CMLeague]\x01 Las skins son VIP: se compran una por una en la tienda de la web.");
+		PrintToChat(client, " \x04[CMLeague]\x01 Las skins son VIP: se compran una por una en la tienda de la web.");
 		return Plugin_Handled;
 	}
 	Menu m = new Menu(Menu_WsWeapon);
@@ -826,6 +1055,11 @@ public Action Cmd_Ws(int client, int args)
 		int sep = StrContains(label, " | ");
 		if (sep != -1)
 			label[sep] = '\0';   // "AK-47 | Asiimov" → "AK-47"
+		switch (KnifeState(client, p[1]))
+		{
+			case 1: StrCat(label, sizeof(label), " (no lo llevas puesto)");
+			case 2: StrCat(label, sizeof(label), " (no tienes el cuchillo)");
+		}
 		m.AddItem(p[1], label);
 	}
 	delete seen;
@@ -845,7 +1079,32 @@ public int Menu_WsWeapon(Menu m, MenuAction action, int client, int item)
 	return 0;
 }
 
-void ShowSkins(int client)
+/** Una skin de cuchillo solo se ve con ese cuchillo puesto. 0: se ve (o no es un cuchillo); 1: lo tiene, pero lleva otro;
+ *  2: no lo tiene. */
+int KnifeState(int client, const char[] cls)
+{
+	if (!IsKnife(cls) || (g_iKnifeDef[client] != 0 && StrEqual(cls, g_sKnifeCls[client])))
+		return 0;
+	char row[128], p[3][64];
+	for (int i = 0; i < g_hOwnKnives[client].Length; i++)
+	{
+		g_hOwnKnives[client].GetString(i, row, sizeof(row));
+		if (ExplodeString(row, " ", p, sizeof(p), sizeof(p[]), true) >= 3 && StrEqual(p[1], cls))
+			return 1;
+	}
+	return 2;
+}
+
+void KnifeSkinHint(int client, const char[] cls)
+{
+	switch (KnifeState(client, cls))
+	{
+		case 1: PrintToChat(client, " \x04[CMLeague]\x01 Guardada. Se ve cuando te pongas ese cuchillo con \x04!knife\x01.");
+		case 2: PrintToChat(client, " \x04[CMLeague]\x01 Guardada, pero no tienes ese cuchillo: cómpralo en la tienda de la web para ver la skin.");
+	}
+}
+
+void ShowSkins(int client, int at = 0)
 {
 	Menu m = new Menu(Menu_WsSkin);
 	m.SetTitle("Skins");
@@ -874,7 +1133,7 @@ void ShowSkins(int client)
 		m.AddItem(p[0], label);
 	}
 	m.ExitBackButton = true;
-	m.Display(client, 30);
+	m.DisplayAt(client, at, 30);
 }
 
 public int Menu_WsSkin(Menu m, MenuAction action, int client, int item)
@@ -887,7 +1146,119 @@ public int Menu_WsSkin(Menu m, MenuAction action, int client, int item)
 	{
 		char id[64];
 		m.GetItem(item, id, sizeof(id));
+		g_iReopen[client] = id[0] ? REOPEN_SKINS : REOPEN_SKINS_OFF;
+		g_iReopenAt[client] = GetMenuSelectionPosition();
 		RequestSet(client, g_sMenuClass[client], id);
+	}
+	return 0;
+}
+
+public Action Cmd_Gloves(int client, int args)
+{
+	if (!CanUseMenu(client))
+		return Plugin_Handled;
+	if (!g_cvGloves.BoolValue)
+		PrintToChat(client, " \x04[CMLeague]\x01 Los guantes están apagados en este servidor.");
+	else if (g_hOwnGloves[client].Length == 0)
+		PrintToChat(client, " \x04[CMLeague]\x01 Los guantes son VIP: se compran uno por uno en la tienda de la web.");
+	else
+		ShowGloveTypes(client, 0);
+	return Plugin_Handled;
+}
+
+/** Una fila de g_hOwnGloves ("item_id def paint_kit|Sport Gloves | Vice") en sus partes. */
+bool GloveRow(int client, int i, char[] id, int idlen, int &def, int &kit, char[] name, int namelen)
+{
+	char row[128], p[3][64];
+	g_hOwnGloves[client].GetString(i, row, sizeof(row));
+	int bar = FindCharInString(row, '|');
+	if (bar == -1 || ExplodeString(row, " ", p, sizeof(p), sizeof(p[]), true) < 3)
+		return false;
+	strcopy(id, idlen, p[0]);
+	def = StringToInt(p[1]);
+	kit = StringToInt(p[2]);
+	strcopy(name, namelen, row[bar + 1]);
+	return true;
+}
+
+void ShowGloveTypes(int client, int at)
+{
+	Menu m = new Menu(Menu_GloveType);
+	m.SetTitle("Guantes: elige el tipo");
+	m.AddItem("", g_iGloveDef[client] == 0 ? "Los de siempre (puestos)" : "Los de siempre");
+	StringMap seen = new StringMap();
+	char id[64], name[96], key[12];
+	int def, kit;
+	for (int i = 0; i < g_hOwnGloves[client].Length; i++)
+	{
+		if (!GloveRow(client, i, id, sizeof(id), def, kit, name, sizeof(name)))
+			continue;
+		IntToString(def, key, sizeof(key));
+		if (!seen.SetValue(key, 1, false))
+			continue;
+		int sep = StrContains(name, " | ");
+		if (sep != -1)
+			name[sep] = '\0';   // "Sport Gloves | Vice" → "Sport Gloves"
+		if (def == g_iGloveDef[client])
+			StrCat(name, sizeof(name), " (puestos)");
+		m.AddItem(key, name);
+	}
+	delete seen;
+	m.DisplayAt(client, at, 30);
+}
+
+public int Menu_GloveType(Menu m, MenuAction action, int client, int item)
+{
+	if (action == MenuAction_End)
+		delete m;
+	else if (action == MenuAction_Select)
+	{
+		char key[12];
+		m.GetItem(item, key, sizeof(key));
+		if (key[0])
+		{
+			g_iGloveMenu[client] = StringToInt(key);
+			ShowGloves(client, 0);
+			return 0;
+		}
+		g_iReopen[client] = REOPEN_GLOVE_TYPES;
+		g_iReopenAt[client] = GetMenuSelectionPosition();
+		RequestSet(client, "gloves", "");
+	}
+	return 0;
+}
+
+void ShowGloves(int client, int at)
+{
+	Menu m = new Menu(Menu_Gloves);
+	m.SetTitle("Guantes");
+	char id[64], name[96];
+	int def, kit;
+	for (int i = 0; i < g_hOwnGloves[client].Length; i++)
+	{
+		if (!GloveRow(client, i, id, sizeof(id), def, kit, name, sizeof(name)) || def != g_iGloveMenu[client])
+			continue;
+		if (def == g_iGloveDef[client] && kit == g_iGloveKit[client])
+			StrCat(name, sizeof(name), " (puestos)");
+		m.AddItem(id, name);
+	}
+	m.ExitBackButton = true;
+	m.DisplayAt(client, at, 30);
+}
+
+public int Menu_Gloves(Menu m, MenuAction action, int client, int item)
+{
+	if (action == MenuAction_End)
+		delete m;
+	else if (action == MenuAction_Cancel && item == MenuCancel_ExitBack)
+		ShowGloveTypes(client, 0);
+	else if (action == MenuAction_Select)
+	{
+		char id[64];
+		m.GetItem(item, id, sizeof(id));
+		g_iReopen[client] = REOPEN_GLOVES;
+		g_iReopenAt[client] = GetMenuSelectionPosition();
+		RequestSet(client, "gloves", id);
 	}
 	return 0;
 }
@@ -940,6 +1311,10 @@ public Action Cmd_Estado(int args)
 	int client = GetClientOfUserId(StringToInt(buf));
 	if (!client || !IsPlayerAlive(client))
 		return Plugin_Handled;
+	int glove = EntRefToEntIndex(g_iGloveEnt[client]);
+	LogMessage("cml_skins_estado: %N guantes %s (%d suyos), brazos del mapa \"%s\"", client,
+	           glove != INVALID_ENT_REFERENCE && GetEntPropEnt(client, Prop_Send, "m_hMyWearables", 0) == glove ? g_sGloveSig[client] : "los de siempre",
+	           g_hOwnGloves[client].Length, g_sArms[client]);
 	int max = GetEntPropArraySize(client, Prop_Send, "m_hMyWeapons");
 	for (int i = 0; i < max; i++)
 	{

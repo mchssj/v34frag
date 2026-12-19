@@ -77268,5 +77268,655 @@
    "image": "resource/flash/econ/stickers/paris2023/sig_zywoo_gold_champion_large.png",
    "vip_price": 1750
   }
+ ],
+ "gloves": [
+  {
+   "id": "csgo-guantes-5027-10008",
+   "def_index": 5027,
+   "paint_kit": 10008,
+   "rarity": "unusual",
+   "name": "Bloodhound Gloves | Bronzed",
+   "icon": "studded_bloodhound_gloves_bloodhound_metallic",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5027-10006",
+   "def_index": 5027,
+   "paint_kit": 10006,
+   "rarity": "unusual",
+   "name": "Bloodhound Gloves | Charred",
+   "icon": "studded_bloodhound_gloves_bloodhound_black_silver",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5027-10039",
+   "def_index": 5027,
+   "paint_kit": 10039,
+   "rarity": "unusual",
+   "name": "Bloodhound Gloves | Guerrilla",
+   "icon": "studded_bloodhound_gloves_bloodhound_guerrilla",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5027-10007",
+   "def_index": 5027,
+   "paint_kit": 10007,
+   "rarity": "unusual",
+   "name": "Bloodhound Gloves | Snakebite",
+   "icon": "studded_bloodhound_gloves_bloodhound_snakeskin_brass",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-4725-10085",
+   "def_index": 4725,
+   "paint_kit": 10085,
+   "rarity": "unusual",
+   "name": "Broken Fang Gloves | Jade",
+   "icon": "studded_brokenfang_gloves_operation10_metalic_green",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-4725-10087",
+   "def_index": 4725,
+   "paint_kit": 10087,
+   "rarity": "unusual",
+   "name": "Broken Fang Gloves | Needle Point",
+   "icon": "studded_brokenfang_gloves_operation10_floral",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-4725-10088",
+   "def_index": 4725,
+   "paint_kit": 10088,
+   "rarity": "unusual",
+   "name": "Broken Fang Gloves | Unhinged",
+   "icon": "studded_brokenfang_gloves_operation10_snakeskin_black",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-4725-10086",
+   "def_index": 4725,
+   "paint_kit": 10086,
+   "rarity": "unusual",
+   "name": "Broken Fang Gloves | Yellow-banded",
+   "icon": "studded_brokenfang_gloves_operation10_poison_frog_black_yellow",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5031-10072",
+   "def_index": 5031,
+   "paint_kit": 10072,
+   "rarity": "unusual",
+   "name": "Driver Gloves | Black Tie",
+   "icon": "slick_gloves_slick_stitched_black_white",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5031-10015",
+   "def_index": 5031,
+   "paint_kit": 10015,
+   "rarity": "unusual",
+   "name": "Driver Gloves | Convoy",
+   "icon": "slick_gloves_slick_military",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5031-10016",
+   "def_index": 5031,
+   "paint_kit": 10016,
+   "rarity": "unusual",
+   "name": "Driver Gloves | Crimson Weave",
+   "icon": "slick_gloves_slick_red",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5031-10040",
+   "def_index": 5031,
+   "paint_kit": 10040,
+   "rarity": "unusual",
+   "name": "Driver Gloves | Diamondback",
+   "icon": "slick_gloves_slick_snakeskin_yellow",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5031-10042",
+   "def_index": 5031,
+   "paint_kit": 10042,
+   "rarity": "unusual",
+   "name": "Driver Gloves | Imperial Plaid",
+   "icon": "slick_gloves_slick_plaid_purple",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5031-10041",
+   "def_index": 5031,
+   "paint_kit": 10041,
+   "rarity": "unusual",
+   "name": "Driver Gloves | King Snake",
+   "icon": "slick_gloves_slick_snakeskin_white",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5031-10013",
+   "def_index": 5031,
+   "paint_kit": 10013,
+   "rarity": "unusual",
+   "name": "Driver Gloves | Lunar Weave",
+   "icon": "slick_gloves_slick_black",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5031-10043",
+   "def_index": 5031,
+   "paint_kit": 10043,
+   "rarity": "unusual",
+   "name": "Driver Gloves | Overtake",
+   "icon": "slick_gloves_slick_stitched_black_orange",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5031-10071",
+   "def_index": 5031,
+   "paint_kit": 10071,
+   "rarity": "unusual",
+   "name": "Driver Gloves | Queen Jaguar",
+   "icon": "slick_gloves_slick_jaguar_yellow",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5031-10044",
+   "def_index": 5031,
+   "paint_kit": 10044,
+   "rarity": "unusual",
+   "name": "Driver Gloves | Racing Green",
+   "icon": "slick_gloves_slick_stitched_green_grey",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5031-10069",
+   "def_index": 5031,
+   "paint_kit": 10069,
+   "rarity": "unusual",
+   "name": "Driver Gloves | Rezan the Red",
+   "icon": "slick_gloves_slick_rezan",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5031-10070",
+   "def_index": 5031,
+   "paint_kit": 10070,
+   "rarity": "unusual",
+   "name": "Driver Gloves | Snow Leopard",
+   "icon": "slick_gloves_slick_jaguar_white",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5032-10056",
+   "def_index": 5032,
+   "paint_kit": 10056,
+   "rarity": "unusual",
+   "name": "Hand Wraps | Arboreal",
+   "icon": "leather_handwraps_handwrap_leathery_fabric_green_camo",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5032-10036",
+   "def_index": 5032,
+   "paint_kit": 10036,
+   "rarity": "unusual",
+   "name": "Hand Wraps | Badlands",
+   "icon": "leather_handwraps_handwrap_fabric_orange_camo",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5032-10084",
+   "def_index": 5032,
+   "paint_kit": 10084,
+   "rarity": "unusual",
+   "name": "Hand Wraps | CAUTION!",
+   "icon": "leather_handwraps_handwrap_leathery_caution",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5032-10053",
+   "def_index": 5032,
+   "paint_kit": 10053,
+   "rarity": "unusual",
+   "name": "Hand Wraps | Cobalt Skulls",
+   "icon": "leather_handwraps_handwrap_leathery_fabric_blue_skulls",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5032-10083",
+   "def_index": 5032,
+   "paint_kit": 10083,
+   "rarity": "unusual",
+   "name": "Hand Wraps | Constrictor",
+   "icon": "leather_handwraps_handwrap_leathery_snakeskin_orange",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5032-10081",
+   "def_index": 5032,
+   "paint_kit": 10081,
+   "rarity": "unusual",
+   "name": "Hand Wraps | Desert Shamagh",
+   "icon": "leather_handwraps_handwrap_fabric_houndstooth_orange",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5032-10055",
+   "def_index": 5032,
+   "paint_kit": 10055,
+   "rarity": "unusual",
+   "name": "Hand Wraps | Duct Tape",
+   "icon": "leather_handwraps_handwrap_leathery_ducttape",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5032-10082",
+   "def_index": 5032,
+   "paint_kit": 10082,
+   "rarity": "unusual",
+   "name": "Hand Wraps | Giraffe",
+   "icon": "leather_handwraps_handwrap_leathery_fabric_giraffe",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5032-10009",
+   "def_index": 5032,
+   "paint_kit": 10009,
+   "rarity": "unusual",
+   "name": "Hand Wraps | Leather",
+   "icon": "leather_handwraps_handwrap_leathery",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5032-10054",
+   "def_index": 5032,
+   "paint_kit": 10054,
+   "rarity": "unusual",
+   "name": "Hand Wraps | Overprint",
+   "icon": "leather_handwraps_handwrap_leathery_fabric_geometric_blue",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5032-10021",
+   "def_index": 5032,
+   "paint_kit": 10021,
+   "rarity": "unusual",
+   "name": "Hand Wraps | Slaughter",
+   "icon": "leather_handwraps_handwrap_red_slaughter",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5032-10010",
+   "def_index": 5032,
+   "paint_kit": 10010,
+   "rarity": "unusual",
+   "name": "Hand Wraps | Spruce DDPAT",
+   "icon": "leather_handwraps_handwrap_camo_grey",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5035-10060",
+   "def_index": 5035,
+   "paint_kit": 10060,
+   "rarity": "unusual",
+   "name": "Hydra Gloves | Case Hardened",
+   "icon": "studded_hydra_gloves_bloodhound_hydra_case_hardened",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5035-10057",
+   "def_index": 5035,
+   "paint_kit": 10057,
+   "rarity": "unusual",
+   "name": "Hydra Gloves | Emerald",
+   "icon": "studded_hydra_gloves_bloodhound_hydra_black_green",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5035-10058",
+   "def_index": 5035,
+   "paint_kit": 10058,
+   "rarity": "unusual",
+   "name": "Hydra Gloves | Mangrove",
+   "icon": "studded_hydra_gloves_bloodhound_hydra_green_leather_mesh_brass",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5035-10059",
+   "def_index": 5035,
+   "paint_kit": 10059,
+   "rarity": "unusual",
+   "name": "Hydra Gloves | Rattler",
+   "icon": "studded_hydra_gloves_bloodhound_hydra_snakeskin_brass",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5033-10080",
+   "def_index": 5033,
+   "paint_kit": 10080,
+   "rarity": "unusual",
+   "name": "Moto Gloves | 3rd Commando Company",
+   "icon": "motorcycle_gloves_motorcycle_commando_ksk",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5033-10079",
+   "def_index": 5033,
+   "paint_kit": 10079,
+   "rarity": "unusual",
+   "name": "Moto Gloves | Blood Pressure",
+   "icon": "motorcycle_gloves_motorcycle_carbonfiber_red",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5033-10027",
+   "def_index": 5033,
+   "paint_kit": 10027,
+   "rarity": "unusual",
+   "name": "Moto Gloves | Boom!",
+   "icon": "motorcycle_gloves_motorcycle_mono_boom",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5033-10028",
+   "def_index": 5033,
+   "paint_kit": 10028,
+   "rarity": "unusual",
+   "name": "Moto Gloves | Cool Mint",
+   "icon": "motorcycle_gloves_motorcycle_triangle_blue",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5033-10024",
+   "def_index": 5033,
+   "paint_kit": 10024,
+   "rarity": "unusual",
+   "name": "Moto Gloves | Eclipse",
+   "icon": "motorcycle_gloves_motorcycle_basic_black",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5033-10077",
+   "def_index": 5033,
+   "paint_kit": 10077,
+   "rarity": "unusual",
+   "name": "Moto Gloves | Finish Line",
+   "icon": "motorcycle_gloves_motorcycle_checker_flag_blue_green",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5033-10052",
+   "def_index": 5033,
+   "paint_kit": 10052,
+   "rarity": "unusual",
+   "name": "Moto Gloves | Polygon",
+   "icon": "motorcycle_gloves_motorcycle_trigrid_blue",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5033-10049",
+   "def_index": 5033,
+   "paint_kit": 10049,
+   "rarity": "unusual",
+   "name": "Moto Gloves | POW!",
+   "icon": "motorcycle_gloves_motorcycle_choco_boom",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5033-10078",
+   "def_index": 5033,
+   "paint_kit": 10078,
+   "rarity": "unusual",
+   "name": "Moto Gloves | Smoke Out",
+   "icon": "motorcycle_gloves_motorcycle_smoke",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5033-10026",
+   "def_index": 5033,
+   "paint_kit": 10026,
+   "rarity": "unusual",
+   "name": "Moto Gloves | Spearmint",
+   "icon": "motorcycle_gloves_motorcycle_mint_triangle",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5033-10051",
+   "def_index": 5033,
+   "paint_kit": 10051,
+   "rarity": "unusual",
+   "name": "Moto Gloves | Transport",
+   "icon": "motorcycle_gloves_motorcycle_yellow_camo",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5033-10050",
+   "def_index": 5033,
+   "paint_kit": 10050,
+   "rarity": "unusual",
+   "name": "Moto Gloves | Turtle",
+   "icon": "motorcycle_gloves_motorcycle_basic_green_orange",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5034-10062",
+   "def_index": 5034,
+   "paint_kit": 10062,
+   "rarity": "unusual",
+   "name": "Specialist Gloves | Buckshot",
+   "icon": "specialist_gloves_specialist_forest_brown",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5034-10033",
+   "def_index": 5034,
+   "paint_kit": 10033,
+   "rarity": "unusual",
+   "name": "Specialist Gloves | Crimson Kimono",
+   "icon": "specialist_gloves_specialist_kimono_diamonds_red",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5034-10061",
+   "def_index": 5034,
+   "paint_kit": 10061,
+   "rarity": "unusual",
+   "name": "Specialist Gloves | Crimson Web",
+   "icon": "specialist_gloves_specialist_webs_red",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5034-10034",
+   "def_index": 5034,
+   "paint_kit": 10034,
+   "rarity": "unusual",
+   "name": "Specialist Gloves | Emerald Web",
+   "icon": "specialist_gloves_specialist_emerald_web",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5034-10063",
+   "def_index": 5034,
+   "paint_kit": 10063,
+   "rarity": "unusual",
+   "name": "Specialist Gloves | Fade",
+   "icon": "specialist_gloves_specialist_fade",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5034-10068",
+   "def_index": 5034,
+   "paint_kit": 10068,
+   "rarity": "unusual",
+   "name": "Specialist Gloves | Field Agent",
+   "icon": "specialist_gloves_specialist_fbi",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5034-10030",
+   "def_index": 5034,
+   "paint_kit": 10030,
+   "rarity": "unusual",
+   "name": "Specialist Gloves | Forest DDPAT",
+   "icon": "specialist_gloves_specialist_ddpat_green_camo",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5034-10035",
+   "def_index": 5034,
+   "paint_kit": 10035,
+   "rarity": "unusual",
+   "name": "Specialist Gloves | Foundation",
+   "icon": "specialist_gloves_specialist_orange_white",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5034-10066",
+   "def_index": 5034,
+   "paint_kit": 10066,
+   "rarity": "unusual",
+   "name": "Specialist Gloves | Lt. Commander",
+   "icon": "specialist_gloves_specialist_ricksaw_camo",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5034-10065",
+   "def_index": 5034,
+   "paint_kit": 10065,
+   "rarity": "unusual",
+   "name": "Specialist Gloves | Marble Fade",
+   "icon": "specialist_gloves_specialist_marble_fade",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5034-10064",
+   "def_index": 5034,
+   "paint_kit": 10064,
+   "rarity": "unusual",
+   "name": "Specialist Gloves | Mogul",
+   "icon": "specialist_gloves_specialist_winterhex",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5034-10067",
+   "def_index": 5034,
+   "paint_kit": 10067,
+   "rarity": "unusual",
+   "name": "Specialist Gloves | Tiger Strike",
+   "icon": "specialist_gloves_specialist_tiger_orange",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5030-10045",
+   "def_index": 5030,
+   "paint_kit": 10045,
+   "rarity": "unusual",
+   "name": "Sport Gloves | Amphibious",
+   "icon": "sporty_gloves_sporty_poison_frog_blue_white",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5030-10019",
+   "def_index": 5030,
+   "paint_kit": 10019,
+   "rarity": "unusual",
+   "name": "Sport Gloves | Arid",
+   "icon": "sporty_gloves_sporty_military",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5030-10074",
+   "def_index": 5030,
+   "paint_kit": 10074,
+   "rarity": "unusual",
+   "name": "Sport Gloves | Big Game",
+   "icon": "sporty_gloves_sporty_hunter",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5030-10046",
+   "def_index": 5030,
+   "paint_kit": 10046,
+   "rarity": "unusual",
+   "name": "Sport Gloves | Bronze Morph",
+   "icon": "sporty_gloves_sporty_poison_frog_red_green",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5030-10038",
+   "def_index": 5030,
+   "paint_kit": 10038,
+   "rarity": "unusual",
+   "name": "Sport Gloves | Hedge Maze",
+   "icon": "sporty_gloves_sporty_green",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5030-10076",
+   "def_index": 5030,
+   "paint_kit": 10076,
+   "rarity": "unusual",
+   "name": "Sport Gloves | Nocts",
+   "icon": "sporty_gloves_sporty_jaguar",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5030-10047",
+   "def_index": 5030,
+   "paint_kit": 10047,
+   "rarity": "unusual",
+   "name": "Sport Gloves | Omega",
+   "icon": "sporty_gloves_sporty_black_webbing_yellow",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5030-10037",
+   "def_index": 5030,
+   "paint_kit": 10037,
+   "rarity": "unusual",
+   "name": "Sport Gloves | Pandora's Box",
+   "icon": "sporty_gloves_sporty_purple",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5030-10075",
+   "def_index": 5030,
+   "paint_kit": 10075,
+   "rarity": "unusual",
+   "name": "Sport Gloves | Scarlet Shamagh",
+   "icon": "sporty_gloves_sporty_houndstooth_red",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5030-10073",
+   "def_index": 5030,
+   "paint_kit": 10073,
+   "rarity": "unusual",
+   "name": "Sport Gloves | Slingshot",
+   "icon": "sporty_gloves_sporty_slingshot",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5030-10018",
+   "def_index": 5030,
+   "paint_kit": 10018,
+   "rarity": "unusual",
+   "name": "Sport Gloves | Superconductor",
+   "icon": "sporty_gloves_sporty_light_blue",
+   "vip_price": 3000
+  },
+  {
+   "id": "csgo-guantes-5030-10048",
+   "def_index": 5030,
+   "paint_kit": 10048,
+   "rarity": "unusual",
+   "name": "Sport Gloves | Vice",
+   "icon": "sporty_gloves_sporty_blue_pink",
+   "vip_price": 3000
+  }
  ]
 }

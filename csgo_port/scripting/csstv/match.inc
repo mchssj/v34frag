@@ -294,7 +294,7 @@ public void Link_OnLookup(bool success, const char[] error, System2HTTPRequest r
 	{
 		LogError("csstv_match_lookup: %s %s", status ? "HTTP" : "sin conexión", status ? text : error);
 		if (client)
-			QolReply(client, "[%s] No se pudo consultar la web (%s). Probá de nuevo.", g_sTag, status ? "error del servidor" : "sin conexión");
+			QolChat(client, "%s No se pudo consultar la web (%s). Probá de nuevo.", PREFIX, status ? "error del servidor" : "sin conexión");
 		return;
 	}
 	Link_UnescapeJsonString(text);
@@ -315,7 +315,7 @@ public void Link_OnLookup(bool success, const char[] error, System2HTTPRequest r
 			return;
 		}
 		if (client)
-			QolReply(client, "[%s] %s.", g_sTag, err[0] ? err : "No se encontró la partida");
+			QolChat(client, "%s %s.", PREFIX, err[0] ? err : "No se encontró la partida");
 		return;
 	}
 
@@ -370,7 +370,7 @@ void Link_OnProposal(int client, const char[] text)
 {
 	if (g_State != State_Warmup)
 	{
-		QolReply(client, "[%s] La partida ya empezó: solo se puede vincular antes.", g_sTag);
+		QolChat(client, "%s La partida ya empezó: solo se puede vincular antes.", PREFIX);
 		return;
 	}
 	char code[8];
@@ -402,9 +402,9 @@ void Link_OnProposal(int client, const char[] text)
 			return;
 		}
 		if (!k)
-			QolReply(client, "[%s] Solo puede confirmar un jugador inscrito en {#amarillo}%s{#normal}.", g_sTag, g_sLinkTeamName[2 - g_iLinkProposer]);
+			QolChat(client, "%s Solo puede confirmar un jugador inscrito en {#amarillo}%s{#normal}.", PREFIX, g_sLinkTeamName[2 - g_iLinkProposer]);
 		else
-			QolReply(client, "[%s] Ya lo propuso tu equipo: falta que confirme alguien de {#amarillo}%s{#normal} con !match %s.", g_sTag,
+			QolChat(client, "%s Ya lo propuso tu equipo: falta que confirme alguien de {#amarillo}%s{#normal} con !match %s.", PREFIX,
 				g_sLinkTeamName[2 - g_iLinkProposer], g_sLinkCode);
 		return;
 	}
@@ -415,7 +415,7 @@ void Link_OnProposal(int client, const char[] text)
 		char n1[48], n2[48];
 		Link_Field(text, "team1", n1, sizeof(n1));
 		Link_Field(text, "team2", n2, sizeof(n2));
-		QolReply(client, "[%s] Solo pueden vincular jugadores inscritos en %s o en %s (o un admin).", g_sTag, n1, n2);
+		QolChat(client, "%s Solo pueden vincular jugadores inscritos en %s o en %s (o un admin).", PREFIX, n1, n2);
 		return;
 	}
 	Link_Store(text);

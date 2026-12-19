@@ -606,7 +606,7 @@ void Mm_UpdateRoster(const char[] text)
 
 /**
  * Este jugador no está en el plantel de la sala (o de la reserva): puede ser alguien sin SteamID vinculado o alguien que
- * entró con otra cuenta de Steam (otra PC). Desde 2.9.1, también con todos vinculados: el !claim suma el SteamID al instante.
+ * entró con otra cuenta de Steam (otra PC). También con todos vinculados.
  */
 bool Mm_WaitingClaim(int client)
 {
@@ -617,9 +617,9 @@ bool Mm_WaitingClaim(int client)
 void Mm_ClaimHint(int client)
 {
 	if (g_iMmUnlinked > 0)
-		QolChat(client, "%s Si sos de esta sala y todavía no vinculaste tu SteamID, escribí {#amarillo}!claim <código>{#normal}. El código está en la sala de la web.", PREFIX);
+		QolChat(client, "%s Si eres de esta sala, vincula tu cuenta de Steam en cmleague.lat: {#amarillo}Mi perfil > Vinculación{#normal}.", PREFIX);
 	else
-		QolChat(client, "%s Si sos de esta partida y entraste con otra cuenta de Steam, escribí {#amarillo}!claim <código>{#normal}. El código está en la web, en Mi perfil › Vinculación.", PREFIX);
+		QolChat(client, "%s Si eres de esta partida, entraste con otra cuenta de Steam: sal y vuelve con la que vinculaste en la web.", PREFIX);
 }
 
 /** Cada MM_CLAIM_EVERY segundos, el recordatorio a los que pueden ser de la sala y no están en el plantel. */
@@ -633,7 +633,7 @@ void Mm_ClaimNag()
 			Mm_ClaimHint(i);
 }
 
-/** !claim que vinculó el SteamID con una sala tomada: se adelanta el poll para pasarlo a su equipo enseguida. */
+/** !claim de una cuenta ya vinculada (quizás recién, en la web) con una sala tomada: se adelanta el poll para pasarlo a su equipo enseguida. */
 void Mm_OnClaimLinked()
 {
 	if (Mm_On() && Mm_HasLobby() && !g_bMmLive)

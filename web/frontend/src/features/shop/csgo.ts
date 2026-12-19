@@ -39,6 +39,8 @@ export type CatalogFilter = {
   kind: GameKind
   /** Solo para las skins: el arma elegida. */
   weapon?: string
+  /** Solo para los guantes: el tipo elegido (su def_index). */
+  type?: number
   q?: string
   owned?: boolean
   rarities?: string[]
@@ -59,6 +61,7 @@ export const csgoCatalogOptions = (user: string | null, f: CatalogFilter) =>
               ...(f.kind === "skin" && f.weapon && !f.q
                 ? { weapon: f.weapon }
                 : {}),
+              ...(f.kind === "glove" && f.type ? { type: f.type } : {}),
               ...(f.q ? { q: f.q } : {}),
               ...(f.owned ? { owned: "true" as const } : {}),
               ...(f.rarities?.length ? { rarity: f.rarities.join(",") } : {}),
@@ -174,6 +177,10 @@ export const RARITY: Record<string, { label: string; color: string }> = {
   immortal: { label: "Contrabando", color: "#e4ae39" },
   unusual: { label: "★ Especial", color: "#e4ae39" },
 }
+
+/** El desgaste que admite cada cosa: los guantes, de 0.06 a 0.80, como en el juego (replanteo 192). */
+export const wearRange = (kind: string): [number, number] =>
+  kind === "glove" ? [0.06, 0.8] : [0, 1]
 
 /** Nombre del desgaste como en CS:GO. */
 export function wearName(w: number) {

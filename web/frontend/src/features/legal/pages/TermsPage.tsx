@@ -64,7 +64,7 @@ const SECTIONS: LegalSection[] = [
   },
   {
     id: "steam",
-    title: "SteamID y fichas de jugador",
+    title: "SteamID, cuenta de Steam y fichas de jugador",
     body: (
       <ul>
         <li>
@@ -76,6 +76,12 @@ const SECTIONS: LegalSection[] = [
           Puedes reclamar tu ficha y vincularla a tu cuenta desde la web o con{" "}
           <code>!claim</code> en el servidor. Solo puedes reclamar SteamID que
           sean tuyos. Reclamar uno ajeno es motivo de baneo.
+        </li>
+        <li>
+          Para jugar CS:GO en el matchmaking tienes que vincular tu cuenta
+          oficial de Steam desde la web: una por jugador y solo la tuya. Tener
+          CS:GO en esa cuenta corre por tu cuenta. Cambiarla o quitarla lo hace
+          un administrador.
         </li>
         <li>
           Los administradores pueden aprobar, rechazar, revocar o corregir una
@@ -253,9 +259,9 @@ const SECTIONS: LegalSection[] = [
         </li>
         <li>
           Un baneo alcanza a tu ficha, aunque todavía no tenga SteamID, y a
-          todos sus SteamID, también a los que sumes después. La lista de baneos{" "}
-          <Wip /> va a ser pública y va a mostrar a quién, desde cuándo, hasta
-          cuándo y el motivo.
+          todos sus SteamID y a su cuenta de Steam de CS:GO, también a los que
+          sumes después. La lista de baneos <Wip /> va a ser pública y va a
+          mostrar a quién, desde cuándo, hasta cuándo y el motivo.
         </li>
         <li>
           Un baneo vale en todos los servidores y en el matchmaking del juego
@@ -686,11 +692,12 @@ const SECTIONS: LegalSection[] = [
             pagaste por él no se devuelve.
           </li>
           <li>
-            Los cuchillos, las skins y los stickers de CS:GO de la Tienda son
-            cosméticos de CMLeague: se ven solo en nuestros servidores de CS:GO,
-            no son artículos de Steam y no pasan a tu inventario de Steam. No se
-            venden ni se cambian fuera de la liga. Si dejamos de poder
-            mostrarlos en el juego, no se devuelve lo que pagaste.
+            Los cuchillos, los guantes, las skins y los stickers de CS:GO de la
+            Tienda son cosméticos de CMLeague: se ven solo en nuestros
+            servidores de CS:GO, no son artículos de Steam y no pasan a tu
+            inventario de Steam. No se venden ni se cambian fuera de la liga. Si
+            dejamos de poder mostrarlos en el juego, no se devuelve lo que
+            pagaste.
           </li>
           <li>
             Siendo VIP, puedes guardar hasta 10 presets de CS:GO: lo que tiene

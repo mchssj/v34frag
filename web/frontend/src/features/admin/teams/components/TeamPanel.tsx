@@ -362,7 +362,7 @@ function StaffDialog({
   const [search, setSearch] = useState("")
   const deferred = useDeferredValue(search)
   const players = useQuery({
-    ...invitablePlayersOptions(deferred),
+    ...invitablePlayersOptions(deferred, team.game),
     enabled: dialog.kind === "add" && deferred.trim().length >= 2,
   })
   const [picked, setPicked] = useState<{ id: string; alias: string } | null>(
@@ -477,7 +477,7 @@ function StaffDialog({
                       {p.alias}
                       {blocked && (
                         <span className="text-xs text-muted-foreground">
-                          Sin cuenta o SteamID
+                          Sin cuenta o sin vincular
                         </span>
                       )}
                     </button>

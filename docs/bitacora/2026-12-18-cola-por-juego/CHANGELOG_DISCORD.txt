@@ -1,0 +1,4 @@
+CMLeague X.Y.Z --  Changelog
+
+JUGAR
+- Los jugadores activos y la lista de quiénes buscan partida ahora son los del juego que elegiste arriba. Antes se mezclaban CS:S v34 y CS:GO.

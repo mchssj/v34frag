@@ -51,6 +51,12 @@ name = "RL_REPLACE"
 namespace_id = "1007"
 simple = { limit = 10, period = 60 }
 
+# Vincular la cuenta de Steam: 10 por minuto por cuenta (regla "steam_link", replanteo 190).
+[[ratelimits]]
+name = "RL_STEAM_LINK"
+namespace_id = "1010"
+simple = { limit = 10, period = 60 }
+
 # Canjear un código de sorteo: 10 por minuto por IP (regla "redeem", replanteo 126).
 [[ratelimits]]
 name = "RL_REDEEM"
@@ -93,6 +99,11 @@ simple = { limit = 5, period = 60 }
 [[env.preview.ratelimits]]
 name = "RL_REPLACE"
 namespace_id = "1008"
+simple = { limit = 10, period = 60 }
+
+[[env.preview.ratelimits]]
+name = "RL_STEAM_LINK"
+namespace_id = "1011"
 simple = { limit = 10, period = 60 }
 
 # Secretos (no van en este archivo):

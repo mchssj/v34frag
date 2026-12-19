@@ -232,7 +232,7 @@ const toClip = (r: ClipRow, aliases: Map<string, string>, clipsBase: string | un
     round_won: !!r.round_won,
     player: r.player_id ? { id: r.player_id, alias: aliases.get(r.player_id) ?? r.player_name ?? '' } : null,
     game_nick: r.player_name ?? '',
-    steam_id: !r.player_id && r.player_steamid && STEAM64.test(r.player_steamid) ? r.player_steamid : null,
+    steam_id: r.game !== 'csgo' && !r.player_id && r.player_steamid && STEAM64.test(r.player_steamid) ? r.player_steamid : null,
     kills: r.kills ?? 0,
     kill_ticks: ticks,
     clutch_vs: r.clutch_vs,
