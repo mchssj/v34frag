@@ -18194,6 +18194,10 @@ export interface paths {
                     weapon?: string;
                     /** @description Solo ese tipo de guantes (su `def_index`). Solo con `kind=glove` */
                     type?: number;
+                    /** @description Solo los stickers de ese torneo o cápsula (los códigos de `collections`), de todos los `torneos` o de todas las `capsulas`. Solo con `kind=sticker` */
+                    collection?: string;
+                    /** @description Solo los autógrafos de jugadores (`true`) o los demás (`false`). Solo con `kind=sticker` */
+                    signed?: "true" | "false";
                     /** @description Solo lo que tienes. Necesita sesión */
                     owned?: "true" | "false";
                     /** @description Busca en el nombre: todas las palabras, en cualquier orden */
@@ -41958,6 +41962,16 @@ export interface components {
                 name: string;
                 items: number;
             }[];
+            /** @description Los torneos y las cápsulas con algo en lo buscado, sin contar los filtros de colección, autógrafos y rareza (solo con `kind=sticker`) */
+            collections: {
+                code: string;
+                /** @enum {string} */
+                group: "tournament" | "capsule" | "other";
+                name: string;
+                items: number;
+                /** @description Cuántos de esos son autógrafos */
+                signed: number;
+            }[];
             /** @description Si la cuenta es VIP hoy */
             vip: boolean;
             /** @description Cuántos coinciden en total (items trae la página `page`, de a `per`) */
@@ -45999,6 +46013,10 @@ export interface components {
                 sha256_x86?: string;
             } | null;
             agent_min_version: string | null;
+            /** @description (replanteo 197) La mínima de un juego aparte: `{ "csgo": "0.7.3" }`. Uno que no está usa `agent_min_version` */
+            agent_min_by_game: {
+                [key: string]: string;
+            };
             agent_hashes: string[];
             capture_min_s: number;
             capture_max_s: number;
@@ -46024,6 +46042,9 @@ export interface components {
                 sha256_x86?: string;
             } | null;
             agent_min_version?: string | "";
+            agent_min_by_game?: {
+                csgo?: string | "";
+            };
             agent_hashes?: string[];
             capture_min_s?: number;
             capture_max_s?: number;

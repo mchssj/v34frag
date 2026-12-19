@@ -79,6 +79,7 @@ const AgentConfig = z
       .object({ version: z.string(), url: z.string(), sha256: z.string(), url_x86: z.string().optional(), sha256_x86: z.string().optional() })
       .nullable(),
     agent_min_version: z.string().nullable(),
+    agent_min_by_game: z.record(z.string(), z.string()).openapi({ description: '(replanteo 197) La mínima de un juego aparte: `{ "csgo": "0.7.3" }`. Uno que no está usa `agent_min_version`' }),
     agent_hashes: z.array(z.string()),
     capture_min_s: z.number().int(),
     capture_max_s: z.number().int(),
@@ -86,6 +87,7 @@ const AgentConfig = z
     retention_days: z.number().int(),
   })
   .openapi('AcAgentConfig');
+const Version = z.string().regex(/^\d+\.\d+\.\d+$/);
 const AgentConfigBody = z
   .object({
     agent_config: z
@@ -104,7 +106,7 @@ const AgentConfigBody = z
     // Solo una URL de cmleague.lat: el agente no baja nada de otro lado. La de 32 bits (replanteo 168) es opcional y va de a dos.
     agent_latest: z
       .object({
-        version: z.string().regex(/^\d+\.\d+\.\d+$/),
+        version: Version,
         url: CmleagueUrl,
         sha256: Sha,
         url_x86: CmleagueUrl.optional(),
@@ -113,7 +115,8 @@ const AgentConfigBody = z
       .refine((l) => !l.url_x86 === !l.sha256_x86, 'La versión de 32 bits necesita la URL y el SHA-256')
       .nullable()
       .optional(),
-    agent_min_version: z.string().regex(/^\d+\.\d+\.\d+$/).or(z.literal('')).optional(),
+    agent_min_version: Version.or(z.literal('')).optional(),
+    agent_min_by_game: z.object({ csgo: Version.or(z.literal('')) }).partial().strict().optional(),
     agent_hashes: z.array(Sha).max(20).optional(),
     capture_min_s: z.number().int().min(30).max(3600).optional(),
     capture_max_s: z.number().int().min(30).max(3600).optional(),

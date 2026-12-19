@@ -448,6 +448,11 @@ export type MmState = {
     status: "ok" | "no_agent" | "stale"
     /** (replanteo 163) Solo lo necesita por ser una cuenta nueva: partidas que le faltan para jugar sin él. */
     matches_left?: number | null
+    /**
+     * (replanteo 197) Juegos donde el anticheat abierto es una versión vieja, con la que piden: el servidor expulsa con ella,
+     * aunque la cuenta no lo necesite. Null o sin el juego = sirve.
+     */
+    outdated?: Record<string, string> | null
   }
   /** Exclusión del matchmaking por un reporte. */
   ban: { until: string; reason: string } | null

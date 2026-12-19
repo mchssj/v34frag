@@ -10,7 +10,7 @@ Replanteos `193` y `194`, API y web ([guía](bitacora/2026-12-19-csgo-ofertas/GU
 
 - **2 vs 2:** el modo Wingman está en producción, con el modo apagado; falta una partida real con 4 personas ([guía](bitacora/2026-12-19-csgo-wingman/GUIA_IMPLEMENTACION.md)). Va sin ELO ([`195`](bitacora/2026-12-19-modo-sin-elo/GUIA_IMPLEMENTACION.md), en producción); un ELO propio queda para después.
 - **5 vs 5:** 9 mapas listos. Falta una partida real con 10 personas.
-- **Anticheat:** la cola lo exige, pero el agente publicado (0.7.1) no reconoce CS:GO y el Bridge del CS:GO #1 está en `disabled/`: hoy se jugaría sin control real. Falta el agente 0.7.3.
+- **Anticheat:** la versión mínima por juego (replanteo `197`, API, web) y el agente 0.7.3 están listos en local y **sin desplegar**. Hasta entonces el CS:GO #1 se jugaría sin control real: el agente publicado (0.7.1) no reconoce CS:GO y el Bridge está en `disabled/`. Pasos en la [guía](bitacora/2026-12-19-anticheat-version-por-juego/GUIA_IMPLEMENTACION.md).
 - **Skins lentas:** el 2026-12-19, `csstv_loadout` se cortó a los 15 s tres veces seguidas en el CS:GO #1 (13:03 a 13:07, hora del servidor), con la respuesta casi recibida. Revisar si se repite.
 - Un solo servidor para los dos modos.
 
@@ -128,6 +128,8 @@ Replanteo 177, API y web en producción (`4a57c1e2`), con los commits en las tre
   5. Publicar el changelog 2.9.91.
 
 ## Agente 0.7.2: sin marcas de csrss ni lsass (2026-12-03): sin desplegar
+
+> Desde el 2026-12-19 esto sale dentro de la 0.7.3: ver la [versión mínima por juego](bitacora/2026-12-19-anticheat-version-por-juego/GUIA_IMPLEMENTACION.md).
 
 - **Qué es:** en **Acceso a la memoria del juego**, el `?` con `0x001fffff` era `csrss.exe` (Windows no deja leer su ruta) y salía como marca grave a 39 jugadores (600 marcas). Desde la 0.7.2, sin ruta, se descartan el `csrss.exe` de la sesión y `lsass.exe` por el PID que da Windows. Detalle: [`2026-12-03-handles-csrss-lsass`](bitacora/2026-12-03-handles-csrss-lsass/).
 - **Hecho:** código, build (64 y 32) y prueba de los PID en la PC de Daniel.

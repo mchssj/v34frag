@@ -185,13 +185,13 @@ isOneToOne: false
                   ]
                 },"ac_config": {
                   Row: {
-                    "agent_config": NonNullable<Json>,"agent_hashes": (string)[],"agent_latest": Json | null,"agent_min_version": string | null,"api_secret_hash": string | null,"capture_max_s": number,"capture_min_s": number,"id": number,"open_until": string | null,"require_scope": string,"retention_days": number,"risk_ip_days": number,"risk_ip_enabled": boolean,"risk_min_matches": number,"screenshot_retention_days": number,"updated_at": string
+                    "agent_config": NonNullable<Json>,"agent_hashes": (string)[],"agent_latest": Json | null,"agent_min_by_game": NonNullable<Json>,"agent_min_version": string | null,"api_secret_hash": string | null,"capture_max_s": number,"capture_min_s": number,"id": number,"open_until": string | null,"require_scope": string,"retention_days": number,"risk_ip_days": number,"risk_ip_enabled": boolean,"risk_min_matches": number,"screenshot_retention_days": number,"updated_at": string
                   }
                   Insert: {
-                    "agent_config"?: NonNullable<Json>,"agent_hashes"?: (string)[],"agent_latest"?: Json | null,"agent_min_version"?: string | null,"api_secret_hash"?: string | null,"capture_max_s"?: number,"capture_min_s"?: number,"id"?: number,"open_until"?: string | null,"require_scope"?: string,"retention_days"?: number,"risk_ip_days"?: number,"risk_ip_enabled"?: boolean,"risk_min_matches"?: number,"screenshot_retention_days"?: number,"updated_at"?: string
+                    "agent_config"?: NonNullable<Json>,"agent_hashes"?: (string)[],"agent_latest"?: Json | null,"agent_min_by_game"?: NonNullable<Json>,"agent_min_version"?: string | null,"api_secret_hash"?: string | null,"capture_max_s"?: number,"capture_min_s"?: number,"id"?: number,"open_until"?: string | null,"require_scope"?: string,"retention_days"?: number,"risk_ip_days"?: number,"risk_ip_enabled"?: boolean,"risk_min_matches"?: number,"screenshot_retention_days"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "agent_config"?: NonNullable<Json>,"agent_hashes"?: (string)[],"agent_latest"?: Json | null,"agent_min_version"?: string | null,"api_secret_hash"?: string | null,"capture_max_s"?: number,"capture_min_s"?: number,"id"?: number,"open_until"?: string | null,"require_scope"?: string,"retention_days"?: number,"risk_ip_days"?: number,"risk_ip_enabled"?: boolean,"risk_min_matches"?: number,"screenshot_retention_days"?: number,"updated_at"?: string
+                    "agent_config"?: NonNullable<Json>,"agent_hashes"?: (string)[],"agent_latest"?: Json | null,"agent_min_by_game"?: NonNullable<Json>,"agent_min_version"?: string | null,"api_secret_hash"?: string | null,"capture_max_s"?: number,"capture_min_s"?: number,"id"?: number,"open_until"?: string | null,"require_scope"?: string,"retention_days"?: number,"risk_ip_days"?: number,"risk_ip_enabled"?: boolean,"risk_min_matches"?: number,"screenshot_retention_days"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     

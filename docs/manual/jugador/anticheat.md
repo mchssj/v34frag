@@ -38,6 +38,17 @@ En nuestros servidores se juega con ClientMod **con su anticheat (EAC) apagado**
 
 Si lo abriste con el EAC prendido, CMLeague Anticheat te lo dice con un aviso naranja. Cierra el juego, deja gris el botón del anticheat en CM Launcher (`Anticheat: Disabled` o `Not available`) y vuelve a abrirlo.
 
+## La versión que pide cada juego
+
+El anticheat se actualiza solo cuando no estás en una partida. Cada juego pide una versión mínima:
+
+| Juego | Versión mínima |
+|---|---|
+| CS:S v34 | 0.7.1 |
+| CS:GO | 0.7.3, la primera que reconoce CS:GO |
+
+Si la tuya es anterior, en Jugar dice **Anticheat desactualizado** y no te deja buscar partida de ese juego. Descárgalo de nuevo con el enlace que aparece al lado. Si solo juegas CS:S v34 y tienes la 0.7.1, no tienes que hacer nada.
+
 ## Los códigos del servidor
 
 Si el servidor te avisa o te saca, te da un código:
@@ -46,9 +57,9 @@ Si el servidor te avisa o te saca, te da un código:
 |---|---|
 | `AC-0` | El servidor no pudo leer tu SteamID. Sal y vuelve a entrar |
 | `AC-1` | Abre CMLeague Anticheat y revisa que esté vinculado y con conexión. Tiene que estar en la misma PC del juego. Si el servidor te pidió el `!claim`, vincula tu SteamID; en CS:GO, tu cuenta de Steam en Mi perfil › Vinculación |
-| `AC-2` | Abre el juego con ClientMod (CM Launcher) en la misma PC donde está abierto el anticheat. En un servidor de CS:GO, abre CS:GO (y ten la versión del anticheat que lo reconoce) |
+| `AC-2` | Abre el juego con ClientMod (CM Launcher) en la misma PC donde está abierto el anticheat. En un servidor de CS:GO, abre CS:GO |
 | `AC-3` | Cierra cualquier otro juego que corra como `hl2.exe` (por ejemplo, otro Counter-Strike: Source o Garry's Mod). Este te saca siempre |
-| `AC-4` | Actualiza CMLeague Anticheat a la última versión, bajándolo de nuevo desde la web |
+| `AC-4` | Tu versión es anterior a la que pide ese juego: baja CMLeague Anticheat de nuevo desde la web |
 | `AC-5` | Habla con el staff |
 | `AC-6` | En CM Launcher, deja gris el botón del anticheat de ClientMod (EAC): debajo de **Play** tiene que decir `Anticheat: Disabled` o `Not available`. Después vuelve a abrir el juego |
 

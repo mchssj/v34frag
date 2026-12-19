@@ -205,7 +205,9 @@ const SECTIONS: LegalSection[] = [
             En esos servidores tienes que abrir ClientMod{" "}
             <strong>sin su anticheat (EAC)</strong>: se apaga en CM Launcher.
             Tampoco puedes tener abierto otro juego que corra como{" "}
-            <code>hl2.exe</code>.
+            <code>hl2.exe</code>. En los de CS:GO, abres CS:GO. Cada juego pide
+            una versión mínima de la aplicación, y con una anterior no puedes
+            jugarlo.
           </li>
           <li>
             La evidencia se guarda en un almacenamiento privado y solo la ve el

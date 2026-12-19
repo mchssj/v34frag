@@ -788,7 +788,7 @@ void Loop() {
             if (!modsDenied) {
                 Proc p;
                 p.pid = pid;
-                p.name = OBF(L"CMLauncher.exe");
+                p.name = gs.exe.empty() ? OBF(L"CMLauncher.exe") : gs.exe;
                 p.note = L"access_denied";  // Windows no deja listar los módulos: no es indicio de nada
                 evs.push_back({L"module", p});
                 Log(L"módulos del juego: acceso denegado");
@@ -984,7 +984,30 @@ GameState GameScan() {
         bestArea = area;
     }
     g.clientmod = g.pid != 0;
-    if (!g.clientmod) return g;
+    if (g.clientmod) g.exe = game;
+    if (!g.clientmod) {
+        // 0.7.3 (csgo_port): CS:GO y CSSO. El ejecutable tiene que estar junto a la carpeta de su juego (csgo\ o csso\), como en una
+        // instalación de Steam: un programa cualquiera renombrado no cuenta. Si Windows no deja leer la ruta, se acepta sin comprobarlo.
+        static const std::wstring csgo = OBF(L"csgo.exe"), csso64 = OBF(L"csso_win64.exe"), csso32 = OBF(L"csso_win32.exe");
+        for (const auto& p : all) {
+            bool isGo = _wcsicmp(p.name.c_str(), csgo.c_str()) == 0;
+            bool isSo = _wcsicmp(p.name.c_str(), csso64.c_str()) == 0 || _wcsicmp(p.name.c_str(), csso32.c_str()) == 0;
+            if (!isGo && !isSo) continue;
+            std::wstring path = ProcessPath(p.pid), dir;
+            if (!path.empty()) {
+                dir = path.substr(0, path.find_last_of(L'\\'));
+                DWORD a = GetFileAttributesW((dir + (isGo ? OBF(L"\\csgo") : OBF(L"\\csso"))).c_str());
+                if (a == INVALID_FILE_ATTRIBUTES || !(a & FILE_ATTRIBUTE_DIRECTORY)) continue;
+            }
+            g.pid = p.pid;
+            g.dir = dir;
+            g.exe = p.name;
+            g.csgo = isGo;
+            g.csso = isSo;
+            break;
+        }
+        return g;
+    }
 
     // 1. Lo lanzó el arranque del EAC.
     for (const auto& p : all)

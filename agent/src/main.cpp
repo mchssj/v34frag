@@ -309,7 +309,7 @@ static void Worker() {
         }
         GameState game = GameScan();
         // Al jugador no se le muestra qué ve el agente (Kyan, 2026-11-27): solo se informa a la API.
-        Update([&](UiState& s) { s.gameOpen = game.clientmod; s.hl2Open = game.hl2; s.eacOn = game.eac; });
+        Update([&](UiState& s) { s.gameOpen = game.pid != 0; s.hl2Open = game.hl2; s.eacOn = game.eac; });
 
         if (g_wantUnlink) {
             g_wantUnlink = false;
@@ -335,7 +335,9 @@ static void Worker() {
         for (int p : GamePorts(game.pid)) ports += (ports.empty() ? "" : ",") + std::to_string(p);
         std::string beat = "{\"agent_version\":\"" + VersionField() + "\",\"game\":{\"clientmod\":" + (game.clientmod ? "true" : "false") +
                            ",\"hl2\":" + (game.hl2 ? "true" : "false") + ",\"eac\":" + (game.eac ? "true" : "false") +
-                           (game.eacWhy ? std::string(",\"eac_why\":\"") + game.eacWhy + "\"" : std::string()) + ",\"ports\":[" + ports + "]}" +
+                           (game.eacWhy ? std::string(",\"eac_why\":\"") + game.eacWhy + "\"" : std::string()) +
+                           ",\"csgo\":" + (game.csgo ? "true" : "false") + ",\"csso\":" + (game.csso ? "true" : "false") +  // 0.7.3
+                           ",\"ports\":[" + ports + "]}" +
                            (g_selfSha.empty() ? "" : ",\"agent_sha\":\"" + JsonEscape(g_selfSha) + "\"") + ",\"hw\":" + MachineIds() + "}";
         auto r = HttpSend(g_api, OBF(L"/api/v1/anticheat/heartbeat").c_str(), beat, L"application/json", token, SignedHeaders(token));
         if (r.status == 401) {
@@ -543,7 +545,8 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
             GameState gs = GameScan();
             outText += L"game\tclientmod=" + std::to_wstring(gs.clientmod) + L"\tpid=" + std::to_wstring(gs.pid) + L"\tdir=" + gs.dir +
                        L"\thl2=" + std::to_wstring(gs.hl2) + L"\teac=" + std::to_wstring(gs.eac) + L"\twhy=" + (gs.eacWhy ? Widen(gs.eacWhy) : L"") +
-                       L"\tservicio=" + std::to_wstring(gs.eacService) + L"\r\n";
+                       L"\tservicio=" + std::to_wstring(gs.eacService) + L"\tcsgo=" + std::to_wstring(gs.csgo) + L"\tcsso=" + std::to_wstring(gs.csso) +
+                       L"\texe=" + gs.exe + L"\r\n";
             if (!pid) pid = gs.pid;
             ULONGLONG t0 = GetTickCount64();
             if (!gs.eac) dump(L"handle", DetectHandles(pid));

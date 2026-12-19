@@ -231,6 +231,47 @@ describe("PlayPage (con la demo)", () => {
     expect(await searchButton()).toBeDisabled()
   })
 
+  it("con una versión vieja del anticheat para ese juego, pide actualizarlo (replanteo 197)", async () => {
+    const demo = createDemoSource({ random: () => 0.5 })
+    const why =
+      "Actualiza CMLeague Anticheat para jugar CS:S v34: hace falta la versión 0.7.1"
+    // La de CS:GO no importa: el elegido es v34.
+    const show = (outdated: Record<string, string>, reason: string | null) => {
+      const extra = {
+        anticheat: { required: true, status: "ok" as const, outdated },
+        block_reason: reason,
+      }
+      return renderWithQuery(
+        <TooltipProvider>
+          <MmSourceContext
+            value={{
+              ...demo.source,
+              state: async () => ({ ...(await demo.source.state()), ...extra }),
+              stateLive: async () => ({
+                ...(await demo.source.stateLive()),
+                ...extra,
+              }),
+            }}
+          >
+            <PlayPage />
+          </MmSourceContext>
+        </TooltipProvider>
+      )
+    }
+    const first = show({ v34: "0.7.1" }, why)
+    expect(await screen.findByText(/Anticheat desactualizado/)).toBeVisible()
+    expect(screen.getByText(why)).toBeInTheDocument()
+    expect(
+      screen.getByRole("link", { name: "Descargar CMLeague Anticheat" })
+    ).toHaveAttribute("href", "/anticheat")
+    expect(await searchButton()).toBeDisabled()
+    first.unmount()
+
+    show({ csgo: "0.7.3" }, null)
+    expect(await screen.findByText("Anticheat activo")).toBeInTheDocument()
+    expect(await searchButton()).toBeEnabled()
+  })
+
   it("si cerró la web buscando, al volver Jugar le dice por qué ya no busca", async () => {
     const { user, controls } = setup()
     await user.click(await searchButton())

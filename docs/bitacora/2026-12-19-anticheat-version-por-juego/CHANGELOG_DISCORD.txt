@@ -1,0 +1,7 @@
+CMLeague --  Changelog
+
+CMLeague Anticheat 0.7.3
+- Ahora reconoce CS:GO. Para jugar CS:GO necesitas esta versión.
+- Si solo juegas CS:S v34, puedes seguir con la 0.7.1.
+- Se actualiza solo cuando no estás en una partida.
+- Si tu versión no sirve para el juego que elegiste, Jugar te avisa antes de buscar y te da el enlace para descargar la nueva.

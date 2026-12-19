@@ -9,7 +9,7 @@
 #include <thread>
 #include <vector>
 
-#define AC_VERSION L"0.7.2"
+#define AC_VERSION L"0.7.3"
 #define AC_NAME L"CMLeague Anticheat"
 
 enum class Screen { Consent, Unlinked, Linking, Ready, Session, Offline };
@@ -33,8 +33,12 @@ struct UiState {
 // (docs/bitacora/2026-11-27-anticheat-ver-el-juego).
 // El EAC de ClientMod está prohibido (docs/bitacora/2026-11-27-anticheat-sin-eac): eac dice si está prendido y eacWhy por qué
 // (parent, ini, service o denied). Con eac, el agente no lee nada de dentro del juego.
+// 0.7.3 (csgo_port, replanteo 181): también CS:GO (csgo.exe con su carpeta csgo) y CS Source Offensive (csso_win64.exe o
+// csso_win32.exe con su carpeta csso). pid y dir son los del juego abierto, sea cual sea; el EAC y los archivos son solo de ClientMod.
 struct GameState {
     bool clientmod = false; bool hl2 = false; DWORD pid = 0;
+    bool csgo = false; bool csso = false;
+    std::wstring exe;            // El ejecutable del juego abierto (CMLauncher.exe, csgo.exe, csso_win64.exe o csso_win32.exe)
     std::wstring dir;            // Carpeta de CMLauncher.exe, con su clientmod.ini. Vacía si Windows no dejó leer la ruta
     bool eac = false; const char* eacWhy = nullptr;
     bool eacService = false;     // El servicio EasyAntiCheat_EOS está corriendo (solo para --detect y para confirmar)

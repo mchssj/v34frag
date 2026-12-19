@@ -487,6 +487,7 @@ function AgentForm({ initial }: { initial: AcAgentConfig }) {
   const [shotDays, setShotDays] = useState(initial.screenshot_retention_days)
   const [days, setDays] = useState(initial.retention_days)
   const [minVersion, setMinVersion] = useState(initial.agent_min_version ?? "")
+  const [minCsgo, setMinCsgo] = useState(initial.agent_min_by_game?.csgo ?? "")
   const [hashes, setHashes] = useState(initial.agent_hashes.join("\n"))
   const [latest, setLatest] = useState({ version: "", url: "", sha256: "", url_x86: "", sha256_x86: "", ...initial.agent_latest })
   // La de 32 bits es opcional (replanteo 168): sin URL, ese agente no se actualiza.
@@ -503,6 +504,7 @@ function AgentForm({ initial }: { initial: AcAgentConfig }) {
         screenshot_retention_days: shotDays,
         retention_days: days,
         agent_min_version: minVersion.trim(),
+        agent_min_by_game: { csgo: minCsgo.trim() },
         agent_hashes: hashes.split("\n").map((h) => h.trim().toLowerCase()).filter(Boolean),
         agent_latest: latest.version.trim()
           ? { version: latest.version.trim(), url: latest.url.trim(), sha256: latest.sha256.trim().toLowerCase(), ...x86 }
@@ -550,9 +552,16 @@ function AgentForm({ initial }: { initial: AcAgentConfig }) {
       </PanelSection>
       <PanelSection title="Versiones del agente">
         <label className="flex items-center justify-between gap-2 text-sm">
-          Versión mínima (debajo, el servidor expulsa con AC-4)
+          Versión mínima en CS:S v34
           <Input className="w-28" placeholder="0.5.0" value={minVersion} onChange={(e) => setMinVersion(e.target.value)} />
         </label>
+        <label className="flex items-center justify-between gap-2 text-sm">
+          Versión mínima en CS:GO
+          <Input className="w-28" placeholder="La de v34" value={minCsgo} onChange={(e) => setMinCsgo(e.target.value)} />
+        </label>
+        <span className="text-xs text-muted-foreground">
+          Con una versión anterior no se puede buscar partida de ese juego y el servidor expulsa con AC-4. CS:GO vacío usa la de v34.
+        </span>
         <span className="text-xs text-muted-foreground">Última versión: el agente se actualiza solo fuera de una partida. Solo desde cmleague.lat.</span>
         <div className="grid grid-cols-[6rem_1fr] gap-2">
           <Input placeholder="0.5.1" value={latest.version} onChange={(e) => setLatest({ ...latest, version: e.target.value })} />

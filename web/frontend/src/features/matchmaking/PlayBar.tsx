@@ -263,7 +263,10 @@ export function PlayBar({
           </span>
         )}
         <SteamLinkDialog missing={noSteam} onClose={() => setNoSteam(null)} />
-        <AnticheatLine anticheat={state.anticheat} />
+        <AnticheatLine
+          anticheat={state.anticheat}
+          outdated={!!state.anticheat.outdated?.[game]}
+        />
         {state.block_reason && (
           <span className="text-center text-xs text-destructive">
             {state.block_reason}
@@ -443,8 +446,15 @@ function QueueInfo({
   )
 }
 
-function AnticheatLine({ anticheat }: { anticheat: MmState["anticheat"] }) {
-  const ok = anticheat.status === "ok"
+function AnticheatLine({
+  anticheat,
+  outdated,
+}: {
+  anticheat: MmState["anticheat"]
+  /** Abierto, pero con una versión que no sirve para el juego elegido. */
+  outdated: boolean
+}) {
+  const ok = anticheat.status === "ok" && !outdated
   // Sin el agente activo, el link para bajarlo (también cuando todavía no es obligatorio).
   // A /anticheat, donde se elige la versión de 64 o de 32 bits.
   const download = !ok && (
@@ -455,7 +465,7 @@ function AnticheatLine({ anticheat }: { anticheat: MmState["anticheat"] }) {
       Descargar CMLeague Anticheat
     </Link>
   )
-  if (!anticheat.required)
+  if (!anticheat.required && !outdated)
     return (
       <span className="text-center text-xs text-muted-foreground">
         Anticheat no obligatorio{download && <> · {download}</>}
@@ -470,7 +480,11 @@ function AnticheatLine({ anticheat }: { anticheat: MmState["anticheat"] }) {
       )}
     >
       <Icon aria-hidden className="size-3.5" />
-      {ok ? "Anticheat activo" : "Anticheat inactivo"}
+      {ok
+        ? "Anticheat activo"
+        : outdated
+          ? "Anticheat desactualizado"
+          : "Anticheat inactivo"}
       {download && <> · {download}</>}
     </span>
   )

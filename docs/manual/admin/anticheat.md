@@ -129,8 +129,8 @@ En **Agente** cambias lo que revisa el agente y cada cuánto, sin sacar otra ver
 
 - Qué revisa y cada cuánto, y qué archivos del juego.
 - **Capturas**: cada cuántos segundos (al azar entre el mínimo y el máximo, desde 30), a los cuántos días se borran (7 por defecto) y a los cuántos el resto de la evidencia. Una sesión conservada por un caso abierto no vence.
-- **Versión mínima**: con una versión anterior, el servidor expulsa al jugador con `AC-4`. Súbela recién cuando la mayoría ya se actualizó. Los servidores de CS:GO necesitan la versión que reconoce CS:GO: con una anterior, el jugador sale con `AC-2` aunque tenga el juego abierto.
-- **Actualización**: la versión, el enlace (tiene que ser de `cmleague.lat`) y el hash del `.exe` nuevo. El agente se actualiza solo cuando no está en partida. Debajo van el enlace y el hash de la versión para Windows de 32 bits (`CMLeagueAC32.exe`), de la misma versión: si los dejas vacíos, los que usan esa versión no se actualizan solos.
+- **Versión mínima en CS:S v34** y **en CS:GO**: con una versión anterior, Jugar no deja buscar partida de ese juego y el servidor expulsa con `AC-4`. Vale también para quien no necesita el anticheat, si lo tiene abierto. Sube la de v34 recién cuando la mayoría ya se actualizó. La de CS:GO tiene que ser 0.7.3 o más, que es la que reconoce ese juego; si la dejas vacía, usa la de v34.
+- **Actualización**: la versión, el enlace (tiene que ser de `cmleague.lat`) y el hash del `.exe` nuevo. El agente se actualiza solo cuando no está en partida, y nunca a una versión anterior a la suya: para volver atrás hay que publicar una con un número más alto. Debajo van el enlace y el hash de la versión para Windows de 32 bits (`CMLeagueAC32.exe`), de la misma versión: si los dejas vacíos, los que usan esa versión no se actualizan solos.
 - **Hashes permitidos**: los `.exe` oficiales del agente. Si la lista tiene alguno, cualquier otro agente queda marcado como modificado y se expulsa con `AC-4`. Cada versión nueva va acá **antes** de publicarla, con los dos hashes: el de 64 y el de 32 bits.
 
 ## Banear una máquina
@@ -155,7 +155,7 @@ Si una cuenta usa una PC **parecida** a una baneada, pero no la misma, no se ban
 | `AC-1` | No tiene el anticheat abierto y vinculado, o no responde, o juega desde otra IP. También si su SteamID no está vinculado: ahí le pide el `!claim` (en CS:GO, vincular su cuenta de Steam en la web) y le da 90 segundos desde que entró (Bridge 1.4.1) | Según el modo del servidor |
 | `AC-2` | El anticheat no ve el juego en esa PC | Según el modo del servidor |
 | `AC-3` | Tiene abierto un `hl2.exe`: solo se juega con ClientMod | Siempre, aunque abras los mixes con `sm_ac_open` |
-| `AC-4` | Su anticheat está modificado o es una versión vieja | Siempre |
+| `AC-4` | Su anticheat está modificado o es una versión anterior a la que pide ese juego | Siempre |
 | `AC-5` | Su PC está baneada | Siempre |
 | `AC-6` | Abrió ClientMod con su anticheat (EAC), que no se puede usar en nuestros servidores | Según el modo del servidor |
 

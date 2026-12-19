@@ -251,7 +251,10 @@ export type AcAgentConfig = {
     files?: string[]
   }
   agent_latest: { version: string; url: string; sha256: string } | null
+  /** La de CS:S v34, y la de cualquier juego que no esté en agent_min_by_game. */
   agent_min_version: string | null
+  /** (replanteo 197) La de cada juego aparte: { csgo: "0.7.3" }. */
+  agent_min_by_game: { csgo?: string }
   agent_hashes: string[]
   capture_min_s: number
   capture_max_s: number
