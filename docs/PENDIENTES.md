@@ -6,6 +6,13 @@ Todo lo que se planteó o se empezó y todavía no está terminado o desplegado.
 
 Replanteos `193` y `194`, API y web ([guía](bitacora/2026-12-19-csgo-ofertas/GUIA_IMPLEMENTACION.md)). Falta ver en producción el primer cambio de tanda (2026-12-21 a las 00:00 de Argentina) y publicar el changelog, que está sin número de versión.
 
+## Matchmaking de CS:GO (2026-12-19): qué falta para abrirlo
+
+- **2 vs 2:** implementar el [plan de Wingman](bitacora/2026-12-19-csgo-wingman/PLAN.md). Va sin ELO ([`195`](bitacora/2026-12-19-modo-sin-elo/GUIA_IMPLEMENTACION.md), en producción); un ELO propio queda para después.
+- **5 vs 5:** 9 mapas listos. Falta una partida real con 10 personas.
+- **Anticheat:** la cola lo exige, pero el agente publicado (0.7.1) no reconoce CS:GO y el Bridge del CS:GO #1 está en `disabled/`: hoy se jugaría sin control real. Falta el agente 0.7.3.
+- Un solo servidor para los dos modos.
+
 ## Cuenta oficial de Steam, cola por juego y guantes de CS:GO: desplegados el 2026-12-19, con CS:GO deshabilitado
 
 Replanteos `190`, `191` y `192`, API y web `30377928`, imágenes en el R2 y plugins en el CS:GO #1 ([guía](bitacora/2026-12-18-csgo-guantes/GUIA_IMPLEMENTACION.md)). Falta:
