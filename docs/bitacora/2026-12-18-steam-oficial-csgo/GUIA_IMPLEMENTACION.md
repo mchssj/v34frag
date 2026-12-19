@@ -2,7 +2,7 @@
 
 ## Estado
 
-Implementado y probado **en local** el 2026-12-18 (rama `feat/steam-csgo`, worktree `v34frag-steamcsgo`). Sin commit ni despliegue. Faltan un grupo de dos y los plugins en un servidor (ver "Falta").
+**Desplegado el 2026-12-19** (15:28 a 15:30 UTC): replanteos 190, 191 y 192 en la base de producción, API y web `30377928` desde `main`, 72 imágenes en el R2 y los plugins en el CS:GO #1 de MVZG. **CS:GO quedó deshabilitado**, sin avisar a nadie. Respaldo previo: `20261219T152343Z` (también en R2). Falta un grupo de dos y vincular una cuenta real en producción (ver "Falta").
 
 ## Archivos
 
@@ -18,7 +18,9 @@ Implementado y probado **en local** el 2026-12-18 (rama `feat/steam-csgo`, workt
 | `web/backend/scripts/copia-produccion.sh`, `supabase/schema/volcar.sh`, `deploy/supabase/migrar-vps.sh` | Copian también el esquema `interno` |
 | `docs/manual/`, `terms/`, páginas legales | Ver `DOCUMENTACION.md` |
 
-## Despliegue (pendiente)
+## Despliegue (hecho el 2026-12-19)
+
+El detalle está en la [guía de los guantes](../2026-12-18-csgo-guantes/GUIA_IMPLEMENTACION.md): fue una sola tanda. Queda el punto 6.
 
 Con el visto bueno de Daniel y CS:GO todavía deshabilitado:
 

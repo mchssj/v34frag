@@ -2,7 +2,7 @@
 
 ## Estado
 
-**En línea desde el 2026-12-18 (18:03 UTC), oculto y sin matchmaking.** Carga todo, entra a Steam con su token y se reporta en la base. Falta probarlo con jugadores.
+**En línea desde el 2026-12-18, rearmado el 2026-12-19** (perdió la configuración, ver "Rearmado"). Oculto y sin matchmaking. Carga todo, entra a Steam con su token y se reporta en la base. Falta probarlo con jugadores.
 
 ## Qué se hizo
 
@@ -31,6 +31,15 @@
 - `csstv_perf`: 128 ticks, el peor tick entre 8 y 16 ms, sin jugadores.
 - Consola: solo queda `Unknown command "cml_ac_mix"`, esperable con el Bridge en `disabled/`. Se sacó `sv_maxcmdrate` del `server.cfg` (no existe en CS:GO); también de la plantilla del port.
 - **No se probó todavía:** entrar con un cliente (el CS:GO independiente, `4465480`), `!knife`, `!ws`, stickers con PTaH en Linux, una partida con el reporter, el HUD con jugadores ni "Ver en TV".
+
+## Rearmado (2026-12-19)
+
+El servidor apareció con los archivos anteriores a la instalación del 18: sin plugins ni cfg nuestros, idéntico al respaldo de ese día. La última señal en la base es del 2026-12-18 a las 23:18 UTC y volvió a arrancar a las 23:35. La línea de arranque y `STEAM_ACC` se conservaron. **No se sabe la causa**; la actividad del panel no registra nada a esa hora. Hay que preguntarle a MVZG si restauraron una copia.
+
+- Se subió el mismo lote del 18 con los 6 plugins nuevos (reporter 2.13.4-juegos, `cml_skins` 1.3.0, calladmin, password, qol y el Bridge en `disabled/`), NoLobbyReservation 0.0.2 (plugin y gamedata) y el `csstv_reporter.cfg` nuevo (`csstv_alive_hud "0"`, `csstv_validate_steamid "1"`).
+- 1002 archivos verificados por tamaño, y 5 por contenido; solo falta un `.gitkeep` vacío.
+- **Al descomprimir, el servidor se reinició solo** (15:19 UTC, sin jugadores): reemplazar las extensiones en uso lo tira. **Con jugadores, no descomprimir el lote completo**: subir solo los `.smx` y los cfg.
+- Comprobado: 27 plugins y 12 extensiones, licencia válida, `VAC secure mode is activated`, `plugin_version` `2.13.4-juegos` en la base y `csstv_mm "0"`.
 
 ## Lo que falta
 

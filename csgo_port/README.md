@@ -27,9 +27,9 @@ Base (después del 177; si `main` ya usó esos números, se corren al siguiente 
 9. `supabase/186_todo_por_juego_3b.sql`
 10. `supabase/188_inventario_en_perfil.sql`: el inventario de CS:GO en el perfil y los presets (Daniel, 2026-12-14). Va después del 187 de `main`. Ver [`2026-12-14-csgo-inventario-en-perfil`](../docs/bitacora/2026-12-14-csgo-inventario-en-perfil/).
 11. `supabase/189_juegos_habilitables.sql`: habilitar y deshabilitar juegos desde Administración, con un aviso a todos como máximo una vez por día de cada tipo (Daniel, 2026-12-14). Ver [`2026-12-14-juegos-habilitables`](../docs/bitacora/2026-12-14-juegos-habilitables/).
-11b. `supabase/190_steam_oficial_csgo.sql`: la cuenta oficial de Steam para CS:GO, aparte del SteamID de ClientMod (Daniel, 2026-12-18). Va en la misma tanda que la API y la web. **Solo en local.** Ver [`2026-12-18-steam-oficial-csgo`](../docs/bitacora/2026-12-18-steam-oficial-csgo/).
-11c. `supabase/191_cola_por_juego.sql`: la cola de cada juego por separado en Jugar e Inicio (Daniel, 2026-12-18). Va después del 190. **Solo en local.** Ver [`2026-12-18-cola-por-juego`](../docs/bitacora/2026-12-18-cola-por-juego/).
-11d. `supabase/192_guantes.sql` y `skins/catalogo_guantes.sql`: los 72 guantes de la tienda (Daniel, 2026-12-18). Van después del 191. **Solo en local.** Ver [`2026-12-18-csgo-guantes`](../docs/bitacora/2026-12-18-csgo-guantes/).
+11b. `supabase/190_steam_oficial_csgo.sql`: la cuenta oficial de Steam para CS:GO, aparte del SteamID de ClientMod (Daniel, 2026-12-18). Va en la misma tanda que la API y la web. **En producción desde el 2026-12-19.** Ver [`2026-12-18-steam-oficial-csgo`](../docs/bitacora/2026-12-18-steam-oficial-csgo/).
+11c. `supabase/191_cola_por_juego.sql`: la cola de cada juego por separado en Jugar e Inicio (Daniel, 2026-12-18). Va después del 190. **En producción desde el 2026-12-19.** Ver [`2026-12-18-cola-por-juego`](../docs/bitacora/2026-12-18-cola-por-juego/).
+11d. `supabase/192_guantes.sql` y `skins/catalogo_guantes.sql`: los 72 guantes de la tienda (Daniel, 2026-12-18). Van después del 191. **En producción desde el 2026-12-19.** Ver [`2026-12-18-csgo-guantes`](../docs/bitacora/2026-12-18-csgo-guantes/).
 
 Web, launcher y HUD, desde la raíz con `git apply`, en este orden:
 

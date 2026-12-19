@@ -2,7 +2,7 @@
 
 ## Estado
 
-Base, API y web implementadas y probadas **en local** el 2026-12-18 (rama `feat/steam-csgo`). El plugin compila, **sin probar en el juego**: falta ver que los guantes se vean bien. Sin commit ni despliegue.
+**Desplegado el 2026-12-19** (15:28 a 15:30 UTC): replanteos 190, 191 y 192 en la base de producción, API y web `30377928` desde `main`, 72 imágenes en el R2 y los plugins en el CS:GO #1 de MVZG. **CS:GO quedó deshabilitado**, sin avisar a nadie. Respaldo previo: `20261219T152343Z` (también en R2). Daniel vio los guantes en el servidor local: bien en primera persona, en T y en CT, en Dust2. Mirage no llegó a cargar en esa prueba.
 
 ## Archivos
 
@@ -16,13 +16,20 @@ Base, API y web implementadas y probadas **en local** el 2026-12-18 (rama `feat/
 | `web/frontend/src/features/shop/`, `CsgoInventoryTab.tsx`, `src/api/schema.d.ts` | Pestaña Guantes, Ajustar, presets y perfil |
 | `docs/manual/`, `terms/`, páginas legales | Los guantes |
 
-## Despliegue (pendiente)
+## Despliegue (hecho el 2026-12-19)
 
-1. **Antes que nada, verlos en el servidor local** (ver "Falta probar"). Si no se ven bien, no se despliega.
-2. Base, después del `191`: `192_guantes.sql` y después `skins/catalogo_guantes.sql`.
-3. Imágenes al R2 (`cmleague-descargas`, carpeta `csgo/`): `node skins/imagenes.mjs "<carpeta csgo>" <playwright> <salida> guantes` (72, 0.8 MB).
-4. API y web juntas.
-5. `cml_skins.smx` al CS:GO #1. El plugin viejo ignora las líneas nuevas y el nuevo sin el 192 deja los guantes de siempre, así que el orden no rompe nada. Si ya existe `cfg/sourcemod/cml_skins.cfg`, `cml_gloves` no se agrega solo: vale 1 igual, y para apagarlo se escribe ahí.
+| Hora (UTC) | Paso | Resultado |
+|---|---|---|
+| 15:18 | Servidor CS:GO #1: lote nuevo por la API del panel | Ver la [guía del servidor](../2026-12-18-servidor-csgo-1/GUIA_IMPLEMENTACION.md), "Rearmado" |
+| 15:22 | Ensayo en producción con `rollback` (`pruebas/generar_sql_190_192.py ensayo`), con las pruebas del 190 y el 192 | 2 s, 100 bien y 0 mal. La prueba del 191 no se corre ahí: vacía la cola mientras dura |
+| 15:23 | Imágenes a `cmleague-descargas/csgo/` con `aws s3 cp` | 72 archivos, 830 128 bytes; 6 bajadas con el mismo hash |
+| 15:23 | `cmleague-respaldar` | `20261219T152343Z` |
+| 15:28 | Commit `30377928` a `main` y `generar_sql_190_192.py aplicar`, sin salas abiertas | 0,6 s. `csgo=false`, 0 avisos, 72 guantes |
+| 15:29 | `desplegar.sh api --sin-pruebas` y `web --sin-pruebas` | `/api/health` da `30377928df60`; la web responde 200 |
+
+CS:GO se deshabilitó en la misma transacción, con un `update` directo: `admin_set_game_enabled` le avisa a todas las cuentas. Estaba habilitado desde el 2026-12-16 (lo hizo un admin). Mientras siga así, la base rechaza comprar y cambiar con `!gloves`.
+
+Antes de compilar la web hay que sacar `web/frontend/public/csgo/` (las imágenes locales, ignoradas por git): si no, viajan en el build.
 
 No toca los servidores de v34.
 
@@ -35,12 +42,12 @@ No toca los servidores de v34.
 
 ### API y web
 
-- Pruebas nuevas en `shop-csgo-routes.test.ts`, `csgo.test.tsx` y `CsgoInventoryTab.test.tsx`. API 870/870; tienda, inventario del perfil y legales 77/77; tipos, lint y formato sin avisos.
+- Pruebas nuevas en `shop-csgo-routes.test.ts`, `csgo.test.tsx` y `CsgoInventoryTab.test.tsx`. API 870/870; web completa 993/993; tipos, lint y formato sin avisos.
 - En el navegador, con una cuenta VIP de prueba: comprar, ponérselos, cambiar el desgaste y la semilla, verlos en el inventario y en el perfil, y la tienda en el ancho de un celular.
 
 ### Falta probar
 
-En el servidor local, con una persona mirando:
+En el servidor local o en el de MVZG, con una persona mirando:
 
 1. Hecho el 2026-12-19: `cml_skins.smx` 1.3.0 y `cml_gloves "1"` están en `E:\csgo_ds`, y `cml_prueba_guantes.smx` salió. Lo anterior está en `E:\csgo_ds\respaldo-2026-12-19-guantes\`. Se levanta con `iniciar-prueba-steam.ps1`.
 2. Primera persona y desde otro jugador, en T y en CT, en varios mapas, al reaparecer y al cambiar de equipo.

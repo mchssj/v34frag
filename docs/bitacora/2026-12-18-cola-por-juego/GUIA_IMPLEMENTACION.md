@@ -2,7 +2,7 @@
 
 ## Estado
 
-Implementado y probado **en local** el 2026-12-18 (rama `feat/steam-csgo`). Sin commit ni despliegue.
+**Desplegado el 2026-12-19** (15:28 a 15:30 UTC): replanteos 190, 191 y 192 en la base de producción, API y web `30377928` desde `main`, 72 imágenes en el R2 y los plugins en el CS:GO #1 de MVZG. **CS:GO quedó deshabilitado**, sin avisar a nadie. Respaldo previo: `20261219T152343Z` (también en R2).
 
 ## Despliegue
 
