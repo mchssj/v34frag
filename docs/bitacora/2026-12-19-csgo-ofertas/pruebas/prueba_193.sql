@@ -56,6 +56,8 @@ begin
   select c.*, i.price as antes, i.vip_points_price as antes_vip into p from shop_catalog c join shop_items i using (id) where c.id = k;
   perform pg_temp.ok('cuchillo: descuento en el precio de todos y en el VIP', p.price = round(p.antes * 0.6) and p.vip_points_price = round(p.antes_vip * 0.6)
     and p.base_price = p.antes and p.base_vip_points_price = p.antes_vip);
+  perform pg_temp.ok('en oferta, un precio vacío sigue vacío (194)', not exists (select 1 from shop_catalog c join shop_items i using (id) where c.deal_pct is not null
+    and ((i.vip_price is null) <> (c.vip_price is null) or (i.vip_points_price is null) <> (c.vip_points_price is null))));
   perform pg_temp.ok('la tanda siguiente no se ve', (select deal_pct is null and vip_price = 3000 from shop_catalog where id = g));
   perform pg_temp.ok('solo 2 en oferta', (select count(*) from shop_catalog where deal_pct is not null) = 2);
   perform pg_temp.ok('lo de v34 no cambia', not exists (select 1 from shop_catalog c join shop_items i using (id) where i.game is null

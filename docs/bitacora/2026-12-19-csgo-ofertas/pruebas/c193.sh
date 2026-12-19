@@ -14,7 +14,7 @@ if [ "$(docker exec $DB psql -U postgres -d postgres -Atc "select to_regclass('p
 fi
 {
   echo "begin; create temp table foto as $FOTO;"
-  sin $R/193_ofertas.sql; echo "savepoint p;"; sin prueba_193.sql; echo "rollback to p;"
+  sin $R/193_ofertas.sql; sin $R/194_ofertas_sin_precio.sql; echo "savepoint p;"; sin prueba_193.sql; echo "rollback to p;"
   sin $R/reversas/193_ofertas.sql
   echo "do \$\$ begin raise notice '%  inversa: vista, funciones, permisos y tablas como antes', case when (select md5 from foto) = ($FOTO) then 'OK ' else 'MAL' end; end \$\$;"
   echo "rollback;"

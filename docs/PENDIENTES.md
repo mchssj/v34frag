@@ -2,9 +2,9 @@
 
 Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-12-19** (cuenta de Steam, cola por juego y guantes desplegados).
 
-## Ofertas en la tienda de CS:GO (2026-12-19): en local, sin desplegar
+## Ofertas en la tienda de CS:GO (2026-12-19): en producción
 
-Replanteo `193`, API y web en la rama `feat/steam-csgo`, sin commit ([guía](bitacora/2026-12-19-csgo-ofertas/GUIA_IMPLEMENTACION.md)). Falta que Daniel lo vea en el navegador, y después commit, base, API y web.
+Replanteos `193` y `194`, API y web ([guía](bitacora/2026-12-19-csgo-ofertas/GUIA_IMPLEMENTACION.md)). Falta ver en producción el primer cambio de tanda (2026-12-21 a las 00:00 de Argentina) y publicar el changelog, que está sin número de versión.
 
 ## Cuenta oficial de Steam, cola por juego y guantes de CS:GO: desplegados el 2026-12-19, con CS:GO deshabilitado
 

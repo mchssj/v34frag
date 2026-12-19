@@ -2,7 +2,7 @@
 
 ## Estado
 
-Implementado y probado **en local** el 2026-12-19 (rama `feat/steam-csgo`, worktree `v34frag-steamcsgo`). Sin commit ni despliegue.
+**En producción** desde el 2026-12-19 (17:20 UTC): replanteos 193 y 194, API y web `48476934507d`.
 
 ## Cambios respecto del plan
 
@@ -16,13 +16,14 @@ Implementado y probado **en local** el 2026-12-19 (rama `feat/steam-csgo`, workt
 - API y web: pruebas nuevas en `shop-csgo-routes`, `shop-routes` y `csgo.test.tsx`.
 - Navegador, en computador y celular: una compra a 1160 (antes 1450) y una oferta que terminó con la ficha abierta. Lo comprado se borró.
 
-## Despliegue (pendiente)
+## Despliegue (hecho el 2026-12-19)
 
-1. Respaldo y ensayo con `rollback`, como en [`2026-12-18-csgo-guantes`](../2026-12-18-csgo-guantes/GUIA_IMPLEMENTACION.md). La función y la vista se reemplazan con el método de los dueños de ese script.
-2. Base: `193_ofertas.sql`. Sortea la primera tanda al aplicarse. La web y la API de antes siguen andando, ya con los precios rebajados.
-3. API y después web. La API nueva no anda sin el 193.
+1. Respaldo `20261219T171224Z`, en el VPS y en R2.
+2. Ensayo del 193 en producción con `rollback` (`pruebas/generar_sql_193.py`), limpio, y aplicación. Va antes que la API: la API nueva no anda sin él.
+3. API y web con `deploy/vps/desplegar.sh`.
+4. **Corrección 194.** Al revisar la API pública, las skins en oferta traían `vip_points_price: 1` en vez de vacío: `greatest(1, null)` da 1 en Postgres. No se cobró mal a nadie, porque cada tipo usa su otro precio. Quedó una prueba que lo cubre. **El 193 se aplica siempre con el 194.**
 
-No toca los servidores de juego.
+El timer `cmleague-season` corrió con la versión nueva sin errores. No toca los servidores de juego.
 
 ## Cómo revertir
 

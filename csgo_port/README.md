@@ -82,6 +82,7 @@ Web, launcher y HUD, desde la raíz con `git apply`, en este orden:
 | `supabase/191_cola_por_juego.sql` | Replanteo 191: quiénes buscan, los activos, las partidas en vivo y los servidores de cada juego, con su inversa en `supabase/reversas/` |
 | `supabase/192_guantes.sql` | Replanteo 192: el tipo `glove` de la tienda y el lugar `gloves`, con su inversa en `supabase/reversas/`. Después, `skins/catalogo_guantes.sql` (72 guantes) |
 | `supabase/193_ofertas.sql` | Replanteo 193: las ofertas de la tienda de CS:GO (`shop_deals`), con su inversa en `supabase/reversas/` |
+| `supabase/194_ofertas_sin_precio.sql` | Replanteo 194: en oferta, un precio vacío sigue vacío. Va siempre con el 193 (misma inversa) |
 | `supabase/188_inventario_en_perfil.sql` | Replanteo 188: el inventario de CS:GO en el perfil (público, se puede ocultar) y los presets de los VIP, con su inversa en `supabase/reversas/` |
 | `web/inventario_en_perfil.patch` | La pestaña Inventario del perfil y los presets en Inventario (va después de `tienda_csgo_paginas.patch`) |
 | `web/juegos_habilitables.patch` | La pestaña Juegos de Administración, el selector y la tienda con los juegos deshabilitados, y sus avisos (va después de `inventario_en_perfil.patch`) |

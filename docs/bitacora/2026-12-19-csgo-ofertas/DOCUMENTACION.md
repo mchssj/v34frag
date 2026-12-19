@@ -33,7 +33,7 @@ sequenceDiagram
 
 | Qué | Archivo |
 |---|---|
-| Base | `csgo_port/supabase/193_ofertas.sql` (`shop_deals`, `shop_deals_tick`, `shop_catalog`, `shop_buy`) y su inversa |
+| Base | `csgo_port/supabase/193_ofertas.sql` (`shop_deals`, `shop_deals_tick`, `shop_catalog`, `shop_buy`), su corrección `194_ofertas_sin_precio.sql` y la inversa de los dos |
 | Sorteo | `web/backend/scripts/season-tick.mts`, en `cmleague-season.timer` |
 | API | `routes/shop-csgo.ts` (`deals`, `sort=discount`, `deal` en cada artículo) y `routes/shop.ts` (`?price=`) |
 | Web | `features/shop/CsgoDeals.tsx`, `deals.ts`, `CsgoPanel.tsx` y `CsgoPresets.tsx` |
