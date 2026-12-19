@@ -1,6 +1,6 @@
 # Versión mínima del anticheat por juego
 
-**Estado (2026-12-19): implementado en local, sin desplegar.** CS:S v34 pide la 0.7.1 y CS:GO la 0.7.3.
+**Estado (2026-12-19): base, API y web en producción; el programa 0.7.3, sin publicar.** Las mínimas siguen como antes (`0.7.0` para los dos). Van a quedar en 0.7.1 para CS:S v34 y 0.7.3 para CS:GO.
 
 ## Cómo funciona
 

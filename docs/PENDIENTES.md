@@ -10,7 +10,7 @@ Replanteos `193` y `194`, API y web ([guía](bitacora/2026-12-19-csgo-ofertas/GU
 
 - **2 vs 2:** el modo Wingman está en producción, con el modo apagado; falta una partida real con 4 personas ([guía](bitacora/2026-12-19-csgo-wingman/GUIA_IMPLEMENTACION.md)). Va sin ELO ([`195`](bitacora/2026-12-19-modo-sin-elo/GUIA_IMPLEMENTACION.md), en producción); un ELO propio queda para después.
 - **5 vs 5:** 9 mapas listos. Falta una partida real con 10 personas.
-- **Anticheat:** la versión mínima por juego (replanteo `197`, API, web) y el agente 0.7.3 están listos en local y **sin desplegar**. Hasta entonces el CS:GO #1 se jugaría sin control real: el agente publicado (0.7.1) no reconoce CS:GO y el Bridge está en `disabled/`. Pasos en la [guía](bitacora/2026-12-19-anticheat-version-por-juego/GUIA_IMPLEMENTACION.md).
+- **Anticheat:** la versión mínima por juego ya está en producción (sin subir las mínimas). **Falta probar el agente 0.7.3 con ClientMod y en el CS:GO #1, y publicarlo.** Hasta entonces el CS:GO #1 se jugaría sin control real: el agente publicado (0.7.1) no reconoce CS:GO y el Bridge está en `disabled/`. Pasos en la [guía](bitacora/2026-12-19-anticheat-version-por-juego/GUIA_IMPLEMENTACION.md).
 - **Skins lentas:** el 2026-12-19, `csstv_loadout` se cortó a los 15 s tres veces seguidas en el CS:GO #1 (13:03 a 13:07, hora del servidor), con la respuesta casi recibida. Revisar si se repite.
 - Un solo servidor para los dos modos.
 

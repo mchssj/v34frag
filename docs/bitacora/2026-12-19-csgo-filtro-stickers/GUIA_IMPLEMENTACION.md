@@ -1,6 +1,6 @@
 # Filtro de stickers: guía de implementación
 
-**Estado (2026-12-19): en local, sin desplegar y sin commit.**
+**Estado (2026-12-19): en producción, versión `17095f7f9638`.**
 
 | Archivo | Cambio |
 |---|---|

@@ -1,6 +1,6 @@
 # Filtrar los stickers de CS:GO por torneo o cápsula
 
-**Estado (2026-12-19): implementado en local, sin desplegar.**
+**Estado (2026-12-19): en producción.**
 
 En **Stickers**, en la tienda y en el inventario de CS:GO:
 

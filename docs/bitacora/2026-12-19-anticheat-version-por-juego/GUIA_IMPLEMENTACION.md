@@ -1,6 +1,9 @@
 # Versión mínima del anticheat por juego: guía de implementación
 
-**Estado (2026-12-19): en local, sin desplegar y sin commit.**
+**Estado (2026-12-19): base, API y web en producción; el programa 0.7.3, sin publicar.** Hechos los pasos 1, 2 y 4 (versión `17095f7f9638`). Siguen el 3 y del 5 al 8.
+
+- **Los `.exe` autorizados** están en la PC de Daniel, en `E:\cmleague-anticheat-0.7.3`. Hay que publicar **esos**: si se compila de nuevo, cambian las huellas.
+- **El `197` se aplica como `supabase_admin`,** porque 4 de las funciones del anticheat son de ese usuario en producción (con `postgres` da "must be owner"). Después, la tabla de respaldo y las dos funciones nuevas pasan a `postgres`. La reversa, igual.
 
 ## Archivos
 
