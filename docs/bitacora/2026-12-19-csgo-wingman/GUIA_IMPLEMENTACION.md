@@ -1,6 +1,6 @@
 # El 2 vs 2 de CS:GO en modo Wingman: guía de implementación
 
-**Estado (2026-12-19): hecho y probado en el servidor local. Falta desplegarlo.**
+**Estado (2026-12-19): en producción, con los modos de CS:GO apagados.** CS:GO #1 con el reporter `2.14.0-juegos` (el plugin, los dos `gamemode_competitive*_server.cfg` y los 3 cvars, cargados con un cambio de mapa y sin nadie dentro), replanteo `196` (ensayo limpio) y web `4c290377186b`. Ahí mismo se comprobó que Inferno carga en modo Wingman. Respaldo de los archivos anteriores en la PC de Daniel: `E:\csgo_ds\respaldo-csgo1-2026-12-19`.
 
 ## Archivos
 
@@ -24,8 +24,6 @@
 
 - **Jugador sin armas (también en el 5 vs 5).** Cuando el plugin ponía a alguien en su equipo, le daba un modelo al azar con la numeración de v34 (CT de 5 a 8). En CS:GO la clase 5 es de terrorista: con ella, el CT no reaparecía en los reinicios de ronda y quedaba vivo y sin armas, 1 de cada 4 veces. Ahora usa 6 a 9. Antes: 5 fallos, todos con la clase 5. Después: 11 cargas bien (8 de 2 vs 2 y 3 de 5 vs 5). Probado solo en CT.
 - **Ronda que se reiniciaba cada 4 segundos.** CS:GO pone `bot_quota 1` en cada reinicio, el plugin sacaba al bot y el juego metía otro. Ahora va `bot_quota 0` en los dos `gamemode_competitive*_server.cfg` y el plugin no mueve bots.
-
-**El CS:GO #1 tiene estos dos fallos hasta que se despliegue la 2.14.0.**
 
 ## Prueba en el servidor local
 

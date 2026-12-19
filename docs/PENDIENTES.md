@@ -8,9 +8,11 @@ Replanteos `193` y `194`, API y web ([guía](bitacora/2026-12-19-csgo-ofertas/GU
 
 ## Matchmaking de CS:GO (2026-12-19): qué falta para abrirlo
 
-- **2 vs 2:** el modo Wingman está hecho y probado en local; falta desplegarlo en el CS:GO #1 ([guía](bitacora/2026-12-19-csgo-wingman/GUIA_IMPLEMENTACION.md)). Va sin ELO ([`195`](bitacora/2026-12-19-modo-sin-elo/GUIA_IMPLEMENTACION.md), en producción); un ELO propio queda para después.
-- **5 vs 5:** 9 mapas listos. **Antes de abrirlo hay que desplegar el reporter 2.14.0:** con el de ahora, 1 de cada 4 CT puede quedar sin armas. Falta una partida real con 10 personas.
+- **2 vs 2:** el modo Wingman está en producción, con el modo apagado; falta una partida real con 4 personas ([guía](bitacora/2026-12-19-csgo-wingman/GUIA_IMPLEMENTACION.md)). Va sin ELO ([`195`](bitacora/2026-12-19-modo-sin-elo/GUIA_IMPLEMENTACION.md), en producción); un ELO propio queda para después.
+- **5 vs 5:** 9 mapas listos. Falta una partida real con 10 personas.
 - **Anticheat:** la cola lo exige, pero el agente publicado (0.7.1) no reconoce CS:GO y el Bridge del CS:GO #1 está en `disabled/`: hoy se jugaría sin control real. Falta el agente 0.7.3.
+- **Lugares del CS:GO #1:** arranca con `-maxplayers_override 10` y el SourceTV ocupa uno, así que el décimo jugador puede no entrar. La línea de arranque no se puede editar: pedirle a MVZG que lo suba a 14.
+- **Skins lentas:** el 2026-12-19, `csstv_loadout` se cortó a los 15 s tres veces seguidas en el CS:GO #1 (13:03 a 13:07, hora del servidor), con la respuesta casi recibida. Revisar si se repite.
 - Un solo servidor para los dos modos.
 
 ## Cuenta oficial de Steam, cola por juego y guantes de CS:GO: desplegados el 2026-12-19, con CS:GO deshabilitado
