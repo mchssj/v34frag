@@ -761,6 +761,7 @@ void Mm_OnBookingPoll(const char[] lobby, const char[] kind, const char[] text)
 			strcopy(g_sMmMap, sizeof(g_sMmMap), map);
 			QolChatAll("%s Serie %d-%d. Mapa %d: {#amarillo}%s{#normal}.", PREFIX, g_iLinkScore[0], g_iLinkScore[1], mapNo, map);
 			// El mismo mapa (se vuelve a jugar): se recarga igual, para empezar de cero.
+			Wm_Prepare();
 			ForceChangeLevel(g_sMmMap, "CMLeague: mapa siguiente de la serie");
 		}
 		else
@@ -866,8 +867,15 @@ bool Mm_GoToMap()
 {
 	char current[PLATFORM_MAX_PATH];
 	GetCurrentMap(current, sizeof(current));
-	if (StrEqual(current, g_sMmMap, false) || !IsMapValid(g_sMmMap))
+	if (!IsMapValid(g_sMmMap))
 		return false;
+	if (StrEqual(current, g_sMmMap, false))
+	{
+		if (!Wm_NeedsReload())   // (2.14.0) el mismo mapa, pero cargado en el otro modo
+			return false;
+	}
+	else
+		Wm_Prepare();
 	ForceChangeLevel(g_sMmMap, "CMLeague: sala del matchmaking");
 	return true;
 }
@@ -898,6 +906,7 @@ void Mm_Forget()
 	g_iMmWaitUntil = 0;
 	Mm_ReplaceReset();
 	Mm_SaveLobby();
+	Wm_Prepare();   // (2.14.0) el próximo mapa, en competitivo
 }
 
 /**

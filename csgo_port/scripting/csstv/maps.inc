@@ -550,7 +550,10 @@ void Maps_ChangeTo(const char[] map)
 public Action Timer_MapsChange(Handle timer)
 {
 	if (g_bMapChanging && g_State == State_Warmup)
+	{
+		Wm_Prepare();
 		ForceChangeLevel(g_sNextMap, "CMLeague: votación de mapa de los jugadores");
+	}
 	else
 		g_bMapChanging = false;
 	return Plugin_Stop;

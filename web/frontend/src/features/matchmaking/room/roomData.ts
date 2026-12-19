@@ -168,6 +168,14 @@ export function clipTitle(clip: MmClip, mapName: string | null) {
   return mapName ? `${mapName} · ${what}` : what
 }
 
+/** Terminó sin ganador y con el mismo marcador: el 2 vs 2 de CS:GO no tiene prórroga (bitácora 2026-12-19-csgo-wingman). */
+export const isDraw = (lobby: MmLobby) =>
+  lobby.status === "finished" &&
+  !!lobby.match &&
+  lobby.match.winner === null &&
+  lobby.match.score1 !== null &&
+  lobby.match.score1 === lobby.match.score2
+
 /** Un bando con el modelo de la sala de Mixes, para usar sus mismas tablas. */
 export function roomSide(lobby: MmLobby, match: MmMatch, team: Team): RoomSide {
   const ids = new Set(teamPlayers(lobby, team).map((p) => p.player_id))
@@ -176,7 +184,9 @@ export function roomSide(lobby: MmLobby, match: MmMatch, team: Team): RoomSide {
     score: team === 1 ? match.score1 : match.score2,
     result:
       match.winner === null
-        ? "playing"
+        ? isDraw(lobby)
+          ? "draw"
+          : "playing"
         : match.winner === team
           ? "win"
           : "loss",

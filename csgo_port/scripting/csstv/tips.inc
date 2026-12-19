@@ -98,7 +98,7 @@ bool Tips_Build(int tip, char[] msg, int len)
 		}
 		case 3:
 		{
-			int diff = g_cvGgMinDiff.IntValue, missing = g_cvGgMissing.IntValue;
+			int diff = Wm_GgMinDiff(), missing = g_cvGgMissing.IntValue;
 			if (!live || diff <= 0)
 				return false;
 			char votes[48] = "de todo el equipo";

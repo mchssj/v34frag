@@ -1,0 +1,8 @@
+CMLeague --  Changelog
+
+2 vs 2 de CS:GO
+- El 2 vs 2 ahora se juega en modo Wingman, con los mapas en su versión reducida.
+- Mapas: Cobblestone, Inferno, Lake, Overpass, Shortdust, Shortnuke y Vertigo.
+- Son 16 rondas: gana el primero en llegar a 9. Si quedan 8-8, es empate y no hay prórroga.
+- Puedes rendirte con !gg si tu equipo va 5 rondas abajo.
+- Por ahora el 2 vs 2 no suma ni resta ELO.

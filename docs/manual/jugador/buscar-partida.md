@@ -69,6 +69,7 @@ Cada equipo tiene un capitán: el jugador con más ELO del equipo. Los capitanes
 
 - Cada turno dura **{{mm.veto}}**. Si el capitán no elige, se banea un mapa al azar.
 - Si eres capitán, la sala te dice **Tu turno: banea un mapa.**
+- Cada modo tiene sus mapas. Los del 2v2 de CS:GO, y sus reglas, están en [Jugar en CS:GO](/help/jugador/jugar-en-csgo).
 - El mismo capitán es el que elige el lado si su equipo gana la ronda de cuchillo en el servidor (ver [Comandos del capitán en el servidor](/help/capitan/comandos-en-el-servidor)).
 
 ### Preveto de mapas (VIP)

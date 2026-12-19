@@ -39,6 +39,18 @@ Los puntos, las monedas VIP y el VIP son de tu cuenta: los mismos en los dos jue
 
 Una partida de CS:GO se juega solo en un servidor de CS:GO.
 
+## El 2v2 de CS:GO
+
+El **2v2** se juega en modo **Wingman**, con mapas chicos o con la versión reducida de los grandes: Cobblestone, Inferno, Lake, Overpass, Shortdust, Shortnuke y Vertigo.
+
+- Son **16 rondas**, con cambio de lado a las 8. Gana el primero en llegar a **9**.
+- **No hay prórroga:** si quedan 8-8, la partida termina en **empate**.
+- Cada ronda dura 1:30.
+- Puedes rendirte con `!gg` si tu equipo va **5 rondas** abajo.
+- Por ahora **no suma ni resta ELO**.
+
+El cuchillo, las pausas y las sanciones por abandonar son los mismos que en el 5v5.
+
 ## Tu ELO y el ranking
 
 Tu **ELO de CS:GO es aparte** del de v34: empiezas de cero, y ganar o perder en un juego no mueve el otro. Con **CS:GO** elegido arriba, el [Ranking](/ranking) y tu perfil muestran los de ese juego.

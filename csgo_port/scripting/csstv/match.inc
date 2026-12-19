@@ -463,6 +463,8 @@ void Link_Arrange(bool keepStandins = false)
 	bool moved;
 	for (int i = 1; i <= MaxClients; i++)
 	{
+		if (IsClientInGame(i) && IsFakeClient(i))
+			continue;   // (2.14.0) CS:GO repone el bot que se mueve: la ronda se reiniciaba sin parar
 		if (!IsClientInGame(i) || IsClientSourceTV(i))
 			continue;
 		int team = GetClientTeam(i);

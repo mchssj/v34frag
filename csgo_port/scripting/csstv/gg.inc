@@ -75,7 +75,7 @@ public Action Cmd_Gg(int client, int args)
 {
 	if (client <= 0 || !IsClientInGame(client))
 		return Plugin_Handled;
-	int minDiff = g_cvGgMinDiff.IntValue;
+	int minDiff = Wm_GgMinDiff();
 	if (minDiff <= 0)
 	{
 		QolReply(client, "[%s] La rendición está desactivada en este servidor.", g_sTag);

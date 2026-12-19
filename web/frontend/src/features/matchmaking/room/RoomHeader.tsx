@@ -11,6 +11,7 @@ import { fmtDateTime, isCountry, modeFullLabel } from "../labels"
 import type { LobbyStatus, MmLobby } from "../types"
 import {
   avgElo,
+  isDraw,
   teamCaptain,
   teamLabel,
   teamPlayers,
@@ -70,7 +71,11 @@ export function RoomHeader({
                   className="size-1.5 animate-live rounded-full bg-current"
                 />
               )}
-              {live ? "EN VIVO" : STATUS_CHIP[lobby.status]}
+              {live
+                ? "EN VIVO"
+                : isDraw(lobby)
+                  ? "EMPATE"
+                  : STATUS_CHIP[lobby.status]}
             </span>
             <span className="font-mono text-[32px] leading-none font-bold tracking-[-2px] whitespace-nowrap tabular-nums in-data-photo:[text-shadow:0_2px_14px_rgb(0_0_0/.55)]">
               {m?.score1 ?? "–"} : {m?.score2 ?? "–"}

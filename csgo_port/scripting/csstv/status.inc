@@ -40,8 +40,8 @@ public Action Cmd_PublicStatus(int client, int args)
 	QolReply(client, "[%s] Estado: %s", g_sTag, line);
 
 	// Formato
-	int maxRounds = g_iMatchMaxRounds > 0 ? g_iMatchMaxRounds : g_cvMaxRounds.IntValue;
-	if (g_cvOvertime.BoolValue)
+	int maxRounds = g_iMatchMaxRounds > 0 ? g_iMatchMaxRounds : Wm_MaxRounds();
+	if (Wm_Overtime())
 		QolReply(client, "[%s] Formato: MR%d (%d rondas) · prórroga MR%d con $%d", g_sTag, maxRounds / 2, maxRounds,
 			g_cvOtMaxRounds.IntValue / 2, g_cvOtStartMoney.IntValue);
 	else
@@ -64,8 +64,8 @@ public Action Cmd_PublicStatus(int client, int args)
 		case 2: Format(pause, sizeof(pause), "%d por equipo, hasta !unpause de los dos", g_cvPauseMax.IntValue);
 		default: Format(pause, sizeof(pause), "%d por equipo de %d s (o !unpause de los dos)", g_cvPauseMax.IntValue, g_cvPauseTime.IntValue);
 	}
-	if (g_cvGgMinDiff.IntValue > 0)
-		Format(gg, sizeof(gg), "con %d rondas abajo", g_cvGgMinDiff.IntValue);
+	if (Wm_GgMinDiff() > 0)
+		Format(gg, sizeof(gg), "con %d rondas abajo", Wm_GgMinDiff());
 	else
 		strcopy(gg, sizeof(gg), "desactivado");
 	QolReply(client, "[%s] Pausas: %s · !gg %s", g_sTag, pause, gg);

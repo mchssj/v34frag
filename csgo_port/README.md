@@ -10,7 +10,7 @@ Puesto al día con el `main` del 2026-12-06 ([`2026-12-06-csgo-al-dia`](../docs/
 
 - **Replanteos renumerados:** 168 → `178`, 169 → `179`, 170 → `180`, 171 → `181`, 172 → `182` (`main` usa del 167 al 175). Probados sobre el esquema de hoy, con las pruebas de Kyan y la ida y vuelta con las inversas.
 - **Versiones:** la de `main` de la que parte cada uno más `-juegos`, para no chocar con las próximas de `main`: reporter `2.13.3-juegos` (con los arreglos de la 2.13.2 y la 2.13.3), Bridge `1.4.1-juegos`, hud `1.1.0-juegos`, qol `1.6.0-juegos`, allchat `1.0.2-juegos`, calladmin `1.1.0-juegos`, aimstats `1.0.1-juegos` y password `1.1.0-juegos`. `cml_skins` sigue en 1.2.0 (no existe en `main`). Agente del anticheat: `0.7.3` (sobre el 0.7.2 de `main`).
-- **Cuando `main` cambie un plugin,** se le aplica el mismo cambio a la copia de `scripting/` y se le cambia la versión base (`2.13.4-juegos`).
+- **Cuando `main` cambie un plugin,** se le aplica el mismo cambio a la copia de `scripting/` y se le cambia la versión base (`2.14.0-juegos`, que suma a la `2.13.4` el 2 vs 2 en modo Wingman).
 
 ### Orden para aplicar
 
@@ -83,6 +83,7 @@ Web, launcher y HUD, desde la raíz con `git apply`, en este orden:
 | `supabase/192_guantes.sql` | Replanteo 192: el tipo `glove` de la tienda y el lugar `gloves`, con su inversa en `supabase/reversas/`. Después, `skins/catalogo_guantes.sql` (72 guantes) |
 | `supabase/193_ofertas.sql` | Replanteo 193: las ofertas de la tienda de CS:GO (`shop_deals`), con su inversa en `supabase/reversas/` |
 | `supabase/194_ofertas_sin_precio.sql` | Replanteo 194: en oferta, un precio vacío sigue vacío. Va siempre con el 193 (misma inversa) |
+| `supabase/196_mapas_wingman.sql` | Replanteo 196: los 7 mapas del 2 vs 2 (modo Wingman), con su inversa. Va con el reporter 2.14.0 |
 | `supabase/195_modo_sin_elo.sql` | Replanteo 195: una sala de un modo sin ELO no mueve el ELO, con su inversa |
 | `supabase/188_inventario_en_perfil.sql` | Replanteo 188: el inventario de CS:GO en el perfil (público, se puede ocultar) y los presets de los VIP, con su inversa en `supabase/reversas/` |
 | `web/inventario_en_perfil.patch` | La pestaña Inventario del perfil y los presets en Inventario (va después de `tienda_csgo_paginas.patch`) |

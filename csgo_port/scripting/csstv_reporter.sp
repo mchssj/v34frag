@@ -39,7 +39,7 @@
 #include <adminmenu>
 #define REQUIRE_PLUGIN
 
-#define PLUGIN_VERSION "2.13.4-juegos"
+#define PLUGIN_VERSION "2.14.0-juegos"
 // Prefijo de los mensajes: [<csstv_chat_tag>] en verde. Se usa siempre como argumento "%s".
 char g_sTag[32] = "CMLeague";
 char g_sPrefix[48] = "\x04[CMLeague]\x01";
@@ -152,6 +152,7 @@ int g_iMatchLinkSideA;         // equipo de la partida de la web (1 o 2) que es 
 #include "csstv/maps.inc"
 #include "csstv/match.inc"
 #include "csstv/mm.inc"
+#include "csstv/wingman.inc"
 #include "csstv/status.inc"
 #include "csstv/claim.inc"
 #include "csstv/whois.inc"
@@ -197,6 +198,7 @@ public void OnPluginStart()
 	g_cvEndDelay     = CreateConVar("csstv_end_delay", "15", "Segundos entre el fin de la partida y la vuelta al calentamiento.", _, true, 1.0, true, 60.0);
 	CreateConVar("csstv_reporter_version", PLUGIN_VERSION, "Versión de CSSTV Match Reporter.", FCVAR_NOTIFY | FCVAR_DONTRECORD);
 	g_cvStateOut     = CreateConVar("csstv_state", "calentamiento", "Solo lectura: estado de la partida para los otros plugins (se actualiza cada segundo).", FCVAR_DONTRECORD);
+	Wm_OnPluginStart();
 	AutoExecConfig(true, "csstv_reporter");
 
 	RegAdminCmd("sm_live", Cmd_Live, ADMFLAG_GENERIC, "Empieza la partida con los equipos como están. Uso: sm_live [knife] [mrN] (knife = ronda de cuchillo para elegir lado; mr3 = gana el primero en llegar a 4)");
@@ -271,6 +273,7 @@ public void OnPluginEnd()
 
 public void OnMapStart()
 {
+	Wm_OnMapStart();
 	ResetMatch();
 	Queue_EnsureDirs();
 	Live_FlushMapChange();   // mix cortado por el fin del mapa anterior: ahora sí es un cambio de mapa
@@ -670,6 +673,7 @@ void ResetMatch()
 	Live_Reset();
 	g_iStartedAt = 0;
 	g_iMatchMaxRounds = 0;
+	g_bMatchWingman = false;
 	g_iAbandonSince = 0;
 	g_bAbandonWarned = false;
 	g_iSideA = TEAM_CT;
@@ -718,7 +722,8 @@ void StartMatch(int maxRounds = 0, bool knife = false)
 	ResetMatch();
 	Maps_OnMatchStart();
 	g_State = State_Starting;
-	g_iSegLen = maxRounds > 0 ? maxRounds : g_cvMaxRounds.IntValue;
+	g_bMatchWingman = Wm_Lobby();
+	g_iSegLen = maxRounds > 0 ? maxRounds : Wm_MaxRounds();
 	if (g_iSegLen % 2)
 		g_iSegLen++;
 	g_iMatchMaxRounds = g_iSegLen;
@@ -756,6 +761,8 @@ void GoLive()
 		g_sTeam[0], g_iSideA == TEAM_CT ? "{#ct}CT{#normal}" : "{#t}T{#normal}",
 		g_sTeam[1], g_iSideA == TEAM_CT ? "{#t}T{#normal}" : "{#ct}CT{#normal}",
 		g_iSegLen / 2, g_iSegLen / 2 + 1);
+	if (g_bMatchWingman && !Wm_Overtime())
+		QolChatAll("%s Sin prórroga: si van {#amarillo}%d - %d{#normal}, termina en empate.", PREFIX, g_iSegLen / 2, g_iSegLen / 2);
 	BeginRestarts(g_cvLo3.BoolValue ? 3 : 1, PURPOSE_LIVE);
 }
 
@@ -874,7 +881,7 @@ void OnRoundCompleted(int winnerSide, int reason)
 	}
 	else if (g_iSegRound >= g_iSegLen)
 	{
-		if (g_cvOvertime.BoolValue)
+		if (Wm_Overtime())
 			StartOvertime();
 		else
 			FinishMatch();
@@ -1003,6 +1010,14 @@ void MoveToTeam(int client, int to)
 	}
 	int cls = GetEntProp(client, Prop_Send, "m_iClass");
 	ChangeClientTeam(client, to);
+	if (Game_IsCSGO())
+	{
+		// (2.14.0) En CS:GO las clases son 1 a 5 (T) y 6 a 10 (CT). Con la numeración de v34, un CT que recibía la 5 no
+		// reaparecía en los reinicios de ronda y se quedaba sin armas, 1 de cada 4 veces.
+		SetEntProp(client, Prop_Send, "m_iClass", to == TEAM_T ? GetRandomInt(1, 4) : GetRandomInt(6, 9));
+		SetEntProp(client, Prop_Send, "m_iPlayerState", 0);   // STATE_ACTIVE
+		return;
+	}
 	if (to == TEAM_T && cls >= 5 && cls <= 8)
 		cls -= 4;
 	else if (to == TEAM_CT && cls >= 1 && cls <= 4)
