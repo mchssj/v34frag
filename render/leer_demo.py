@@ -448,6 +448,30 @@ def in_round_at(d, tick):
     return _round_at(d, tick)[0]
 
 
+# Hasta cuándo aparece en la ronda el que entra a un equipo con ella empezada: mp_freezetime (15 en live.cfg) + 20 s del juego.
+JOIN_SECONDS = 35
+
+
+def _spawned(d, i, start):
+    """Si el que entra a T o CT desde fuera de los equipos en d.events[i] apareció en la ronda que empezó en start.
+
+    Una pausa alarga el congelamiento y la demo no trae su fin: pasados los JOIN_SECONDS, apareció si mató o murió
+    antes de la ronda siguiente (srv3-20261223T171237-ba45: "tam" entró a los 43 s y la jugó).
+    shortcut: con pausa, el que entra tarde y ni mata ni muere cuenta como muerto; para verlo hay que leer
+    m_bFreezePeriod de las entidades de la demo, si vuelve a salir un clip con la cámara en otro."""
+    join = d.events[i]
+    if join.get("disconnect") or join["team"] not in (2, 3) or join.get("oldteam") in (2, 3):
+        return False
+    if (join["tick"] - start) * d.tick_interval <= JOIN_SECONDS:
+        return True
+    for ev in d.events[i + 1:]:
+        if ev["event"] == "round_start" or (ev["event"] == "player_team" and ev["userid"] == join["userid"]):
+            return False
+        if ev["event"] == "player_death" and join["userid"] in (ev["userid"], ev.get("attacker")):
+            return True
+    return False
+
+
 def _round_at(d, tick):
     """(los que juegan la ronda, los vivos) en ese tick.
 
@@ -483,14 +507,20 @@ def _round_at(d, tick):
                     team[u] = 2  # el número da igual: solo importa que juega
     playing = {u for u, t in team.items() if t in (2, 3)}
     alive = set(playing)
-    for ev in d.events:
+    for i, ev in enumerate(d.events):
         if ev["tick"] >= tick:
             break
         if ev["tick"] >= start and ev["event"] == "player_death":
             alive.discard(ev["userid"])
         elif ev["tick"] > start and ev["event"] == "player_team":
-            alive.discard(ev["userid"])  # el que cambia de equipo durante la ronda queda muerto
-            playing.discard(ev["userid"])  # y deja de jugarla (o se desconectó)
+            # El que entra desde fuera de T y CT al principio (se reconectó) aparece y la juega: sin contarlo, spec_next
+            # dejaba la cámara en él (srv1-20261226T025033-ffba, 2026-12-26).
+            if _spawned(d, i, start):
+                alive.add(ev["userid"])
+                playing.add(ev["userid"])
+            else:
+                alive.discard(ev["userid"])  # el que cambia de equipo durante la ronda queda muerto
+                playing.discard(ev["userid"])  # y deja de jugarla (o se desconectó)
     sids = lambda us: {player(d, u)["steamid"] for u in us if player(d, u)["steamid"]}  # noqa: E731
     return sids(playing), sids(alive)
 

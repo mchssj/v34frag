@@ -2,6 +2,10 @@
 
 Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-12-19** (cuenta de Steam, cola por juego y guantes desplegados).
 
+## Clips con la cámara en otro jugador (2026-12-26): commiteado, falta el portátil
+
+El ACE de "キラー nachyz" (`a2bec807`) salió con la cámara de `rbkkk`, que se había reconectado al empezar la ronda. Arreglado en `render/leer_demo.py` y probado sin el juego ([guía](bitacora/2026-12-26-render-reconectado-al-empezar/GUIA_IMPLEMENTACION.md)). Falta: `git pull` en el portátil con la tarea "CMLeague clips" sin una corrida a mitad, reprocesar el clip y ver el video nuevo.
+
 ## Ofertas en la tienda de CS:GO (2026-12-19): en producción
 
 Replanteos `193` y `194`, API y web ([guía](bitacora/2026-12-19-csgo-ofertas/GUIA_IMPLEMENTACION.md)). Falta ver en producción el primer cambio de tanda (2026-12-21 a las 00:00 de Argentina) y publicar el changelog, que está sin número de versión.
