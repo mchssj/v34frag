@@ -166,6 +166,7 @@ function Form({ initial }: { initial: MmAdminConfig }) {
             <label className="flex items-center gap-3 text-sm">
               <Switch checked={field.value} onCheckedChange={field.onChange} />
               {field.value ? "Abierta" : "Cerrada"}
+              <InfoTip>Permite que los jugadores entren a la cola. Al cerrarla, las salas que ya se armaron siguen activas.</InfoTip>
             </label>
           )}
         />
@@ -211,6 +212,7 @@ function Form({ initial }: { initial: MmAdminConfig }) {
                           onCheckedChange={(on) => set({ enabled: on })}
                         />
                         {modeFullLabel(m.mode)}
+                        <InfoTip>Habilita o deshabilita este formato para que aparezca en la cola de matchmaking.</InfoTip>
                       </label>
                       <label className="flex items-center gap-2 text-xs text-muted-foreground">
                         <Switch
@@ -220,6 +222,7 @@ function Form({ initial }: { initial: MmAdminConfig }) {
                           onCheckedChange={(on) => set({ affects_elo: on })}
                         />
                         Da ELO
+                        <InfoTip>Si está activo, las partidas de este modo cuentan para los cambios de ELO.</InfoTip>
                       </label>
                     </div>
                   )
@@ -260,6 +263,7 @@ function Form({ initial }: { initial: MmAdminConfig }) {
             <label className="flex items-center gap-3 text-sm">
               <Switch checked={field.value} onCheckedChange={field.onChange} />
               Solo para VIP
+              <InfoTip>Si está activo, el sistema de bloqueos de compañeros se aplica únicamente a cuentas VIP.</InfoTip>
             </label>
           )}
         />
@@ -376,6 +380,7 @@ function Form({ initial }: { initial: MmAdminConfig }) {
             <label className="flex items-center gap-3 text-sm">
               <Switch checked={field.value} onCheckedChange={field.onChange} />
               {field.value ? "Encendido" : "Apagado"}
+              <InfoTip>Activa el ajuste por rating de partidas 5v5 recientes al repartir los equipos. No cambia quién entra a la sala ni el ELO ganado o perdido.</InfoTip>
             </label>
           )}
         />
@@ -419,6 +424,7 @@ function Form({ initial }: { initial: MmAdminConfig }) {
                 onCheckedChange={field.onChange}
               />
               {field.value ? "Encendido" : "Apagado"}
+              <InfoTip>Alguien que abandona puede ser reemplazado mediante un enlace de un solo uso y una votación con !callreplace.</InfoTip>
             </label>
           )}
         />
