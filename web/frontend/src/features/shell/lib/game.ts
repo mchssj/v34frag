@@ -8,6 +8,8 @@ export type Game = (typeof GAMES)[number]
 
 const KEY = "csstv.game"
 const listeners = new Set<() => void>()
+type GameChangeGuard = (next: Game, current: Game) => boolean
+const gameChangeGuards = new Set<GameChangeGuard>()
 
 // (replanteo 189) Los juegos deshabilitados, salvo para un admin (los pone useGameGuard). Elegido uno de estos, la web
 // muestra CS:S v34, sin borrar la elección: vuelve sola cuando se habilita.
@@ -23,6 +25,12 @@ function read(): Game {
   } catch {
     return "v34" // Sin localStorage (modo privado estricto): el de siempre.
   }
+}
+
+/** Registra una confirmación para no perder borradores al cambiar de juego. */
+export function registerGameChangeGuard(guard: GameChangeGuard) {
+  gameChangeGuards.add(guard)
+  return () => gameChangeGuards.delete(guard)
 }
 
 /** Los juegos que no se pueden elegir (replanteo 189). */
@@ -52,6 +60,9 @@ export const useGame = (): Game =>
 
 export function setGame(g: Game) {
   if (isBlocked(g)) return // (replanteo 189) Deshabilitado: no se elige (un aviso de ese juego no cambia la web).
+  const current = read()
+  if (current === g) return
+  if ([...gameChangeGuards].some((guard) => !guard(g, current))) return
   try {
     localStorage.setItem(KEY, g)
   } catch {
