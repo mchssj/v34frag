@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest"
 
 import {
   currentGame,
+  registerGameChangeGuard,
   inGame,
   inScope,
   scopeLabel,
@@ -41,6 +42,20 @@ describe("juego elegido arriba", () => {
     localStorage.setItem("csstv.game", "cs2")
     const { result } = renderHook(() => useGame())
     expect(result.current).toBe("v34")
+  })
+
+  it("no cambia de juego si una pantalla bloquea el cambio para proteger su borrador", () => {
+    const unregister = registerGameChangeGuard(() => false)
+    try {
+      setGame("csgo")
+      expect(currentGame()).toBe("v34")
+      expect(localStorage.getItem("csstv.game")).toBeNull()
+    } finally {
+      unregister()
+    }
+
+    setGame("csgo")
+    expect(currentGame()).toBe("csgo")
   })
 })
 
