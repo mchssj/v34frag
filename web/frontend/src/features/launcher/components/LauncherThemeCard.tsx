@@ -54,20 +54,24 @@ export function LauncherThemeCard() {
         />
         <div className="flex items-center gap-2">
           <Select value={value} onValueChange={(v) => void pick(v)}>
-          <SelectTrigger className="w-56" aria-label="Tema del launcher">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={OFF}>Sin tema</SelectItem>
-            <SelectItem value={PROFILE}>El de mi perfil</SelectItem>
-            {themes.map((t) => (
-              <SelectItem key={t.id} value={t.id}>
-                {t.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
+            <SelectTrigger className="w-56" aria-label="Tema del launcher">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={OFF}>Sin tema</SelectItem>
+              <SelectItem value={PROFILE}>El de mi perfil</SelectItem>
+              {themes.map((t) => (
+                <SelectItem key={t.id} value={t.id}>
+                  {t.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
           </Select>
-          <InfoTip>Elige uno de los temas que ya tienes en la tienda, usa el de tu perfil o deja el launcher sin tema propio. No cambia la apariencia de la web en el navegador.</InfoTip>
+          <InfoTip>
+            Elige uno de los temas que ya tienes en la tienda, usa el de tu
+            perfil o deja el launcher sin tema propio. No cambia la apariencia
+            de la web en el navegador.
+          </InfoTip>
         </div>
       </div>
     </SectionCard>
