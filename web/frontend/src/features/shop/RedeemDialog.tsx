@@ -95,9 +95,15 @@ export function RedeemDialog({
         </DialogHeader>
 
         <form onSubmit={submit} className="flex flex-col gap-2" noValidate>
-          <label htmlFor={`${id}-code`} className="flex items-center gap-1.5 text-[13px] font-medium">
+          <label
+            htmlFor={`${id}-code`}
+            className="flex items-center gap-1.5 text-[13px] font-medium"
+          >
             Código
-            <InfoTip>Escribe el código completo que recibiste. Cada código se puede canjear una sola vez por cuenta.</InfoTip>
+            <InfoTip>
+              Escribe el código completo que recibiste. Cada código se puede
+              canjear una sola vez por cuenta.
+            </InfoTip>
           </label>
           <div className="flex gap-2">
             <Input
