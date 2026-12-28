@@ -476,7 +476,11 @@ function VipSection({ u }: { u: AdminUser }) {
         <>
           <div className="flex items-center gap-1.5 text-[13px] font-medium">
             Duración del VIP
-            <InfoTip>Elige cuánto tiempo tendrá VIP la cuenta. Si ya está activa, el período elegido se suma desde su vencimiento actual; «De por vida» no tiene vencimiento.</InfoTip>
+            <InfoTip>
+              Elige cuánto tiempo tendrá VIP la cuenta. Si ya está activa, el
+              período elegido se suma desde su vencimiento actual; «De por
+              vida» no tiene vencimiento.
+            </InfoTip>
           </div>
           <div
             role="radiogroup"
@@ -519,7 +523,10 @@ function VipSection({ u }: { u: AdminUser }) {
                 onChange={(e) => setDate(e.target.value)}
                 className="w-fit"
               />
-              <InfoTip>Último día en que la cuenta tendrá VIP. El período vence al terminar ese día.</InfoTip>
+              <InfoTip>
+                Último día en que la cuenta tendrá VIP. El período vence al
+                terminar ese día.
+              </InfoTip>
             </div>
           )}
         </>
