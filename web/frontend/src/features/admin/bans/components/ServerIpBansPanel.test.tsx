@@ -29,7 +29,7 @@ const page = (items: unknown[]) => ({
   items,
   total: items.length,
   page: 1,
-  per: 100,
+  per: 50,
   sort: "created_at",
   order: "desc",
 })
@@ -70,6 +70,39 @@ describe("ServerIpBansPanel", () => {
       screen.getByRole("button", { name: "Levantar 203.0.113.0/24" })
     )
     await waitFor(() => expect(lifted).toHaveBeenCalledWith(ID))
+  })
+
+  it("pagina los baneos sin ficha cuando hay más de 50", async () => {
+    const requestedPages: string[] = []
+    const first = Array.from({ length: 50 }, (_, i) => ({
+      id: `ip-${i}`,
+      ip: `203.0.113.${i}`,
+      reason: null,
+      expires_at: null,
+      created_at: "2026-11-26T20:00:00Z",
+      created_by_name: null,
+      server_name: null,
+      active: true,
+      exceptions: [],
+    }))
+    server.use(
+      http.get(`${API}/api/v1/admin/ban-ips`, ({ request }) => {
+        const pageNumber = new URL(request.url).searchParams.get("page") ?? "1"
+        requestedPages.push(pageNumber)
+        return HttpResponse.json({
+          ...page(pageNumber === "1" ? first : [{ ...first[0], id: "ip-last", ip: "203.0.113.250" }]),
+          total: 51,
+          page: Number(pageNumber),
+        })
+      })
+    )
+    renderWithQuery(<ServerIpBansPanel />)
+    expect(await screen.findByText("203.0.113.0")).toBeInTheDocument()
+    expect(screen.getByText("1 de 2")).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Siguiente" }))
+    expect(await screen.findByText("203.0.113.250")).toBeInTheDocument()
+    expect(screen.getByText("2 de 2")).toBeInTheDocument()
+    expect(requestedPages).toContain("2")
   })
 
   it("sin baneos lo dice", async () => {
