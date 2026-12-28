@@ -127,29 +127,33 @@ function LooseBanForm({ onClose }: { onClose: () => void }) {
   const [allGames, setAllGames] = useState(false)
   const exc = useRangeExceptions(preview, null)
   const add = useAddLooseBanIp()
-  const incompleteAffected = !!exc.affected.data && exc.affected.data.total > exc.affected.data.items.length
 
-  const confirm = () =>
-    add.mutate(
-      {
-        ip: preview,
-        reason: reason.trim(),
-        minutes,
-        game: allGames ? null : game,
-        except_players: exc.except_players,
-        except_users: exc.except_users,
-      },
-      {
-        onSuccess: () => {
-          toast.success(
-            exc.count
-              ? `${preview} baneada, con ${exc.count} ${exc.count === 1 ? "excepción" : "excepciones"}.`
-              : `${preview} baneada.`
-          )
-          onClose()
+  const confirm = async () => {
+    try {
+      const exceptions = await exc.collect()
+      add.mutate(
+        {
+          ip: preview,
+          reason: reason.trim(),
+          minutes,
+          game: allGames ? null : game,
+          ...exceptions,
         },
-      }
-    )
+        {
+          onSuccess: () => {
+            toast.success(
+              exceptions.count
+                ? `${preview} baneada, con ${exceptions.count} ${exceptions.count === 1 ? "excepción" : "excepciones"}.`
+                : `${preview} baneada.`
+            )
+            onClose()
+          },
+        }
+      )
+    } catch (error) {
+      toast.error(errorMessage(error))
+    }
+  }
 
   return (
     <div
@@ -245,11 +249,6 @@ function LooseBanForm({ onClose }: { onClose: () => void }) {
             ctl={exc}
             hint="desmarca a quien creas que es una cuenta de la persona que quieres frenar."
           />
-          {incompleteAffected && (
-            <span role="alert" className="text-xs text-destructive">
-              Hay más de 50 cuentas alcanzadas. No se puede confirmar el baneo hasta revisar la lista completa.
-            </span>
-          )}
           {add.isError && (
             <span role="alert" className="text-xs text-destructive">
               {errorMessage(add.error)}
@@ -263,7 +262,7 @@ function LooseBanForm({ onClose }: { onClose: () => void }) {
                 add.isPending ||
                 exc.affected.isPending ||
                 exc.affected.isError ||
-                incompleteAffected ||
+                exc.collecting ||
                 !reason.trim()
               }
               onClick={confirm}
