@@ -298,6 +298,7 @@ export function BanIpsSection({
             <Button
               size="sm"
               variant="outline"
+              disabled={exc.collecting}
               onClick={() => {
                 setPreview("")
                 add.reset()
