@@ -106,11 +106,9 @@ export function RangeExceptionsList({
         <span className="text-[13px] text-muted-foreground">
           No hay otras cuentas en esta página.
         </span>
-        {ctl.pages > 1 && <PageNav ctl={ctl} total={affected.data?.total ?? 0} />}
+        {ctl.pages > 1 && <PageNav ctl={ctl} total={affected.data?.total ?? 0} per={affected.data?.per ?? 50} />}
       </>
     )
-  const from = (ctl.page - 1) * (affected.data?.per ?? 50) + 1
-  const to = from + others.length - 1
   return (
     <>
       <span className={`text-[13px] ${warnText}`}>
@@ -141,7 +139,7 @@ export function RangeExceptionsList({
           )
         })}
       </ul>
-      {ctl.pages > 1 && <PageNav ctl={ctl} total={affected.data?.total ?? 0} />}
+      {ctl.pages > 1 && <PageNav ctl={ctl} total={affected.data?.total ?? 0} per={affected.data?.per ?? 50} />}
       {ctl.collecting && <span role="status" className="text-xs text-muted-foreground">Revisando todas las páginas…</span>}
     </>
   )
@@ -149,11 +147,12 @@ export function RangeExceptionsList({
 function PageNav({
   ctl,
   total,
+  per,
 }: {
   ctl: ReturnType<typeof useRangeExceptions>
   total: number
+  per: number
 }) {
-  const per = 50
   const from = (ctl.page - 1) * per + 1
   const to = Math.min(ctl.page * per, total)
   return (
