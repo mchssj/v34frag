@@ -7,6 +7,7 @@ import { QueryState } from "@/components/brand/QueryState"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Skeleton } from "@/components/ui/skeleton"
 import {
   Select,
   SelectContent,
@@ -64,7 +65,9 @@ export function ServerIpBansPanel() {
       {open && <LooseBanForm onClose={() => setOpen(false)} />}
       <QueryState q={query}>
         {(data) =>
-          data.items.length === 0 ? (
+          query.isPlaceholderData ? (
+            <Skeleton className="h-20 rounded-lg" />
+          ) : data.items.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               No hay IPs baneadas sin ficha.
             </p>
@@ -103,11 +106,11 @@ export function ServerIpBansPanel() {
       </QueryState>
       {pages > 1 && (
         <div className="flex items-center justify-center gap-2 text-sm">
-          <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+          <Button size="sm" variant="outline" disabled={page <= 1 || query.isPlaceholderData} onClick={() => setPage((p) => p - 1)}>
             Anterior
           </Button>
           <span className="text-muted-foreground tabular-nums">{page} de {pages}</span>
-          <Button size="sm" variant="outline" disabled={page >= pages} onClick={() => setPage((p) => p + 1)}>
+          <Button size="sm" variant="outline" disabled={page >= pages || query.isPlaceholderData} onClick={() => setPage((p) => p + 1)}>
             Siguiente
           </Button>
         </div>
