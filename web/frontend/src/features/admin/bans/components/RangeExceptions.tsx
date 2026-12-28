@@ -126,6 +126,7 @@ export function RangeExceptionsList({
               <label className="flex items-center gap-2 text-[13px]">
                 <Checkbox
                   checked={ctl.isExcepted(a)}
+                  disabled={ctl.collecting}
                   onCheckedChange={(on) => ctl.toggle(k, on === true)}
                   aria-label={"Exceptuar a " + (a.alias ?? "la cuenta")}
                 />
