@@ -302,17 +302,18 @@ export function ipCandidatesOptions(playerId: string, page: number) {
 }
 
 /** Las fichas y cuentas que usaron alguna IP del rango: a quién afecta banearlo. */
-export function ipRangeAccountsOptions(range: string) {
+export function ipRangeAccountsOptions(range: string, page = 1) {
   return queryOptions({
-    queryKey: ipKeys.range(range),
+    queryKey: [...ipKeys.range(range), page] as const,
     queryFn: ({ signal }) =>
       unwrap(
         api.GET("/api/v1/admin/ip-ranges/accounts", {
-          params: { query: { range, per: 50 } },
+          params: { query: { range, page, per: 50 } },
           signal,
         })
       ),
     enabled: range.length > 0,
+    placeholderData: keepPreviousData,
   })
 }
 
