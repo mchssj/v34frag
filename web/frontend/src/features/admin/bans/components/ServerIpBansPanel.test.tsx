@@ -179,6 +179,55 @@ describe("ServerIpBansPanel", () => {
     )
   })
 
+  it("recorre todas las páginas de cuentas antes de guardar las excepciones", async () => {
+    const posted = vi.fn()
+    const first = Array.from({ length: 50 }, (_, i) => ({
+      player_id: `eeeeeeee-0000-4000-8000-${String(i + 1).padStart(12, "0")}`,
+      user_id: null,
+      alias: `Jugador ${i + 1}`,
+      sources: ["web"],
+      ips: 1,
+      last_seen_at: "2026-11-26T00:00:00Z",
+      banned: true,
+    }))
+    server.use(
+      http.get(`${API}/api/v1/admin/ban-ips`, () => HttpResponse.json(page([]))),
+      http.get(`${API}/api/v1/admin/ip-ranges/accounts`, ({ request }) => {
+        const requested = Number(new URL(request.url).searchParams.get("page") ?? "1")
+        const items = requested === 1 ? first : [{
+          player_id: PLAYER_OK,
+          user_id: null,
+          alias: "Jugador 51",
+          sources: ["web"],
+          ips: 1,
+          last_seen_at: "2026-11-25T00:00:00Z",
+          banned: false,
+        }]
+        return HttpResponse.json({ ...page(items), total: 51, per: 50, page: requested })
+      }),
+      http.post(`${API}/api/v1/admin/ban-ips`, async ({ request }) => {
+        posted(await request.json())
+        return HttpResponse.json({ id: ID }, { status: 201 })
+      })
+    )
+    renderWithQuery(<ServerIpBansPanel />)
+    await userEvent.click(await screen.findByRole("button", { name: "Banear IP o rango" }))
+    await userEvent.type(screen.getByLabelText("IP o rango"), "181.21.0.0/16")
+    await userEvent.type(screen.getByLabelText("Motivo"), "Cuentas relacionadas")
+    await userEvent.click(screen.getByRole("button", { name: "Revisar" }))
+    expect(await screen.findByText(/51 cuentas usaron/)).toBeInTheDocument()
+    await userEvent.click(await screen.findByRole("button", { name: "Banear 181.21.0.0/16" }))
+    await waitFor(() =>
+      expect(posted).toHaveBeenCalledWith({
+        ip: "181.21.0.0/16",
+        reason: "Cuentas relacionadas",
+        minutes: 1440,
+        game: "v34",
+        except_players: [PLAYER_OK],
+        except_users: [],
+      })
+    )
+  })
   it("permanente: manda 0 minutos", async () => {
     const posted = vi.fn()
     server.use(
