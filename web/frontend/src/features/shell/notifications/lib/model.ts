@@ -409,6 +409,13 @@ export function describe(n: Notification, me?: string | null): Described {
         body: day(m.starts_at) || "Sin horario.",
         link: matchLink(matchId),
       }
+    case "match_soon":
+      return {
+        kind: "tournament",
+        title: "Tu partida empieza en menos de una hora",
+        body: `${vs}${where ? ` · ${where}` : ""}${day(m.starts_at) ? ` · ${day(m.starts_at)}` : ""}`,
+        link: matchLink(matchId),
+      }
     case "veto_turn":
       return {
         kind: "veto",
@@ -692,8 +699,8 @@ export function describe(n: Notification, me?: string | null): Described {
     case "pcw_soon":
       return {
         kind: "pcw",
-        title: `Tu PCW empieza en ${num(d.minutes) ?? 15} min`,
-        body: str(d.title, vs),
+        title: "Tu PCW empieza en menos de una hora",
+        body: `${vs}${day(m.starts_at) ? ` · ${day(m.starts_at)}` : ""}`,
         link: matchLink(matchId),
       }
     case "pcw_expired":
@@ -1064,15 +1071,19 @@ export function describe(n: Notification, me?: string | null): Described {
         0,
         (num(d.min_matches) ?? 0) - (num(d.matches) ?? 0)
       )
+      const position = num(d.position)
+      const ends = day(d.ends_at)
       return {
         kind: "news",
         title: `Termina la temporada ${season}`,
         body:
-          left > 0
-            ? `Te ${left === 1 ? "falta 1 partida" : `faltan ${left} partidas`} para entrar al ranking${day(d.ends_at) ? ` antes del ${day(d.ends_at)}` : ""}.`
-            : day(d.ends_at)
-              ? `Cierra el ${day(d.ends_at)}.`
-              : "Cierra en unos días.",
+          position !== null
+            ? `Vas ${position}.º en el ranking${ends ? `; cierra el ${ends}` : ""}.`
+            : left > 0
+              ? `Te ${left === 1 ? "falta 1 partida" : `faltan ${left} partidas`} para entrar al ranking${ends ? ` antes del ${ends}` : ""}.`
+              : ends
+                ? `Cierra el ${ends}.`
+                : "Cierra en menos de 24 horas.",
         link: { to: "/ranking" },
       }
     }
@@ -1195,6 +1206,13 @@ export function describe(n: Notification, me?: string | null): Described {
         kind: "admin",
         title: "El cierre de la temporada espera",
         body: "Hay un mix en vivo: cierra cuando termine.",
+      }
+    case "match_no_result":
+      return {
+        kind: "admin",
+        title: `Sigue sin resultado: ${vs}`,
+        body: `${where || "Torneo"} · estaba prevista para ${day(m.starts_at) || "hace más de 3 horas"}.`,
+        link: matchLink(matchId),
       }
     case "admin_event_review":
       return {
