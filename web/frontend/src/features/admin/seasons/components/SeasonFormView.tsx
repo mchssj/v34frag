@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { XIcon } from "lucide-react"
 import { useId, useState, type ReactNode } from "react"
 
+import { InfoTip } from "@/components/brand/InfoTip"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -251,7 +252,7 @@ function FormField({
   return (
     <Field>
       <FieldLabel htmlFor={id} className="text-sm leading-none">
-        {label}
+        {label} {help && <InfoTip>{help}</InfoTip>}
       </FieldLabel>
       <span className="flex items-center gap-2">
         {children}
@@ -352,7 +353,7 @@ function ResetCard({
       </div>
       <div className="flex items-center gap-2.5">
         <Label htmlFor={`${id}-f`} className="flex-1">
-          Piso
+          Piso <InfoTip>ELO de referencia para calcular cuánto conserva cada jugador al cerrar la temporada.</InfoTip>
         </Label>
         <Input
           id={`${id}-f`}
@@ -367,7 +368,7 @@ function ResetCard({
       <div className="flex flex-col gap-1">
         <Label className="font-normal">
           <Checkbox checked={all} onCheckedChange={(v) => onAll(v === true)} />
-          Reiniciar también a los que están debajo del piso
+          Reiniciar también a los que están debajo del piso <InfoTip>Si se activa, el porcentaje se aplica también a quienes tienen menos ELO que el piso.</InfoTip>
         </Label>
         <span className="pl-6 text-xs text-muted-foreground">
           Con 0 % todos quedan en el piso: reinicio total.
