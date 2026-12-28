@@ -20,6 +20,8 @@ No se le suma una sanción de la cola: el baneo ya es la sanción.
 
 ## Poner un baneo
 
+También puedes banear desde el perfil del jugador: el botón **Banear**, arriba a la derecha, abre la misma ventana con el jugador ya elegido.
+
 1. Toca **Banear**.
 2. En **Jugador o SteamID**, busca por el nick de su ficha o pega su SteamID (`STEAM_0:…` o SteamID64).
    - Si eliges una **ficha**, el baneo vale para todos sus SteamID y para los que sume después.

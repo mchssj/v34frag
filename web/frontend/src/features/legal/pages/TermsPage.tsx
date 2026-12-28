@@ -261,8 +261,10 @@ const SECTIONS: LegalSection[] = [
         <li>
           Un baneo alcanza a tu ficha, aunque todavía no tenga SteamID, y a
           todos sus SteamID y a su cuenta de Steam de CS:GO, también a los que
-          sumes después. La lista de baneos <Wip /> va a ser pública y va a
-          mostrar a quién, desde cuándo, hasta cuándo y el motivo.
+          sumes después. Mientras dura, tu perfil le muestra a quien lo mira que
+          estás baneado, hasta cuándo y el motivo. La lista de baneos <Wip /> va
+          a ser pública y va a mostrar a quién, desde cuándo, hasta cuándo y el
+          motivo.
         </li>
         <li>
           Un baneo vale en todos los servidores y en el matchmaking del juego

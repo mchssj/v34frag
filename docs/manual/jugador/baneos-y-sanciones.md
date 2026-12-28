@@ -26,6 +26,8 @@ Cuando alguien te reporta, un moderador o un admin revisa el caso. Puede descart
 
 Es el castigo más fuerte: no puedes entrar a los servidores de ese juego ni buscar partida en él. Si el baneo es en **todos los juegos** (por ejemplo, el del anticheat), no puedes en ninguno. Alcanza a todas tus cuentas de Steam vinculadas, también a las que sumes después. Da lo mismo si te banean en la web o en un servidor: vale en todos los servidores de ese juego. Con un baneo activo, de cualquier juego, no puedes comentar perfiles ni canjear códigos. Si estás jugando, el servidor te echa, y al intentar entrar te dice el motivo y hasta cuándo.
 
+Mientras dura, tu perfil también lo muestra: quien lo mira ve hasta cuándo estás baneado (o que es permanente) y el motivo. No ve la descripción ni quién te baneó.
+
 Puede durar unos días, hasta una fecha o ser permanente. Un baneo permanente solo lo puede cambiar o levantar un admin. Uno del soporte es corto, y el soporte no te puede poner más de unos pocos en una semana: los números los fija la administración (hoy, hasta 120 minutos y no más de 3 en 7 días). Si hace falta más, decide un moderador.
 
 Si te banean mientras estás en el matchmaking:

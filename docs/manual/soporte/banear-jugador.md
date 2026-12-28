@@ -12,6 +12,8 @@ Tus límites los fija un admin y pueden cambiar: un máximo de minutos por baneo
 
 ## Poner un baneo
 
+También puedes banear desde el perfil del jugador: el botón **Banear**, arriba a la derecha, abre la misma ventana con el jugador ya elegido.
+
 1. Toca **Banear**.
 2. En **Jugador o SteamID**, busca por el nick de su ficha o pega su SteamID (`STEAM_0:…` o SteamID64). También aparecen las fichas sin SteamID: el baneo no las deja buscar partida. Al elegirlo, la web te dice cuántos baneos de soporte le quedan, por ejemplo "Le quedan 2 baneos de soporte de 3 en los últimos 7 días".
 3. Elige el **motivo** de la lista. El baneo vale en el juego elegido arriba; si el problema es en todos, marca **Banear en todos los juegos**. Abajo ves el tiempo recomendado según las [reglas de moderación](/help/soporte/reglas-de-moderacion); si dice **Pásale el caso a un moderador**, no lo banees tú. Si eliges **Otros**, la descripción es obligatoria.
