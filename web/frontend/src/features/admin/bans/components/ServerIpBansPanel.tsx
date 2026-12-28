@@ -230,7 +230,7 @@ function LooseBanForm({ onClose }: { onClose: () => void }) {
           <Button type="submit" variant="outline" disabled={!typed.trim()}>
             Revisar
           </Button>
-          <Button type="button" variant="ghost" onClick={onClose}>
+          <Button type="button" variant="ghost" disabled={exc.collecting} onClick={onClose}>
             Cancelar
           </Button>
         </span>
