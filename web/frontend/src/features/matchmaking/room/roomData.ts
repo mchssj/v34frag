@@ -205,7 +205,7 @@ export function winChance(a: number, b: number) {
 export function suggestBan(veto: MmVeto, team: Team) {
   const banned = new Set(veto.bans.map((b) => b.map))
   let best: { label: string; mine: number; theirs: number } | null = null
-  for (const m of veto.pool) {
+  for (const m of veto.pool ?? []) {
     if (banned.has(m.name)) continue
     const a = m.team1_win_pct
     const b = m.team2_win_pct
