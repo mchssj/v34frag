@@ -47,7 +47,11 @@ cmleague.lat {
 	# juego: una semana de caché, sin volver a preguntar en cada visita a la tienda (Daniel, 2026-12-13).
 	@csgo path /csgo/*
 	header @csgo Cache-Control "public, max-age=604800, stale-while-revalidate=86400"
-	@resto not path /assets/* /csgo/*
+	# Los cosméticos (marcos, stickers, avatares) tampoco llevan hash: igual que los de CS:GO (2026-12-28). Al cambiar un
+	# archivo que ya existe, darle otro nombre: el viejo sigue hasta una semana en los navegadores.
+	@cosmeticos path /cosmetics/*
+	header @cosmeticos Cache-Control "public, max-age=604800, stale-while-revalidate=86400"
+	@resto not path /assets/* /csgo/* /cosmetics/*
 	header @resto Cache-Control "no-cache"
 	try_files {path} /index.html
 	file_server
