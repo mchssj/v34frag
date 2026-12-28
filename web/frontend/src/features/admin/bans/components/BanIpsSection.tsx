@@ -351,8 +351,9 @@ export function BannedIp({
   onLift: () => void
 }) {
   const [adding, setAdding] = useState(false)
+  const [candidatePage, setCandidatePage] = useState(1)
   const affected = useQuery({
-    ...ipRangeAccountsOptions(ip.ip),
+    ...ipRangeAccountsOptions(ip.ip, candidatePage),
     enabled: adding,
   })
   const addExc = useAddBanIpException()
@@ -361,6 +362,9 @@ export function BannedIp({
   const candidates = (affected.data?.items ?? []).filter(
     (a) => a.player_id !== playerId && !exceptedNames.has(a.alias)
   )
+  const candidatePages = affected.data
+    ? Math.max(1, Math.ceil(affected.data.total / affected.data.per))
+    : 1
 
   return (
     <li className="flex flex-col gap-1.5 rounded-lg border px-2.5 py-2">
@@ -420,9 +424,15 @@ export function BannedIp({
       {adding &&
         (affected.isPending ? (
           <Skeleton className="h-6 rounded" />
+        ) : affected.isError ? (
+          <span role="alert" className="text-xs text-destructive">
+            {errorMessage(affected.error)}
+          </span>
         ) : candidates.length === 0 ? (
           <span className="text-xs text-muted-foreground">
-            Nadie más usó esta IP o rango.
+            {affected.data?.total === 0
+              ? "Nadie más usó esta IP o rango."
+              : "No hay más cuentas para exceptuar en esta página."}
           </span>
         ) : (
           <span className="flex flex-wrap gap-1.5">
@@ -454,6 +464,14 @@ export function BannedIp({
             ))}
           </span>
         ))}
+      {adding && candidatePages > 1 && (
+        <PageNav
+          page={candidatePage}
+          pages={candidatePages}
+          onChange={setCandidatePage}
+          label={`cuentas de ${ip.ip}`}
+        />
+      )}
     </li>
   )
 }
