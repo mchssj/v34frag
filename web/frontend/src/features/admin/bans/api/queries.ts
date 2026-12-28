@@ -275,26 +275,26 @@ const ipKeys = {
   range: (range: string) => ["admin", "ip-range", range] as const,
 }
 
-export function banIpsOptions(banId: string) {
+export function banIpsOptions(banId: string, page: number) {
   return queryOptions({
-    queryKey: ipKeys.ban(banId),
+    queryKey: [...ipKeys.ban(banId), page] as const,
     queryFn: ({ signal }) =>
       unwrap(
         api.GET("/api/v1/admin/bans/{id}/ips", {
-          params: { path: { id: banId }, query: { per: 50 } },
+          params: { path: { id: banId }, query: { page, per: 50 } },
           signal,
         })
       ),
   })
 }
 
-export function ipCandidatesOptions(playerId: string) {
+export function ipCandidatesOptions(playerId: string, page: number) {
   return queryOptions({
-    queryKey: ipKeys.candidates(playerId),
+    queryKey: [...ipKeys.candidates(playerId), page] as const,
     queryFn: ({ signal }) =>
       unwrap(
         api.GET("/api/v1/admin/ip-candidates", {
-          params: { query: { player_id: playerId, per: 50 } },
+          params: { query: { player_id: playerId, page, per: 50 } },
           signal,
         })
       ),
