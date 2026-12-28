@@ -173,7 +173,10 @@ export function EditTeamSheet({
                 ícono se ve más bajo que el texto. */}
             <span className="flex items-center gap-1.5 text-[13px] leading-5 font-medium">
               Logo
-              <InfoTip>Imagen cuadrada que identifica al equipo. Se recorta antes de guardarse; puedes cambiarla o eliminarla cuando quieras.</InfoTip>
+              <InfoTip>
+                Imagen cuadrada que identifica al equipo. Se recorta antes de
+                guardarse; puedes cambiarla o eliminarla cuando quieras.
+              </InfoTip>
             </span>
             <div className="flex items-center gap-3.5">
               <TeamCrest
@@ -269,7 +272,10 @@ function RenameFields({ team }: { team: TeamDetail }) {
         <label className="flex flex-col gap-1.5 text-[13px] leading-5 font-medium">
           <span className="flex items-center gap-1.5">
             Nombre
-            <InfoTip>Nombre público del equipo, de 2 a 40 caracteres. El capitán puede cambiarlo cuando vence el plazo de espera.</InfoTip>
+            <InfoTip>
+              Nombre público del equipo, de 2 a 40 caracteres. El capitán puede
+              cambiarlo cuando vence el plazo de espera.
+            </InfoTip>
           </span>
           <Input
             value={name}
@@ -282,7 +288,10 @@ function RenameFields({ team }: { team: TeamDetail }) {
         <label className="flex flex-col gap-1.5 text-[13px] leading-5 font-medium">
           <span className="flex items-center gap-1.5">
             Sigla
-            <InfoTip>Identificador corto del equipo, de 1 a 6 caracteres. Se muestra en el escudo cuando no hay logo.</InfoTip>
+            <InfoTip>
+              Identificador corto del equipo, de 1 a 6 caracteres. Se muestra
+              en el escudo cuando no hay logo.
+            </InfoTip>
           </span>
           <Input
             value={tag}
