@@ -867,7 +867,7 @@ function CopyConnect({
 function VetoHistory({ lobby }: { lobby: MmLobby }) {
   const veto = lobby.veto!
   const label = (name: string) =>
-    veto.pool.find((m) => m.name === name)?.label ?? name
+    veto.pool?.find((m) => m.name === name)?.label ?? name
   return (
     <Dialog>
       <DialogTrigger asChild>
