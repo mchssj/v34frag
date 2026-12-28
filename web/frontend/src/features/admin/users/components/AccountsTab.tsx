@@ -10,6 +10,7 @@ import { errorMessage } from "@/api/errors"
 import { ROLE_LABEL } from "@/auth/roles"
 import { ConfirmDialog } from "@/components/brand/ConfirmDialog"
 import { Alert, AlertAction, AlertDescription } from "@/components/ui/alert"
+import { InfoTip } from "@/components/brand/InfoTip"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -266,7 +267,10 @@ function AccountPanel({ u, onClose }: { u: AdminUser; onClose: () => void }) {
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`${id}-alias`}>Alias</Label>
+        <Label htmlFor={`${id}-alias`} className="flex items-center gap-1.5">
+          Alias
+          <InfoTip>Nombre de la cuenta en toda la web. Se sincroniza con el alias de su ficha y no aplica la espera de 15 días que tiene el jugador.</InfoTip>
+        </Label>
         <div className="flex gap-2">
           <Input
             id={`${id}-alias`}
