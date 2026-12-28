@@ -93,8 +93,8 @@ export function BanIpsSection({
         {
           onSuccess: () => {
             toast.success(
-              exceptions.count
-                ? `${preview} baneada, con ${exceptions.count} ${exceptions.count === 1 ? "excepción" : "excepciones"}.`
+              count
+                ? `${preview} baneada, con ${count} ${count === 1 ? "excepción" : "excepciones"}.`
                 : `${preview} baneada.`
             )
             setPreview("")
