@@ -29,7 +29,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import { MAX_POOL, poolError } from "@/features/maps/lib/pool"
+import { MAX_POOL, poolChoices, poolError } from "@/features/maps/lib/pool"
 import {
   draftEligibleOptions,
   gameModesOptions,
@@ -239,7 +239,7 @@ export function EventForm({
     )
   const maxBo = Math.max(...bos(config), ...bos(config.playoffs ?? {}), 1)
   const poolNames =
-    pool ?? maps.filter((m) => m.veto_default).map((m) => m.name)
+    pool ?? maps.filter((m) => m.active && m.veto_default).map((m) => m.name)
   const poolProblem = mapsQuery.isPending
     ? null
     : mapsQuery.isError
@@ -699,14 +699,14 @@ export function EventForm({
           role="group"
           aria-label="Pool de mapas"
         >
-          {maps.map((m) => {
+          {poolChoices(maps, poolNames).map((m) => {
             const on = poolNames.includes(m.name)
             return (
               <button
                 key={m.name}
                 type="button"
                 aria-pressed={on}
-                disabled={!on && poolNames.length >= MAX_POOL}
+                disabled={!on && (!m.active || poolNames.length >= MAX_POOL)}
                 onClick={() =>
                   setPool(
                     on
@@ -722,6 +722,7 @@ export function EventForm({
                 )}
               >
                 {m.name}
+                {!m.active && " · retirado"}
               </button>
             )
           })}
