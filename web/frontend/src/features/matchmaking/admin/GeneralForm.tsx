@@ -166,7 +166,10 @@ function Form({ initial }: { initial: MmAdminConfig }) {
             <label className="flex items-center gap-3 text-sm">
               <Switch checked={field.value} onCheckedChange={field.onChange} />
               {field.value ? "Abierta" : "Cerrada"}
-              <InfoTip>Permite que los jugadores entren a la cola. Al cerrarla, las salas que ya se armaron siguen activas.</InfoTip>
+              <InfoTip>
+                Permite que los jugadores entren a la cola. Al cerrarla, las
+                salas que ya se armaron siguen activas.
+              </InfoTip>
             </label>
           )}
         />
@@ -212,7 +215,10 @@ function Form({ initial }: { initial: MmAdminConfig }) {
                           onCheckedChange={(on) => set({ enabled: on })}
                         />
                         {modeFullLabel(m.mode)}
-                        <InfoTip>Habilita o deshabilita este formato para que aparezca en la cola de matchmaking.</InfoTip>
+                        <InfoTip>
+                          Habilita o deshabilita este formato para que
+                          aparezca en la cola de matchmaking.
+                        </InfoTip>
                       </label>
                       <label className="flex items-center gap-2 text-xs text-muted-foreground">
                         <Switch
@@ -222,7 +228,10 @@ function Form({ initial }: { initial: MmAdminConfig }) {
                           onCheckedChange={(on) => set({ affects_elo: on })}
                         />
                         Da ELO
-                        <InfoTip>Si está activo, las partidas de este modo cuentan para los cambios de ELO.</InfoTip>
+                        <InfoTip>
+                          Si está activo, las partidas de este modo cuentan
+                          para los cambios de ELO.
+                        </InfoTip>
                       </label>
                     </div>
                   )
@@ -424,7 +433,10 @@ function Form({ initial }: { initial: MmAdminConfig }) {
                 onCheckedChange={field.onChange}
               />
               {field.value ? "Encendido" : "Apagado"}
-              <InfoTip>Alguien que abandona puede ser reemplazado mediante un enlace de un solo uso y una votación con !callreplace.</InfoTip>
+              <InfoTip>
+                Alguien que abandona puede ser reemplazado mediante un enlace
+                de un solo uso y una votación con !callreplace.
+              </InfoTip>
             </label>
           )}
         />
@@ -661,7 +673,10 @@ function NumberField({
       name={name}
       render={({ field, fieldState }) => (
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={name} className="flex items-center gap-1.5 text-[13px] font-medium">
+          <label
+            htmlFor={name}
+            className="flex items-center gap-1.5 text-[13px] font-medium"
+          >
             {label}
             <InfoTip>{NUMBER_HELP[name]}</InfoTip>
           </label>
