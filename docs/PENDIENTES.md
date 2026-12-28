@@ -115,10 +115,12 @@ Replanteo 177, API y web en producción (`4a57c1e2`), con los commits en las tre
   - Idea para Daniel: los motivos de los ajustes de ELO son públicos a propósito; ver si alguno no debería.
   - El límite de baneos del soporte: en la copia local es 2 en 7 días y los términos dicen 3. Revisar el de producción.
 
-## Deuda: la "i" que explica cada campo en los formularios existentes (2026-12-04): sin empezar
+## Deuda: la "i" que explica cada campo en los formularios existentes (2026-12-04): parcial en `kyan/newcmleague`
 
 - **Qué es:** desde el 2026-12-04 (Daniel), todo formulario nuevo lleva al lado de cada etiqueta la "i" en un círculo (`InfoTip`, `web/frontend/src/components/brand/InfoTip.tsx`) que explica para qué sirve el campo. El primero es Crear y editar torneo (`EventForm`, con el draft de capitanes).
-- **Falta:** sumarla a los formularios que ya existían: perfil y cuenta, equipos (crear, editar, invitar), PCW, medallas, servidores y reglas de ELO, temporadas, tienda, códigos, mapas, matchmaking y reglas de moderación, entre otros. Ya la tienen el diálogo de baneo, los pines de torneo (`PinsFields`), el preset del suizo y la hoja de la partida (2026-12-05). Se puede hacer de a uno, cuando se toque cada formulario.
+- **Implementado en `kyan/newcmleague` (sin desplegar):** publicación de PCW, creación de equipos, contacto/perfil (Discord, Steam y FACEIT), edición administrativa de equipos, medallas, temporadas (incluido reinicio de ELO), alta de mapas, inicio de serie/servidor y tierlists; además de los formularios que ya tenían ayudas.
+- **Sigue pendiente:** revisar y completar todos los campos de preferencias y privacidad, cuenta, invitaciones/edición de equipos, reglas de matchmaking/ELO, servidores y reglas de moderación, tienda/códigos y el resto de formularios. No se marca como terminada hasta que cada campo editable tenga una explicación específica y se haya verificado visualmente.
+- **Referencia:** [auditoría integral de frontend](bitacora/2026-12-28-auditoria-integral-frontend/DOCUMENTACION.md).
 
 ## El capitán del veto elige el lado tras el cuchillo (2026-12-03): desplegado el 2026-12-04
 
