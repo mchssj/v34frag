@@ -140,7 +140,7 @@ public void Claim_OnResponse(bool success, const char[] error, System2HTTPReques
 	{
 		LogError("claim_with_code: %s %s", status ? "HTTP" : "sin conexión", status ? text : error);
 		if (client)
-			QolReply(client, "[%s] No se pudo consultar la web (%s). Probá de nuevo.", g_sTag, status ? "error del servidor" : "sin conexión");
+			QolChat(client, "%s No se pudo consultar la web (%s). Probá de nuevo.", PREFIX, status ? "error del servidor" : "sin conexión");
 		return;
 	}
 
@@ -167,9 +167,9 @@ public void Claim_OnResponse(bool success, const char[] error, System2HTTPReques
 			WebNick_Request(client);
 		}
 		if (isOk && !isPending && alias[0])
-			QolReply(client, "[%s] {#verde}%s{#normal} (cuenta {#amarillo}%s{#normal}).", g_sTag, message, alias);
+			QolChat(client, "%s {#verde}%s{#normal} (cuenta {#amarillo}%s{#normal}).", PREFIX, message, alias);
 		else
-			QolReply(client, "[%s] %s%s{#normal}.", g_sTag, isPending ? "{#amarillo}" : (isOk ? "{#verde}" : "{#rojo}"), message);
+			QolChat(client, "%s %s%s{#normal}.", PREFIX, isPending ? "{#amarillo}" : (isOk ? "{#verde}" : "{#rojo}"), message);
 	}
 	else
 		LogMessage("!claim de un jugador que ya se fue: %s", message);

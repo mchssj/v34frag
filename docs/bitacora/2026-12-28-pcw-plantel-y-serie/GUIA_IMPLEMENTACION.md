@@ -11,7 +11,7 @@ Hecho y probado en local. **Sin desplegar.** El replanteo `199` quedó aplicado 
 | `supabase/replanteo/199_pcw_plantel_entero.sql` y su inversa en `reversas/` | `match_roster` e `is_match_participant` |
 | `web/backend/src/routes/pcw-play.ts`, `matches.ts` | Planteles con todo el equipo y Mis PCW para cualquier miembro |
 | `web/frontend/src/features/series/lib/series.ts` | Compara los mapas sin prefijo y por versión |
-| `server/addons/sourcemod/scripting/csstv/match.inc`, `csstv/qol.inc`, `csstv_reporter.sp` | Reporter 2.13.5 (`684c58eb65b2a6a10761de26e1b82a9b`, `spcomp` 1.8.0.5963, sin avisos) |
+| `server/addons/sourcemod/scripting/csstv/match.inc`, `csstv/qol.inc`, `csstv_reporter.sp` | Reporter 2.13.5 (`777a879b5aecac776c10433de63b830c`, `spcomp` 1.8.0.5963, sin avisos) |
 | `csgo_port/scripting/`, `csgo_port/plugins/csstv_reporter.smx` | El mismo cambio, `2.14.1-juegos` (`49c345ea614efc4e660e5de910152ebc`, `spcomp` 1.12.0.7264) |
 
 ## Despliegue
@@ -22,13 +22,13 @@ El orden entre las partes da igual: cada una funciona sin las otras.
 2. **API y web.**
 3. **Reporter 2.13.5 a #1, #2, #3 y #4 en la misma tanda**, sin recargar: entra en el próximo cambio de mapa. Y `2.14.1-juegos` al CS:GO #1.
 
-> **Ojo:** la 2.13.4 (respuestas de `!claim` y `!match` al chat) está sin commit en `v34frag-steamcsgo` y no viene en esta. Hay que juntarlas y volver a compilar, o la 2.13.5 sale sin ese cambio.
+La 2.13.5 incluye la 2.13.4 (la respuesta final de `!claim`, `!match`, `!stay` y `!switch` va al chat), que estaba sin commit en `v34frag-steamcsgo` y nunca se desplegó. Ese texto en el chat no se probó en el juego.
 
 ## Pruebas (2026-12-28)
 
 **Base:** [`pruebas/prueba_199.sh`](pruebas/prueba_199.sh), en una transacción con `rollback`: 5 de 5, con la inversa.
 
-**Servidor local con bots:** [`pruebas/e2e_bots_199.sh`](pruebas/e2e_bots_199.sh), un equipo de 8 (al bando se copian 4) contra un mix de 4, a mr1, contra la base local.
+**Servidor local con bots:** [`pruebas/e2e_bots_199.sh`](pruebas/e2e_bots_199.sh), un equipo de 8 (al bando se copian 4) contra un mix de 4, a mr1, contra la base local. Repetida con la 2.13.4 ya incluida: 12 de 12.
 
 | Comprobación | 2.13.3 (producción) | 2.13.5 |
 |---|---|---|

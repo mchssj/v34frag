@@ -54,3 +54,7 @@ El armado de equipos (`mm_best_split_ex`) ya acepta varios bloqueos por jugador,
 3. Si a alguien con VIP le das Premium por un mes, ¿el VIP se pausa o sigue corriendo? Recomendado: sigue corriendo; es lo más simple y se puede compensar a mano.
 4. Al vencer Premium con 2 bloqueados, ¿qué pasa con el segundo? Recomendado: queda guardado, pero solo cuenta el más viejo.
 5. ¿Cómo se consigue? Hoy el VIP lo da un admin a mano o un código.
+
+## Lo que ya había propuesto Kyan
+
+En `kyan/vip` (2026-11-19, bitácora `2026-10-29-hacete-vip`) hay un prototipo de la página "Hacete VIP". Su pendiente es el mismo de este plan: si Premium y VIP son dos niveles o uno. Tiene un solo nivel, con precios de ejemplo (1 mes $3.000, 3 meses $8.100, 6 meses $15.300 argentinos), 3 días de gracia al vencer y qué pasa después con cada beneficio. Sirve de base para la página de los dos tiers.

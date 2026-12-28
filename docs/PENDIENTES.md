@@ -9,7 +9,7 @@ Rama `feat/marcos-pcw-baneos` (worktree `v34frag-revision`), sin push. Falta, en
 1. **Cloudflare (Daniel):** sacar `/cosmetics/` y `/csgo/` de la regla de rate limiting ([guía](bitacora/2026-12-28-marcos-no-cargan/GUIA_IMPLEMENTACION.md)). Es lo que arregla los marcos y no depende de lo demás.
 2. **Base:** replanteo `199`, con respaldo.
 3. **API y web**, y el `Caddyfile`.
-4. **Reporter 2.13.5** a #1, #2, #3 y #4 en la misma tanda ([guía](bitacora/2026-12-28-pcw-plantel-y-serie/GUIA_IMPLEMENTACION.md)). No trae la 2.13.4 de `v34frag-steamcsgo`, que sigue sin commit: juntarlas antes de subir. `2.14.1-juegos` al CS:GO #1.
+4. **Reporter 2.13.5** a #1, #2, #3 y #4 en la misma tanda ([guía](bitacora/2026-12-28-pcw-plantel-y-serie/GUIA_IMPLEMENTACION.md)). Ya incluye la 2.13.4. `2.14.1-juegos` al CS:GO #1.
 5. **Probar con jugadores** el cambio de un jugador en una PCW de un equipo con más de 5.
 6. **Premium:** responder las 5 preguntas del [plan](bitacora/2026-12-28-premium/PLAN.md).
 
@@ -37,7 +37,7 @@ Replanteos `190`, `191` y `192`, API y web `30377928`, imágenes en el R2 y plug
 - Con CS:GO deshabilitado la base rechaza comprar y cambiar con `!gloves`, `!knife` y `!ws`: para probar los guantes ahí hay que poner los artículos en la cuenta por la base, o habilitarlo (avisa a todas las cuentas).
 - Un grupo de dos, una sala y un reemplazo de CS:GO.
 - En el juego: los guantes en otro mapa (Mirage no llegó a cargar en la prueba local) y vistos por otro jugador, y los colores del chat.
-- **v34, reporter 2.13.4 (sin commit, sin desplegar ni probar en el juego):** la respuesta final de `!claim` y `!match` iba a la consola y ahora va al chat. Está en el worktree `v34frag-steamcsgo` (carpeta `server/`); va a #1, #2, #3 y #4 en la misma tanda.
+- **v34, reporter 2.13.4 (incluido en la 2.13.5 el 2026-12-28; sin desplegar ni probar en el juego):** la respuesta final de `!claim` y `!match` iba a la consola y ahora va al chat. Está en el worktree `v34frag-steamcsgo` (carpeta `server/`); va a #1, #2, #3 y #4 en la misma tanda.
 - Publicar los changelogs de Discord (Steam y guantes) cuando se habilite CS:GO.
 - En la copia local, volver a deshabilitar CS:GO; borrar `E:\csgo_ds\respaldo-2026-12-19-guantes\cml_prueba_guantes.smx`.
 - El detalle de una partida del matchmaking se rompe si su modo no tiene mapas (`veto.pool` nulo, `MatchRoom.tsx:42`). Pasa en la copia local y el código es igual en `main`: ver si pasa en producción.
