@@ -422,7 +422,7 @@ export function BannedIp({
         </Button>
       </span>
       {adding &&
-        (affected.isPending ? (
+        (affected.isPending || affected.isPlaceholderData ? (
           <Skeleton className="h-6 rounded" />
         ) : affected.isError ? (
           <span role="alert" className="text-xs text-destructive">
