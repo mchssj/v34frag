@@ -2,6 +2,17 @@
 
 Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-12-19** (cuenta de Steam, cola por juego y guantes desplegados).
 
+## Marcos que no cargan, PCW con más de 5 y baneo en el perfil (2026-12-28): sin desplegar
+
+Rama `feat/marcos-pcw-baneos` (worktree `v34frag-revision`), sin push. Falta, en este orden:
+
+1. **Cloudflare (Daniel):** sacar `/cosmetics/` y `/csgo/` de la regla de rate limiting ([guía](bitacora/2026-12-28-marcos-no-cargan/GUIA_IMPLEMENTACION.md)). Es lo que arregla los marcos y no depende de lo demás.
+2. **Base:** replanteo `199`, con respaldo.
+3. **API y web**, y el `Caddyfile`.
+4. **Reporter 2.13.5** a #1, #2, #3 y #4 en la misma tanda ([guía](bitacora/2026-12-28-pcw-plantel-y-serie/GUIA_IMPLEMENTACION.md)). No trae la 2.13.4 de `v34frag-steamcsgo`, que sigue sin commit: juntarlas antes de subir. `2.14.1-juegos` al CS:GO #1.
+5. **Probar con jugadores** el cambio de un jugador en una PCW de un equipo con más de 5.
+6. **Premium:** responder las 5 preguntas del [plan](bitacora/2026-12-28-premium/PLAN.md).
+
 ## Clips con la cámara en otro jugador (2026-12-26): commiteado, falta el portátil
 
 El ACE de "キラー nachyz" (`a2bec807`) salió con la cámara de `rbkkk`, que se había reconectado al empezar la ronda. Arreglado en `render/leer_demo.py` y probado sin el juego ([guía](bitacora/2026-12-26-render-reconectado-al-empezar/GUIA_IMPLEMENTACION.md)). Falta: `git pull` en el portátil con la tarea "CMLeague clips" sin una corrida a mitad, reprocesar el clip y ver el video nuevo.
