@@ -11,7 +11,7 @@
 - `web/frontend/src/features/shell/lib/game.ts` y `admin/maps/pages/AdminMapsPage.tsx`: confirmación al cambiar de juego con borrador.
 - `web/frontend/src/features/admin/events/components/EventForm.tsx`: validación del pool.
 - `web/frontend/src/features/shell/notifications/lib/model.ts`: mensajes de notificaciones programadas.
-- Formularios de PCW, equipos, contacto, medallas, temporadas, mapas, servidores, tienda y tierlists: incorporación parcial de `InfoTip`.
+- Formularios de PCW, equipos, alias y contraseña de cuenta, contacto, medallas, temporadas, mapas, servidores, configuración general de matchmaking, tope de SteamID por ficha, tienda y tierlists: incorporación parcial de `InfoTip`.
 
 ## Verificaciones pendientes
 
