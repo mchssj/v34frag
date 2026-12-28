@@ -1,0 +1,13 @@
+CMLeague --  Changelog
+
+PCW
+- Si juegas como equipo, ahora puede entrar cualquiera del equipo, aunque sean más de 7. Juegan 5 a la vez.
+- Para cambiar un jugador: sale uno y entra otro, entre mapas o durante la partida.
+- La página de una PCW o de un torneo ya no repite los mapas: un BO3 se ve como BO3.
+- Si a un equipo le faltan jugadores en la segunda mitad, la falta se le cuenta a ese equipo y no al rival.
+
+Baneos
+- El perfil de un jugador baneado muestra hasta cuándo está baneado y el motivo.
+
+Tienda
+- Arreglamos los marcos que a veces no cargaban.

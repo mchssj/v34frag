@@ -10,7 +10,7 @@ export function mixMapNames(maps: MapEntry[] | undefined): string[] {
 
 // La base guarda el mapa de la partida sin el prefijo (ingest_match: "de_mirage_rc1" -> "mirage_rc1")
 // y el catálogo lo tiene completo, así que se comparan sin él.
-const mapKey = (name: string) => name.toLowerCase().replace(/^(de|cs)_/, "")
+export const mapKey = (name: string) => name.toLowerCase().replace(/^(de|cs)_/, "")
 
 /**
  * Mapa del catálogo de un mapa jugado: lo busca entre las versiones de cada mapa, sin distinguir

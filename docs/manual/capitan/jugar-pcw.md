@@ -27,10 +27,17 @@ Cuando la fila les da un servidor, les avisamos en la campana y la sala muestra 
 Tienen **15 minutos** para entrar al primer mapa y **5 minutos** entre mapas. La página muestra cuánto queda y cuántos hay de cada lado.
 
 - Si los dos equipos están en regla cuando termina la espera, el mapa arranca solo, sin `!ready`.
-- En regla quiere decir al menos 4 en su lado, con 3 del plantel como mínimo y hasta 2 stand-ins.
+- En regla quiere decir de 4 a 5 en su lado, con 3 del plantel como mínimo y hasta 2 stand-ins.
 - Si un equipo no está en regla cuando termina la espera, la PCW se da por abandonada (ver [Sanciones de PCW](/help/capitan/sanciones-pcw)).
 
-## 4. Durante la PCW
+## 4. Quién juega y cómo cambiar un jugador
+
+Si juegas como equipo, puede entrar **cualquier miembro actual del equipo**, sin avisar antes. El servidor pone a cada uno en su lado hasta que son 5; los demás quedan de espectadores. Si juegas como mix, entran los del roster que elegiste.
+
+- **Entre mapas:** el que sale pasa a espectador y el que entra elige el lado de su equipo.
+- **Con el mapa en juego:** quien juega no puede pasarse a espectador, así que tiene que salir del servidor (o que un admin lo mueva). Después, el que entra elige el lado de su equipo. Si el que salió vuelve y ya son 5, queda de espectador.
+
+## 5. Durante la PCW
 
 - Se puede seguir jugando con 4.
 - Si un equipo queda con menos de 4 en su lado durante 10 minutos seguidos, la PCW se da por abandonada.

@@ -123,6 +123,12 @@ int Link_SideCount(int side, int except = 0, bool standins = false)
 	return n;
 }
 
+/** (2.13.5) Partida de torneo o PCW: ¿ese lado ya está completo sin contar a client? Las salas del matchmaking no pasan por acá. */
+bool Link_SideFull(int side, int client)
+{
+	return g_LinkState == Link_Active && Mm_LiveSide(client) == -1 && Link_SideCount(side, client) >= LINK_MAX_SIDE;
+}
+
 // ---------------------------------------------------------------------------
 // !match
 // ---------------------------------------------------------------------------
@@ -455,38 +461,62 @@ void Link_AnnounceSides()
 }
 
 /**
- * Pone a cada inscrito en el lado de su equipo. Los demás van a espectador; con keepStandins
- * (mapa siguiente de una serie) se quedan si ya están en un lado y entran en sus cupos.
+ * Pone a los inscritos en el lado de su equipo, hasta LINK_MAX_SIDE por equipo (2.13.5): con un plantel más grande, primero
+ * quedan los que ya están en su lado, después los que están en el otro y al final los espectadores. Los demás van a
+ * espectador; con keepStandins (mapa siguiente de una serie) se quedan si ya están en un lado y entran en sus cupos.
  */
 void Link_Arrange(bool keepStandins = false)
 {
 	bool moved;
-	for (int i = 1; i <= MaxClients; i++)
+	int placed[2];
+	for (int pass = 0; pass < 3; pass++)
 	{
-		if (IsClientInGame(i) && IsFakeClient(i))
-			continue;   // (2.14.0) CS:GO repone el bot que se mueve: la ronda se reiniciaba sin parar
-		if (!IsClientInGame(i) || IsClientSourceTV(i))
-			continue;
-		int team = GetClientTeam(i);
-		int k = Link_TeamOf(i);
-		if (k)
+		for (int i = 1; i <= MaxClients; i++)
 		{
-			int want = Link_SideOf(k);
-			if (team != want)
-			{
-				MoveToTeam(i, want);
-				moved = true;
-			}
-		}
-		else if (team == TEAM_T || team == TEAM_CT)
-		{
-			if (keepStandins && g_iLinkMaxStandins > 0 && Link_SideCount(team, i, true) < g_iLinkMaxStandins
-				&& Link_SideCount(team, i) < LINK_MAX_SIDE)
+			if (!IsClientInGame(i) || IsClientSourceTV(i))
 				continue;
-			ChangeClientTeam(i, TEAM_SPEC);
-			g_bReady[i] = false;
+			if (IsFakeClient(i))
+				continue;   // (2.14.0) CS:GO repone el bot que se mueve: la ronda se reiniciaba sin parar
+			int k = Link_TeamOf(i), team = GetClientTeam(i);
+			if (!k)
+				continue;
+			int want = Link_SideOf(k);
+			bool playing = team == TEAM_T || team == TEAM_CT;
+			if (pass != (team == want ? 0 : (playing ? 1 : 2)))
+				continue;
+			if (placed[k - 1] < LINK_MAX_SIDE)
+			{
+				placed[k - 1]++;
+				if (team == want)
+					continue;
+				MoveToTeam(i, want);
+			}
+			else if (playing)
+			{
+				ChangeClientTeam(i, TEAM_SPEC);
+				g_bReady[i] = false;
+				QolChat(i, "%s Tu equipo ya tiene %d jugadores en su lado: quedás de espectador.", PREFIX, LINK_MAX_SIDE);
+			}
+			else
+				continue;
 			moved = true;
 		}
+	}
+	for (int i = 1; i <= MaxClients; i++)
+	{
+		if (!IsClientInGame(i) || IsClientSourceTV(i) || Link_TeamOf(i))
+			continue;
+		if (IsFakeClient(i))
+			continue;   // (2.14.0) CS:GO repone el bot que se mueve: la ronda se reiniciaba sin parar
+		int team = GetClientTeam(i);
+		if (team != TEAM_T && team != TEAM_CT)
+			continue;
+		if (keepStandins && g_iLinkMaxStandins > 0 && Link_SideCount(team, i, true) < g_iLinkMaxStandins
+			&& Link_SideCount(team, i) < LINK_MAX_SIDE)
+			continue;
+		ChangeClientTeam(i, TEAM_SPEC);
+		g_bReady[i] = false;
+		moved = true;
 	}
 	if (moved)
 		ServerCommand("mp_restartgame 1");   // para que todos aparezcan en su lado
@@ -555,10 +585,16 @@ public Action Timer_LinkPlace(Handle timer)
 	return Plugin_Stop;
 }
 
-/** En el calentamiento con vínculo: cada inscrito solo a su lado; stand-ins dentro de los cupos. */
+/**
+ * Con vínculo: cada inscrito solo a su lado; stand-ins dentro de los cupos y hasta LINK_MAX_SIDE por lado. En el
+ * calentamiento y, desde la 2.13.5, también con el mapa en juego para quien entra desde espectador (el cambio de un jugador
+ * cuando otro sale). Quien ya juega no cambia de lado (Cmd_JoinTeam) y las salas del matchmaking tienen su regla (Mm_LiveSide).
+ */
 public Action Cmd_MatchJoinTeam(int client, const char[] command, int argc)
 {
-	if (client <= 0 || !IsClientInGame(client) || g_LinkState != Link_Active || g_State != State_Warmup)
+	if (client <= 0 || !IsClientInGame(client) || g_LinkState != Link_Active)
+		return Plugin_Continue;
+	if (g_State != State_Warmup && (!MatchInProgress() || IsTeamSide(GetClientTeam(client)) || Mm_LiveSide(client) != -1))
 		return Plugin_Continue;
 	char arg[8];
 	GetCmdArg(1, arg, sizeof(arg));
@@ -570,7 +606,11 @@ public Action Cmd_MatchJoinTeam(int client, const char[] command, int argc)
 	if (to != TEAM_T && to != TEAM_CT)
 	{
 		// Selección automática: el inscrito va a su lado; el resto tiene que elegir.
-		if (k && GetClientTeam(client) != Link_SideOf(k))
+		if (k && Link_SideCount(Link_SideOf(k), client) >= LINK_MAX_SIDE)
+			QolChat(client, "%s El lado de {#amarillo}%s{#normal} ya tiene %d jugadores.", PREFIX, g_sLinkTeamName[k - 1], LINK_MAX_SIDE);
+		else if (k && g_State != State_Warmup)
+			QolChat(client, "%s Tu equipo juega de %s: elegí ese lado.", PREFIX, Link_SideOf(k) == TEAM_CT ? "{#ct}CT{#normal}" : "{#t}T{#normal}");   // en vivo lo hace entrar el motor
+		else if (k && GetClientTeam(client) != Link_SideOf(k))
 			MoveToTeam(client, Link_SideOf(k));
 		else if (!k)
 			QolChat(client, "%s Partida vinculada: elegí el lado de tu equipo ({#ct}CT{#normal} %s, {#t}T{#normal} %s).", PREFIX,
@@ -752,7 +792,10 @@ void Match_ApplyTeamNames()
 	}
 }
 
-/** !swap del admin en el calentamiento: los equipos de la partida cambian de lado. */
+/**
+ * Los equipos cambiaron de lado (SwapTeams: cuchillo, medio tiempo, prórroga o !swap). Hasta la 2.13.4 solo se anotaba con
+ * !swap: en la segunda mitad se contaban los jugadores del rival y la web podía dar por abandonado al equipo equivocado.
+ */
 void Match_OnSwap()
 {
 	if (g_LinkState == Link_Active)

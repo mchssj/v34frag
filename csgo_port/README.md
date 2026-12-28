@@ -10,7 +10,7 @@ Puesto al día con el `main` del 2026-12-06 ([`2026-12-06-csgo-al-dia`](../docs/
 
 - **Replanteos renumerados:** 168 → `178`, 169 → `179`, 170 → `180`, 171 → `181`, 172 → `182` (`main` usa del 167 al 175). Probados sobre el esquema de hoy, con las pruebas de Kyan y la ida y vuelta con las inversas.
 - **Versiones:** la de `main` de la que parte cada uno más `-juegos`, para no chocar con las próximas de `main`: reporter `2.13.3-juegos` (con los arreglos de la 2.13.2 y la 2.13.3), Bridge `1.4.1-juegos`, hud `1.1.0-juegos`, qol `1.6.0-juegos`, allchat `1.0.2-juegos`, calladmin `1.1.0-juegos`, aimstats `1.0.1-juegos` y password `1.1.0-juegos`. `cml_skins` sigue en 1.2.0 (no existe en `main`). Agente del anticheat: `0.7.3` (sobre el 0.7.2 de `main`).
-- **Cuando `main` cambie un plugin,** se le aplica el mismo cambio a la copia de `scripting/` y se le cambia la versión base (`2.14.0-juegos`, que suma a la `2.13.4` el 2 vs 2 en modo Wingman).
+- **Cuando `main` cambie un plugin,** se le aplica el mismo cambio a la copia de `scripting/` y se le cambia la versión base (`2.14.0-juegos`, que suma a la `2.13.4` el 2 vs 2 en modo Wingman; `2.14.1-juegos`, lo de la `2.13.5`).
 
 ### Orden para aplicar
 

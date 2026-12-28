@@ -112,6 +112,36 @@ describe("seriesMaps", () => {
   })
 })
 
+describe("mapas del servidor contra los del veto", () => {
+  it("una BO3 2-0 queda en 3 mapas aunque el juego venga sin prefijo o con otra versión", () => {
+    const d = detail({
+      maps_detail: [
+        { map: "cbble", r1: 8, r2: 16, game_id: null },
+        { map: "dust2_ob", r1: 6, r2: 16, game_id: null },
+      ],
+    })
+    d.veto!.maps_to_play[1].version = "de_dust2_ob"
+    expect(
+      seriesMaps(d).map((m) => [m.map, m.pick, m.decider, m.leftOver])
+    ).toEqual([
+      ["de_cbble", 1, false, false],
+      ["de_dust2", 2, false, false],
+      ["de_inferno", null, true, true],
+    ])
+  })
+
+  it("el mapa en vivo sin prefijo es el del veto, no uno más", () => {
+    const maps = seriesMaps(
+      detail({ status: "live", maps_detail: [], live: { map: "cbble" } })
+    )
+    expect(maps.map((m) => [m.map, m.live])).toEqual([
+      ["de_cbble", true],
+      ["de_dust2", false],
+      ["de_inferno", false],
+    ])
+  })
+})
+
 describe("API anterior", () => {
   it("sin players ni demo_status en los juegos no se rompe", () => {
     const old = detail({

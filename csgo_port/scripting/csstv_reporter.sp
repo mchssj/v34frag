@@ -39,7 +39,7 @@
 #include <adminmenu>
 #define REQUIRE_PLUGIN
 
-#define PLUGIN_VERSION "2.14.0-juegos"
+#define PLUGIN_VERSION "2.14.1-juegos"
 // Prefijo de los mensajes: [<csstv_chat_tag>] en verde. Se usa siempre como argumento "%s".
 char g_sTag[32] = "CMLeague";
 char g_sPrefix[48] = "\x04[CMLeague]\x01";
@@ -424,7 +424,6 @@ public Action Cmd_Swap(int client, int args)
 		return Plugin_Handled;
 	}
 	SwapTeams();
-	Match_OnSwap();
 	g_iSideA = TEAM_CT;
 	ServerCommand("mp_restartgame 1");   // para que todos aparezcan en su lado nuevo
 	PrintToChatAll("%s Un admin intercambió los equipos: los CT pasan a T y los T a CT.", PREFIX);
@@ -979,6 +978,7 @@ void SwapTeams()
 			MoveToTeam(i, OtherSide(team));
 	}
 	g_iSideA = OtherSide(g_iSideA);
+	Match_OnSwap();
 }
 
 /**

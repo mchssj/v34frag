@@ -1,0 +1,50 @@
+# PCW: el plantel entero y la serie bien mostrada: guía
+
+## Estado
+
+Hecho y probado en local. **Sin desplegar.** El replanteo `199` quedó aplicado en la copia local.
+
+## Archivos
+
+| Archivo | Cambio |
+|---|---|
+| `supabase/replanteo/199_pcw_plantel_entero.sql` y su inversa en `reversas/` | `match_roster` e `is_match_participant` |
+| `web/backend/src/routes/pcw-play.ts`, `matches.ts` | Planteles con todo el equipo y Mis PCW para cualquier miembro |
+| `web/frontend/src/features/series/lib/series.ts` | Compara los mapas sin prefijo y por versión |
+| `server/addons/sourcemod/scripting/csstv/match.inc`, `csstv/qol.inc`, `csstv_reporter.sp` | Reporter 2.13.5 (`684c58eb65b2a6a10761de26e1b82a9b`, `spcomp` 1.8.0.5963, sin avisos) |
+| `csgo_port/scripting/`, `csgo_port/plugins/csstv_reporter.smx` | El mismo cambio, `2.14.1-juegos` (`49c345ea614efc4e660e5de910152ebc`, `spcomp` 1.12.0.7264) |
+
+## Despliegue
+
+El orden entre las partes da igual: cada una funciona sin las otras.
+
+1. **Base:** respaldo y `199`, con `lock_timeout`. No cambia firmas.
+2. **API y web.**
+3. **Reporter 2.13.5 a #1, #2, #3 y #4 en la misma tanda**, sin recargar: entra en el próximo cambio de mapa. Y `2.14.1-juegos` al CS:GO #1.
+
+> **Ojo:** la 2.13.4 (respuestas de `!claim` y `!match` al chat) está sin commit en `v34frag-steamcsgo` y no viene en esta. Hay que juntarlas y volver a compilar, o la 2.13.5 sale sin ese cambio.
+
+## Pruebas (2026-12-28)
+
+**Base:** [`pruebas/prueba_199.sh`](pruebas/prueba_199.sh), en una transacción con `rollback`: 5 de 5, con la inversa.
+
+**Servidor local con bots:** [`pruebas/e2e_bots_199.sh`](pruebas/e2e_bots_199.sh), un equipo de 8 (al bando se copian 4) contra un mix de 4, a mr1, contra la base local.
+
+| Comprobación | 2.13.3 (producción) | 2.13.5 |
+|---|---|---|
+| Con 7 del equipo conectados, juegan | 7 | 5 |
+| La PCW queda en regla y puede empezar sola | No | Sí |
+| Jugadores que informa a la web tras el medio tiempo | `4-7` con `6-4` en el servidor | Los de cada equipo |
+| Con 5 en vivo, el sexto no entra, ni entra al lado rival | No se probó: no quedaba nadie de espectador | Sí |
+| Sale uno, entra otro y la serie suma el mapa | | Sí, con 3 jugadores que no estaban en el bando copiado |
+
+**Web:** la PCW real `5dd9ef88…` muestra 3 mapas con sus picks. Pruebas de `series.ts`, las de la web entera y las de la API, bien.
+
+**No se probó:**
+- Con jugadores reales. En vivo, el que entra usa el menú de equipos del juego, y ese comando tumba el servidor local con bots: el cambio se probó con `!team`.
+- Quien se reconecta con su lugar ya ocupado.
+- El plugin de CS:GO en un servidor: solo compila.
+
+## Cómo revertir
+
+La inversa del `199`, la API y la web anteriores, y la 2.13.3 (`55a8b20d…`), que queda en `disabled/`.
