@@ -75,6 +75,11 @@ export function RangeExceptionsList({
     )
   return (
     <>
+      {affected.data && affected.data.total > affected.data.items.length && (
+        <span role="alert" className="text-[13px] text-destructive">
+          La API devolvió solo {affected.data.items.length} de {affected.data.total} cuentas. No se puede completar el listado de excepciones desde esta pantalla.
+        </span>
+      )}
       <span className={`text-[13px] ${warnText}`}>
         Otros {others.length}{" "}
         {others.length === 1 ? "jugador usó" : "jugadores usaron"} esta IP o
