@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
-import { useId, useState } from "react"
+import { useEffect, useId, useState } from "react"
 import { toast } from "sonner"
 
 import { errorMessage } from "@/api/errors"
@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/select"
 import { fmtDateTime } from "../../lib/format"
 import {
+  LOOSE_BAN_IPS_PER,
   looseBanIpsOptions,
   useAddLooseBanIp,
   useLiftBanIp,
@@ -38,9 +39,12 @@ const DURATIONS = [
 
 export function ServerIpBansPanel() {
   const game = useGame()
-  const query = useQuery(looseBanIpsOptions(game))
+  const [page, setPage] = useState(1)
+  useEffect(() => setPage(1), [game])
+  const query = useQuery(looseBanIpsOptions(game, page))
   const lift = useLiftBanIp()
   const [open, setOpen] = useState(false)
+  const pages = query.data ? Math.max(1, Math.ceil(query.data.total / LOOSE_BAN_IPS_PER)) : 1
 
   return (
     <div className="flex flex-col gap-3">
@@ -65,7 +69,11 @@ export function ServerIpBansPanel() {
               No hay IPs baneadas sin ficha.
             </p>
           ) : (
-            <ul className="flex flex-col gap-2">
+            <ul
+              aria-label="IPs baneadas sin ficha"
+              tabIndex={0}
+              className="flex max-h-[min(60dvh,40rem)] flex-col gap-2 overflow-y-auto overscroll-contain pr-1"
+            >
               {data.items.map((ip) => (
                 <BannedIp
                   key={ip.id}
@@ -93,6 +101,17 @@ export function ServerIpBansPanel() {
           )
         }
       </QueryState>
+      {pages > 1 && (
+        <div className="flex items-center justify-center gap-2 text-sm">
+          <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+            Anterior
+          </Button>
+          <span className="text-muted-foreground tabular-nums">{page} de {pages}</span>
+          <Button size="sm" variant="outline" disabled={page >= pages} onClick={() => setPage((p) => p + 1)}>
+            Siguiente
+          </Button>
+        </div>
+      )}
     </div>
   )
 }
