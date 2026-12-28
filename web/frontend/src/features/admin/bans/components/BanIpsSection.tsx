@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { XIcon } from "lucide-react"
-import { useId, useState } from "react"
+import { useEffect, useId, useState } from "react"
 import { toast } from "sonner"
 
 import { errorMessage } from "@/api/errors"
@@ -58,6 +58,10 @@ export function BanIpsSection({
   const id = useId()
   const [banPage, setBanPage] = useState(1)
   const [candidatePage, setCandidatePage] = useState(1)
+  useEffect(() => {
+    setBanPage(1)
+    setCandidatePage(1)
+  }, [banId, playerId])
   const current = useQuery(banIpsOptions(banId, banPage))
   const candidates = useQuery(ipCandidatesOptions(playerId, candidatePage))
   const add = useAddBanIp(banId)
