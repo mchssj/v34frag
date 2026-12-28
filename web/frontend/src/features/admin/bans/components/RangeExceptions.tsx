@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 
 import { errorMessage } from "@/api/errors"
@@ -28,26 +28,57 @@ export function useRangeExceptions(
   range: string,
   excludePlayer: string | null
 ) {
-  const affected = useQuery(ipRangeAccountsOptions(range))
+  const queryClient = useQueryClient()
+  const [page, setPage] = useState(1)
+  const [changed, setChanged] = useState<Map<string, boolean>>(new Map())
+  const [collecting, setCollecting] = useState(false)
+  const affected = useQuery(ipRangeAccountsOptions(range, page))
   const others = affected.data?.items.filter(
     (a) => !excludePlayer || a.player_id !== excludePlayer
   )
-  // De entrada se exceptúa a los que no están baneados; solo se guarda lo que el admin cambia.
-  const [changed, setChanged] = useState<Map<string, boolean>>(new Map())
   const isExcepted = (a: Affected) => changed.get(keyOf(a)) ?? !a.banned
-  const chosen = (others ?? []).filter(isExcepted)
+  const pages = affected.data
+    ? Math.max(1, Math.ceil(affected.data.total / affected.data.per))
+    : 1
+
+  // Al confirmar se recorren todas las páginas para enviar el conjunto completo de excepciones.
+  const collect = async () => {
+    setCollecting(true)
+    try {
+      const first = await queryClient.fetchQuery(ipRangeAccountsOptions(range, 1))
+      const all = [...first.items]
+      const totalPages = Math.max(1, Math.ceil(first.total / first.per))
+      for (let p = 2; p <= totalPages; p++) {
+        const result = await queryClient.fetchQuery(ipRangeAccountsOptions(range, p))
+        all.push(...result.items)
+      }
+      const chosen = all
+        .filter((a) => !excludePlayer || a.player_id !== excludePlayer)
+        .filter((a) => changed.get(keyOf(a)) ?? !a.banned)
+      return {
+        except_players: chosen.flatMap((a) => (a.player_id ? [a.player_id] : [])),
+        except_users: chosen.flatMap((a) => !a.player_id && a.user_id ? [a.user_id] : []),
+        count: chosen.length,
+      }
+    } finally {
+      setCollecting(false)
+    }
+  }
+
   return {
     affected,
     others,
+    page,
+    pages,
+    setPage,
+    collecting,
     isExcepted,
-    toggle: (k: string, on: boolean) =>
-      setChanged((m) => new Map(m).set(k, on)),
-    reset: () => setChanged(new Map()),
-    except_players: chosen.flatMap((a) => (a.player_id ? [a.player_id] : [])),
-    except_users: chosen.flatMap((a) =>
-      !a.player_id && a.user_id ? [a.user_id] : []
-    ),
-    count: chosen.length,
+    toggle: (k: string, on: boolean) => setChanged((m) => new Map(m).set(k, on)),
+    collect,
+    reset: () => {
+      setChanged(new Map())
+      setPage(1)
+    },
   }
 }
 
@@ -60,10 +91,11 @@ export function RangeExceptionsList({
   hint: string
 }) {
   const { affected, others } = ctl
-  if (affected.isPending) return <Skeleton className="h-8 rounded" />
+  if (affected.isPending || affected.isPlaceholderData)
+    return <Skeleton className="h-8 rounded" />
   if (affected.isError)
     return (
-      <span className="text-[13px] text-destructive">
+      <span role="alert" className="text-[13px] text-destructive">
         {errorMessage(affected.error)}
       </span>
     )
@@ -73,18 +105,12 @@ export function RangeExceptionsList({
         Ningún otro jugador de CMLeague usó esa IP o rango.
       </span>
     )
+  const from = (ctl.page - 1) * (affected.data?.per ?? 50) + 1
+  const to = from + others.length - 1
   return (
     <>
-      {affected.data && affected.data.total > affected.data.items.length && (
-        <span role="alert" className="text-[13px] text-destructive">
-          La API devolvió solo {affected.data.items.length} de {affected.data.total} cuentas. No se puede completar el listado de excepciones desde esta pantalla.
-        </span>
-      )}
       <span className={`text-[13px] ${warnText}`}>
-        Otros {others.length}{" "}
-        {others.length === 1 ? "jugador usó" : "jugadores usaron"} esta IP o
-        rango. Los marcados quedan como excepción y siguen buscando partida
-        desde ahí; {hint}
+        {affected.data?.total ?? others.length} cuentas usaron esta IP o rango. Los marcados quedan como excepción y siguen buscando partida desde ahí; {hint}
       </span>
       <ul
         aria-label="Cuentas alcanzadas por el rango"
@@ -99,21 +125,26 @@ export function RangeExceptionsList({
                 <Checkbox
                   checked={ctl.isExcepted(a)}
                   onCheckedChange={(on) => ctl.toggle(k, on === true)}
-                  aria-label={`Exceptuar a ${a.alias ?? "la cuenta"}`}
+                  aria-label={"Exceptuar a " + (a.alias ?? "la cuenta")}
                 />
-                <span className="font-semibold">
-                  {a.alias ?? "Cuenta sin alias"}
-                </span>
+                <span className="font-semibold">{a.alias ?? "Cuenta sin alias"}</span>
                 {a.banned && <Chip tone="danger">Baneado</Chip>}
                 <span className="text-xs text-muted-foreground">
-                  {a.ips} {a.ips === 1 ? "IP" : "IPs"}, última vez el{" "}
-                  {fmtDate(a.last_seen_at)}
+                  {a.ips} {a.ips === 1 ? "IP" : "IPs"}, última vez el {fmtDate(a.last_seen_at)}
                 </span>
               </label>
             </li>
           )
         })}
       </ul>
+      {ctl.pages > 1 && (
+        <nav aria-label="Paginación de cuentas alcanzadas" className="flex items-center justify-center gap-2 text-sm">
+          <button type="button" disabled={ctl.page <= 1} onClick={() => ctl.setPage(ctl.page - 1)}>Anterior</button>
+          <span className="text-muted-foreground tabular-nums">{from}–{to} de {affected.data?.total}</span>
+          <button type="button" disabled={ctl.page >= ctl.pages} onClick={() => ctl.setPage(ctl.page + 1)}>Siguiente</button>
+        </nav>
+      )}
+      {ctl.collecting && <span role="status" className="text-xs text-muted-foreground">Revisando todas las páginas…</span>}
     </>
   )
 }
