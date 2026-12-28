@@ -160,7 +160,7 @@ function PageNav({
     <nav aria-label="Paginación de cuentas alcanzadas" className="flex items-center justify-center gap-2 text-sm">
       <Button size="sm" variant="outline" disabled={ctl.page <= 1 || ctl.collecting} onClick={() => ctl.setPage(ctl.page - 1)}>Anterior</Button>
       <span className="text-muted-foreground tabular-nums">{from}–{to} de {total}</span>
-      <Button size="sm" variant="outline" disabled={ctl.page >= ctl.pages} onClick={() => ctl.setPage(ctl.page + 1)}>Siguiente</Button>
+      <Button size="sm" variant="outline" disabled={ctl.page >= ctl.pages || ctl.collecting} onClick={() => ctl.setPage(ctl.page + 1)}>Siguiente</Button>
     </nav>
   )
 }
