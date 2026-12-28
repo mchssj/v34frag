@@ -30,7 +30,9 @@ function read(): Game {
 /** Registra una confirmación para no perder borradores al cambiar de juego. */
 export function registerGameChangeGuard(guard: GameChangeGuard) {
   gameChangeGuards.add(guard)
-  return () => gameChangeGuards.delete(guard)
+  return () => {
+    gameChangeGuards.delete(guard)
+  }
 }
 
 /** Los juegos que no se pueden elegir (replanteo 189). */
