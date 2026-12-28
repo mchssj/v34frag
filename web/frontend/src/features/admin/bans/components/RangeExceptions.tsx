@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 
 import { errorMessage } from "@/api/errors"
+import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Chip, warnText } from "../../components/ui"
@@ -101,9 +102,12 @@ export function RangeExceptionsList({
     )
   if (!others || others.length === 0)
     return (
-      <span className="text-[13px] text-muted-foreground">
-        Ningún otro jugador de CMLeague usó esa IP o rango.
-      </span>
+      <>
+        <span className="text-[13px] text-muted-foreground">
+          No hay otras cuentas en esta página.
+        </span>
+        {ctl.pages > 1 && <PageNav ctl={ctl} total={affected.data?.total ?? 0} />}
+      </>
     )
   const from = (ctl.page - 1) * (affected.data?.per ?? 50) + 1
   const to = from + others.length - 1
@@ -137,14 +141,26 @@ export function RangeExceptionsList({
           )
         })}
       </ul>
-      {ctl.pages > 1 && (
-        <nav aria-label="Paginación de cuentas alcanzadas" className="flex items-center justify-center gap-2 text-sm">
-          <button type="button" disabled={ctl.page <= 1} onClick={() => ctl.setPage(ctl.page - 1)}>Anterior</button>
-          <span className="text-muted-foreground tabular-nums">{from}–{to} de {affected.data?.total}</span>
-          <button type="button" disabled={ctl.page >= ctl.pages} onClick={() => ctl.setPage(ctl.page + 1)}>Siguiente</button>
-        </nav>
-      )}
+      {ctl.pages > 1 && <PageNav ctl={ctl} total={affected.data?.total ?? 0} />}
       {ctl.collecting && <span role="status" className="text-xs text-muted-foreground">Revisando todas las páginas…</span>}
     </>
+  )
+}
+function PageNav({
+  ctl,
+  total,
+}: {
+  ctl: ReturnType<typeof useRangeExceptions>
+  total: number
+}) {
+  const per = 50
+  const from = (ctl.page - 1) * per + 1
+  const to = Math.min(ctl.page * per, total)
+  return (
+    <nav aria-label="Paginación de cuentas alcanzadas" className="flex items-center justify-center gap-2 text-sm">
+      <Button size="sm" variant="outline" disabled={ctl.page <= 1} onClick={() => ctl.setPage(ctl.page - 1)}>Anterior</Button>
+      <span className="text-muted-foreground tabular-nums">{from}–{to} de {total}</span>
+      <Button size="sm" variant="outline" disabled={ctl.page >= ctl.pages} onClick={() => ctl.setPage(ctl.page + 1)}>Siguiente</Button>
+    </nav>
   )
 }
