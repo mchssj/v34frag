@@ -112,7 +112,11 @@ export function BanIpsSection({
       {current.isPending ? (
         <Skeleton className="h-10 rounded-lg" />
       ) : banned.length > 0 ? (
-        <ul className="flex flex-col gap-1.5" aria-label="IPs baneadas">
+        <ul
+          aria-label="IPs baneadas"
+          tabIndex={0}
+          className="flex max-h-[min(45dvh,28rem)] flex-col gap-1.5 overflow-y-auto overscroll-contain pr-1"
+        >
           {banned.map((x) => (
             <BannedIp
               key={x.id}
@@ -150,7 +154,11 @@ export function BanIpsSection({
             web).
           </span>
         ) : (
-          <ul className="flex flex-col gap-1.5">
+          <ul
+            aria-label={`IPs utilizadas por ${playerAlias}`}
+            tabIndex={0}
+            className="flex max-h-[min(45dvh,28rem)] flex-col gap-1.5 overflow-y-auto overscroll-contain pr-1"
+          >
             {candidates.data.items.map((c) => (
               <li
                 key={c.ip}
