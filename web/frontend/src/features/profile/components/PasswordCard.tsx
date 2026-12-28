@@ -223,6 +223,7 @@ export function PasswordCard() {
 function PasswordField({
   id,
   label,
+  help,
   value,
   onChange,
   placeholder,
