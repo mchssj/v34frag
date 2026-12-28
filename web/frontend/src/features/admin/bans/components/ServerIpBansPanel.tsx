@@ -130,7 +130,7 @@ function LooseBanForm({ onClose }: { onClose: () => void }) {
 
   const confirm = async () => {
     try {
-      const exceptions = await exc.collect()
+      const { count, ...exceptions } = await exc.collect()
       add.mutate(
         {
           ip: preview,
