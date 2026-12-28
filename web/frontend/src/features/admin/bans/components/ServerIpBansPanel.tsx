@@ -127,6 +127,7 @@ function LooseBanForm({ onClose }: { onClose: () => void }) {
   const [allGames, setAllGames] = useState(false)
   const exc = useRangeExceptions(preview, null)
   const add = useAddLooseBanIp()
+  const incompleteAffected = !!exc.affected.data && exc.affected.data.total > exc.affected.data.items.length
 
   const confirm = () =>
     add.mutate(
@@ -244,6 +245,11 @@ function LooseBanForm({ onClose }: { onClose: () => void }) {
             ctl={exc}
             hint="desmarca a quien creas que es una cuenta de la persona que quieres frenar."
           />
+          {incompleteAffected && (
+            <span role="alert" className="text-xs text-destructive">
+              Hay más de 50 cuentas alcanzadas. No se puede confirmar el baneo hasta revisar la lista completa.
+            </span>
+          )}
           {add.isError && (
             <span role="alert" className="text-xs text-destructive">
               {errorMessage(add.error)}
@@ -257,6 +263,7 @@ function LooseBanForm({ onClose }: { onClose: () => void }) {
                 add.isPending ||
                 exc.affected.isPending ||
                 exc.affected.isError ||
+                incompleteAffected ||
                 !reason.trim()
               }
               onClick={confirm}
