@@ -81,7 +81,11 @@ export function RangeExceptionsList({
         rango. Los marcados quedan como excepción y siguen buscando partida
         desde ahí; {hint}
       </span>
-      <ul className="flex flex-col gap-1">
+      <ul
+        aria-label="Cuentas alcanzadas por el rango"
+        tabIndex={0}
+        className="flex max-h-[min(55dvh,32rem)] flex-col gap-1 overflow-y-auto overscroll-contain pr-1"
+      >
         {others.map((a) => {
           const k = keyOf(a)
           return (
