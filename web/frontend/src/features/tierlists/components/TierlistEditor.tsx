@@ -13,6 +13,7 @@ import {
 } from "lucide-react"
 import { useState, type DragEvent } from "react"
 
+import { InfoTip } from "@/components/brand/InfoTip"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -109,7 +110,7 @@ export function TierlistEditor({
   return (
     <div className="flex flex-col gap-5">
       <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-semibold">Nombre</span>
+        <span className="text-sm font-semibold">Nombre <InfoTip>Nombre público de tu tierlist. Es el título que verán los demás al abrirla.</InfoTip></span>
         <Input
           value={board.name}
           maxLength={NAME_MAX}
