@@ -24,6 +24,7 @@ import { useNow } from "./useNow"
 export function VetoBoard({ lobby }: { lobby: MmLobby }) {
   const source = useMmSource()
   const veto = lobby.veto!
+  const pool = veto.pool ?? []
   const now = useNow(veto.turn !== null, 250)
   const ban = useMmMutation(
     (map: string) => source.veto(lobby.match_id!, map),
@@ -50,7 +51,7 @@ export function VetoBoard({ lobby }: { lobby: MmLobby }) {
         <CardTitle className="text-lg">Veto de mapas</CardTitle>
         <CardDescription>
           {veto.turn === null
-            ? `Se juega ${veto.pool.find((m) => m.name === lobby.map)?.label ?? lobby.map}.`
+            ? `Se juega ${pool.find((m) => m.name === lobby.map)?.label ?? lobby.map}.`
             : myTurn
               ? picking
                 ? "Tu turno: elige un mapa para jugar."
@@ -101,7 +102,7 @@ export function VetoBoard({ lobby }: { lobby: MmLobby }) {
           </p>
         )}
         <ul className="flex flex-col gap-1">
-          {veto.pool.map((m) => (
+          {pool.map((m) => (
             <MapTile
               key={m.name}
               map={m}
