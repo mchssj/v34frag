@@ -15,7 +15,7 @@ Auditoría y mejoras sobre `web/frontend/` en la rama `kyan/newcmleague`. `main`
 
 ## Ayudas contextuales
 
-Se amplió el uso de `InfoTip` en PCW, creación y administración de equipos, campos de contacto, medallas, temporadas, mapas, servidores de series, tienda y tierlists. La deuda general sigue parcial: todavía hay formularios y campos por recorrer, por lo que no se declara cerrada.
+Se amplió el uso de `InfoTip` en PCW, creación y administración de equipos, alias de cuenta, cambio de contraseña, campos de contacto, medallas, temporadas, mapas, servidores de series, configuración general de matchmaking (incluidos los campos numéricos, modos y opciones), tope de SteamID por ficha, tienda y tierlists. La deuda general sigue parcial: quedan invitaciones y edición de equipos, configuración de servidores, reglas de moderación, tienda/códigos, preferencias y otros formularios. La pantalla de privacidad actual es informativa y no editable por el usuario.
 
 ## Estado de verificación
 
