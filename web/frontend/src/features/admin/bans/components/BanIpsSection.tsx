@@ -56,8 +56,10 @@ export function BanIpsSection({
   banExpiresAt: string | null
 }) {
   const id = useId()
-  const current = useQuery(banIpsOptions(banId))
-  const candidates = useQuery(ipCandidatesOptions(playerId))
+  const [banPage, setBanPage] = useState(1)
+  const [candidatePage, setCandidatePage] = useState(1)
+  const current = useQuery(banIpsOptions(banId, banPage))
+  const candidates = useQuery(ipCandidatesOptions(playerId, candidatePage))
   const add = useAddBanIp(banId)
   const lift = useLiftBanIp()
   const [preview, setPreview] = useState("")
@@ -76,6 +78,9 @@ export function BanIpsSection({
     exc.reset()
   }
   const banned = current.data?.items ?? []
+  const banPages = current.data ? Math.max(1, Math.ceil(current.data.total / 50)) : 1
+  const candidatePages = candidates.data ? Math.max(1, Math.ceil(candidates.data.total / 50)) : 1
+  const incompleteAffected = !!affected.data && affected.data.total > affected.data.items.length
 
   const confirm = () => {
     const n = exc.count
@@ -136,6 +141,9 @@ export function BanIpsSection({
         <span className="text-[13px] text-muted-foreground">
           Ninguna IP baneada con este baneo.
         </span>
+      )}
+      {banPages > 1 && (
+        <PageNav page={banPage} pages={banPages} onChange={setBanPage} label="IPs baneadas" />
       )}
 
       <div className="flex flex-col gap-1.5">
@@ -198,6 +206,9 @@ export function BanIpsSection({
               </li>
             ))}
           </ul>
+        )}
+        {candidatePages > 1 && (
+          <PageNav page={candidatePage} pages={candidatePages} onChange={setCandidatePage} label="IPs utilizadas" />
         )}
       </div>
 
@@ -268,6 +279,11 @@ export function BanIpsSection({
               </Button>
             </div>
           )}
+          {incompleteAffected && (
+            <span role="alert" className="text-xs text-destructive">
+              Hay más de 50 cuentas alcanzadas. No se puede confirmar el baneo hasta revisar la lista completa.
+            </span>
+          )}
           {add.isError && (
             <span role="alert" className="text-xs text-destructive">
               {errorMessage(add.error)}
@@ -277,7 +293,7 @@ export function BanIpsSection({
             <Button
               size="sm"
               variant="destructive"
-              disabled={add.isPending || affected.isPending || affected.isError}
+              disabled={add.isPending || affected.isPending || affected.isError || incompleteAffected}
               onClick={confirm}
             >
               Banear {preview}
@@ -296,6 +312,16 @@ export function BanIpsSection({
         </div>
       )}
     </PanelSection>
+  )
+}
+
+function PageNav({ page, pages, onChange, label }: { page: number; pages: number; onChange: (page: number) => void; label: string }) {
+  return (
+    <nav aria-label={`Paginación de ${label}`} className="flex items-center justify-center gap-2 text-sm">
+      <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => onChange(page - 1)}>Anterior</Button>
+      <span className="text-muted-foreground tabular-nums">{page} de {pages}</span>
+      <Button size="sm" variant="outline" disabled={page >= pages} onClick={() => onChange(page + 1)}>Siguiente</Button>
+    </nav>
   )
 }
 
