@@ -29,6 +29,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
+import { MAX_POOL, poolError } from "@/features/maps/lib/pool"
 import {
   draftEligibleOptions,
   gameModesOptions,
@@ -275,8 +276,8 @@ export function EventForm({
                 ? "El cierre de inscripciones tiene que ser futuro."
                 : cupoProblem
                   ? cupoProblem
-                  : pool && pool.length < maxBo
-                    ? `El pool necesita al menos ${maxBo} mapas (el BO más alto).`
+                  : poolError(pool, maps, maxBo)
+                    ? poolError(pool, maps, maxBo)
                     : amountNum !== null && !(amountNum > 0)
                       ? "El monto del premio tiene que ser mayor que 0."
                       : amountNum !== null &&
@@ -699,6 +700,7 @@ export function EventForm({
                 key={m.name}
                 type="button"
                 aria-pressed={on}
+                disabled={!on && poolNames.length >= MAX_POOL}
                 onClick={() =>
                   setPool(
                     on
