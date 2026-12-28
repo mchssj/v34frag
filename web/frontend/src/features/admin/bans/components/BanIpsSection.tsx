@@ -84,29 +84,27 @@ export function BanIpsSection({
   const banned = current.data?.items ?? []
   const banPages = current.data ? Math.max(1, Math.ceil(current.data.total / 50)) : 1
   const candidatePages = candidates.data ? Math.max(1, Math.ceil(candidates.data.total / 50)) : 1
-  const incompleteAffected = !!affected.data && affected.data.total > affected.data.items.length
 
-  const confirm = () => {
-    const n = exc.count
-    add.mutate(
-      {
-        ip: preview,
-        except_players: exc.except_players,
-        except_users: exc.except_users,
-        full: longBan && full,
-      },
-      {
-        onSuccess: () => {
-          toast.success(
-            n
-              ? `${preview} baneada, con ${n} ${n === 1 ? "excepción" : "excepciones"}.`
-              : `${preview} baneada.`
-          )
-          setPreview("")
-          setTyped("")
-        },
-      }
-    )
+  const confirm = async () => {
+    try {
+      const exceptions = await exc.collect()
+      add.mutate(
+        { ip: preview, ...exceptions, full: longBan && full },
+        {
+          onSuccess: () => {
+            toast.success(
+              exceptions.count
+                ? `${preview} baneada, con ${exceptions.count} ${exceptions.count === 1 ? "excepción" : "excepciones"}.`
+                : `${preview} baneada.`
+            )
+            setPreview("")
+            setTyped("")
+          },
+        }
+      )
+    } catch (error) {
+      toast.error(errorMessage(error))
+    }
   }
 
   return (
@@ -283,11 +281,6 @@ export function BanIpsSection({
               </Button>
             </div>
           )}
-          {incompleteAffected && (
-            <span role="alert" className="text-xs text-destructive">
-              Hay más de 50 cuentas alcanzadas. No se puede confirmar el baneo hasta revisar la lista completa.
-            </span>
-          )}
           {add.isError && (
             <span role="alert" className="text-xs text-destructive">
               {errorMessage(add.error)}
@@ -297,7 +290,7 @@ export function BanIpsSection({
             <Button
               size="sm"
               variant="destructive"
-              disabled={add.isPending || affected.isPending || affected.isError || incompleteAffected}
+              disabled={add.isPending || affected.isPending || affected.isError || affected.isPlaceholderData || exc.collecting}
               onClick={confirm}
             >
               Banear {preview}
