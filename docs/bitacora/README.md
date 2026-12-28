@@ -353,3 +353,4 @@ Lo que quedó sin terminar o sin desplegar está resumido en [`../PENDIENTES.md`
 | 2026-12-19 | [Filtrar los stickers de CS:GO por torneo o cápsula](2026-12-19-csgo-filtro-stickers/) | Pedido por Daniel: 20 torneos (equipos o autógrafos), 30 cápsulas y los sueltos. **En producción** |
 | 2026-12-26 | [La cámara del clip con un jugador que se reconecta al empezar la ronda](2026-12-26-render-reconectado-al-empezar/) | El ACE de nachyz salió con la cámara de un compañero. Solo `render/`. Probado sin el juego; **falta el portátil y reprocesar el clip** |
 | 2026-12-28 | [Robustez de salas y listas del frontend](2026-12-28-robustez-frontend/) | Implementado en `kyan/newcmleague`; pendiente de pruebas locales y validación visual |
+| 2026-12-28 | [Auditoría integral y pulido del frontend nuevo](2026-12-28-auditoria-integral-frontend/) | Plan aprobado; auditoría en curso en `kyan/newcmleague` |
