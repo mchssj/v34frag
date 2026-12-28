@@ -102,9 +102,15 @@ export function InviteDrawer({
             </span>
           </p>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="invite-alias" className="flex items-center gap-1.5 text-[13px] font-medium">
+            <label
+              htmlFor="invite-alias"
+              className="flex items-center gap-1.5 text-[13px] font-medium"
+            >
               Alias del jugador
-              <InfoTip>Busca por el alias de la persona que quieres sumar. Selecciona un resultado habilitado para enviarle la invitación.</InfoTip>
+              <InfoTip>
+                Busca por el alias de la persona que quieres sumar. Selecciona
+                un resultado habilitado para enviarle la invitación.
+              </InfoTip>
             </label>
             <span className="relative">
               <AtSignIcon
@@ -176,7 +182,10 @@ export function InviteDrawer({
           <div className="flex flex-col gap-1.5">
             <span className="flex items-center gap-1.5 text-[13px] font-medium">
               Estado en el roster
-              <InfoTip>Define si entra como jugador activo, suplente o coach. El coach no se inscribe como jugador en torneos.</InfoTip>
+              <InfoTip>
+                Define si entra como jugador activo, suplente o coach. El coach
+                no se inscribe como jugador en torneos.
+              </InfoTip>
             </span>
             <span
               role="radiogroup"
@@ -203,7 +212,10 @@ export function InviteDrawer({
           <label className="flex flex-col gap-1.5 text-[13px] font-medium">
             <span>
               Mensaje{" "}
-              <InfoTip>Texto opcional que acompaña la invitación y le explica al jugador por qué lo estás sumando.</InfoTip>
+              <InfoTip>
+                Texto opcional que acompaña la invitación y le explica al
+                jugador por qué lo estás sumando.
+              </InfoTip>
               <span className="font-normal text-muted-foreground">
                 opcional
               </span>
