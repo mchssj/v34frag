@@ -148,7 +148,8 @@ export type MmVetoBan = {
 }
 
 export type MmVeto = {
-  pool: MmVetoMap[]
+  /** null cuando el modo no tiene mapas configurados. */
+  pool: MmVetoMap[] | null
   bans: MmVetoBan[]
   /** Equipo que banea ahora; null = terminó. */
   turn: 1 | 2 | null
