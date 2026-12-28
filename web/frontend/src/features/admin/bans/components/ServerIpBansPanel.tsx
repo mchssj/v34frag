@@ -262,6 +262,7 @@ function LooseBanForm({ onClose }: { onClose: () => void }) {
                 add.isPending ||
                 exc.affected.isPending ||
                 exc.affected.isError ||
+                exc.affected.isPlaceholderData ||
                 exc.collecting ||
                 !reason.trim()
               }
