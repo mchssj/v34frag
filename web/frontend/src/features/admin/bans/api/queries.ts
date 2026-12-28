@@ -317,16 +317,19 @@ export function ipRangeAccountsOptions(range: string) {
 }
 
 /** Los baneos por IP sin ficha: los !banip de los servidores (replanteo 151). */
-export function looseBanIpsOptions(game: Game) {
+export const LOOSE_BAN_IPS_PER = 50
+
+export function looseBanIpsOptions(game: Game, page: number) {
   return queryOptions({
-    queryKey: ["admin", "ban-ips", "loose", game] as const,
+    queryKey: ["admin", "ban-ips", "loose", game, page] as const,
     queryFn: ({ signal }) =>
       unwrap(
         api.GET("/api/v1/admin/ban-ips", {
-          params: { query: { per: 100, game } },
+          params: { query: { page, per: LOOSE_BAN_IPS_PER, game } },
           signal,
         })
       ),
+    placeholderData: keepPreviousData,
   })
 }
 
