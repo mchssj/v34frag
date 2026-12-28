@@ -16,10 +16,10 @@ Implementado en `kyan/newcmleague` el 2026-12-28. **Pendiente de ejecutar prueba
 | `web/frontend/src/features/matchmaking/demo.ts` | Demo tolerante a pool ausente |
 | `web/frontend/src/features/matchmaking/BlockPanel.tsx` | Scroll interno para bloqueos |
 | `web/frontend/src/features/admin/bans/components/ConnBlocksPanel.tsx` | Scroll interno conservando filtros y paginador |
-| `web/frontend/src/features/admin/bans/components/ServerIpBansPanel.tsx` | Scroll, paginación de 50 y bloqueo de confirmación si la lista de excepciones está truncada |
+| `web/frontend/src/features/admin/bans/components/ServerIpBansPanel.tsx` | Scroll, paginación de 50 y recolección completa de excepciones antes de confirmar |
 | `web/frontend/src/features/admin/bans/api/queries.ts` | Parámetros de página para IPs baneadas, candidatos y baneos sin ficha |
 | `web/frontend/src/features/admin/bans/components/BanIpsSection.tsx` | Scroll y paginación de IPs baneadas y candidatos |
-| `web/frontend/src/features/admin/bans/components/RangeExceptions.tsx` | Scroll y aviso cuando la respuesta no incluye todas las cuentas |
+| `web/frontend/src/features/admin/bans/components/RangeExceptions.tsx` | Paginación de cuentas alcanzadas y recolección de todas las páginas al confirmar |
 | `web/frontend/src/features/admin/bans/components/BanPanel.tsx` | Scroll en otros baneos |
 | `web/frontend/src/features/matchmaking/room/roomData.test.ts` | Pruebas de pool nulo y vacío |
 | `web/frontend/src/features/admin/bans/components/ServerIpBansPanel.test.tsx` | Prueba de navegación a la segunda página |
@@ -36,7 +36,7 @@ No se realizó despliegue. Los cambios están limitados a la rama `kyan/newcmlea
 ### Pruebas agregadas
 
 - `roomData.test.ts`: pool nulo y pool vacío no producen sugerencia de baneo.
-- `ServerIpBansPanel.test.tsx`: una lista de 51 IPs permite avanzar y ver el registro de la segunda página.
+- `ServerIpBansPanel.test.tsx`: una lista de 51 IPs permite avanzar y ver el registro de la segunda página; otro caso comprueba que al confirmar se consultan las páginas restantes y se incluyen las excepciones de la última página.
 
 ### Estado de ejecución
 
@@ -44,7 +44,7 @@ No se ejecutaron Vitest, Playwright, TypeScript, ESLint ni build. El entorno de 
 
 ## En qué se apartó del plan
 
-- Las excepciones de rangos no se paginan porque la operación de baneo necesita conocer el conjunto completo de cuentas para construir las excepciones. En su lugar, la interfaz advierte y bloquea la confirmación cuando `total` supera la cantidad devuelta por la API. Para completar esa función hace falta una solución que reúna todas las páginas antes de permitir confirmar.
+- Las excepciones de rangos se paginan de a 50. La selección se conserva al cambiar de página y, antes de guardar, el frontend recorre todas las páginas para enviar la lista completa de excepciones. Si falla alguna consulta, se cancela el envío y se muestra el error.
 - La lista de otros baneos conserva el límite de 50 registros del origen; se añadió scroll, pero no una paginación nueva en el componente padre.
 - La lista de candidatos al agregar excepciones desde cada IP conserva el límite actual del origen. No se amplió ese flujo en esta tanda.
 - No se actualizaron manuales porque no cambian las reglas de uso de las funciones; se mejoró la presentación y la navegación.
