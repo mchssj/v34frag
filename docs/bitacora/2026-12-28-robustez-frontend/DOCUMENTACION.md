@@ -35,7 +35,7 @@ flowchart TD
 | Administración › Baneos › IPs sin ficha | Scroll interno y paginación de 50 |
 | Detalle de baneo › IPs baneadas | Scroll interno y paginación de 50 |
 | Detalle de baneo › IPs utilizadas | Scroll interno y paginación de 50 |
-| A quién afecta un rango | Scroll interno; si la API devuelve más registros que los incluidos en la respuesta, se bloquea la confirmación para evitar aplicar excepciones incompletas |
+| A quién afecta un rango | Scroll interno y paginación de 50; al confirmar se recorren todas las páginas para construir el conjunto completo de excepciones |
 | Otros baneos de una persona | Scroll interno; el origen sigue entregando hasta 50 registros |
 
 Los contenedores desplazables tienen nombre accesible y foco de teclado. No se agrega scroll vertical a toda la página ni a las tablas que ya cuentan con desplazamiento horizontal.
@@ -48,7 +48,7 @@ Los contenedores desplazables tienen nombre accesible y foco de teclado. No se a
 | Capitán | La sala tolera un pool ausente sin pantalla rota | Sin cambios |
 | Organizador | La sala tolera un pool ausente sin pantalla rota | Sin cambios |
 | Moderador | Las listas administrativas de baneos largas se pueden recorrer | Sin cambios |
-| Admin | Las listas de IPs tienen paginación; no se permite confirmar un baneo si la respuesta de cuentas afectadas está truncada | Sin cambios |
+| Admin | Las listas de IPs y las cuentas alcanzadas por un rango tienen paginación; el envío reúne todas las páginas antes de guardar | Sin cambios |
 | Streamer | Sin cambios | Sin cambios |
 | Dueño de servidor externo | Sin cambios | Sin cambios |
 
@@ -71,7 +71,7 @@ Sin cambios. No se incorporan datos, finalidades, servicios ni retenciones nueva
 | IPs sin ficha | `web/frontend/src/features/admin/bans/components/ServerIpBansPanel.tsx` |
 | Consultas y paginación de IPs | `web/frontend/src/features/admin/bans/api/queries.ts` |
 | IPs y rangos del detalle | `web/frontend/src/features/admin/bans/components/BanIpsSection.tsx` |
-| Excepciones de rangos | `web/frontend/src/features/admin/bans/components/RangeExceptions.tsx` |
+| Excepciones de rangos | `web/frontend/src/features/admin/bans/components/RangeExceptions.tsx`; consulta paginada y recolección completa al confirmar |
 | Otros baneos | `web/frontend/src/features/admin/bans/components/BanPanel.tsx` |
 | Regresión de datos de veto | `web/frontend/src/features/matchmaking/room/roomData.test.ts` |
 | Regresión de paginación de IPs sin ficha | `web/frontend/src/features/admin/bans/components/ServerIpBansPanel.test.tsx` |
