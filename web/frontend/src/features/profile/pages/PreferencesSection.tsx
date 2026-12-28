@@ -51,7 +51,11 @@ export function PreferencesSection() {
               options={THEME_MODES}
               onChange={setTheme}
             />
-            <InfoTip>Claro usa la apariencia clara, Oscuro la oscura y Sistema sigue la preferencia de tu dispositivo. Solo cambia cómo se ve la web en este dispositivo.</InfoTip>
+            <InfoTip>
+              Claro usa la apariencia clara, Oscuro la oscura y Sistema sigue
+              la preferencia de tu dispositivo. Solo cambia cómo se ve la web
+              en este dispositivo.
+            </InfoTip>
           </div>
         </div>
         <div className="flex flex-col gap-3 py-4">
@@ -72,7 +76,11 @@ export function PreferencesSection() {
                 onChange={(v) => void pickFx(v)}
                 disabled={reduced}
               />
-              <InfoTip>Controla los efectos visuales y el sonido al pasar de tema claro a oscuro o al revés. Puedes desactivarlos si te molestan los destellos.</InfoTip>
+              <InfoTip>
+                Controla los efectos visuales y el sonido al pasar de tema
+                claro a oscuro o al revés. Puedes desactivarlos si te molestan
+                los destellos.
+              </InfoTip>
             </div>
           </div>
           {reduced && (
