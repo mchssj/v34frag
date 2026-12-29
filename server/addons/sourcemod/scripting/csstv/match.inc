@@ -54,6 +54,7 @@ void Match_Init()
 {
 	RegConsoleCmd("sm_match", Cmd_Match, "Vincular este mix a una partida de torneo o PCW: !match <código>. Sin código: desvincular.");
 	AddCommandListener(Cmd_MatchJoinTeam, "jointeam");
+	CreateTimer(1.0, Timer_LinkSpectators, _, TIMER_REPEAT);
 }
 
 /** Lo que vive solo durante una partida (lo llama ResetMatch). El vínculo en sí sigue. */
@@ -638,6 +639,70 @@ public Action Cmd_MatchJoinTeam(int client, const char[] command, int argc)
 			QolChat(client, "%s {#amarillo}%s{#normal} ya tiene sus %d stand-ins.", PREFIX, g_sLinkTeamName[sideTeam - 1], g_iLinkMaxStandins);
 			return Plugin_Handled;
 		}
+	}
+	return Plugin_Continue;
+}
+
+// ---------------------------------------------------------------------------
+// Sin espectadores de los equipos (2.13.6)
+// ---------------------------------------------------------------------------
+
+#define LINK_SPEC_FULL 5     // segundos para salir si su equipo ya tiene LINK_MAX_SIDE
+#define LINK_SPEC_ROOM 30    // segundos para entrar a su lado si hay lugar
+
+int g_iSpecSince[MAXPLAYERS + 1];   // GetTime() desde que está de espectador; 0 = no cuenta
+
+/**
+ * Torneo o PCW: quien no juega no se queda de espectador con el mapa en juego, porque ve a los dos equipos y le puede pasar
+ * información al suyo (Daniel, 2026-12-29). Se quedan el coach (solo ve a los suyos), un admin que no es de los equipos y, en
+ * un torneo, la gente de afuera (la organización). En el calentamiento pueden estar todos, para hacer cambios, salvo con el
+ * servidor lleno: los que sobran le ocupan el lugar al rival.
+ */
+bool Link_SpecWatched(int client, int k)
+{
+	if (g_LinkState != Link_Active || !IsClientInGame(client) || IsClientSourceTV(client) || IsTeamSide(GetClientTeam(client)))
+		return false;
+#if !defined CSSTV_DEBUG
+	if (IsFakeClient(client))
+		return false;
+#endif
+	if (Mm_LiveSide(client) != -1 || StrEqual(g_sLinkKind, "mm") || CoachSide(client))
+		return false;
+	return k != 0 || (StrEqual(g_sLinkKind, "pcw") && !Link_IsAdmin(client));
+}
+
+public Action Timer_LinkSpectators(Handle timer)
+{
+	bool playing = MatchInProgress(), full = GetClientCount(false) >= MaxClients;
+	for (int i = 1; i <= MaxClients; i++)
+	{
+		if (!IsClientConnected(i) || (!playing && !full))
+		{
+			g_iSpecSince[i] = 0;
+			continue;
+		}
+		int k = IsClientInGame(i) ? Link_TeamOf(i) : 0;
+		bool noRoom = k ? Link_SideCount(Link_SideOf(k)) >= LINK_MAX_SIDE
+			: Link_SideCount(TEAM_CT) >= LINK_MAX_SIDE && Link_SideCount(TEAM_T) >= LINK_MAX_SIDE;
+		if (!Link_SpecWatched(i, k) || (!playing && !noRoom))
+		{
+			g_iSpecSince[i] = 0;
+			continue;
+		}
+		if (!g_iSpecSince[i])
+		{
+			g_iSpecSince[i] = GetTime();
+			if (noRoom)
+				QolChat(i, "%s Ya hay %d jugadores en tu lado y no se puede mirar la partida: vas a salir del servidor.", PREFIX, LINK_MAX_SIDE);
+			else
+				QolChat(i, "%s Entrá al lado de tu equipo: con el mapa en juego no se puede mirar y en %d segundos salís del servidor.", PREFIX, LINK_SPEC_ROOM);
+			continue;
+		}
+		if (GetTime() - g_iSpecSince[i] < (noRoom ? LINK_SPEC_FULL : LINK_SPEC_ROOM))
+			continue;
+		g_iSpecSince[i] = 0;
+		LogMessage("Partida vinculada: %L estaba de espectador y sale del servidor.", i);
+		KickClient(i, "En una PCW o un torneo no hay espectadores de los equipos. Podes volver cuando salga un companero o entre mapas");
 	}
 	return Plugin_Continue;
 }

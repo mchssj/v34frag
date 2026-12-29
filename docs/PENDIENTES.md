@@ -2,6 +2,10 @@
 
 Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-12-28** (auditoría y correcciones de frontend en `kyan/newcmleague`; todavía sin desplegar).
 
+## PCW y torneo sin espectadores de los equipos (2026-12-29): sin desplegar
+
+Reporter **2.13.6** a #1, #2, #3 y #4 en la misma tanda, y `2.14.2-juegos` al CS:GO #1 ([guía](bitacora/2026-12-29-pcw-sin-espectadores/GUIA_IMPLEMENTACION.md)). Rama `feat/clips-favoritos`. Aparte: los servidores tienen 12 lugares (uno del SourceTV); preguntar a los hostings por más.
+
 ## Clips favoritos y la sala de PCW con datos reales (2026-12-29): sin desplegar
 
 Rama `feat/clips-favoritos`. Falta: replanteos `200` y `201` con respaldo, API y web ([clips](bitacora/2026-12-29-clips-favoritos/GUIA_IMPLEMENTACION.md), [sala](bitacora/2026-12-29-sala-pcw-datos-reales/GUIA_IMPLEMENTACION.md)).

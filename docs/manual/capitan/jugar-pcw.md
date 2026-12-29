@@ -32,10 +32,14 @@ Tienen **15 minutos** para entrar al primer mapa y **5 minutos** entre mapas. La
 
 ## 4. Quién juega y cómo cambiar un jugador
 
-Si juegas como equipo, puede entrar **cualquier miembro actual del equipo**, sin avisar antes. El servidor pone a cada uno en su lado hasta que son 5; los demás quedan de espectadores. Si juegas como mix, entran los del roster que elegiste.
+Si juegas como equipo, puede entrar **cualquier miembro actual del equipo**, sin avisar antes. El servidor pone a cada uno en su lado hasta que son 5. Si juegas como mix, entran los del roster que elegiste.
 
-- **Entre mapas:** el que sale pasa a espectador y el que entra elige el lado de su equipo.
-- **Con el mapa en juego:** quien juega no puede pasarse a espectador, así que tiene que salir del servidor (o que un admin lo mueva). Después, el que entra elige el lado de su equipo. Si el que salió vuelve y ya son 5, queda de espectador.
+El servidor tiene pocos lugares de sobra: conviene que entren los 5 que juegan y que el suplente espere afuera hasta el cambio.
+
+- **Entre mapas:** pueden estar los dos. El que sale pasa a espectador y el que entra elige el lado de su equipo. Antes de que empiece el mapa, el que no juega tiene que salir.
+- **Con el mapa en juego:** quien juega no puede pasarse a espectador, así que tiene que salir del servidor (o que un admin lo mueva). Después entra el otro y elige el lado de su equipo: tiene 30 segundos.
+
+**Con el mapa en juego no hay espectadores de los equipos**, porque verían a los dos lados. Si tu equipo ya tiene 5, el servidor te saca a los pocos segundos; no es una sanción y puedes volver cuando salga uno o entre mapas. La excepción es el **coach**, uno por equipo, que ve solo a los suyos: se anota con `!coach` antes de empezar (ver [Comandos en el servidor](/help/capitan/comandos-en-el-servidor)).
 
 ## 5. Durante la PCW
 

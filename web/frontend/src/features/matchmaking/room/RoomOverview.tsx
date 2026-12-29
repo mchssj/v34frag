@@ -170,7 +170,7 @@ function TeamColumn({
             <span className="text-[11px] font-normal text-muted-foreground">
               {lobby.presence
                 ? live && lobby.status !== "finished"
-                  ? `${lobby.presence[team - 1]} en su lado`
+                  ? `${lobby.presence[team - 1]} de 5 en su lado`
                   : null
                 : mode === "detail"
                   ? "Esta partida"

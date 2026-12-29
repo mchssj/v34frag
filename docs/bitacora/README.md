@@ -361,3 +361,4 @@ Lo que quedó sin terminar o sin desplegar está resumido en [`../PENDIENTES.md`
 | 2026-12-28 | [Robustez de salas y listas del frontend](2026-12-28-robustez-frontend/) | De Kyan. Integrado en `feat/marcos-pcw-baneos`, con las pruebas corridas. **En producción** (2026-12-29) |
 | 2026-12-29 | [Clips favoritos](2026-12-29-clips-favoritos/) | Pedido por Daniel: la estrella en Mi perfil › Clips, privada y VIP; los destacados pasan a un pin. Replanteo `200`, API y web. **Sin desplegar** |
 | 2026-12-29 | [La sala de una PCW muestra solo lo que sabe](2026-12-29-sala-pcw-datos-reales/) | Cuatro errores vistos en la prueba completa. Replanteo `201`, API y web. **Sin desplegar** |
+| 2026-12-29 | [PCW y torneo sin espectadores de los equipos](2026-12-29-pcw-sin-espectadores/) | Pedido por Daniel: el que sobra no se queda mirando a los dos equipos. Reporter 2.13.6. **Sin desplegar** |

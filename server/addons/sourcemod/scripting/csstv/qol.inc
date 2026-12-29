@@ -1488,7 +1488,7 @@ bool Recon_Place(int client)
 	// (2.13.5) Torneo o PCW: alguien de su equipo entró en su lugar y ya son 5.
 	if (Link_SideFull(want, client))
 	{
-		QolChat(client, "%s Tu equipo ya está completo: quedás de espectador hasta que salga uno.", PREFIX);
+		QolChat(client, "%s Tu equipo ya está completo.", PREFIX);
 		return false;
 	}
 	MoveToTeam(client, want);
