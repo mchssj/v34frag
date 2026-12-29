@@ -79,7 +79,7 @@ export function AcceptDialog({
             aria-hidden
           >
             <div
-              className="h-full bg-primary transition-[width] duration-200"
+              className="h-full rounded-full bg-primary transition-[width] duration-200"
               style={{ width: `${(left / ACCEPT_SECONDS) * 100}%` }}
             />
           </div>
