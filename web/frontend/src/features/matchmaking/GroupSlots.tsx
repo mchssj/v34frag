@@ -131,16 +131,16 @@ export function GroupSlots({
       {/* En celular (menos de 640 px) la tarjeta propia va arriba y grande, y los demás lugares en
           una fila de tarjetas chicas (plan, decisión "Celular"). */}
       <ul
-        className="grid w-full flex-1 grid-cols-4 gap-2 sm:grid-cols-[repeat(var(--cols),minmax(0,1fr))] sm:gap-3"
+        className="grid w-full flex-1 grid-cols-4 gap-2 xl:grid-cols-[repeat(var(--cols),minmax(0,1fr))] xl:gap-3"
         style={{ "--cols": teamSize } as CSSProperties}
       >
         {slots.map((slot, i) => (
           <li
             key={i}
             className={cn(
-              "sm:min-h-[260px]",
+              "xl:min-h-[300px]",
               slot.kind === "member" && slot.card.is_me
-                ? "col-span-full h-56 max-sm:order-first sm:col-span-1 sm:h-auto"
+                ? "col-span-full h-56 max-xl:order-first xl:col-span-1 xl:h-auto"
                 : "aspect-square sm:aspect-auto"
             )}
           >
@@ -188,11 +188,11 @@ function MemberCard({
   return (
     <div
       className={cn(
-        "relative isolate flex size-full flex-col items-center justify-center gap-3 overflow-hidden rounded-xl border p-3",
+        "relative isolate flex size-full flex-col items-center justify-center gap-3 overflow-hidden rounded-xl border bg-card p-4 transition-[border-color,box-shadow] duration-200 hover:border-foreground/20",
         bg ? "border-white/15 text-white" : "bg-card",
         // El borde de "tu tarjeta" va solo sin fondo de miniperfil: con fondo queda debajo y se asoma en los bordes
         // redondeados (bitácora 2026-11-14-inventario-de-lo-propio).
-        card.is_me && !bg && "shadow-[inset_0_0_0_2px_var(--primary)]"
+        card.is_me && !bg && "border-primary/70 shadow-[inset_0_0_0_1px_var(--primary)]"
       )}
     >
       <CardBackground src={bg} poster={posterUrl(cosmetics?.background)} />
