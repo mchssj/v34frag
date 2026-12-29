@@ -18,6 +18,7 @@ Lo que quedó sin terminar o sin desplegar está resumido en [`../PENDIENTES.md`
 | Fecha | Requerimiento | Estado |
 |---|---|---|
 | 2026-12-28 | [Auditoría integral de frontend](2026-12-28-auditoria-integral-frontend/) | En curso en `kyan/newcmleague`: robustez, navegación y ayudas contextuales parciales; falta completar cobertura y ejecutar QA visual/automatizado |
+| 2026-12-28 | [Rediseño de matchmaking](2026-12-28-rediseno-matchmaking/) | Plan propuesto; pendiente de aprobación, sin cambios de interfaz |
 | 2026-10-11 | [ELO de jugadores (TrueSkill + niveles FACEIT)](2026-10-11-elo-jugadores/) | Desplegado (incluidas las migraciones `20261011200000` y `20261011220000`) |
 | 2026-10-11 | [Mejoras de calidad de vida en el servidor](2026-10-11-qol-servidor/) | 1.2.0 en el servidor real (reemplazada por la 1.3.0); probado con bots; falta probar con jugadores reales |
 | 2026-10-11 | [ELO configurable desde la web](2026-10-11-elo-configurable/) | Desplegado (2026-10-11) |
