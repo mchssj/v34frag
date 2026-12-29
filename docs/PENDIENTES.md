@@ -15,7 +15,7 @@ En `main` (`4a40e580`). Falta:
 1. ~~**Cloudflare:** sacar `/cosmetics/` y `/csgo/` de la regla de rate limiting~~ Hecho por Daniel el 2026-12-29 y comprobado: 194 pedidos de marcos en 9 s, ninguno rechazado (antes, 128).
 2. ~~**Base:** replanteo `199`~~ Hecho el 2026-12-29.
 3. ~~**API y web**~~ Hecho el 2026-12-29. Falta el `Caddyfile` (solo caché, sin apuro).
-4. ~~**Reporter 2.13.5** a #1, #2, #3 y #4~~ Subido el 2026-12-29 (05:25 UTC). Falta confirmar en `mm_server_state.plugin_version` que cargó en cada uno (próximo cambio de mapa) y publicar el changelog después. **Al CS:GO #1** le falta la `2.14.1-juegos`.
+4. ~~**Reporter 2.13.5** a #1, #2, #3 y #4~~ Subido el 2026-12-29 (05:25 UTC). Cargada en #1, #2 y #3 (05:39 UTC, con `changelevel` y los tres vacíos). **Falta el #4**, que no tiene API ni RCON: entra en su próximo cambio de mapa; confirmarlo en `mm_server_state.plugin_version` y publicar el changelog después. **Al CS:GO #1** le falta la `2.14.1-juegos`.
 5. **Probar con jugadores** el cambio de un jugador en una PCW de un equipo con más de 5.
 6. **Premium:** responder las 5 preguntas del [plan](bitacora/2026-12-28-premium/PLAN.md).
 
