@@ -29,6 +29,10 @@ Implementación en curso en la rama `kyan/newcmleague`. El usuario aprobó el pl
 - No se modificaron contratos API, base de datos, infraestructura ni producción.
 - Se conservaron los handlers y estados de matchmaking; los cambios realizados son de presentación y composición.
 
+## Ajustes posteriores de consolidación
+
+Se agregaron commits posteriores a la primera tanda para afinar la presentación de la página principal y el panel de búsqueda, ajustar las tarjetas de grupo y hacer más legibles las filas del veto. También se corrigió la estructura JSX del encabezado de `GroupView` tras una revisión estática del archivo. Los cambios permanecen en la misma rama.
+
 ## Validación
 
 - No se ejecutaron `pnpm lint`, `pnpm build`, typecheck ni Vitest.
