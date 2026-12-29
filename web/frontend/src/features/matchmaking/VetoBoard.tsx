@@ -45,8 +45,8 @@ export function VetoBoard({ lobby }: { lobby: MmLobby }) {
   const name = (t: 1 | 2) => sideLabel(lobby, t)
 
   return (
-    <Card>
-      <CardHeader>
+    <Card variant="outline" className="overflow-hidden border-border/80 shadow-[0_12px_32px_rgb(0_0_0/.06)]">
+      <CardHeader className="gap-2 border-b border-border/70 pb-4">
         <CardTitle className="text-lg">Veto de mapas</CardTitle>
         <CardDescription>
           {veto.turn === null
@@ -100,7 +100,7 @@ export function VetoBoard({ lobby }: { lobby: MmLobby }) {
             gana {suggestion.mine} %, ellos {suggestion.theirs} %.
           </p>
         )}
-        <ul className="flex flex-col gap-1">
+        <ul className="flex flex-col gap-2">
           {veto.pool.map((m) => (
             <MapTile
               key={m.name}
@@ -167,13 +167,13 @@ function MapTile({
                 : label
         }
         className={cn(
-          "flex h-8 w-full items-center gap-2.5 rounded-lg border bg-muted/40 pr-2.5 text-left text-[13px] transition-colors",
+          "flex min-h-12 w-full items-center gap-3 rounded-xl border bg-muted/40 pr-3 text-left text-[13px] transition-colors",
           canBan && "cursor-pointer hover:border-destructive hover:bg-muted",
           ban && "opacity-50",
           (picked || pick) && "border-primary bg-primary/10"
         )}
       >
-        <span className="h-full w-14 shrink-0 overflow-hidden rounded-l-[inherit] bg-muted">
+        <span className="h-12 w-20 shrink-0 overflow-hidden rounded-l-[inherit] bg-muted">
           {map.image_url && (
             <img
               src={map.image_url}
