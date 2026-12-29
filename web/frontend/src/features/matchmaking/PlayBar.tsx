@@ -104,7 +104,7 @@ export function PlayBar({
         </div>
         <EloMeter elo={state.me.elo} level={state.me.level} />
       </div>
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-5">
       <Column title="Modo">
         <Segmented
           label="Modo de juego"
@@ -190,8 +190,8 @@ export function PlayBar({
         </span>
         <span
           className={cn(
-            "text-xs",
-            noServer ? "text-primary" : "text-muted-foreground"
+            "rounded-md px-2 py-1 text-xs font-medium",
+            noServer ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
           )}
         >
           {servers.total === 0
