@@ -49,10 +49,10 @@ export function AcceptDialog({
         showCloseButton={false}
         onEscapeKeyDown={(e) => e.preventDefault()}
         onPointerDownOutside={(e) => e.preventDefault()}
-        className="sm:max-w-[440px]"
+        className="sm:max-w-[480px]"
       >
         <DialogHeader>
-          <DialogTitle>Partida encontrada</DialogTitle>
+          <DialogTitle className="text-xl tracking-tight">Partida encontrada</DialogTitle>
           <DialogDescription>
             {lobby.map ?? "Mapa al azar"} · 5v5 ·{" "}
             {meAccepted && auto
@@ -63,19 +63,19 @@ export function AcceptDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col items-center gap-3 py-2">
+        <div className="flex flex-col items-center gap-4 rounded-xl border bg-muted/25 px-5 py-6">
           <span
             role="timer"
             aria-label={`${left} segundos para aceptar`}
             className={cn(
-              "font-mono text-5xl font-bold tabular-nums",
+              "font-mono text-6xl font-bold tracking-tight tabular-nums",
               left <= 5 && "text-destructive"
             )}
           >
             {left}
           </span>
           <div
-            className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
+            className="h-2 w-full overflow-hidden rounded-full bg-muted"
             aria-hidden
           >
             <div
