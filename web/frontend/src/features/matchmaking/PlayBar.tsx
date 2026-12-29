@@ -97,7 +97,7 @@ export function PlayBar({
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="rounded-xl border bg-card p-4 shadow-xs">
+      <div className="rounded-xl border border-border/80 bg-card p-4 shadow-sm">
         <div className="mb-3 flex items-center justify-between">
           <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Tu rating</span>
           <span className="text-[10px] font-medium text-muted-foreground">MMR</span>
@@ -180,7 +180,7 @@ export function PlayBar({
       </Column>
 
       </div>
-      <div className="flex flex-col gap-3 rounded-xl border bg-background/70 p-4">
+      <div className="flex flex-col gap-3 rounded-xl border border-primary/20 bg-card p-4 shadow-sm">
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <QueueInfo
             activity={state.queue_activity}
@@ -199,7 +199,7 @@ export function PlayBar({
             : `Servidores: ${servers.free} de ${servers.total} libres`}
         </span>
         {queue ? (
-          <div className="flex w-full flex-col items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 p-3">
+          <div className="flex w-full flex-col items-center gap-2 rounded-lg border border-primary/35 bg-primary/6 p-3 shadow-inner">
             <span className="flex items-center gap-2 font-semibold">
               <LoaderIcon className="size-4 animate-spin" aria-hidden />
               Buscando{" "}
@@ -231,7 +231,7 @@ export function PlayBar({
         ) : (
           <Button
             size="xl"
-            className="min-h-12 w-full text-base font-semibold shadow-sm"
+            className="min-h-12 w-full text-base font-semibold shadow-md shadow-primary/15"
             disabled={
               follower ||
               !state.open ||
