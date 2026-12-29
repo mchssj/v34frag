@@ -96,8 +96,15 @@ export function PlayBar({
   const noServer = servers.free === 0
 
   return (
-    <div className="flex flex-col gap-4">
-      <EloMeter elo={state.me.elo} level={state.me.level} />
+    <div className="flex flex-col gap-5">
+      <div className="rounded-xl border bg-card p-4 shadow-xs">
+        <div className="mb-3 flex items-center justify-between">
+          <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Tu rating</span>
+          <span className="text-[10px] font-medium text-muted-foreground">MMR</span>
+        </div>
+        <EloMeter elo={state.me.elo} level={state.me.level} />
+      </div>
+      <div className="flex flex-col gap-4">
       <Column title="Modo">
         <Segmented
           label="Modo de juego"
@@ -172,7 +179,8 @@ export function PlayBar({
         </span>
       </Column>
 
-      <div className="flex flex-col gap-2 border-t pt-4">
+      </div>
+      <div className="flex flex-col gap-3 rounded-xl border bg-background/70 p-4">
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <QueueInfo
             activity={state.queue_activity}
