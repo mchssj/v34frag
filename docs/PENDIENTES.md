@@ -1,5 +1,9 @@
 # Pendientes
 
+## Rediseño de matchmaking (2026-12-28): en curso en `kyan/newcmleague`
+
+Plan aprobado. Primera tanda visual aplicada a Jugar, panel de búsqueda, tarjetas del grupo, confirmación, sala y veto ([documentación](bitacora/2026-12-28-rediseno-matchmaking/DOCUMENTACION.md), [guía](bitacora/2026-12-28-rediseno-matchmaking/GUIA_IMPLEMENTACION.md)). **No desplegado.** Falta completar el pulido de componentes secundarios, QA visual desktop/responsive y ejecutar pruebas; no se han corrido lint, build, typecheck ni Vitest.
+
 Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-12-28** (auditoría y correcciones de frontend en `kyan/newcmleague`; todavía sin desplegar).
 
 ## Clips con la cámara en otro jugador (2026-12-26): commiteado, falta el portátil
