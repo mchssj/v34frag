@@ -287,11 +287,13 @@ function GroupView({ state, socketUp }: { state: MmState; socketUp: boolean }) {
     state.modes.find((m) => m.mode === mode)?.players_per_team ?? 5
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="flex flex-col gap-6">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b pb-5">
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[11px] font-semibold tracking-[0.18em] text-primary uppercase">CMLeague · Matchmaking</span>
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-[-0.4px]">Jugar</h1>
-          <p className="max-w-[72ch] text-sm text-pretty text-muted-foreground">
+          <h1 className="text-3xl font-bold tracking-[-0.8px]">Jugar</h1>
+          <p className="max-w-[72ch] text-sm leading-relaxed text-pretty text-muted-foreground">
             Entra solo o invita a un amigo. Equipos parejos por ELO, veto de
             capitanes y servidor automático.
           </p>
@@ -330,23 +332,26 @@ function GroupView({ state, socketUp }: { state: MmState; socketUp: boolean }) {
             autoAccept={state.auto_accept}
           />
         </div>
-      </div>
+      </header>
       <Card
         variant="outline"
-        className="grid items-stretch overflow-hidden shadow-[0_1px_2px_rgb(0_0_0/.04)] lg:grid-cols-[minmax(0,1fr)_21rem]"
+        className="grid items-stretch overflow-hidden border-border/80 bg-card shadow-sm xl:grid-cols-[minmax(0,1fr)_23rem]"
       >
-        <section aria-label="Tu equipo" className="flex flex-col gap-3 p-4">
-          <h2 className="text-sm font-semibold">
-            Tu equipo{" "}
+        <section aria-label="Tu equipo" className="flex min-w-0 flex-col gap-4 p-5 xl:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+            <h2 className="text-base font-semibold tracking-tight">
+              Tu equipo{" "}
             <span className="font-mono text-xs font-normal text-muted-foreground">
               {modeFullLabel(mode)}
             </span>
-          </h2>
-          <div className="flex-1">
+            </h2>
+            <span className="text-xs text-muted-foreground">{state.party?.members.length ?? 1} / {teamSize} jugadores del grupo</span>
+          </div>
+          <div className="min-h-[280px] flex-1">
             <GroupSlots state={state} teamSize={teamSize} />
           </div>
         </section>
-        <div className="border-t p-4 lg:border-t-0 lg:border-l">
+        <aside aria-label="Configuración de búsqueda" className="border-t bg-muted/20 p-5 xl:border-t-0 xl:border-l xl:p-6">
           {noModes ? (
             <div className="flex flex-col gap-4">
               <p className="text-sm text-muted-foreground">
@@ -364,7 +369,7 @@ function GroupView({ state, socketUp }: { state: MmState; socketUp: boolean }) {
               onRegion={setRegion}
             />
           )}
-        </div>
+        </aside>
       </Card>
       <PlayFeed state={state} />
       {showChat && <ChatDock party={state.party!} meNick={state.me.nick} />}
