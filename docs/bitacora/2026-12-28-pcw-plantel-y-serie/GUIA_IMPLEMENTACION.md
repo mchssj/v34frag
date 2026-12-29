@@ -53,6 +53,15 @@ La 2.13.5 incluye la 2.13.4 (la respuesta final de `!claim`, `!match`, `!stay` y
 
 **Web:** la PCW real `5dd9ef88…` muestra 3 mapas con sus picks. Pruebas de `series.ts`, las de la web entera y las de la API, bien.
 
+**La PCW completa (2026-12-29, después de desplegar):** [`pruebas/e2e_completa.sh`](pruebas/e2e_completa.sh). Tres cuentas publican, ofertan, eligen, marcan listos y vetan desde la página (un equipo de 9 contra uno de 5), y los bots juegan el BO3 entero: cuchillo con cambio de lado, 1-0, 1-1 y 2-1. 37 de 39 en la corrida; las otras dos eran del conteo de la prueba (sumaba la lista de demos), corregido y comprobado aparte sobre la misma partida. El miembro que no estaba entre los 7 ve la PCW, marca listos, recibe la contraseña y juega el mapa 2.
+
+Se vio en la sala, y es anterior a este requerimiento (`features/pcw/lib/room.ts`):
+
+- El punto verde de "conectado" marca a los primeros N de la lista, no a los que están: la web solo recibe cuántos hay. Con más de 5 se nota más.
+- El escudo de anticheat sale en verde para todos, sin mirar si lo tienen.
+- El **Chat de equipo** se muestra, pero en una PCW no deja enviar.
+- Con la serie 1-0 en curso, las estadísticas dicen "Empate" en los dos equipos.
+
 **No se probó:**
 - Con jugadores reales. En vivo, el que entra usa el menú de equipos del juego, y ese comando tumba el servidor local con bots: el cambio se probó con `!team`.
 - Quien se reconecta con su lugar ya ocupado.
