@@ -21,6 +21,7 @@ Implementación en curso en la rama `kyan/newcmleague`. El usuario aprobó el pl
 | `8fe9353f` | `PlayFeed.tsx` | Consistencia visual de paneles secundarios. |
 | `7942f56d` | `room/PostMatch.tsx` | Presentación del resumen posterior a la partida. |
 | `b0287ce1` | `PlayPage.tsx` | Corrección del cierre del encabezado tras la primera edición. |
+| `6f873535` | `PlayBar.tsx` | Mayor jerarquía para el estado de búsqueda y el botón principal. |
 
 ## Alcance técnico
 
