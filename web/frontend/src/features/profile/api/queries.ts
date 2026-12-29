@@ -110,6 +110,37 @@ export const myClipsOptions = queryOptions({
   queryFn: ({ signal }) => unwrap(api.GET("/api/v1/me/clips", { signal })),
 })
 
+/** Marcar (VIP) o sacar un clip propio de los favoritos. La estrella cambia al instante y vuelve si falla. */
+export function useClipFavorite() {
+  const queryClient = useQueryClient()
+  const put = (id: string, on: boolean) =>
+    queryClient.setQueryData(
+      myClipsOptions.queryKey,
+      (d) =>
+        d && {
+          ...d,
+          favorites: on
+            ? [id, ...d.favorites]
+            : d.favorites.filter((x) => x !== id),
+        }
+    )
+  return useMutation({
+    mutationFn: ({ id, on }: { id: string; on: boolean }) => {
+      const params = { params: { path: { id } } }
+      return unwrap(
+        on
+          ? api.PUT("/api/v1/me/clips/{id}/favorite", params)
+          : api.DELETE("/api/v1/me/clips/{id}/favorite", params)
+      )
+    },
+    onMutate: async ({ id, on }) => {
+      await queryClient.cancelQueries({ queryKey: profileKeys.clips })
+      put(id, on)
+    },
+    onError: (_e, { id, on }) => put(id, !on),
+  })
+}
+
 export function useSaveMyClips() {
   const queryClient = useQueryClient()
   return useMutation({

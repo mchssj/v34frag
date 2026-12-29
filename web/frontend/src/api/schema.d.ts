@@ -29046,6 +29046,122 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/clips/{id}/favorite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Marcar un clip mío como favorito
+         * @description Solo VIP (403 `VIP_REQUIRED`). 404 si no es mío o no tiene video. Marcarlo dos veces no cambia nada.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Hecho */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /**
+         * Sacar un clip de mis favoritos
+         * @description También con el VIP vencido. Si no estaba marcado, no cambia nada.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Hecho */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Datos inválidos */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o sesión vencida */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/players/{id}/clips/featured": {
         parameters: {
             query?: never;
@@ -42628,6 +42744,8 @@ export interface components {
             maps: string[];
             /** @description 1 o 2 si la cuenta es de un plantel; 0 si no */
             my_side: number;
+            /** @description PCW: las fichas de los dos bandos con el anticheat abierto ahora (replanteo 201). Solo para los planteles y el staff; si no, null */
+            anticheat: string[] | null;
             can_manage: boolean;
             can_start: boolean;
             can_ready: boolean;
@@ -43977,7 +44095,9 @@ export interface components {
             picked: string[];
             /** @description Los que se ven hoy en mi ficha, en orden */
             shown: string[];
-            /** @description Mis clips con video, del más nuevo al más viejo */
+            /** @description Mis clips favoritos (replanteo 200): los veo solo yo. No son los destacados de la ficha */
+            favorites: string[];
+            /** @description Mis clips con video, del más nuevo al más viejo: los últimos 200 y los favoritos */
             clips: components["schemas"]["FeaturedClip"][];
         };
         MyClipsPut: {

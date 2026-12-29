@@ -142,7 +142,7 @@ const RETENTION: [string, string][] = [
     "Mientras exista tu cuenta",
   ],
   [
-    "Partidas favoritas y búsquedas guardadas",
+    "Partidas y clips favoritos, y búsquedas guardadas",
     "Hasta que las borres o borres tu cuenta",
   ],
   ["Chat del grupo en Jugar", "Hasta que el grupo se deshace"],
@@ -203,7 +203,8 @@ const SECTIONS: LegalSection[] = [
           </li>
           <li>La fecha de tu última visita y tus notificaciones.</li>
           <li>
-            Tus partidas favoritas y tus búsquedas guardadas <Wip />
+            Tus partidas favoritas, tus clips favoritos y tus búsquedas
+            guardadas
           </li>
           <li>
             Tus equipos y cuál marcaste como principal, tus pedidos (de equipo,
@@ -232,8 +233,8 @@ const SECTIONS: LegalSection[] = [
             denuncias que mandas.
           </li>
           <li>
-            Las partidas que marcas como favoritas y las búsquedas que guardas,
-            con su nombre y sus filtros (VIP).
+            Las partidas y los clips tuyos que marcas como favoritos, y las
+            búsquedas que guardas, con su nombre y sus filtros (VIP).
           </li>
           <li>
             Tus preferencias del matchmaking, como el autoaceptar partida y el
@@ -515,10 +516,10 @@ const SECTIONS: LegalSection[] = [
           borran tus tierlists con sus comentarios y me gusta.
         </p>
         <p>
-          Tus partidas favoritas, tus búsquedas guardadas y el desglose de tu
-          ELO los ves solo tú. Con los filtros del ranking sales con lo que ya
-          es público: tu nick, tu foto, tu equipo, tus estadísticas, si eres
-          VIP, tu mapa más jugado y tu última partida; tu país, solo si tu
+          Tus partidas y clips favoritos, tus búsquedas guardadas y el desglose
+          de tu ELO los ves solo tú. Con los filtros del ranking sales con lo
+          que ya es público: tu nick, tu foto, tu equipo, tus estadísticas, si
+          eres VIP, tu mapa más jugado y tu última partida; tu país, solo si tu
           perfil no es privado. La tarjeta de stats se arma en tu navegador: no
           la guardamos.
         </p>

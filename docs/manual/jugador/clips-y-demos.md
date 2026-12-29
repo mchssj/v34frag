@@ -31,9 +31,16 @@ El video de cada jugada tarda un rato más (ver abajo): no llega otro aviso cuan
 Tu ficha pública tiene una pestaña **Clips** con tus mejores jugadas: hasta {{clips.destacados}} (hasta {{clips.destacados_vip}} con VIP). Los eliges en **Mi perfil** › [Clips](/profile/clips):
 
 - **Automático** (el de entrada): se muestran solos tus mejores clips con video. Van primero los más valiosos (ace, después los clutch más difíciles, 4k y 3k) y, entre dos iguales, el más nuevo.
-- **Elijo yo:** marcas con la estrella los que quieras y los ordenas con las flechas. El primero va arriba, en grande. Toca **Guardar**.
+- **Elijo yo:** marcas con el **pin** los que quieras y los ordenas con las flechas. El primero va arriba, en grande. Toca **Guardar**.
 
 Si en "Elijo yo" no marcas ninguno, tu ficha no muestra la pestaña Clips. Si dejas de ser VIP, no se borra nada: se ven los primeros {{clips.destacados}}.
+
+## Tus clips favoritos (VIP)
+
+En **Mi perfil** › [Clips](/profile/clips), cada clip tuyo tiene una **estrella** arriba a la derecha. Tócala para guardarlo como favorito: se guarda en el momento. Con **Favoritos**, arriba de la lista, ves solo esos.
+
+- Los favoritos los ves **solo tú**. Son otra cosa que los destacados: marcar uno no cambia tu ficha pública.
+- Guardar es para los **VIP** y no tiene límite. Si tu VIP vence, los sigues viendo y los puedes sacar, pero no puedes guardar otros hasta que lo renueves.
 
 ## Cuánto tarda el video
 

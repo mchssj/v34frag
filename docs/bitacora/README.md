@@ -359,3 +359,5 @@ Lo que quedó sin terminar o sin desplegar está resumido en [`../PENDIENTES.md`
 | 2026-12-28 | [El baneo en el perfil y banear desde ahí](2026-12-28-baneo-en-el-perfil/) | Pedido por Daniel: hasta cuándo y por qué, y el botón Banear para el staff. **En producción** (2026-12-29) |
 | 2026-12-28 | [Un segundo tier de VIP (Premium)](2026-12-28-premium/PLAN.md) | Pedido por Daniel. **Solo el plan, por aprobar** |
 | 2026-12-28 | [Robustez de salas y listas del frontend](2026-12-28-robustez-frontend/) | De Kyan. Integrado en `feat/marcos-pcw-baneos`, con las pruebas corridas. **En producción** (2026-12-29) |
+| 2026-12-29 | [Clips favoritos](2026-12-29-clips-favoritos/) | Pedido por Daniel: la estrella en Mi perfil › Clips, privada y VIP; los destacados pasan a un pin. Replanteo `200`, API y web. **Sin desplegar** |
+| 2026-12-29 | [La sala de una PCW muestra solo lo que sabe](2026-12-29-sala-pcw-datos-reales/) | Cuatro errores vistos en la prueba completa. Replanteo `201`, API y web. **Sin desplegar** |

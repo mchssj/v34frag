@@ -5,6 +5,7 @@ import {
   ArrowDownIcon,
   ArrowUpIcon,
   ListChecksIcon,
+  PinIcon,
   SparklesIcon,
   StarIcon,
   XIcon,
@@ -17,13 +18,16 @@ import { errorMessage } from "@/api/errors"
 import { QueryState } from "@/components/brand/QueryState"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Toggle } from "@/components/ui/toggle"
 import { mapsOptions } from "@/features/maps/api/queries"
 import { mapImage } from "@/features/maps/lib/catalog"
+import { VipStar } from "@/features/matches/components/FavoriteStar"
 import { fmtLong } from "@/features/player/lib/labels"
 import { clipKind } from "@/features/series/lib/series"
 import {
   myClipsOptions,
   myProfileOptions,
+  useClipFavorite,
   useSaveMyClips,
 } from "../api/queries"
 import { CardTitle, SectionCard } from "../components/ui"
@@ -32,6 +36,7 @@ import { gameLabel, useGame } from "@/features/shell/lib/game"
 
 // Mi Perfil › Clips (replanteo 76): los clips que se ven primero en la ficha pública. En automático se eligen
 // solos (los mejores con video, según la escala de la liga); con "Elijo yo", los marca el jugador y los ordena.
+// Los favoritos (replanteo 200) son otra cosa: privados, con la estrella, y se guardan al tocarla.
 
 type Data = Schemas["MyClips"]
 type Mode = Data["mode"]
@@ -70,6 +75,8 @@ function ClipsState() {
 
 function ClipsForm({ data }: { data: Data }) {
   const save = useSaveMyClips()
+  const favorite = useClipFavorite()
+  const [onlyFavorites, setOnlyFavorites] = useState(false)
   const maps = useQuery(mapsOptions()).data
   const nick = useQuery(myProfileOptions).data?.player?.nick
   const [mode, setMode] = useState<Mode>(data.mode)
@@ -80,6 +87,10 @@ function ClipsForm({ data }: { data: Data }) {
   // En automático, los que se eligen solos (la API los manda en `shown`).
   const chosen = (auto ? data.shown : picked).filter((id) => byId.has(id))
   const full = !auto && picked.length >= data.max
+  const favorites = new Set(data.favorites)
+  const listed = onlyFavorites
+    ? data.clips.filter((it) => favorites.has(it.clip.id))
+    : data.clips
   const dirty = mode !== data.mode || picked.join() !== data.picked.join()
 
   const toggle = (id: string) =>
@@ -133,7 +144,7 @@ function ClipsForm({ data }: { data: Data }) {
             onPick={() => setMode("manual")}
             icon={<ListChecksIcon aria-hidden className="size-4" />}
             title="Elijo yo"
-            text="Marcas con la estrella los que quieras y los ordenas. El primero va arriba."
+            text="Marcas con el pin los que quieras y los ordenas. El primero va arriba."
           />
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -240,16 +251,32 @@ function ClipsForm({ data }: { data: Data }) {
       <SectionCard className="flex flex-col gap-3 p-5">
         <CardTitle
           title="Todos tus clips"
-          description="Solo los que ya tienen video. Los rechazados no aparecen."
+          description="Solo los que ya tienen video. Con la estrella guardas tus favoritos, que ves solo tú; con el pin eliges los de tu ficha."
         />
+        {data.clips.length > 0 && (
+          <Toggle
+            pressed={onlyFavorites}
+            onPressedChange={setOnlyFavorites}
+            className="h-8 self-start rounded-md border border-dashed px-2.5 text-[13px]"
+          >
+            <StarIcon aria-hidden className="size-3.5" />
+            Favoritos ({data.favorites.length})
+          </Toggle>
+        )}
         {data.clips.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             Todavía no tienes clips con video. Salen de tus mejores jugadas en
             los mixes.
           </p>
+        ) : listed.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            Todavía no tienes clips favoritos. Toca la estrella de uno para
+            guardarlo.
+          </p>
         ) : (
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3">
-            {data.clips.map((it) => {
+            {listed.map((it) => {
+              const fav = favorites.has(it.clip.id)
               const on = chosen.includes(it.clip.id)
               const disabled = auto || (!on && full)
               return (
@@ -270,6 +297,24 @@ function ClipsForm({ data }: { data: Data }) {
                   >
                     <span className="absolute top-2 left-2 rounded-md bg-primary px-2 py-0.5 font-mono text-xs font-bold text-primary-foreground">
                       {clipKind(it.clip.type)}
+                    </span>
+                    <span className="absolute top-1.5 right-1.5">
+                      <VipStar
+                        on={fav}
+                        label={
+                          fav
+                            ? `Sacar ${title(it)} de favoritos`
+                            : `Marcar ${title(it)} como favorito`
+                        }
+                        pending={favorite.isPending}
+                        className="bg-background/85 hover:bg-background"
+                        onToggle={() =>
+                          favorite.mutate(
+                            { id: it.clip.id, on: !fav },
+                            { onError: (e) => toast.error(errorMessage(e)) }
+                          )
+                        }
+                      />
                     </span>
                     {it.match.map && (
                       <span className="font-mono text-lg font-bold drop-shadow">
@@ -307,7 +352,7 @@ function ClipsForm({ data }: { data: Data }) {
                       }
                       onClick={() => toggle(it.clip.id)}
                     >
-                      <StarIcon
+                      <PinIcon
                         aria-hidden
                         className={cn(on && "fill-current")}
                       />

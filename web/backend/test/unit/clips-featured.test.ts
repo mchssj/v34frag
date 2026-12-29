@@ -202,3 +202,46 @@ describe('Administración: rechazar y recuperar', () => {
     expect((await call('PATCH', '/api/v1/admin/clips/config', { featured_max: 0 })).status).toBe(400);
   });
 });
+
+describe('clips favoritos (replanteo 200)', () => {
+  it('GET /me/clips suma un favorito que no entra en los últimos 200 y descarta el que ya no es mío', async () => {
+    const AJENO = '33333333-3333-4333-8333-333333333333';
+    postgrest((url) => {
+      if (url.pathname.endsWith('/rpc/clip_my_featured')) return Response.json(FEATURED);
+      if (url.pathname.endsWith('/clip_favorites')) return Response.json([{ clip_id: C2 }, { clip_id: AJENO }]);
+      if (url.pathname.endsWith('/match_clip_list') && url.searchParams.get('select') === 'id')
+        return Response.json([{ id: C1 }]);
+      if (url.pathname.endsWith('/match_clip_list')) {
+        const pedidos = url.searchParams.get('id') ?? '';
+        return Response.json([row(C1, 1), row(C2, 2), { ...row(AJENO, 3), player_id: USER }].filter((x) => pedidos.includes(x.id)));
+      }
+      return undefined;
+    }, 'user');
+    const r = await call('GET', '/api/v1/me/clips');
+    const body = (await r.json()) as { favorites: string[]; clips: { clip: { id: string } }[] };
+    expect(r.status).toBe(200);
+    expect(body.favorites).toEqual([C2]);
+    expect(body.clips.map((x) => x.clip.id).sort()).toEqual([C1, C2]);
+  });
+  it('pide los clips de a 100: con más de 200 ids la URL no entra', async () => {
+    const ids = Array.from({ length: 201 }, (_, i) => `11111111-1111-4111-8111-${String(i).padStart(12, '0')}`);
+    postgrest((url) => {
+      if (url.pathname.endsWith('/rpc/clip_my_featured')) return Response.json(FEATURED);
+      if (url.pathname.endsWith('/match_clip_list') && url.searchParams.get('select') === 'id') return Response.json(ids.map((id) => ({ id })));
+      if (url.pathname.endsWith('/match_clip_list')) return Response.json(ids.filter((id) => url.search.includes(id)).map((id, i) => row(id, i)));
+      return undefined;
+    }, 'user');
+    const body = (await (await call('GET', '/api/v1/me/clips')).json()) as { clips: { clip: { id: string } }[] };
+    expect(body.clips.map((x) => x.clip.id)).toEqual(ids);
+    expect(Math.max(...calls.map((x) => x.url.href.length))).toBeLessThan(6000);
+  });
+  it('marcar y sacar llaman a la función con sí o no', async () => {
+    postgrest(() => new Response(null, { status: 204 }), 'user');
+    expect((await call('PUT', `/api/v1/me/clips/${C1}/favorite`)).status).toBe(204);
+    expect((await call('DELETE', `/api/v1/me/clips/${C1}/favorite`)).status).toBe(204);
+    expect(calls.filter((x) => x.url.pathname.endsWith('/rpc/clip_favorite_set')).map((x) => x.body)).toEqual([
+      { p_clip: C1, p_on: true }, { p_clip: C1, p_on: false },
+    ]);
+    expect((await call('PUT', `/api/v1/me/clips/${C1}/favorite`, undefined, false)).status).toBe(401);
+  });
+});

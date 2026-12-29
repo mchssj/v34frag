@@ -575,19 +575,19 @@ const SECTIONS: LegalSection[] = [
           </li>
           <li>
             Al vencer se apagan las ventajas: los cosméticos y las monedas VIP
-            quedan congelados y vuelven si renuevas. Las partidas favoritas y
-            las búsquedas que guardaste se siguen viendo y las puedes borrar,
-            pero no sumas nuevas.
+            quedan congelados y vuelven si renuevas. Las partidas y los clips
+            favoritos y las búsquedas que guardaste se siguen viendo y los
+            puedes borrar, pero no sumas nuevos.
           </li>
           <li>
             El VIP da ventajas de comodidad y estética (cosméticos, el desglose
-            de tu ELO, comparar hasta 5 jugadores, partidas favoritas, filtros
-            avanzados y búsquedas guardadas, descargar tu tarjeta de stats,
-            configs, créditos, ver quién visitó tu perfil y visitar hasta 15
-            perfiles por semana sin dejar rastro, autoaceptar las partidas del
-            matchmaking, prevetar mapas, bloquear a un jugador para que no te
-            toque en tu equipo, como preferencia, cambiarte el nombre dentro del
-            servidor en los mix, y similares).{" "}
+            de tu ELO, comparar hasta 5 jugadores, partidas y clips favoritos,
+            filtros avanzados y búsquedas guardadas, descargar tu tarjeta de
+            stats, configs, créditos, ver quién visitó tu perfil y visitar hasta
+            15 perfiles por semana sin dejar rastro, autoaceptar las partidas
+            del matchmaking, prevetar mapas, bloquear a un jugador para que no
+            te toque en tu equipo, como preferencia, cambiarte el nombre dentro
+            del servidor en los mix, y similares).{" "}
             <strong>Nunca da ventaja dentro de la partida</strong> ni sobre el
             ELO ni sobre las sanciones: con el autoaceptar, si no te conectas a
             tiempo, la sanción es la misma.

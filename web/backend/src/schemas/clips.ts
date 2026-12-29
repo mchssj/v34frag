@@ -188,7 +188,8 @@ export const MyClips = z
     max_vip: z.number().int().openapi({ description: 'El tope con VIP, para el aviso' }),
     picked: z.array(z.uuid()).openapi({ description: 'Los que eligió el admin, en orden (se guardan aunque esté en automático)' }),
     shown: z.array(z.uuid()).openapi({ description: 'Los que se ven hoy en mi ficha, en orden' }),
-    clips: z.array(FeaturedClip).openapi({ description: 'Mis clips con video, del más nuevo al más viejo' }),
+    favorites: z.array(z.uuid()).openapi({ description: 'Mis clips favoritos (replanteo 200): los veo solo yo. No son los destacados de la ficha' }),
+    clips: z.array(FeaturedClip).openapi({ description: 'Mis clips con video, del más nuevo al más viejo: los últimos 200 y los favoritos' }),
   })
   .openapi('MyClips');
 export const MyClipsPut = z
