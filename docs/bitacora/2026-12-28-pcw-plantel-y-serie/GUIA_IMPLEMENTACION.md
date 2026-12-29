@@ -2,7 +2,7 @@
 
 ## Estado
 
-Hecho y probado en local. **Sin desplegar.** El replanteo `199` quedó aplicado en la copia local.
+**Base (`199`), API y web en producción desde el 2026-12-29** (05:17 a 05:21 UTC, commit `4a40e580`, respaldo `20261229T051400Z`). **Falta el plugin.** Comprobado: el `199` pasó el ensayo con `rollback`; GO TO KNOW pasó de 7 a 10 jugadores, y los torneos y los permisos quedaron iguales; `/api/health` responde con el commit.
 
 ## Archivos
 

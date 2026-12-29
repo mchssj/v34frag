@@ -2,20 +2,20 @@
 
 Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-12-28** (auditoría y correcciones de frontend en `kyan/newcmleague`; todavía sin desplegar).
 
-## Lo de Kyan (`kyan/newcmleague`) junto con PCW y baneos (2026-12-28): sin desplegar
+## Lo de Kyan (`kyan/newcmleague`) junto con PCW y baneos: en producción desde el 2026-12-29
 
 En `feat/marcos-pcw-baneos` están todos los cambios de Kyan hasta `1900ecf4`, menos el rediseño del matchmaking (Daniel: no gustó): `PlayPage`, `PlayBar`, `GroupSlots`, `PlayFeed`, `ChatDock`, `InviteDialog`, `AcceptDialog` y el bloque de `index.css` quedaron como en `main`. La sala y el veto también volvieron al diseño anterior; solo queda el arreglo del modo sin mapas ([bitácora](bitacora/2026-12-28-rediseno-matchmaking/GUIA_IMPLEMENTACION.md)). Falta:
 
 - **Kyan:** seguir desde esta rama y no desde la suya, para no volver a traer el rediseño. La rama `feat/matchmaking-redesign` no se integró.
 
-## Marcos que no cargan, PCW con más de 5 y baneo en el perfil (2026-12-28): sin desplegar
+## Marcos que no cargan, PCW con más de 5 y baneo en el perfil: base, API y web en producción (2026-12-29); falta el plugin
 
-Rama `feat/marcos-pcw-baneos` (worktree `v34frag-revision`), sin push. Falta, en este orden:
+En `main` (`4a40e580`). Falta:
 
 1. ~~**Cloudflare:** sacar `/cosmetics/` y `/csgo/` de la regla de rate limiting~~ Hecho por Daniel el 2026-12-29 y comprobado: 194 pedidos de marcos en 9 s, ninguno rechazado (antes, 128).
-2. **Base:** replanteo `199`, con respaldo.
-3. **API y web**, y el `Caddyfile`.
-4. **Reporter 2.13.5** a #1, #2, #3 y #4 en la misma tanda ([guía](bitacora/2026-12-28-pcw-plantel-y-serie/GUIA_IMPLEMENTACION.md)). Ya incluye la 2.13.4. `2.14.1-juegos` al CS:GO #1.
+2. ~~**Base:** replanteo `199`~~ Hecho el 2026-12-29.
+3. ~~**API y web**~~ Hecho el 2026-12-29. Falta el `Caddyfile` (solo caché, sin apuro).
+4. **Pronto:** con el `199` y la 2.13.3, una PCW con más de 5 conectados de un equipo no puede empezar. **Reporter 2.13.5** a #1, #2, #3 y #4 en la misma tanda ([guía](bitacora/2026-12-28-pcw-plantel-y-serie/GUIA_IMPLEMENTACION.md)). Ya incluye la 2.13.4. `2.14.1-juegos` al CS:GO #1.
 5. **Probar con jugadores** el cambio de un jugador en una PCW de un equipo con más de 5.
 6. **Premium:** responder las 5 preguntas del [plan](bitacora/2026-12-28-premium/PLAN.md).
 

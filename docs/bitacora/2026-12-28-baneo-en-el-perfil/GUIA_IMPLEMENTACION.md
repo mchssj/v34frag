@@ -2,7 +2,7 @@
 
 ## Estado
 
-Hecho y probado en local. Sin desplegar. Solo web: no toca la base ni la API.
+En producción desde el 2026-12-29 (commit `4a40e580`). Solo web: no toca la base ni la API.
 
 ## Archivos
 
