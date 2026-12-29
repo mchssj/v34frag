@@ -91,7 +91,7 @@ export function RoomOverview({
   playerExtra?: (p: MmPlayer) => React.ReactNode
 }) {
   return (
-    <div className="grid items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,400px)_minmax(0,1fr)]">
+    <div className="grid items-start gap-5 2xl:grid-cols-[minmax(0,1fr)_minmax(340px,420px)_minmax(0,1fr)]">
       <TeamColumn
         lobby={lobby}
         team={1}
@@ -141,13 +141,13 @@ function TeamColumn({
       <section
         aria-label={sideLabel(lobby, team)}
         className={cn(
-          "flex-1 overflow-hidden rounded-xl border bg-card",
+          "flex-1 overflow-hidden rounded-xl border border-border/80 bg-card shadow-xs",
           open && "border-primary/60"
         )}
       >
         <h2
           className={cn(
-            "flex items-baseline justify-between border-b px-4 py-2 text-sm font-semibold",
+            "flex items-baseline justify-between border-b bg-muted/25 px-4 py-3 text-sm font-semibold",
             team === 1
               ? "shadow-[inset_3px_0_0_var(--primary)]"
               : "shadow-[inset_3px_0_0_var(--chart-2)]"
