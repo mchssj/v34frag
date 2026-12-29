@@ -60,10 +60,10 @@ function Panel({
     <Card
       variant="outline"
       asChild
-      className="overflow-hidden shadow-[0_1px_2px_rgb(0_0_0/.04)]"
+      className="overflow-hidden border-border/80 shadow-xs"
     >
       <section aria-label={title}>
-        <div className="flex items-center justify-between border-b px-4 py-3.5">
+        <div className="flex items-center justify-between border-b bg-muted/20 px-4 py-3.5">
           <h2 className="text-sm font-semibold">{title}</h2>
           {action}
         </div>
