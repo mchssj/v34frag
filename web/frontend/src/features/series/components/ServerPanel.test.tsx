@@ -242,6 +242,20 @@ describe("ServerPanel", () => {
     await waitFor(() => expect(sent).toEqual({ action: "allow_four", side: 2 }))
   })
 
+  it("PCW en vivo: a quien la juega le da el link a su sala", async () => {
+    serve(
+      mb({
+        kind: "pcw",
+        my_side: 1,
+        booking: booking({ kind: "pcw", status: "live" }),
+      })
+    )
+    renderWithQuery(<ServerPanel d={d({ kind: "pcw" })} names={names} />)
+    expect(
+      await screen.findByRole("link", { name: "Ir a la sala" })
+    ).toHaveAttribute("href", "/pcw?sala=m1")
+  })
+
   it("PCW: el equipo se marca listo y ve la sanción del abandono", async () => {
     let state = mb({ kind: "pcw", my_side: 2, can_ready: true })
     let hit = false
@@ -278,20 +292,6 @@ describe("ServerPanel", () => {
     ).toBeInTheDocument()
     // Con un solo equipo listo todavía no hay sala.
     expect(screen.queryByText("Ir a la sala")).not.toBeInTheDocument()
-  })
-
-  it("PCW en vivo: a quien la juega le da el link a su sala", async () => {
-    serve(
-      mb({
-        kind: "pcw",
-        my_side: 1,
-        booking: booking({ kind: "pcw", status: "live" }),
-      })
-    )
-    renderWithQuery(<ServerPanel d={d({ kind: "pcw" })} names={names} />)
-    expect(
-      await screen.findByRole("link", { name: "Ir a la sala" })
-    ).toHaveAttribute("href", "/pcw?sala=m1")
     expect(
       screen.getByRole("button", { name: "Ya no estamos listos" })
     ).toBeInTheDocument()
