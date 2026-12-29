@@ -658,7 +658,8 @@ export function describe(n: Notification, me?: string | null): Described {
         kind: "pcw",
         title: `Hay servidor para tu PCW: ${str(d.title, vs)}`,
         body: `Entren a ${str(d.server, "el servidor")} en los próximos 15 minutos.`,
-        link: matchLink(matchId),
+        // La sala tiene la conexión, el chat y quién entró: este aviso llega solo a los dos equipos.
+        link: matchId ? { to: "/pcw", search: { sala: matchId } } : undefined,
       }
     case "pcw_abandoned":
       return {

@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
 import { format, parseISO } from "date-fns"
 import { es } from "date-fns/locale"
 import { useId, useState } from "react"
@@ -81,6 +82,16 @@ export function ServerPanel({
         variant="outline"
         className="flex flex-col gap-3 px-4 py-3 text-[13px]"
       >
+        {mb.kind === "pcw" &&
+          mb.my_side > 0 &&
+          open &&
+          b?.status !== "ready" && (
+            <Button asChild size="sm">
+              <Link to="/pcw" search={{ sala: d.id }}>
+                Ir a la sala
+              </Link>
+            </Button>
+          )}
         {mb.ban_until && (
           <p className="rounded-lg bg-destructive/10 px-3 py-2 text-destructive">
             Por abandonar una PCW, tu equipo no puede crear ni aceptar PCW hasta
@@ -443,7 +454,13 @@ function StartMatch({ matchId, game }: { matchId: string; game: string }) {
       >
         <div className="flex flex-col gap-3 text-[13px]">
           <div className="flex flex-col gap-1.5">
-            <Label>Servidor libre <InfoTip>Elige un servidor disponible y apto para este torneo. Quedará reservado para toda la serie.</InfoTip></Label>
+            <Label>
+              Servidor libre{" "}
+              <InfoTip>
+                Elige un servidor disponible y apto para este torneo. Quedará
+                reservado para toda la serie.
+              </InfoTip>
+            </Label>
             {free.isPending ? (
               <Spinner />
             ) : items.length === 0 ? (
@@ -471,7 +488,13 @@ function StartMatch({ matchId, game }: { matchId: string; game: string }) {
             )}
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label>Espera a los equipos en cada mapa <InfoTip>Tiempo máximo que espera el servidor a que se conecten los equipos al iniciar cada mapa.</InfoTip></Label>
+            <Label>
+              Espera a los equipos en cada mapa{" "}
+              <InfoTip>
+                Tiempo máximo que espera el servidor a que se conecten los
+                equipos al iniciar cada mapa.
+              </InfoTip>
+            </Label>
             <Select value={wait} onValueChange={setWait}>
               <SelectTrigger aria-label="Minutos de espera">
                 <SelectValue />

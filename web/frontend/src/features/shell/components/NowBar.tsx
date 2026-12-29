@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query"
 import { Link, useRouterState } from "@tanstack/react-router"
 import { ArrowRightIcon, PlugZapIcon } from "lucide-react"
 import type { ReactNode } from "react"
@@ -7,6 +8,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { WatchTvButton } from "@/features/mixes/components/parts"
 import { sideName } from "@/features/public/lib/format"
+import { bookingOptions } from "@/features/series/api/booking"
 import { useFeaturedLive, type FeaturedLive } from "../api/queries"
 import { launchOnClick } from "@/lib/launcher"
 
@@ -16,15 +18,23 @@ import { launchOnClick } from "@/lib/launcher"
  * oculta dentro de la sala de lo que muestra.
  */
 export function NowBar() {
-  const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const here = useRouterState({
+    select: ({ location: l }) => {
+      const sala = (l.search as { sala?: string }).sala
+      return l.pathname === "/pcw" && sala ? pcwRoom(sala) : l.pathname
+    },
+  })
   const live = useFeaturedLive()
-  if (!live || pathname === roomPath(live)) return null
+  if (!live || here === roomPath(live)) return null
+  if (live.kind === "match" && here === pcwRoom(live.match.id)) return null
   return live.kind === "match" ? (
     <MatchNow live={live} />
   ) : (
     <MixNow mix={live.mix} />
   )
 }
+
+const pcwRoom = (id: string) => `/pcw?sala=${id}`
 
 function roomPath(live: FeaturedLive) {
   return live.kind === "match"
@@ -38,6 +48,14 @@ function MatchNow({
   live: Extract<FeaturedLive, { kind: "match" }>
 }) {
   const m = live.match
+  // Quien juega esa PCW va a su sala (conexión, chat); los demás, a la página de la serie: la sala no la pueden ver.
+  const booking = useQuery({
+    ...bookingOptions(m.id),
+    enabled: m.kind === "pcw",
+    refetchInterval: false,
+    staleTime: 60_000,
+  })
+  const playing = m.kind === "pcw" && (booking.data?.my_side ?? 0) > 0
   const subtitle = [
     m.event?.name ?? KIND_LABEL[m.kind],
     m.label,
@@ -63,10 +81,17 @@ function MatchNow({
         </Button>
       )}
       <Button asChild size="sm" className="h-7">
-        <Link to="/match/$id" params={{ id: m.id }}>
-          Ver sala
-          <ArrowRightIcon aria-hidden />
-        </Link>
+        {playing ? (
+          <Link to="/pcw" search={{ sala: m.id }}>
+            Ver sala
+            <ArrowRightIcon aria-hidden />
+          </Link>
+        ) : (
+          <Link to="/match/$id" params={{ id: m.id }}>
+            Ver sala
+            <ArrowRightIcon aria-hidden />
+          </Link>
+        )}
       </Button>
     </Frame>
   )
