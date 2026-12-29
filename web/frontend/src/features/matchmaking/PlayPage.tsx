@@ -287,10 +287,15 @@ function GroupView({ state, socketUp }: { state: MmState; socketUp: boolean }) {
     state.modes.find((m) => m.mode === mode)?.players_per_team ?? 5
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-[-0.4px]">Jugar</h1>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-end justify-between gap-5 border-b border-border/70 pb-5">
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-primary">
+            CMLeague · Competitive
+          </span>
+          <h1 className="text-3xl font-bold tracking-[-0.055em] sm:text-[2.1rem]">
+            Jugar
+          </h1>
           <p className="max-w-[72ch] text-sm text-pretty text-muted-foreground">
             Entra solo o invita a un amigo. Equipos parejos por ELO, veto de
             capitanes y servidor automático.
@@ -333,7 +338,7 @@ function GroupView({ state, socketUp }: { state: MmState; socketUp: boolean }) {
       </div>
       <Card
         variant="outline"
-        className="grid items-stretch overflow-hidden shadow-[0_1px_2px_rgb(0_0_0/.04)] lg:grid-cols-[minmax(0,1fr)_21rem]"
+        className="grid items-stretch overflow-hidden border-border/80 bg-card shadow-[0_12px_36px_rgb(0_0_0/.08)] lg:grid-cols-[minmax(0,1fr)_22rem]"
       >
         <section aria-label="Tu equipo" className="flex flex-col gap-3 p-4">
           <h2 className="text-sm font-semibold">
