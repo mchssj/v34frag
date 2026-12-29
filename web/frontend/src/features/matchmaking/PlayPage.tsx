@@ -131,7 +131,7 @@ export function PlayPage() {
   if ((queueOfGame(state, game) || lobby) && view !== "play") setView("play")
 
   return (
-    <section className="flex flex-col gap-6">
+    <section className="mx-auto flex w-full max-w-[1600px] flex-col gap-6">
       {error && (
         <Alert variant="destructive">
           <AlertTitle>No se pudo cargar el matchmaking</AlertTitle>
