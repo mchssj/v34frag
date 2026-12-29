@@ -4,7 +4,7 @@ Todo lo que se planteó o se empezó y todavía no está terminado o desplegado.
 
 ## PCW y torneo sin espectadores de los equipos (2026-12-29): subido, falta que cargue
 
-Reporter **2.13.6** subido a #1, #2 y #4; el #3, al terminar su partida. Falta confirmarlo en `mm_server_state.plugin_version`, subir la `2.14.2-juegos` al CS:GO #1 y publicar el changelog ([guía](bitacora/2026-12-29-pcw-sin-espectadores/GUIA_IMPLEMENTACION.md)). Aparte: los servidores tienen 12 lugares (uno del SourceTV); preguntar a los hostings por más.
+Reporter **2.13.6** subido a #1, #2, #3 y #4. Falta confirmarlo en `mm_server_state.plugin_version`, subir la `2.14.2-juegos` al CS:GO #1 y publicar el changelog ([guía](bitacora/2026-12-29-pcw-sin-espectadores/GUIA_IMPLEMENTACION.md)). Aparte: los servidores tienen 12 lugares (uno del SourceTV); preguntar a los hostings por más.
 
 ## Clips favoritos y la sala de PCW con datos reales: en producción desde el 2026-12-29
 

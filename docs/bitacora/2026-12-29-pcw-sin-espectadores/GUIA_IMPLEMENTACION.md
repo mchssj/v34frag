@@ -2,7 +2,7 @@
 
 ## Estado
 
-Web y manual en producción desde el 2026-12-29. **Reporter 2.13.6 subido a #1, #2 y #4** ese día (20:27 a 20:29 UTC, [`pruebas/desplegar_2.13.6.py`](pruebas/desplegar_2.13.6.py)); el #3 tenía una partida en vivo y se sube al terminar ([`pruebas/despliegue_2.13.6.log`](pruebas/despliegue_2.13.6.log)). Entra en el próximo cambio de mapa de cada uno. Falta el CS:GO #1.
+Web y manual en producción desde el 2026-12-29. **Reporter 2.13.6 subido a #1, #2 y #4** ese día (20:27 a 20:29 UTC, [`pruebas/desplegar_2.13.6.py`](pruebas/desplegar_2.13.6.py)); el #3, al terminar la partida que tenía en vivo ([`pruebas/despliegue_2.13.6.log`](pruebas/despliegue_2.13.6.log)). Entra en el próximo cambio de mapa de cada uno. Falta el CS:GO #1.
 
 | Archivo | Versión |
 |---|---|
