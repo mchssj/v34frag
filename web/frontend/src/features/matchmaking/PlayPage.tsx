@@ -288,7 +288,7 @@ function GroupView({ state, socketUp }: { state: MmState; socketUp: boolean }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b pb-5">
+      <header className="flex flex-wrap items-end justify-between gap-5 border-b border-border/70 pb-5">
         <div className="flex flex-col gap-1.5">
           <span className="text-[11px] font-semibold tracking-[0.18em] text-primary uppercase">
             CMLeague · Matchmaking
@@ -336,7 +336,7 @@ function GroupView({ state, socketUp }: { state: MmState; socketUp: boolean }) {
       </header>
       <Card
         variant="outline"
-        className="grid items-stretch overflow-hidden border-border/80 bg-card shadow-sm xl:grid-cols-[minmax(0,1fr)_23rem]"
+        className="grid items-stretch overflow-hidden border-border/80 bg-card shadow-[0_12px_36px_rgb(0_0_0/.08)] xl:grid-cols-[minmax(0,1fr)_23rem]"
       >
         <section aria-label="Tu equipo" className="flex min-w-0 flex-col gap-4 p-5 xl:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
