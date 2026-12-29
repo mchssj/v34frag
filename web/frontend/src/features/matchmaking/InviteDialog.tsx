@@ -35,15 +35,15 @@ export function InviteDialog({ invite }: { invite: MmInvite }) {
         showCloseButton={false}
         onEscapeKeyDown={(e) => e.preventDefault()}
         onInteractOutside={(e) => e.preventDefault()}
-        className="sm:max-w-[400px]"
+        className="sm:max-w-[440px]"
       >
         <DialogHeader>
-          <DialogTitle>Te invitaron a un grupo</DialogTitle>
+          <DialogTitle className="text-xl tracking-tight">Te invitaron a un grupo</DialogTitle>
           <DialogDescription>
             Si aceptas, sales de la cola y de tu grupo actual.
           </DialogDescription>
         </DialogHeader>
-        <div className="flex items-center gap-3 rounded-xl border p-3">
+        <div className="flex items-center gap-3 rounded-xl border bg-muted/25 p-4">
           <LevelBadge level={invite.from.level} size={30} />
           <div className="flex flex-col">
             <span className="font-semibold">{invite.from.nick}</span>
@@ -54,12 +54,12 @@ export function InviteDialog({ invite }: { invite: MmInvite }) {
           <span
             role="timer"
             aria-label={`${left} segundos para responder`}
-            className="ml-auto font-mono text-lg font-bold tabular-nums"
+            className="ml-auto font-mono text-2xl font-bold tabular-nums"
           >
             {left}s
           </span>
         </div>
-        <div className="h-1 overflow-hidden rounded-full bg-muted" aria-hidden>
+        <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
           <div
             className="h-full bg-primary transition-[width] duration-200"
             style={{ width: `${(left / INVITE_SECONDS) * 100}%` }}
