@@ -199,7 +199,7 @@ export function PlayBar({
             : `Servidores: ${servers.free} de ${servers.total} libres`}
         </span>
         {queue ? (
-          <div className="flex w-full flex-col items-center gap-2">
+          <div className="flex w-full flex-col items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 p-3">
             <span className="flex items-center gap-2 font-semibold">
               <LoaderIcon className="size-4 animate-spin" aria-hidden />
               Buscando{" "}
@@ -231,7 +231,7 @@ export function PlayBar({
         ) : (
           <Button
             size="xl"
-            className="w-full"
+            className="min-h-12 w-full text-base font-semibold shadow-sm"
             disabled={
               follower ||
               !state.open ||
