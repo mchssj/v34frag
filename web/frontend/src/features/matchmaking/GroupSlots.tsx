@@ -258,7 +258,7 @@ function MemberCard({
 }
 
 const dashed =
-  "flex size-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed bg-background/30 text-muted-foreground"
+  "flex size-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed bg-muted/20 text-muted-foreground transition-colors"
 
 function EmptySlot() {
   return (
