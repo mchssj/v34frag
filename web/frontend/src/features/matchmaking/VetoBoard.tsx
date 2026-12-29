@@ -108,7 +108,7 @@ export function VetoBoard({ lobby }: { lobby: MmLobby }) {
             No hay mapas configurados para este modo. El veto no puede mostrar opciones.
           </p>
         ) : (
-          <ul className="grid grid-cols-1 gap-2 xl:grid-cols-2">
+          <ul className="flex flex-col gap-2">
             {pool.map((m) => (
             <MapTile
               key={m.name}
