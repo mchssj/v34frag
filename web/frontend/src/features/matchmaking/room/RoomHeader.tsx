@@ -51,7 +51,7 @@ export function RoomHeader({
   return (
     <section
       aria-label="Partida"
-      className="overflow-hidden rounded-xl border border-border/80 bg-card shadow-sm"
+      className="overflow-hidden rounded-xl border border-border/80 bg-card shadow-md"
     >
       <MapBackdrop image={backdrop}>
         <div className="grid grid-cols-1 items-center gap-4 px-5 py-5 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:gap-8 sm:px-8 sm:py-7">
@@ -62,7 +62,7 @@ export function RoomHeader({
                 "inline-flex h-6 items-center gap-1.5 rounded-md border border-white/15 px-2.5 text-[11px] font-bold tracking-[.12em]",
                 live
                   ? "bg-destructive text-white"
-                  : "bg-secondary text-secondary-foreground"
+                  : "bg-background/85 text-foreground backdrop-blur-sm"
               )}
             >
               {live && (
@@ -90,7 +90,7 @@ export function RoomHeader({
           <WinChance lobby={lobby} />
         )}
       </MapBackdrop>
-      <div className="flex flex-wrap items-center gap-2.5 border-t bg-muted/50 px-5 py-2.5 text-xs text-muted-foreground sm:px-8">
+      <div className="flex flex-wrap items-center gap-2.5 border-t border-border/70 bg-muted/55 px-5 py-3 text-xs text-muted-foreground sm:px-8">
         <ServerIcon aria-hidden className="size-[13px]" />
         {details.filter(Boolean).join(" · ")}
         {isCountry(lobby.region) && <CountryFlag country={lobby.region} />}
