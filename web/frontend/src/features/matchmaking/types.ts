@@ -33,7 +33,8 @@ export type MmPlayer = MmVip & {
   party_id: string | null
   is_captain: boolean
   accepted: boolean
-  connected: boolean
+  /** null: no se sabe quién está, solo cuántos (`MmLobby.presence`, en una PCW). */
+  connected: boolean | null
   /** Desconectado durante la partida: hasta cuándo puede volver. */
   left_until: string | null
   /** No volvió a tiempo (plan, decisión "Abandono"). */
@@ -197,6 +198,10 @@ export type MmLobby = {
   sides?: { 1: string; 2: string }
   /** El tipo de partida en la cabecera, en lugar de "Matchmaking 5v5" (por ejemplo, "PCW BO3"). */
   kind_label?: string
+  /** Cuántos hay en el lado de cada equipo, cuando no se sabe quiénes (PCW). */
+  presence?: [number, number]
+  /** Un solo chat, el general (PCW). */
+  one_chat?: boolean
   /** La explicación del estado en el centro, en lugar de la del matchmaking. */
   status_hint?: string
   /** El escudo de cada bando que juega como equipo (PCW); sin él, la foto del capitán. */

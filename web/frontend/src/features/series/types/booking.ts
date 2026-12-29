@@ -57,6 +57,8 @@ export type MatchBooking = {
   maps: string[]
   /** 1 o 2 si la cuenta es de un plantel; 0 si no. */
   my_side: 0 | 1 | 2
+  /** PCW: fichas con el anticheat abierto (replanteo 201); null si quien mira no es de la partida. */
+  anticheat?: string[] | null
   can_manage: boolean
   can_start: boolean
   can_ready: boolean

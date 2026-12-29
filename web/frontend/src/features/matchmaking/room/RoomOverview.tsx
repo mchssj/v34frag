@@ -137,6 +137,8 @@ function TeamColumn({
     mode !== "detail" &&
     ["connecting", "live", "finished"].includes(lobby.status)
   const mine = lobby.players.some((p) => p.is_me && p.team === team)
+  // Con un solo chat, va en la columna del rival (o en la segunda, para quien mira sin jugar).
+  const noChatHere = mine || (team === 1 && !lobby.players.some((p) => p.is_me))
   const { main, gone, open } = roomRows(lobby, team, mode === "preview")
   // (replanteo 113) El efecto de nombre de la tienda (en las filas, sin el marco): una sola consulta para las dos columnas.
   const cosmetics = useQuery(
@@ -166,7 +168,13 @@ function TeamColumn({
             </span>
           ) : (
             <span className="text-[11px] font-normal text-muted-foreground">
-              {mode === "detail" ? "Esta partida" : "Últimas 30 partidas"}
+              {lobby.presence
+                ? live && lobby.status !== "finished"
+                  ? `${lobby.presence[team - 1]} en su lado`
+                  : null
+                : mode === "detail"
+                  ? "Esta partida"
+                  : "Últimas 30 partidas"}
             </span>
           )}
         </h2>
@@ -189,7 +197,7 @@ function TeamColumn({
         </ul>
       </section>
       {/* Debajo de los jugadores: el de equipo en tu columna y el general en la del rival. */}
-      {lobby.match_id && mode === "live" && (
+      {lobby.match_id && mode === "live" && !(lobby.one_chat && noChatHere) && (
         <LobbyChat lobby={lobby} scope={mine ? "team" : "all"} />
       )}
     </div>
@@ -295,7 +303,7 @@ function PlayerCard({
           )}
         </span>
         <span className="ml-auto flex shrink-0 items-center gap-1.5">
-          {showConnection && <ConnectionDot p={p} />}
+          {showConnection && p.connected !== null && <ConnectionDot p={p} />}
           {mode !== "detail" && p.elo_trend !== null && (
             <Trend value={p.elo_trend} />
           )}
@@ -355,7 +363,7 @@ function PlayerCard({
           <Stat label="K/R" value={r.kr.toFixed(2)} />
           <Stat label="ADR" value={r.adr.toFixed(1)} />
         </dl>
-      ) : (
+      ) : lobby.presence ? null : (
         <span className="text-xs text-muted-foreground">
           Sin partidas todavía
         </span>
@@ -624,11 +632,13 @@ function Center({
             >
               {/* (replanteo 108) Con todos adentro, el plazo es para el !ready (3 min desde el último). */}
               Quedan {fmtClock(secondsLeft(lobby.connect_deadline, now) * 1000)}{" "}
-              {lobby.players.every((p) => p.connected)
-                ? "para que todos escriban !ready"
-                : "para entrar"}{" "}
-              · {lobby.players.filter((p) => p.connected).length}/
-              {lobby.players.length} conectados
+              {lobby.presence
+                ? `para entrar · ${lobby.presence[0]} y ${lobby.presence[1]} en su lado`
+                : `${
+                    lobby.players.every((p) => p.connected)
+                      ? "para que todos escriban !ready"
+                      : "para entrar"
+                  } · ${lobby.players.filter((p) => p.connected).length}/${lobby.players.length} conectados`}
             </p>
           )}
         </div>

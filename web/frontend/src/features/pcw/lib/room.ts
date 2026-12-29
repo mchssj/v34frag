@@ -69,7 +69,6 @@ export function pcwToLobby(
   const b = m.booking!
   const v = vetoState(b.pool, m.best_of, b.actions)
   const [us, them] = seriesScore(b.scores)
-  const inServer = b.step === "wait" || b.step === "live"
   const pool: MmVetoMap[] = b.pool.map((name) => ({
     name,
     label: mapLabel(name),
@@ -89,13 +88,14 @@ export function pcwToLobby(
     // Quien hace el veto de su lado, como el capitán del matchmaking.
     is_captain: isCaptain(p, team, i),
     accepted: true,
-    connected: inServer && i < b.present[team - 1],
+    // La web sabe cuántos hay en cada lado, no quiénes: va en `presence`.
+    connected: null,
     left_until: null,
     abandoned: false,
     is_me: p.id === meId,
     photo_url: p.photo ?? null,
     country: null,
-    anticheat: true,
+    anticheat: b.anticheat?.includes(p.id) ?? false,
     form: [],
     fav_map: null,
     meetings: { with: [], against: [] },
@@ -145,5 +145,7 @@ export function pcwToLobby(
     crests: { 1: m.us.team, 2: m.them.team },
     kind_label: `PCW BO${m.best_of} · serie ${us}-${them}`,
     status_hint: hint(m),
+    presence: b.present,
+    one_chat: true,
   }
 }
