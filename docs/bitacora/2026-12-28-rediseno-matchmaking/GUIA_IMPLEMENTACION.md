@@ -16,6 +16,11 @@ Implementación en curso en la rama `kyan/newcmleague`. El usuario aprobó el pl
 | `31ed38b4` | `RoomHeader.tsx` | Presentación del marcador y datos de partida. |
 | `3f37d40b` | `RoomOverview.tsx` | Distribución de columnas y paneles de sala. |
 | `f5e99f54`, `9cd810c6` | `VetoBoard.tsx` | Jerarquía de veto y presentación legible de mapas. |
+| `52bdb585` | `InviteDialog.tsx` | Unificación visual de invitaciones. |
+| `1261b81d` | `ChatDock.tsx` | Ajuste de ventana y cabecera del chat de grupo. |
+| `8fe9353f` | `PlayFeed.tsx` | Consistencia visual de paneles secundarios. |
+| `7942f56d` | `room/PostMatch.tsx` | Presentación del resumen posterior a la partida. |
+| `b0287ce1` | `PlayPage.tsx` | Corrección del cierre del encabezado tras la primera edición. |
 
 ## Alcance técnico
 
