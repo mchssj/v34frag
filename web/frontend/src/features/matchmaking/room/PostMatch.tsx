@@ -29,8 +29,8 @@ export function MatchSummary({ lobby }: { lobby: MmLobby }) {
   const progress = next ? ((after - floor) / (next - floor)) * 100 : 100
   const compared = comparedToAverage(stat, me.recent)
   return (
-    <section aria-label="Tu resumen" className="rounded-xl border bg-card p-4">
-      <h2 className="text-sm font-semibold">Tu partida</h2>
+    <section aria-label="Tu resumen" className="rounded-xl border border-border/80 bg-card p-5 shadow-xs">
+      <h2 className="text-base font-semibold tracking-tight">Tu partida</h2>
       <div className="mt-2 flex items-center gap-2 font-mono tabular-nums">
         <span className="text-muted-foreground">{me.elo}</span>
         <span aria-hidden className="text-muted-foreground">
