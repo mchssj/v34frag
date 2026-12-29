@@ -12,7 +12,7 @@ En `feat/marcos-pcw-baneos` están todos los cambios de Kyan hasta `1900ecf4`, m
 
 Rama `feat/marcos-pcw-baneos` (worktree `v34frag-revision`), sin push. Falta, en este orden:
 
-1. **Cloudflare (Daniel):** sacar `/cosmetics/` y `/csgo/` de la regla de rate limiting ([guía](bitacora/2026-12-28-marcos-no-cargan/GUIA_IMPLEMENTACION.md)). Es lo que arregla los marcos y no depende de lo demás.
+1. ~~**Cloudflare:** sacar `/cosmetics/` y `/csgo/` de la regla de rate limiting~~ Hecho por Daniel el 2026-12-29 y comprobado: 194 pedidos de marcos en 9 s, ninguno rechazado (antes, 128).
 2. **Base:** replanteo `199`, con respaldo.
 3. **API y web**, y el `Caddyfile`.
 4. **Reporter 2.13.5** a #1, #2, #3 y #4 en la misma tanda ([guía](bitacora/2026-12-28-pcw-plantel-y-serie/GUIA_IMPLEMENTACION.md)). Ya incluye la 2.13.4. `2.14.1-juegos` al CS:GO #1.

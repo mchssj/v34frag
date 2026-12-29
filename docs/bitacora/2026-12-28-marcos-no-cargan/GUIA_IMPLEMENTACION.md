@@ -2,7 +2,7 @@
 
 ## Estado
 
-`deploy/vps/Caddyfile` cambiado, sin desplegar. **La regla de Cloudflare la tiene que cambiar Daniel: es lo que lo arregla.** La caché sola ayuda en las visitas siguientes, no en la primera.
+**Arreglado en producción el 2026-12-29:** Daniel sacó `/cosmetics/` y `/csgo/` de la regla de Cloudflare. Falta el `Caddyfile`, que solo suma caché para las visitas siguientes.
 
 ## Despliegue
 
@@ -22,7 +22,7 @@
 | 210 pedidos en dos ráfagas seguidas | Todos `200`: el conteo de Cloudflare tarda unos segundos en cortar. Por eso falla "a veces" |
 | Los 105 marcos, uno por uno | `200` y con su tipo: no falta ningún archivo |
 
-Falta repetir la primera después de cambiar la regla: tiene que dar todo `200`. El `Caddyfile` no se validó con `caddy validate`.
+Repetida con la regla cambiada (2026-12-29): 194 pedidos de marcos y 110 a `/csgo/`, todos `200`. El `Caddyfile` pasa `caddy adapt` (sin el `import` del acceso); falta `caddy validate` al copiarlo.
 
 ## Cómo revertir
 

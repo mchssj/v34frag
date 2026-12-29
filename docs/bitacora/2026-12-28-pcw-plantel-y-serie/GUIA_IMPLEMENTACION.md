@@ -16,7 +16,20 @@ Hecho y probado en local. **Sin desplegar.** El replanteo `199` quedó aplicado 
 
 ## Despliegue
 
-El orden entre las partes da igual: cada una funciona sin las otras.
+Base, API y web van en la misma tanda y en ese orden. **El plugin, cuanto antes después:** con el `199` y la 2.13.3, el servidor pone a jugar a todo el equipo conectado, también a los que antes quedaban de espectadores.
+
+### Base, API y web (preparado el 2026-12-29)
+
+Comprobado ese día, solo con lecturas: `match_roster` e `is_match_participant` de producción son las del `199` sin el cambio, y las cinco funciones que dependen de ellas son iguales a las de la copia donde se probó. La API (`17095f7f`) y la web en línea son iguales a `main`.
+
+1. Sin salas ni reservas activas (el reinicio de la API corta unos segundos los sockets del matchmaking).
+2. `main` avanza hasta esta rama (fast-forward) y se sube.
+3. Respaldo: `sudo cmleague-respaldar` en el VPS.
+4. El `199` en una transacción con `rollback` y, si pasa, de verdad; las dos con `lock_timeout = 5s`.
+5. `deploy/vps/desplegar.sh api` y después `web`, desde un worktree limpio en ese commit, con `VPS_HOST` exportada.
+6. Comprobar `/api/health` con el commit, la PCW `5dd9ef88…` con 3 mapas y el perfil de un baneado.
+
+**Volver atrás:** web y API, apuntando `current` a la versión anterior (`7bf657d82cf8` y `17095f7f9638`) y reiniciando `cmleague-api`; base, con la inversa del `199`. No se pierden datos: el `199` solo cambia dos funciones.
 
 1. **Base:** respaldo y `199`, con `lock_timeout`. No cambia firmas.
 2. **API y web.**
