@@ -2,7 +2,7 @@
 
 ## Estado
 
-Hecho y probado en local, con el `200` aplicado en la copia local. **Sin desplegar.**
+**En producción desde el 2026-12-29** (20:25 a 20:27 UTC, commit `6f96e057`, respaldo `20261229T201940Z`, replanteos probados antes con `rollback`).
 
 ## Despliegue
 

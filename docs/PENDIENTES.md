@@ -2,13 +2,13 @@
 
 Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-12-28** (auditoría y correcciones de frontend en `kyan/newcmleague`; todavía sin desplegar).
 
-## PCW y torneo sin espectadores de los equipos (2026-12-29): sin desplegar
+## PCW y torneo sin espectadores de los equipos (2026-12-29): subido, falta que cargue
 
-Reporter **2.13.6** a #1, #2, #3 y #4 en la misma tanda, y `2.14.2-juegos` al CS:GO #1 ([guía](bitacora/2026-12-29-pcw-sin-espectadores/GUIA_IMPLEMENTACION.md)). Rama `feat/clips-favoritos`. Aparte: los servidores tienen 12 lugares (uno del SourceTV); preguntar a los hostings por más.
+Reporter **2.13.6** subido a #1, #2 y #4; el #3, al terminar su partida. Falta confirmarlo en `mm_server_state.plugin_version`, subir la `2.14.2-juegos` al CS:GO #1 y publicar el changelog ([guía](bitacora/2026-12-29-pcw-sin-espectadores/GUIA_IMPLEMENTACION.md)). Aparte: los servidores tienen 12 lugares (uno del SourceTV); preguntar a los hostings por más.
 
-## Clips favoritos y la sala de PCW con datos reales (2026-12-29): sin desplegar
+## Clips favoritos y la sala de PCW con datos reales: en producción desde el 2026-12-29
 
-Rama `feat/clips-favoritos`. Falta: replanteos `200` y `201` con respaldo, API y web ([clips](bitacora/2026-12-29-clips-favoritos/GUIA_IMPLEMENTACION.md), [sala](bitacora/2026-12-29-sala-pcw-datos-reales/GUIA_IMPLEMENTACION.md)).
+Replanteos `200` y `201`, API y web. Falta publicar el changelog ([clips](bitacora/2026-12-29-clips-favoritos/GUIA_IMPLEMENTACION.md), [sala](bitacora/2026-12-29-sala-pcw-datos-reales/GUIA_IMPLEMENTACION.md)).
 
 ## Lo de Kyan (`kyan/newcmleague`) junto con PCW y baneos: en producción desde el 2026-12-29
 
