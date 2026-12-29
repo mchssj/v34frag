@@ -2,7 +2,7 @@
 
 ## Estado
 
-**Base (`199`), API y web en producción desde el 2026-12-29** (05:17 a 05:21 UTC, commit `4a40e580`, respaldo `20261229T051400Z`). **Falta el plugin.** Comprobado: el `199` pasó el ensayo con `rollback`; GO TO KNOW pasó de 7 a 10 jugadores, y los torneos y los permisos quedaron iguales; `/api/health` responde con el commit.
+**Base (`199`), API y web en producción desde el 2026-12-29** (05:17 a 05:21 UTC, commit `4a40e580`, respaldo `20261229T051400Z`). **Reporter 2.13.5 subido a #1, #2, #3 y #4** el 2026-12-29 (05:25 a 05:26 UTC, [`pruebas/desplegar_2.13.5.py`](pruebas/desplegar_2.13.5.py)), con los cuatro libres y la 2.13.3 en `disabled/`: entra en el próximo cambio de mapa de cada uno. El CS:GO #1 sigue con la `2.14.0-juegos`. Comprobado: el `199` pasó el ensayo con `rollback`; GO TO KNOW pasó de 7 a 10 jugadores, y los torneos y los permisos quedaron iguales; `/api/health` responde con el commit.
 
 ## Archivos
 

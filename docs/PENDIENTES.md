@@ -8,14 +8,14 @@ En `feat/marcos-pcw-baneos` están todos los cambios de Kyan hasta `1900ecf4`, m
 
 - **Kyan:** seguir desde esta rama y no desde la suya, para no volver a traer el rediseño. La rama `feat/matchmaking-redesign` no se integró.
 
-## Marcos que no cargan, PCW con más de 5 y baneo en el perfil: base, API y web en producción (2026-12-29); falta el plugin
+## Marcos que no cargan, PCW con más de 5 y baneo en el perfil: en producción (2026-12-29); falta que cargue el plugin
 
 En `main` (`4a40e580`). Falta:
 
 1. ~~**Cloudflare:** sacar `/cosmetics/` y `/csgo/` de la regla de rate limiting~~ Hecho por Daniel el 2026-12-29 y comprobado: 194 pedidos de marcos en 9 s, ninguno rechazado (antes, 128).
 2. ~~**Base:** replanteo `199`~~ Hecho el 2026-12-29.
 3. ~~**API y web**~~ Hecho el 2026-12-29. Falta el `Caddyfile` (solo caché, sin apuro).
-4. **Pronto:** con el `199` y la 2.13.3, una PCW con más de 5 conectados de un equipo no puede empezar. **Reporter 2.13.5** a #1, #2, #3 y #4 en la misma tanda ([guía](bitacora/2026-12-28-pcw-plantel-y-serie/GUIA_IMPLEMENTACION.md)). Ya incluye la 2.13.4. `2.14.1-juegos` al CS:GO #1.
+4. ~~**Reporter 2.13.5** a #1, #2, #3 y #4~~ Subido el 2026-12-29 (05:25 UTC). Falta confirmar en `mm_server_state.plugin_version` que cargó en cada uno (próximo cambio de mapa) y publicar el changelog después. **Al CS:GO #1** le falta la `2.14.1-juegos`.
 5. **Probar con jugadores** el cambio de un jugador en una PCW de un equipo con más de 5.
 6. **Premium:** responder las 5 preguntas del [plan](bitacora/2026-12-28-premium/PLAN.md).
 
