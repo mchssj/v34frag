@@ -13,7 +13,7 @@ import {
 } from "vitest"
 
 import { renderWithQuery } from "@/test/render"
-import { BanIpsSection, ipOptions } from "./BanIpsSection"
+import { BanIpsSection, BannedIp, ipOptions } from "./BanIpsSection"
 
 // Baneo por IP (replanteo 149, docs/bitacora/2026-11-26-baneo-por-ip).
 const API = "http://api.test"
@@ -196,6 +196,86 @@ describe("BanIpsSection", () => {
       expect(put).toHaveBeenLastCalledWith(
         expect.objectContaining({ full: true })
       )
+    )
+  })
+
+  it("permite buscar excepciones en páginas posteriores de un rango ya baneado", async () => {
+    const addException = vi.fn()
+    server.use(
+      http.get(`${API}/api/v1/admin/ip-ranges/accounts`, ({ request }) => {
+        const url = new URL(request.url)
+        const requestedPage = Number(url.searchParams.get("page") ?? "1")
+        if (requestedPage === 1) {
+          const items = Array.from({ length: 50 }, (_, i) => ({
+            player_id: `eeeeeeee-0000-4000-8000-${String(i + 1).padStart(12, "0")}`,
+            user_id: null,
+            alias: `Jugador ${i + 1}`,
+            banned: false,
+            sources: ["web"],
+            ips: 1,
+            last_seen_at: "2026-11-26T00:00:00Z",
+          }))
+          return HttpResponse.json({
+            ...page(items),
+            total: 51,
+            per: 50,
+            page: 1,
+          })
+        }
+        return HttpResponse.json({
+          ...page([
+            {
+              player_id: null,
+              user_id: "ffffffff-0000-4000-8000-000000000051",
+              alias: "Jugador 51",
+              banned: false,
+              sources: ["web"],
+              ips: 1,
+              last_seen_at: "2026-11-25T00:00:00Z",
+            },
+          ]),
+          total: 51,
+          per: 50,
+          page: 2,
+        })
+      }),
+      http.post(
+        `${API}/api/v1/admin/ban-ips/:id/exceptions`,
+        async ({ request }) => {
+          addException(await request.json())
+          return HttpResponse.json(
+            { id: "22222222-2222-4222-8222-222222222222" },
+            { status: 201 }
+          )
+        }
+      )
+    )
+
+    renderWithQuery(
+      <BannedIp
+        ip={{
+          id: "11111111-1111-4111-8111-111111111111",
+          ip: "181.45.0.0/16",
+          expires_at: null,
+          exceptions: [],
+        }}
+        playerId={PLAYER}
+        lifting={false}
+        onLift={() => undefined}
+      />
+    )
+    await userEvent.click(
+      screen.getByRole("button", { name: "Exceptuar a alguien" })
+    )
+    expect(await screen.findByRole("navigation", { name: "Paginación de cuentas de 181.45.0.0/16" })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Siguiente" }))
+    await userEvent.click(
+      await screen.findByRole("button", { name: "+ Jugador 51" })
+    )
+    await waitFor(() =>
+      expect(addException).toHaveBeenCalledWith({
+        user_id: "ffffffff-0000-4000-8000-000000000051",
+      })
     )
   })
 })

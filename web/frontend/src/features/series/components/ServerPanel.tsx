@@ -6,6 +6,7 @@ import { toast } from "sonner"
 
 import { errorMessage } from "@/api/errors"
 import { ConfirmDialog } from "@/components/brand/ConfirmDialog"
+import { InfoTip } from "@/components/brand/InfoTip"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -442,7 +443,7 @@ function StartMatch({ matchId, game }: { matchId: string; game: string }) {
       >
         <div className="flex flex-col gap-3 text-[13px]">
           <div className="flex flex-col gap-1.5">
-            <Label>Servidor libre</Label>
+            <Label>Servidor libre <InfoTip>Elige un servidor disponible y apto para este torneo. Quedará reservado para toda la serie.</InfoTip></Label>
             {free.isPending ? (
               <Spinner />
             ) : items.length === 0 ? (
@@ -470,7 +471,7 @@ function StartMatch({ matchId, game }: { matchId: string; game: string }) {
             )}
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label>Espera a los equipos en cada mapa</Label>
+            <Label>Espera a los equipos en cada mapa <InfoTip>Tiempo máximo que espera el servidor a que se conecten los equipos al iniciar cada mapa.</InfoTip></Label>
             <Select value={wait} onValueChange={setWait}>
               <SelectTrigger aria-label="Minutos de espera">
                 <SelectValue />

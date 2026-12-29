@@ -1,6 +1,7 @@
 import { AlertTriangleIcon } from "lucide-react"
 import { useState } from "react"
 
+import { InfoTip } from "@/components/brand/InfoTip"
 import { Segmented } from "@/components/brand/Segmented"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -147,7 +148,7 @@ function PublishForm({
 
       <div className="flex flex-col gap-5 p-4">
         <div className="flex flex-col gap-2">
-          <Label>Formato</Label>
+          <Label>Formato <InfoTip>Cuántos mapas se juegan: BO1 es al mejor de uno; BO3, al mejor de tres.</InfoTip></Label>
           <Segmented
             label="Formato"
             value={v.best_of}
@@ -174,7 +175,7 @@ function PublishForm({
 
         <div className="flex flex-col gap-2">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="pub-when">Hora</Label>
+            <Label htmlFor="pub-when">Hora <InfoTip>Fecha y hora previstas para jugar. Si lo dejas vacío, queda a convenir.</InfoTip></Label>
             <Input
               id="pub-when"
               type="datetime-local"
@@ -200,7 +201,7 @@ function PublishForm({
         />
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="pub-note">Nota</Label>
+          <Label htmlFor="pub-note">Nota <InfoTip>Mensaje breve para explicar qué buscan o coordinar detalles con el otro equipo.</InfoTip></Label>
           <Textarea
             id="pub-note"
             value={v.note}
@@ -212,7 +213,7 @@ function PublishForm({
 
         {features.invite && (
           <div className="flex flex-col gap-2">
-            <Label>Desafío directo</Label>
+            <Label>Desafío directo <InfoTip>Si eliges un equipo, solo ese equipo podrá aceptar la PCW. Si queda abierta, puede responder cualquiera.</InfoTip></Label>
             <Select
               value={v.invited?.id ?? "all"}
               onValueChange={(id) =>
@@ -246,7 +247,7 @@ function PublishForm({
               onCheckedChange={(on) => set("discord", on)}
             />
             <Label htmlFor="pub-discord">
-              Avisar en el Discord de CM League
+              Avisar en el Discord de CM League <InfoTip>Publica un aviso en el Discord cuando se crea esta PCW.</InfoTip>
             </Label>
           </div>
         )}

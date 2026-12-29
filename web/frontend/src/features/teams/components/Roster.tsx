@@ -6,6 +6,7 @@ import { useState } from "react"
 import { toast } from "sonner"
 
 import { errorMessage } from "@/api/errors"
+import { InfoTip } from "@/components/brand/InfoTip"
 import { idLabel, type Game } from "@/features/shell/lib/game"
 import { ConfirmDialog } from "@/components/brand/ConfirmDialog"
 import { PlayerAvatar } from "@/components/brand/PlayerAvatar"
@@ -226,8 +227,12 @@ function RowMenu({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[230px]">
-        <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+        <DropdownMenuLabel className="flex items-center gap-1.5 text-xs font-normal text-muted-foreground">
           Estado en el roster
+          <InfoTip>
+            Define si el integrante figura como jugador activo, suplente o
+            coach. El coach no se inscribe como jugador en torneos.
+          </InfoTip>
         </DropdownMenuLabel>
         {(["player", "sub", "coach"] as const).map((s) => (
           <DropdownMenuItem

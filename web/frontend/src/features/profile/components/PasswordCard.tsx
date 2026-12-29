@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { ErrorAlert } from "@/components/brand/ErrorAlert"
+import { InfoTip } from "@/components/brand/InfoTip"
 import {
   passwordChangedText,
   passwordFeedback,
@@ -112,6 +113,7 @@ export function PasswordCard() {
             <PasswordField
               id="password-current"
               label="Contraseña actual"
+              help="Tu contraseña vigente; se comprueba antes de guardar la nueva."
               value={values.current}
               onChange={(v) => edit("current", v)}
               placeholder="••••••••"
@@ -129,6 +131,7 @@ export function PasswordCard() {
             <PasswordField
               id="password-next"
               label="Contraseña nueva"
+              help="Debe tener al menos 8 caracteres. La indicación de abajo muestra su fortaleza."
               value={values.next}
               onChange={(v) => edit("next", v)}
               placeholder="Mínimo 8 caracteres"
@@ -159,6 +162,7 @@ export function PasswordCard() {
             <PasswordField
               id="password-confirm"
               label="Repite la contraseña nueva"
+              help="Vuelve a escribir la contraseña nueva para comprobar que coincida."
               value={values.confirm}
               onChange={(v) => edit("confirm", v)}
               placeholder="••••••••"
@@ -219,6 +223,7 @@ export function PasswordCard() {
 function PasswordField({
   id,
   label,
+  help,
   value,
   onChange,
   placeholder,
@@ -230,6 +235,7 @@ function PasswordField({
 }: {
   id: string
   label: string
+  help: string
   value: string
   onChange: (value: string) => void
   placeholder: string
@@ -242,7 +248,10 @@ function PasswordField({
   const Eye = show ? EyeOffIcon : EyeIcon
   return (
     <Field>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <FieldLabel htmlFor={id} className="flex items-center gap-1.5">
+        {label}
+        <InfoTip>{help}</InfoTip>
+      </FieldLabel>
       <span className="relative">
         <Input
           id={id}

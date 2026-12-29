@@ -103,7 +103,7 @@ export const poolMapsOptions = (game: Game) =>
       (
         await unwrap(
           api.GET("/api/v1/maps", {
-            params: { query: { per: 100, game } },
+            params: { query: { per: 100, game, include_inactive: "true" } },
             signal,
           })
         )

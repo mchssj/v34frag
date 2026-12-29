@@ -66,7 +66,11 @@ export function BlockPanel({ blocks }: { blocks: MmState["blocks"] }) {
             </p>
           ) : (
             <>
-              <ul className="flex flex-col gap-1">
+              <ul
+                aria-label="Jugadores bloqueados"
+                tabIndex={0}
+                className="flex max-h-[min(55dvh,32rem)] flex-col gap-1 overflow-y-auto overscroll-contain pr-1"
+              >
                 {blocks.list.map((b) => (
                   <li
                     key={b.player_id}

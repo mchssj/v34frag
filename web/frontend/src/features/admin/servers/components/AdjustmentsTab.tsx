@@ -6,6 +6,7 @@ import { useId, useMemo, useState } from "react"
 import { toast } from "sonner"
 
 import { errorMessage } from "@/api/errors"
+import { InfoTip } from "@/components/brand/InfoTip"
 import { ConfirmDialog } from "@/components/brand/ConfirmDialog"
 import {
   useServerTable,
@@ -117,8 +118,9 @@ function NewAdjustment() {
             </span>
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${id}-q`}>
+            <Label htmlFor={`${id}-q`} className="flex items-center gap-1.5">
               Jugadores{" "}
+              <InfoTip>Selecciona hasta diez fichas a las que se les aplicará el mismo ajuste de ELO.</InfoTip>
               <span className="font-normal text-muted-foreground">
                 ({picked.length} de {MAX_PLAYERS})
               </span>
@@ -187,6 +189,10 @@ function NewAdjustment() {
               ))}
             </ul>
           )}
+          <div className="flex items-center gap-1.5 text-sm font-medium">
+            Tipo de ajuste
+            <InfoTip>Elige entre sumar o restar una cantidad al ELO actual, o fijar directamente el ELO final.</InfoTip>
+          </div>
           <div
             role="radiogroup"
             aria-label="Tipo de ajuste"
@@ -219,8 +225,9 @@ function NewAdjustment() {
           </div>
           <div className="grid grid-cols-[140px_minmax(0,1fr)] gap-3">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor={`${id}-v`}>
+              <Label htmlFor={`${id}-v`} className="flex items-center gap-1.5">
                 {mode === "delta" ? "Cambio" : "ELO final"}
+                <InfoTip>{mode === "delta" ? "Cantidad que se suma o resta al ELO actual. Usa un número negativo para restar." : "Valor exacto de ELO que tendrá el jugador después del ajuste."}</InfoTip>
               </Label>
               <Input
                 id={`${id}-v`}
@@ -244,7 +251,10 @@ function NewAdjustment() {
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor={`${id}-r`} className="flex justify-between">
-                <span>Motivo</span>
+                <span className="flex items-center gap-1.5">
+                  Motivo
+                  <InfoTip>Explica por qué se hace el ajuste. El jugador podrá verlo en la campana y en Ajustes de ELO de su perfil.</InfoTip>
+                </span>
                 <span className="font-mono font-normal text-muted-foreground">
                   {reason.length}/200
                 </span>

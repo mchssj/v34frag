@@ -1,6 +1,13 @@
 # Pendientes
 
-Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-12-19** (cuenta de Steam, cola por juego y guantes desplegados).
+Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-12-28** (auditoría y correcciones de frontend en `kyan/newcmleague`; todavía sin desplegar).
+
+## Lo de Kyan (`kyan/newcmleague`) junto con PCW y baneos (2026-12-28): sin desplegar
+
+En `feat/marcos-pcw-baneos` están todos los cambios de Kyan hasta `1900ecf4`, menos la vista nueva de Jugar: `PlayPage`, `PlayBar`, `GroupSlots`, `PlayFeed`, `ChatDock`, `InviteDialog`, `AcceptDialog` y el bloque de `index.css` quedaron como en `main`. El rediseño de la sala y del veto sí está ([bitácora](bitacora/2026-12-28-rediseno-matchmaking/GUIA_IMPLEMENTACION.md)). Falta:
+
+- **Kyan:** seguir desde esta rama y no desde la suya, para no volver a traer la vista de Jugar. La rama `feat/matchmaking-redesign` no se integró.
+- Revisar en pantalla la sala y el veto, en escritorio y en celular.
 
 ## Marcos que no cargan, PCW con más de 5 y baneo en el perfil (2026-12-28): sin desplegar
 
@@ -40,7 +47,7 @@ Replanteos `190`, `191` y `192`, API y web `30377928`, imágenes en el R2 y plug
 - **v34, reporter 2.13.4 (incluido en la 2.13.5 el 2026-12-28; sin desplegar ni probar en el juego):** la respuesta final de `!claim` y `!match` iba a la consola y ahora va al chat. Está en el worktree `v34frag-steamcsgo` (carpeta `server/`); va a #1, #2, #3 y #4 en la misma tanda.
 - Publicar los changelogs de Discord (Steam y guantes) cuando se habilite CS:GO.
 - En la copia local, volver a deshabilitar CS:GO; borrar `E:\csgo_ds\respaldo-2026-12-19-guantes\cml_prueba_guantes.smx`.
-- El detalle de una partida del matchmaking se rompe si su modo no tiene mapas (`veto.pool` nulo, `MatchRoom.tsx:42`). Pasa en la copia local y el código es igual en `main`: ver si pasa en producción.
+- ~~El detalle de una partida del matchmaking se rompe si su modo no tiene mapas (`veto.pool` nulo).~~ **Corregido en `kyan/newcmleague`**: la vista, el tablero de veto, el resumen de sala y los datos de sala toleran un pool nulo o vacío. Falta integrar/desplegar la rama y comprobarlo en producción.
 
 `STEAM_WEB_API_KEY` ya no hace falta: se puede revocar y sacar del `.env`.
 
@@ -126,10 +133,12 @@ Replanteo 177, API y web en producción (`4a57c1e2`), con los commits en las tre
   - Idea para Daniel: los motivos de los ajustes de ELO son públicos a propósito; ver si alguno no debería.
   - El límite de baneos del soporte: en la copia local es 2 en 7 días y los términos dicen 3. Revisar el de producción.
 
-## Deuda: la "i" que explica cada campo en los formularios existentes (2026-12-04): sin empezar
+## Deuda: la "i" que explica cada campo en los formularios existentes (2026-12-04): parcial en `kyan/newcmleague`
 
 - **Qué es:** desde el 2026-12-04 (Daniel), todo formulario nuevo lleva al lado de cada etiqueta la "i" en un círculo (`InfoTip`, `web/frontend/src/components/brand/InfoTip.tsx`) que explica para qué sirve el campo. El primero es Crear y editar torneo (`EventForm`, con el draft de capitanes).
-- **Falta:** sumarla a los formularios que ya existían: perfil y cuenta, equipos (crear, editar, invitar), PCW, medallas, servidores y reglas de ELO, temporadas, tienda, códigos, mapas, matchmaking y reglas de moderación, entre otros. Ya la tienen el diálogo de baneo, los pines de torneo (`PinsFields`), el preset del suizo y la hoja de la partida (2026-12-05). Se puede hacer de a uno, cuando se toque cada formulario.
+- **Implementado en `kyan/newcmleague` (sin desplegar):** publicación de PCW, creación de equipos, invitación y edición básica de equipos (logo, nombre y sigla), configuración administrativa del plantel, alias y duración VIP de cuenta, cambio de contraseña, preferencias de notificaciones, contacto/perfil (Discord, Steam y FACEIT), medallas, temporadas (incluido reinicio de ELO), alta de mapas, inicio de serie/servidor, tierlists, configuración general de matchmaking (modos, límites, tiempos, ventana de ELO, balance por rating, reemplazos y sanciones), configuración de servidores, ajustes manuales de ELO, reglas de exigencia de anticheat, tope de SteamID por ficha y campo de canje de códigos y personalización de skins/StatTrak/stickers de CS:GO; además de los formularios que ya tenían ayudas.
+- **Sigue pendiente:** otros controles de perfil, el resto de opciones de personalización y tienda/códigos y una pasada completa por el resto de formularios y controles de moderación. La privacidad del perfil que existe hoy es de solo lectura para el usuario (el cambio lo realiza un admin), así que no hay un campo editable al que agregar `InfoTip`. No se marca como terminada hasta que cada campo editable tenga una explicación específica y se haya verificado visualmente.
+- **Referencia:** [auditoría integral de frontend](bitacora/2026-12-28-auditoria-integral-frontend/DOCUMENTACION.md).
 
 ## El capitán del veto elige el lado tras el cuchillo (2026-12-03): desplegado el 2026-12-04
 
@@ -1881,19 +1890,16 @@ Primera fase (base, Auth y Mi perfil; Node 24 + Hono + TypeScript) **terminada e
   - la foto de hasta 2 MB.
 
   Además, cada torneo tiene su pool, que elige el organizador, y cada PCW el suyo, que elige quien publica. Ver [`2026-10-25-pool-mapas-torneos-pcw`](bitacora/2026-10-25-pool-mapas-torneos-pcw/DOCUMENTACION.md), que reemplazó el diseño de [`2026-10-25-maestra-mapas`](bitacora/2026-10-25-maestra-mapas/GUIA_IMPLEMENTACION.md).
-  - **Falta el frontend:**
-    - el catálogo en Administración (marcas y foto; el `PUT` ya no borra y tiene que mandar todos los mapas);
-    - el select de Mixes desde `GET /maps?mixes=true` y la foto del marcador buscando el mapa del mix entre las `versions`. Cambia el `queryFn` de `features/maps/queries.ts` y `mapImage`;
-    - el selector del pool al crear o editar un torneo y al publicar una PCW.
+  - **Frontend en `kyan/newcmleague`:** catálogo de mapas en Administración, selección para Mixes, fotos de mapas, selector de pool en torneos y PCW. El formulario de torneo valida el pool por defecto y el personalizado, respeta el máximo y permite retirar mapas ya incluidos sin perder el estado del borrador. **No está desplegado**; el plugin sigue pendiente para informar los `.bsp` instalados en cada servidor.
   - **Plugin, en pausa por el orden de trabajo:** para la advertencia "a este servidor le faltan N mapas" en `GET /api/v1/admin/servers`, el reporter tiene que informar los `.bsp` de `maps/` (por ejemplo, al validar la licencia o al cargar un mapa). Hoy no lo hace.
 - ~~**Pedidos del frontend de Mixes**~~ (2026-10-24, bitácora [`2026-10-24-frontend-mixes`](bitacora/2026-10-24-frontend-mixes/GUIA_IMPLEMENTACION.md)): **hechos el 2026-10-25** (`677425d`), solo en local y sin migración: `match_id` en el `404` de `GET /api/v1/mixes/live/{uid}`, `level` y `elo` en `PlayerLine` y `LivePlayerLine`, y `review` en `MixItem`. Ver [`2026-10-25-api-pedidos-mixes`](bitacora/2026-10-25-api-pedidos-mixes/DOCUMENTACION.md). Falta usarlos en el frontend.
 - **Pedidos del frontend de Ranking** (2026-10-24, bitácora [`2026-10-24-frontend-ranking`](bitacora/2026-10-24-frontend-ranking/GUIA_IMPLEMENTACION.md)):
   - ~~Orden de los sin puesto en `GET /api/v1/seasons/{id}/standings` y en la vista previa del cierre~~: **corregido el 2026-10-24** (`5f786eb`, rama `feat/backend-api-fase-1`, con push): `runList` acepta `elo:desc`.
-  - ~~(Opcional) `teams`, `rating`, `kd` y el filtro `level` en esa respuesta~~: **hecho el 2026-10-25**, solo en local (replanteo `30`): rating y K/D de los mixes de la temporada (guardados en la foto del cierre), equipos actuales, filtros `level` y `team` y orden por `rating` y `kd`. Ver [`2026-10-25-ranking-temporada-columnas`](bitacora/2026-10-25-ranking-temporada-columnas/DOCUMENTACION.md). Falta mostrar las columnas en la tabla de la temporada del frontend.
+  - ~~(Opcional) `teams`, `rating`, `kd` y el filtro `level` en esa respuesta~~: **hecho el 2026-10-25**, solo en local (replanteo `30`): rating y K/D de los mixes de la temporada (guardados en la foto del cierre), equipos actuales, filtros `level` y `team` y orden por `rating` y `kd`. Ver [`2026-10-25-ranking-temporada-columnas`](bitacora/2026-10-25-ranking-temporada-columnas/DOCUMENTACION.md). **Frontend implementado en `kyan/newcmleague`**: la tabla de temporada muestra y permite ordenar Rating y K/D, además de equipos. Falta integrar/desplegar la rama.
 - **Pedidos del frontend de Perfil público** (2026-10-24, bitácora [`2026-10-24-frontend-perfil-publico`](bitacora/2026-10-24-frontend-perfil-publico/GUIA_IMPLEMENTACION.md)):
   - ~~`is_captain` en `GET /api/v1/players/{id}/teams`~~: **hecho el 2026-10-24** (`5f786eb`, con push). Sin migración: la vista ya lo tenía.
-- **Notificaciones, segunda etapa: hecha en local el 2026-10-29, sin desplegar** (bitácora [`2026-10-29-notificaciones-programadas`](bitacora/2026-10-29-notificaciones-programadas/GUIA_IMPLEMENTACION.md)): replanteo `35` con `notify_due()` y el timer `cmleague-notify` (partida de torneo o PCW en 1 hora, PCW vencida sin rival, temporada por terminar 24 horas antes, partida de torneo sin resultado a las 3 horas y VIP que vence en 3 días). En el VPS ya corre contra staging desde el 2026-10-29 (`cmleague-notify.timer`, con la `35` en staging). Falta: aplicar la `35` en producción en el corte (después de la `28`); y en el frontend, los textos de los seis tipos y mostrarle `match_no_result` al organizador. La primera etapa (replanteo `28`) está hecha en local, sin desplegar.
-- **Estadísticas de partida: frontend** (2026-10-25, bitácora [`2026-10-25-stats-partida`](bitacora/2026-10-25-stats-partida/PLAN.md), sección 4): el backend (replanteo `29`) está hecho en local; faltan las pestañas en la sala del mix y la tarjeta "Estilo de juego" del perfil público.
+- **Notificaciones, segunda etapa: hecha en local el 2026-10-29, sin desplegar** (bitácora [`2026-10-29-notificaciones-programadas`](bitacora/2026-10-29-notificaciones-programadas/GUIA_IMPLEMENTACION.md)): replanteo `35` con `notify_due()` y el timer `cmleague-notify` (partida de torneo o PCW en 1 hora, PCW vencida sin rival, temporada por terminar 24 horas antes, partida de torneo sin resultado a las 3 horas y VIP que vence en 3 días). En el VPS ya corre contra staging desde el 2026-10-29 (`cmleague-notify.timer`, con la `35` en staging). **Frontend implementado en `kyan/newcmleague`**: textos y navegación de los tipos programados, incluido `match_no_result` para la categoría de administración y los avisos de partida próxima, PCW y cierre de temporada. Falta aplicar la `35` en producción y desplegar la rama; no se ha validado la entrega real del timer en producción. La primera etapa (replanteo `28`) está hecha en local, sin desplegar.
+- **Estadísticas de partida: frontend** (2026-10-25, bitácora [`2026-10-25-stats-partida`](bitacora/2026-10-25-stats-partida/PLAN.md), sección 4): el backend (replanteo `29`) está hecho en local. **Frontend implementado en `kyan/newcmleague`**: pestañas General/Avanzado/Entrada/Clutch en las salas de mix y matchmaking, y jugadas clave en el perfil público (`KeyPlays`). La tarjeta independiente "Estilo de juego" sigue sin constar como implementada. Falta integrar/desplegar la rama.
 - **Estadísticas de partida: lo que necesita el plugin, en pausa** (decidido por Daniel el 2026-10-25): precisión, KAST, RWS, rondas sobrevividas, trades, clutches perdidos, kills por minuto, MVP por ronda y Swing. No se planifica por el riesgo de lag en el servidor; si se retoma, medir antes con `csstv_perf`.
 - **Dependencias de desarrollo con avisos de seguridad** (`npm audit`: `sharp` y `miniflare` vía wrangler, y `source-map-js`): no corren en producción. Se corrigen al pasar wrangler a 4.151 o superior, en `web/backend` y en `cloudflare/demo-worker`.
 - **Matchmaking viejo:** lo desarrollaba mchssj (rama `origin/feat/matchmaking-5v5`) y estaba inestable. Se borra en el corte (`03_matchmaking.sql`); si se rehace, es desde cero.

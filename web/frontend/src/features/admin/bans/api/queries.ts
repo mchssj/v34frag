@@ -275,26 +275,26 @@ const ipKeys = {
   range: (range: string) => ["admin", "ip-range", range] as const,
 }
 
-export function banIpsOptions(banId: string) {
+export function banIpsOptions(banId: string, page: number) {
   return queryOptions({
-    queryKey: ipKeys.ban(banId),
+    queryKey: [...ipKeys.ban(banId), page] as const,
     queryFn: ({ signal }) =>
       unwrap(
         api.GET("/api/v1/admin/bans/{id}/ips", {
-          params: { path: { id: banId }, query: { per: 50 } },
+          params: { path: { id: banId }, query: { page, per: 50 } },
           signal,
         })
       ),
   })
 }
 
-export function ipCandidatesOptions(playerId: string) {
+export function ipCandidatesOptions(playerId: string, page: number) {
   return queryOptions({
-    queryKey: ipKeys.candidates(playerId),
+    queryKey: [...ipKeys.candidates(playerId), page] as const,
     queryFn: ({ signal }) =>
       unwrap(
         api.GET("/api/v1/admin/ip-candidates", {
-          params: { query: { player_id: playerId, per: 50 } },
+          params: { query: { player_id: playerId, page, per: 50 } },
           signal,
         })
       ),
@@ -302,31 +302,35 @@ export function ipCandidatesOptions(playerId: string) {
 }
 
 /** Las fichas y cuentas que usaron alguna IP del rango: a quién afecta banearlo. */
-export function ipRangeAccountsOptions(range: string) {
+export function ipRangeAccountsOptions(range: string, page = 1) {
   return queryOptions({
-    queryKey: ipKeys.range(range),
+    queryKey: [...ipKeys.range(range), page] as const,
     queryFn: ({ signal }) =>
       unwrap(
         api.GET("/api/v1/admin/ip-ranges/accounts", {
-          params: { query: { range, per: 50 } },
+          params: { query: { range, page, per: 50 } },
           signal,
         })
       ),
     enabled: range.length > 0,
+    placeholderData: keepPreviousData,
   })
 }
 
 /** Los baneos por IP sin ficha: los !banip de los servidores (replanteo 151). */
-export function looseBanIpsOptions(game: Game) {
+export const LOOSE_BAN_IPS_PER = 50
+
+export function looseBanIpsOptions(game: Game, page: number) {
   return queryOptions({
-    queryKey: ["admin", "ban-ips", "loose", game] as const,
+    queryKey: ["admin", "ban-ips", "loose", game, page] as const,
     queryFn: ({ signal }) =>
       unwrap(
         api.GET("/api/v1/admin/ban-ips", {
-          params: { query: { per: 100, game } },
+          params: { query: { page, per: LOOSE_BAN_IPS_PER, game } },
           signal,
         })
       ),
+    placeholderData: keepPreviousData,
   })
 }
 

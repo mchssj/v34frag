@@ -126,7 +126,8 @@ export function ConnBlocksPanel({
       ) : (
         <ul
           aria-label="Bloqueos por reconexión"
-          className="flex flex-col gap-2"
+          tabIndex={0}
+          className="flex max-h-[min(65dvh,40rem)] flex-col gap-2 overflow-y-auto overscroll-contain pr-1"
         >
           {list.data.items.map((b) => (
             <li

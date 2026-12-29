@@ -1,5 +1,6 @@
 import { useId, useState } from "react"
 
+import { InfoTip } from "@/components/brand/InfoTip"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -50,7 +51,7 @@ export function AddMapDialog({
           }}
         >
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${id}-n`}>Nombre</Label>
+            <Label htmlFor={`${id}-n`}>Nombre <InfoTip>Nombre del archivo .bsp sin la extensión. Se usa como identificador del mapa en CMLeague.</InfoTip></Label>
             <Input
               id={`${id}-n`}
               value={name}
@@ -79,14 +80,14 @@ export function AddMapDialog({
                 checked={mixes}
                 onCheckedChange={(v) => setMixes(v === true)}
               />
-              En el select de Mixes
+              En el select de Mixes <InfoTip>Habilita el mapa para seleccionarlo al crear un mix.</InfoTip>
             </Label>
             <Label className="font-normal">
               <Checkbox
                 checked={veto}
                 onCheckedChange={(v) => setVeto(v === true)}
               />
-              En el pool por defecto del veto
+              En el pool por defecto del veto <InfoTip>Incluye el mapa en la selección predeterminada para el veto de partidas.</InfoTip>
             </Label>
           </fieldset>
           <p className="rounded-lg bg-muted px-3 py-2.5 text-[13px] leading-relaxed">

@@ -154,7 +154,7 @@ function Preview({
   taking: boolean
   error: string | null
 }) {
-  const map = room.veto?.pool.find((m) => m.name === room.map) ?? null
+  const map = room.veto?.pool?.find((m) => m.name === room.map) ?? null
   return (
     <section
       aria-label="Reemplazo en el matchmaking"

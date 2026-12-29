@@ -10,7 +10,8 @@ import {
 
 /**
  * La "i" en un círculo al lado de la etiqueta de un campo: explica para qué sirve. Va en todo campo de
- * un formulario nuevo (Daniel, 2026-12-04). Es un botón, así que también se abre con el teclado y al tocar.
+ * un formulario nuevo (Daniel, 2026-12-04). Se abre también con el teclado y al tocar. Es un <span> y no un <button>:
+ * dentro de un <label>, el navegador tomaría el botón como el campo de la etiqueta y el campo quedaría sin nombre.
  */
 export function InfoTip({
   children,
@@ -25,8 +26,9 @@ export function InfoTip({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <button
-          type="button"
+        <span
+          role="button"
+          tabIndex={0}
           aria-label={label}
           // Dentro de un <label>, el clic no tiene que marcar la casilla ni enfocar el campo.
           onClick={(e) => e.preventDefault()}
@@ -36,7 +38,7 @@ export function InfoTip({
           )}
         >
           <InfoIcon aria-hidden className="size-3.5" />
-        </button>
+        </span>
       </TooltipTrigger>
       <TooltipContent className="max-w-[280px] text-pretty">
         {children}

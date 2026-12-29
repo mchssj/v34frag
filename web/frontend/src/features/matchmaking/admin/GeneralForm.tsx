@@ -6,6 +6,7 @@ import { toast } from "sonner"
 import { z } from "zod"
 
 import { errorMessage } from "@/api/errors"
+import { InfoTip } from "@/components/brand/InfoTip"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -165,6 +166,10 @@ function Form({ initial }: { initial: MmAdminConfig }) {
             <label className="flex items-center gap-3 text-sm">
               <Switch checked={field.value} onCheckedChange={field.onChange} />
               {field.value ? "Abierta" : "Cerrada"}
+              <InfoTip>
+                Permite que los jugadores entren a la cola. Al cerrarla, las
+                salas que ya se armaron siguen activas.
+              </InfoTip>
             </label>
           )}
         />
@@ -210,6 +215,10 @@ function Form({ initial }: { initial: MmAdminConfig }) {
                           onCheckedChange={(on) => set({ enabled: on })}
                         />
                         {modeFullLabel(m.mode)}
+                        <InfoTip>
+                          Habilita o deshabilita este formato para que
+                          aparezca en la cola de matchmaking.
+                        </InfoTip>
                       </label>
                       <label className="flex items-center gap-2 text-xs text-muted-foreground">
                         <Switch
@@ -219,6 +228,10 @@ function Form({ initial }: { initial: MmAdminConfig }) {
                           onCheckedChange={(on) => set({ affects_elo: on })}
                         />
                         Da ELO
+                        <InfoTip>
+                          Si está activo, las partidas de este modo cuentan
+                          para los cambios de ELO.
+                        </InfoTip>
                       </label>
                     </div>
                   )
@@ -259,6 +272,7 @@ function Form({ initial }: { initial: MmAdminConfig }) {
             <label className="flex items-center gap-3 text-sm">
               <Switch checked={field.value} onCheckedChange={field.onChange} />
               Solo para VIP
+              <InfoTip>Si está activo, el sistema de bloqueos de compañeros se aplica únicamente a cuentas VIP.</InfoTip>
             </label>
           )}
         />
@@ -375,6 +389,7 @@ function Form({ initial }: { initial: MmAdminConfig }) {
             <label className="flex items-center gap-3 text-sm">
               <Switch checked={field.value} onCheckedChange={field.onChange} />
               {field.value ? "Encendido" : "Apagado"}
+              <InfoTip>Activa el ajuste por rating de partidas 5v5 recientes al repartir los equipos. No cambia quién entra a la sala ni el ELO ganado o perdido.</InfoTip>
             </label>
           )}
         />
@@ -418,6 +433,10 @@ function Form({ initial }: { initial: MmAdminConfig }) {
                 onCheckedChange={field.onChange}
               />
               {field.value ? "Encendido" : "Apagado"}
+              <InfoTip>
+                Alguien que abandona puede ser reemplazado mediante un enlace
+                de un solo uso y una votación con !callreplace.
+              </InfoTip>
             </label>
           )}
         />
@@ -494,9 +513,14 @@ function Form({ initial }: { initial: MmAdminConfig }) {
             <div className="flex max-w-sm flex-col gap-1.5">
               <label
                 htmlFor="penalty_ladder"
-                className="text-[13px] font-medium"
+                className="flex items-center gap-1.5 text-[13px] font-medium"
               >
                 Escalones (min)
+                <InfoTip>
+                  Lista de tiempos de sanción en minutos, separados por coma y
+                  ordenados de menor a mayor. La cuenta baja un escalón cada
+                  siete días sin faltas.
+                </InfoTip>
               </label>
               <Input
                 {...field}
@@ -598,6 +622,42 @@ type NumberName = Exclude<
   | "replace_enabled"
 >
 
+const NUMBER_HELP: Record<NumberName, string> = {
+  min_mixes: "Cantidad de mixes que la cuenta debe haber jugado en nuestros servidores. En 0 no se exige.",
+  min_account_days: "Antigüedad mínima de la cuenta, en días. En 0 no se exige.",
+  max_blocks: "Cantidad máxima de compañeros que cada cuenta puede bloquear.",
+  block_margin: "Diferencia máxima de ELO de armado que se acepta para respetar los bloqueos. Si se supera, se ignoran los menos posibles.",
+  block_changes_week: "Cuántas veces puede cambiar una cuenta su lista de bloqueos por semana. En 0 no hay límite.",
+  max_party_size: "Cantidad máxima de jugadores que pueden entrar juntos a la cola. 1 desactiva los grupos.",
+  party_max_elo_gap: "Diferencia de ELO permitida entre integrantes del mismo grupo.",
+  vip_preveto_max: "Máximo de mapas que se banean automáticamente por los prevetos VIP al comenzar el veto. En 0 se desactiva.",
+  accept_seconds: "Tiempo que tiene cada jugador para aceptar la partida cuando se arma una sala.",
+  veto_seconds: "Tiempo que tiene el capitán para elegir cada mapa que se banea durante el veto.",
+  connect_minutes: "Tiempo que tienen los jugadores para conectarse al servidor una vez asignado.",
+  server_wait_minutes: "Tiempo máximo que una sala espera a que haya un servidor disponible.",
+  reconnect_minutes: "Tiempo que se espera a que vuelva un jugador desconectado antes de habilitar otras acciones de reemplazo.",
+  season_queue_close_minutes: "Cuántos minutos antes del inicio de una temporada se cierra la cola para evitar que se armen nuevas partidas.",
+  elo_window_start: "Diferencia inicial de ELO permitida para buscar rivales.",
+  elo_window_step: "Cuánto se amplía la diferencia permitida de ELO en cada apertura de la ventana.",
+  elo_window_every_s: "Cada cuántos segundos se amplía la ventana de búsqueda de ELO.",
+  elo_window_max: "Diferencia máxima de ELO permitida por la ventana antes de pasar al modo sin límite.",
+  elo_unlimited_after_s: "Tiempo desde que se inicia la búsqueda tras el que deja de aplicarse un límite de diferencia de ELO.",
+  balance_rating_weight: "Cuántos puntos de ELO de armado representa cada 1,00 de diferencia de rating.",
+  balance_rating_cap: "Máximo de puntos que puede sumar o restar el ajuste por rating al ELO usado para repartir equipos.",
+  balance_rating_prior_maps: "Cantidad de mapas recientes usada para suavizar la corrección del rating cuando hay pocas partidas.",
+  balance_rating_days: "Antigüedad máxima, en días, de los mapas considerados para calcular el ajuste por rating.",
+  replace_link_minutes: "Cuánto tiempo sigue válido el enlace de un solo uso para entrar como reemplazo.",
+  replace_min_rounds_left: "No se ofrece un reemplazo si quedan menos rondas que este número.",
+  replace_vote_pct: "Porcentaje mínimo de votos afirmativos que necesita !callreplace para aprobarse.",
+  replace_vote_seconds: "Duración de la votación iniciada con !callreplace.",
+  replace_vote_cooldown_s: "Tiempo de espera antes de que se pueda iniciar otra votación de reemplazo.",
+  replace_min_away_s: "Tiempo mínimo que el jugador debe llevar desconectado para que se pueda iniciar !callreplace.",
+  abandon_win_min: "Pérdida mínima de ELO si el equipo del jugador que abandona termina ganando.",
+  abandon_win_max: "Pérdida máxima de ELO si el equipo del jugador que abandona termina ganando.",
+  abandon_loss_min: "Pérdida mínima de ELO si el equipo del jugador que abandona pierde o empata.",
+  abandon_loss_max: "Pérdida máxima de ELO si el equipo del jugador que abandona pierde o empata.",
+}
+
 function NumberField({
   control,
   name,
@@ -613,8 +673,12 @@ function NumberField({
       name={name}
       render={({ field, fieldState }) => (
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={name} className="text-[13px] font-medium">
+          <label
+            htmlFor={name}
+            className="flex items-center gap-1.5 text-[13px] font-medium"
+          >
             {label}
+            <InfoTip>{NUMBER_HELP[name]}</InfoTip>
           </label>
           <Input
             {...field}

@@ -91,7 +91,7 @@ export function RoomOverview({
   playerExtra?: (p: MmPlayer) => React.ReactNode
 }) {
   return (
-    <div className="grid items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,400px)_minmax(0,1fr)]">
+    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(340px,420px)_minmax(0,1fr)] 2xl:gap-5">
       <TeamColumn
         lobby={lobby}
         team={1}
@@ -141,13 +141,13 @@ function TeamColumn({
       <section
         aria-label={sideLabel(lobby, team)}
         className={cn(
-          "flex-1 overflow-hidden rounded-xl border bg-card",
+          "flex-1 overflow-hidden rounded-xl border border-border/80 bg-card shadow-sm",
           open && "border-primary/60"
         )}
       >
         <h2
           className={cn(
-            "flex items-baseline justify-between border-b px-4 py-2 text-sm font-semibold",
+            "flex items-baseline justify-between border-b bg-muted/25 px-4 py-3 text-sm font-semibold",
             team === 1
               ? "shadow-[inset_3px_0_0_var(--primary)]"
               : "shadow-[inset_3px_0_0_var(--chart-2)]"
@@ -215,7 +215,7 @@ function PlayerCard({
   return (
     <li
       className={cn(
-        "flex flex-col gap-1.5 px-3 py-2",
+        "flex flex-col gap-1.5 px-3 py-2.5 transition-colors hover:bg-muted/20",
         p.is_me && "bg-primary/6",
         (p.left_until || p.abandoned) && "bg-destructive/8"
       )}
@@ -867,7 +867,7 @@ function CopyConnect({
 function VetoHistory({ lobby }: { lobby: MmLobby }) {
   const veto = lobby.veto!
   const label = (name: string) =>
-    veto.pool.find((m) => m.name === name)?.label ?? name
+    veto.pool?.find((m) => m.name === name)?.label ?? name
   return (
     <Dialog>
       <DialogTrigger asChild>

@@ -17,6 +17,8 @@ Lo que quedó sin terminar o sin desplegar está resumido en [`../PENDIENTES.md`
 
 | Fecha | Requerimiento | Estado |
 |---|---|---|
+| 2026-12-28 | [Auditoría integral de frontend](2026-12-28-auditoria-integral-frontend/) | En curso en `kyan/newcmleague`: robustez, navegación y ayudas contextuales parciales; falta completar cobertura y ejecutar QA visual/automatizado |
+| 2026-12-28 | [Rediseño de matchmaking](2026-12-28-rediseno-matchmaking/) | De Kyan. En `feat/marcos-pcw-baneos` entraron la sala y el veto; la vista nueva de Jugar se descartó. **Sin desplegar** |
 | 2026-10-11 | [ELO de jugadores (TrueSkill + niveles FACEIT)](2026-10-11-elo-jugadores/) | Desplegado (incluidas las migraciones `20261011200000` y `20261011220000`) |
 | 2026-10-11 | [Mejoras de calidad de vida en el servidor](2026-10-11-qol-servidor/) | 1.2.0 en el servidor real (reemplazada por la 1.3.0); probado con bots; falta probar con jugadores reales |
 | 2026-10-11 | [ELO configurable desde la web](2026-10-11-elo-configurable/) | Desplegado (2026-10-11) |
@@ -356,3 +358,4 @@ Lo que quedó sin terminar o sin desplegar está resumido en [`../PENDIENTES.md`
 | 2026-12-28 | [PCW: el plantel entero y la serie bien mostrada](2026-12-28-pcw-plantel-y-serie/) | Pedido por Daniel: un BO3 se veía como BO5 y con más de 5 no podían cambiar jugadores. Replanteo `199`, API, web y reporter 2.13.5. **Sin desplegar** |
 | 2026-12-28 | [El baneo en el perfil y banear desde ahí](2026-12-28-baneo-en-el-perfil/) | Pedido por Daniel: hasta cuándo y por qué, y el botón Banear para el staff. Solo web. **Sin desplegar** |
 | 2026-12-28 | [Un segundo tier de VIP (Premium)](2026-12-28-premium/PLAN.md) | Pedido por Daniel. **Solo el plan, por aprobar** |
+| 2026-12-28 | [Robustez de salas y listas del frontend](2026-12-28-robustez-frontend/) | De Kyan. Integrado en `feat/marcos-pcw-baneos`, con las pruebas corridas. **Sin desplegar** |

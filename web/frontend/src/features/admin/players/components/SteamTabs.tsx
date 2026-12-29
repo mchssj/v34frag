@@ -6,6 +6,7 @@ import { toast } from "sonner"
 
 import { errorMessage } from "@/api/errors"
 import { ConfirmDialog } from "@/components/brand/ConfirmDialog"
+import { InfoTip } from "@/components/brand/InfoTip"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -248,7 +249,10 @@ function MaxSteam() {
   const current = config.data?.max_steam_ids
   return (
     <Card variant="outline" className="flex flex-col gap-3 p-4">
-      <h2 className="text-[15px] font-semibold">SteamID por ficha</h2>
+      <h2 className="flex items-center gap-1.5 text-[15px] font-semibold">
+        SteamID por ficha
+        <InfoTip>Tope de SteamID que un jugador puede pedir con !claim. Los administradores pueden sumar manualmente hasta cuatro por ficha.</InfoTip>
+      </h2>
       <span className="text-[13px] leading-relaxed text-muted-foreground">
         Cuántos puede pedir un jugador con !claim. Un admin puede sumar hasta 4.
       </span>

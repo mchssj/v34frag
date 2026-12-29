@@ -5,6 +5,7 @@ import { toast } from "sonner"
 
 import type { Schemas } from "@/api/client"
 import { errorMessage } from "@/api/errors"
+import { InfoTip } from "@/components/brand/InfoTip"
 import { getsAdminNotifications } from "@/auth/permissions"
 import { useMe } from "@/auth/queries"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -131,7 +132,13 @@ export function NotificationPrefsCard() {
                 className="flex items-center justify-between gap-4 border-b py-3.5"
               >
                 <label htmlFor={id} className="flex min-w-0 flex-col gap-0.5">
-                  <span className="text-sm font-medium">{c.title}</span>
+                  <span className="flex items-center gap-1.5 text-sm font-medium">
+                    {c.title}
+                    <InfoTip>
+                      Controla si recibes en la campana los avisos de esta
+                      categoría. {c.always ?? "Puedes cambiar esta preferencia cuando quieras."}
+                    </InfoTip>
+                  </span>
                   <span className="text-[13px] text-muted-foreground">
                     {c.description}
                   </span>

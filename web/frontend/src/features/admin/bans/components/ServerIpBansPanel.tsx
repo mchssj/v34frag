@@ -7,6 +7,7 @@ import { QueryState } from "@/components/brand/QueryState"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Skeleton } from "@/components/ui/skeleton"
 import {
   Select,
   SelectContent,
@@ -16,6 +17,7 @@ import {
 } from "@/components/ui/select"
 import { fmtDateTime } from "../../lib/format"
 import {
+  LOOSE_BAN_IPS_PER,
   looseBanIpsOptions,
   useAddLooseBanIp,
   useLiftBanIp,
@@ -38,9 +40,14 @@ const DURATIONS = [
 
 export function ServerIpBansPanel() {
   const game = useGame()
-  const query = useQuery(looseBanIpsOptions(game))
+  // Al cambiar de juego vuelve a la primera página.
+  const [at, setAt] = useState({ game, page: 1 })
+  const page = at.game === game ? at.page : 1
+  const setPage = (n: number) => setAt({ game, page: n })
+  const query = useQuery(looseBanIpsOptions(game, page))
   const lift = useLiftBanIp()
   const [open, setOpen] = useState(false)
+  const pages = query.data ? Math.max(1, Math.ceil(query.data.total / LOOSE_BAN_IPS_PER)) : 1
 
   return (
     <div className="flex flex-col gap-3">
@@ -60,12 +67,18 @@ export function ServerIpBansPanel() {
       {open && <LooseBanForm onClose={() => setOpen(false)} />}
       <QueryState q={query}>
         {(data) =>
-          data.items.length === 0 ? (
+          query.isPlaceholderData ? (
+            <Skeleton className="h-20 rounded-lg" />
+          ) : data.items.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               No hay IPs baneadas sin ficha.
             </p>
           ) : (
-            <ul className="flex flex-col gap-2">
+            <ul
+              aria-label="IPs baneadas sin ficha"
+              tabIndex={0}
+              className="flex max-h-[min(60dvh,40rem)] flex-col gap-2 overflow-y-auto overscroll-contain pr-1"
+            >
               {data.items.map((ip) => (
                 <BannedIp
                   key={ip.id}
@@ -93,6 +106,17 @@ export function ServerIpBansPanel() {
           )
         }
       </QueryState>
+      {pages > 1 && (
+        <div className="flex items-center justify-center gap-2 text-sm">
+          <Button size="sm" variant="outline" disabled={page <= 1 || query.isPlaceholderData} onClick={() => setPage(page - 1)}>
+            Anterior
+          </Button>
+          <span className="text-muted-foreground tabular-nums">{page} de {pages}</span>
+          <Button size="sm" variant="outline" disabled={page >= pages || query.isPlaceholderData} onClick={() => setPage(page + 1)}>
+            Siguiente
+          </Button>
+        </div>
+      )}
     </div>
   )
 }
@@ -109,27 +133,32 @@ function LooseBanForm({ onClose }: { onClose: () => void }) {
   const exc = useRangeExceptions(preview, null)
   const add = useAddLooseBanIp()
 
-  const confirm = () =>
-    add.mutate(
-      {
-        ip: preview,
-        reason: reason.trim(),
-        minutes,
-        game: allGames ? null : game,
-        except_players: exc.except_players,
-        except_users: exc.except_users,
-      },
-      {
-        onSuccess: () => {
-          toast.success(
-            exc.count
-              ? `${preview} baneada, con ${exc.count} ${exc.count === 1 ? "excepción" : "excepciones"}.`
-              : `${preview} baneada.`
-          )
-          onClose()
+  const confirm = async () => {
+    try {
+      const { count, ...exceptions } = await exc.collect()
+      add.mutate(
+        {
+          ip: preview,
+          reason: reason.trim(),
+          minutes,
+          game: allGames ? null : game,
+          ...exceptions,
         },
-      }
-    )
+        {
+          onSuccess: () => {
+            toast.success(
+              count
+                ? `${preview} baneada, con ${count} ${count === 1 ? "excepción" : "excepciones"}.`
+                : `${preview} baneada.`
+            )
+            onClose()
+          },
+        }
+      )
+    } catch (error) {
+      toast.error(errorMessage(error))
+    }
+  }
 
   return (
     <div
@@ -206,7 +235,7 @@ function LooseBanForm({ onClose }: { onClose: () => void }) {
           <Button type="submit" variant="outline" disabled={!typed.trim()}>
             Revisar
           </Button>
-          <Button type="button" variant="ghost" onClick={onClose}>
+          <Button type="button" variant="ghost" disabled={exc.collecting} onClick={onClose}>
             Cancelar
           </Button>
         </span>
@@ -238,6 +267,8 @@ function LooseBanForm({ onClose }: { onClose: () => void }) {
                 add.isPending ||
                 exc.affected.isPending ||
                 exc.affected.isError ||
+                exc.affected.isPlaceholderData ||
+                exc.collecting ||
                 !reason.trim()
               }
               onClick={confirm}

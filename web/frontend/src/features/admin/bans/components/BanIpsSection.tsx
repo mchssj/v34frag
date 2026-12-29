@@ -56,8 +56,10 @@ export function BanIpsSection({
   banExpiresAt: string | null
 }) {
   const id = useId()
-  const current = useQuery(banIpsOptions(banId))
-  const candidates = useQuery(ipCandidatesOptions(playerId))
+  const [banPage, setBanPage] = useState(1)
+  const [candidatePage, setCandidatePage] = useState(1)
+  const current = useQuery(banIpsOptions(banId, banPage))
+  const candidates = useQuery(ipCandidatesOptions(playerId, candidatePage))
   const add = useAddBanIp(banId)
   const lift = useLiftBanIp()
   const [preview, setPreview] = useState("")
@@ -76,28 +78,29 @@ export function BanIpsSection({
     exc.reset()
   }
   const banned = current.data?.items ?? []
+  const banPages = current.data ? Math.max(1, Math.ceil(current.data.total / 50)) : 1
+  const candidatePages = candidates.data ? Math.max(1, Math.ceil(candidates.data.total / 50)) : 1
 
-  const confirm = () => {
-    const n = exc.count
-    add.mutate(
-      {
-        ip: preview,
-        except_players: exc.except_players,
-        except_users: exc.except_users,
-        full: longBan && full,
-      },
-      {
-        onSuccess: () => {
-          toast.success(
-            n
-              ? `${preview} baneada, con ${n} ${n === 1 ? "excepción" : "excepciones"}.`
-              : `${preview} baneada.`
-          )
-          setPreview("")
-          setTyped("")
-        },
-      }
-    )
+  const confirm = async () => {
+    try {
+      const { count, ...exceptions } = await exc.collect()
+      add.mutate(
+        { ip: preview, ...exceptions, full: longBan && full },
+        {
+          onSuccess: () => {
+            toast.success(
+              count
+                ? `${preview} baneada, con ${count} ${count === 1 ? "excepción" : "excepciones"}.`
+                : `${preview} baneada.`
+            )
+            setPreview("")
+            setTyped("")
+          },
+        }
+      )
+    } catch (error) {
+      toast.error(errorMessage(error))
+    }
   }
 
   return (
@@ -112,7 +115,11 @@ export function BanIpsSection({
       {current.isPending ? (
         <Skeleton className="h-10 rounded-lg" />
       ) : banned.length > 0 ? (
-        <ul className="flex flex-col gap-1.5" aria-label="IPs baneadas">
+        <ul
+          aria-label="IPs baneadas"
+          tabIndex={0}
+          className="flex max-h-[min(45dvh,28rem)] flex-col gap-1.5 overflow-y-auto overscroll-contain pr-1"
+        >
           {banned.map((x) => (
             <BannedIp
               key={x.id}
@@ -133,6 +140,9 @@ export function BanIpsSection({
           Ninguna IP baneada con este baneo.
         </span>
       )}
+      {banPages > 1 && (
+        <PageNav page={banPage} pages={banPages} onChange={setBanPage} label="IPs baneadas" />
+      )}
 
       <div className="flex flex-col gap-1.5">
         <span className="text-[13px] font-semibold">
@@ -150,7 +160,11 @@ export function BanIpsSection({
             web).
           </span>
         ) : (
-          <ul className="flex flex-col gap-1.5">
+          <ul
+            aria-label={`IPs utilizadas por ${playerAlias}`}
+            tabIndex={0}
+            className="flex max-h-[min(45dvh,28rem)] flex-col gap-1.5 overflow-y-auto overscroll-contain pr-1"
+          >
             {candidates.data.items.map((c) => (
               <li
                 key={c.ip}
@@ -190,6 +204,9 @@ export function BanIpsSection({
               </li>
             ))}
           </ul>
+        )}
+        {candidatePages > 1 && (
+          <PageNav page={candidatePage} pages={candidatePages} onChange={setCandidatePage} label="IPs utilizadas" />
         )}
       </div>
 
@@ -269,7 +286,7 @@ export function BanIpsSection({
             <Button
               size="sm"
               variant="destructive"
-              disabled={add.isPending || affected.isPending || affected.isError}
+              disabled={add.isPending || affected.isPending || affected.isError || affected.isPlaceholderData || exc.collecting}
               onClick={confirm}
             >
               Banear {preview}
@@ -277,6 +294,7 @@ export function BanIpsSection({
             <Button
               size="sm"
               variant="outline"
+              disabled={exc.collecting}
               onClick={() => {
                 setPreview("")
                 add.reset()
@@ -288,6 +306,16 @@ export function BanIpsSection({
         </div>
       )}
     </PanelSection>
+  )
+}
+
+function PageNav({ page, pages, onChange, label }: { page: number; pages: number; onChange: (page: number) => void; label: string }) {
+  return (
+    <nav aria-label={`Paginación de ${label}`} className="flex items-center justify-center gap-2 text-sm">
+      <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => onChange(page - 1)}>Anterior</Button>
+      <span className="text-muted-foreground tabular-nums">{page} de {pages}</span>
+      <Button size="sm" variant="outline" disabled={page >= pages} onClick={() => onChange(page + 1)}>Siguiente</Button>
+    </nav>
   )
 }
 
@@ -313,8 +341,9 @@ export function BannedIp({
   onLift: () => void
 }) {
   const [adding, setAdding] = useState(false)
+  const [candidatePage, setCandidatePage] = useState(1)
   const affected = useQuery({
-    ...ipRangeAccountsOptions(ip.ip),
+    ...ipRangeAccountsOptions(ip.ip, candidatePage),
     enabled: adding,
   })
   const addExc = useAddBanIpException()
@@ -323,6 +352,9 @@ export function BannedIp({
   const candidates = (affected.data?.items ?? []).filter(
     (a) => a.player_id !== playerId && !exceptedNames.has(a.alias)
   )
+  const candidatePages = affected.data
+    ? Math.max(1, Math.ceil(affected.data.total / affected.data.per))
+    : 1
 
   return (
     <li className="flex flex-col gap-1.5 rounded-lg border px-2.5 py-2">
@@ -380,11 +412,17 @@ export function BannedIp({
         </Button>
       </span>
       {adding &&
-        (affected.isPending ? (
+        (affected.isPending || affected.isPlaceholderData ? (
           <Skeleton className="h-6 rounded" />
+        ) : affected.isError ? (
+          <span role="alert" className="text-xs text-destructive">
+            {errorMessage(affected.error)}
+          </span>
         ) : candidates.length === 0 ? (
           <span className="text-xs text-muted-foreground">
-            Nadie más usó esta IP o rango.
+            {affected.data?.total === 0
+              ? "Nadie más usó esta IP o rango."
+              : "No hay más cuentas para exceptuar en esta página."}
           </span>
         ) : (
           <span className="flex flex-wrap gap-1.5">
@@ -416,6 +454,14 @@ export function BannedIp({
             ))}
           </span>
         ))}
+      {adding && candidatePages > 1 && (
+        <PageNav
+          page={candidatePage}
+          pages={candidatePages}
+          onChange={setCandidatePage}
+          label={`cuentas de ${ip.ip}`}
+        />
+      )}
     </li>
   )
 }
