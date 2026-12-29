@@ -55,7 +55,7 @@ Los cambios están separados en commits pequeños sobre `kyan/newcmleague`. Para
 
 ## Integración en `feat/marcos-pcw-baneos` (2026-12-28)
 
-Daniel decidió no llevar la vista nueva de Jugar. Quedaron como en `main`: `PlayPage`, `PlayBar`, `GroupSlots`, `PlayFeed`, `ChatDock`, `InviteDialog`, `AcceptDialog` y el bloque de `index.css`. De este rediseño entraron la sala (`room/`) y el veto (`VetoBoard`).
+Daniel decidió no llevar la vista nueva de Jugar y, después de verla con salas de prueba, tampoco la de la sala y el veto. **Del rediseño no queda nada visible.** Quedaron como en `main`: `PlayPage`, `PlayBar`, `GroupSlots`, `PlayFeed`, `ChatDock`, `InviteDialog`, `AcceptDialog` y el bloque de `index.css`. También `VetoBoard`, `MatchRoom`, `PostMatch`, `RoomHeader` y `RoomOverview`, que conservan solo el arreglo del modo sin mapas (`veto.pool` nulo).
 
 Se corrigió al integrar, con tipos, lint, pruebas y build en verde:
 

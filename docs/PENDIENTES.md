@@ -4,10 +4,9 @@ Todo lo que se planteó o se empezó y todavía no está terminado o desplegado.
 
 ## Lo de Kyan (`kyan/newcmleague`) junto con PCW y baneos (2026-12-28): sin desplegar
 
-En `feat/marcos-pcw-baneos` están todos los cambios de Kyan hasta `1900ecf4`, menos la vista nueva de Jugar: `PlayPage`, `PlayBar`, `GroupSlots`, `PlayFeed`, `ChatDock`, `InviteDialog`, `AcceptDialog` y el bloque de `index.css` quedaron como en `main`. El rediseño de la sala y del veto sí está ([bitácora](bitacora/2026-12-28-rediseno-matchmaking/GUIA_IMPLEMENTACION.md)). Falta:
+En `feat/marcos-pcw-baneos` están todos los cambios de Kyan hasta `1900ecf4`, menos el rediseño del matchmaking (Daniel: no gustó): `PlayPage`, `PlayBar`, `GroupSlots`, `PlayFeed`, `ChatDock`, `InviteDialog`, `AcceptDialog` y el bloque de `index.css` quedaron como en `main`. La sala y el veto también volvieron al diseño anterior; solo queda el arreglo del modo sin mapas ([bitácora](bitacora/2026-12-28-rediseno-matchmaking/GUIA_IMPLEMENTACION.md)). Falta:
 
-- **Kyan:** seguir desde esta rama y no desde la suya, para no volver a traer la vista de Jugar. La rama `feat/matchmaking-redesign` no se integró.
-- Revisar en pantalla la sala y el veto, en escritorio y en celular.
+- **Kyan:** seguir desde esta rama y no desde la suya, para no volver a traer el rediseño. La rama `feat/matchmaking-redesign` no se integró.
 
 ## Marcos que no cargan, PCW con más de 5 y baneo en el perfil (2026-12-28): sin desplegar
 

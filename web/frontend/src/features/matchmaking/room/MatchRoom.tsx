@@ -56,8 +56,8 @@ export function MatchRoom({
   }
 
   return (
-    <section aria-label="Sala de la partida" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-3 border-b pb-3">
+    <section aria-label="Sala de la partida" className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2">
         {mode === "detail" && (
           <BackButton
             fallback={{ to: "/matches" }}
@@ -79,7 +79,7 @@ export function MatchRoom({
             Salas
           </Button>
         )}
-        <h1 className="text-sm font-semibold tracking-tight text-foreground">
+        <h1 className="text-[13px] text-muted-foreground">
           {mode === "detail"
             ? "Partida del matchmaking"
             : mode === "admin"
@@ -89,7 +89,7 @@ export function MatchRoom({
         <div
           role="tablist"
           aria-label="Sala"
-          className="inline-flex gap-0.5 rounded-lg border bg-muted/70 p-[3px] sm:ml-3"
+          className="inline-flex gap-0.5 rounded-lg bg-muted p-[3px] sm:ml-3"
         >
           <RoomTab
             active={current === "overview"}

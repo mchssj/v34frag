@@ -24,7 +24,6 @@ import { useNow } from "./useNow"
 export function VetoBoard({ lobby }: { lobby: MmLobby }) {
   const source = useMmSource()
   const veto = lobby.veto!
-  const pool = veto.pool ?? []
   const now = useNow(veto.turn !== null, 250)
   const ban = useMmMutation(
     (map: string) => source.veto(lobby.match_id!, map),
@@ -46,21 +45,19 @@ export function VetoBoard({ lobby }: { lobby: MmLobby }) {
   const name = (t: 1 | 2) => sideLabel(lobby, t)
 
   return (
-    <Card className="overflow-hidden border-border/80 shadow-xs">
-      <CardHeader className="gap-3 border-b bg-muted/20 pb-4">
-        <CardTitle className="text-base font-semibold tracking-tight">Veto de mapas</CardTitle>
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-lg">Veto de mapas</CardTitle>
         <CardDescription>
           {veto.turn === null
-            ? lobby.map
-              ? `Se juega ${pool.find((m) => m.name === lobby.map)?.label ?? lobby.map}.`
-              : "No hay un mapa definido para esta partida."
+            ? `Se juega ${veto.pool?.find((m) => m.name === lobby.map)?.label ?? lobby.map}.`
             : myTurn
               ? picking
                 ? "Tu turno: elige un mapa para jugar."
                 : "Tu turno: banea un mapa."
               : `${picking ? "Elige" : "Banea"} ${turnCaptain?.nick ?? "el capitán"} (${name(veto.turn)}).`}
         </CardDescription>
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border bg-card px-3 py-2.5 text-sm">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
           {([1, 2] as const).map((t) => (
             <span
               key={t}
@@ -103,13 +100,13 @@ export function VetoBoard({ lobby }: { lobby: MmLobby }) {
             gana {suggestion.mine} %, ellos {suggestion.theirs} %.
           </p>
         )}
-        {pool.length === 0 ? (
-          <p className="rounded-lg border border-dashed px-3 py-4 text-center text-sm text-muted-foreground">
-            No hay mapas configurados para este modo. El veto no puede mostrar opciones.
+        {!veto.pool?.length && (
+          <p className="text-sm text-muted-foreground">
+            Este modo no tiene mapas configurados.
           </p>
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {pool.map((m) => (
+        )}
+        <ul className="flex flex-col gap-1">
+          {veto.pool?.map((m) => (
             <MapTile
               key={m.name}
               map={m}
@@ -125,9 +122,8 @@ export function VetoBoard({ lobby }: { lobby: MmLobby }) {
                 })
               }
             />
-            ))}
-          </ul>
-        )}
+          ))}
+        </ul>
       </CardContent>
     </Card>
   )
@@ -176,19 +172,19 @@ function MapTile({
                 : label
         }
         className={cn(
-          "flex min-h-11 w-full items-center gap-3 rounded-lg border bg-muted/40 pr-3 text-left text-[13px] transition-colors",
+          "flex h-8 w-full items-center gap-2.5 rounded-lg border bg-muted/40 pr-2.5 text-left text-[13px] transition-colors",
           canBan && "cursor-pointer hover:border-destructive hover:bg-muted",
           ban && "opacity-50",
           (picked || pick) && "border-primary bg-primary/10"
         )}
       >
-        <span className="h-11 w-20 shrink-0 overflow-hidden rounded-l-[inherit] bg-muted">
+        <span className="h-full w-14 shrink-0 overflow-hidden rounded-l-[inherit] bg-muted">
           {map.image_url && (
             <img
               src={map.image_url}
               alt=""
               aria-hidden
-              className={cn("size-full object-cover transition-transform", ban && "grayscale opacity-60")}
+              className={cn("size-full object-cover", ban && "grayscale")}
             />
           )}
         </span>
