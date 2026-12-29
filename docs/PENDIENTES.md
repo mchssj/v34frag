@@ -6,6 +6,10 @@ Plan aprobado. Primera tanda visual aplicada a Jugar, panel de búsqueda, tarjet
 
 Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-12-28** (auditoría y correcciones de frontend en `kyan/newcmleague`; todavía sin desplegar).
 
+## Rediseño de matchmaking (2026-12-28): en curso en `kyan/newcmleague`
+
+Primera tanda visual de la experiencia completa: página Jugar, composición desktop de equipo y búsqueda, panel de cola, tarjetas de grupo, confirmación y veto ([bitácora](bitacora/2026-12-28-rediseno-matchmaking/)). Se preservan las reglas y contratos existentes. Falta completar los estados y detalles visuales de sala/cola, revisar responsive, ejecutar typecheck/lint/tests/build y QA visual cuando haya un entorno local disponible. **Sin PR, merge ni despliegue.**
+
 ## Clips con la cámara en otro jugador (2026-12-26): commiteado, falta el portátil
 
 El ACE de "キラー nachyz" (`a2bec807`) salió con la cámara de `rbkkk`, que se había reconectado al empezar la ronda. Arreglado en `render/leer_demo.py` y probado sin el juego ([guía](bitacora/2026-12-26-render-reconectado-al-empezar/GUIA_IMPLEMENTACION.md)). Falta: `git pull` en el portátil con la tarea "CMLeague clips" sin una corrida a mitad, reprocesar el clip y ver el video nuevo.
