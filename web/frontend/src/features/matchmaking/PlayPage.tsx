@@ -333,7 +333,7 @@ function GroupView({ state, socketUp }: { state: MmState; socketUp: boolean }) {
             autoAccept={state.auto_accept}
           />
         </div>
-      </header>>
+      </header>
       <Card
         variant="outline"
         className="grid items-stretch overflow-hidden border-border/80 bg-card shadow-sm xl:grid-cols-[minmax(0,1fr)_23rem]"
