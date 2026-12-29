@@ -1,0 +1,44 @@
+# Rediseño de matchmaking: guía de implementación
+
+## Estado
+
+Implementación en curso en la rama `kyan/newcmleague`. El usuario aprobó el plan el 2026-12-28. `PLAN.md` se conserva sin cambios desde su aprobación.
+
+## Commits de la primera tanda
+
+| Commit | Archivo(s) | Cambio |
+|---|---|---|
+| `71934e66` | `PlayPage.tsx` | Jerarquía del encabezado y composición de la página Jugar. |
+| `cd69b511` | `PlayBar.tsx` | Agrupación visual del rating, controles y estado de búsqueda. |
+| `c6480a61` | `GroupSlots.tsx` | Ajuste de tarjetas y distribución desktop-first. |
+| `e281a602` | `AcceptDialog.tsx` | Jerarquía visual de la confirmación. |
+| `2497e7f9` | `MatchRoom.tsx` | Cabecera y navegación de sala. |
+| `31ed38b4` | `RoomHeader.tsx` | Presentación del marcador y datos de partida. |
+| `3f37d40b` | `RoomOverview.tsx` | Distribución de columnas y paneles de sala. |
+| `f5e99f54`, `9cd810c6` | `VetoBoard.tsx` | Jerarquía de veto y presentación legible de mapas. |
+
+## Alcance técnico
+
+- Solo frontend y documentación de esta bitácora.
+- No se agregaron dependencias.
+- No se modificaron contratos API, base de datos, infraestructura ni producción.
+- Se conservaron los handlers y estados de matchmaking; los cambios realizados son de presentación y composición.
+
+## Validación
+
+- No se ejecutaron `pnpm lint`, `pnpm build`, typecheck ni Vitest.
+- No se ejecutó Playwright ni QA visual en navegador.
+- No se usaron datos reales ni servicios de producción.
+- La imposibilidad de ejecutar QA local debe quedar resuelta antes de considerar el trabajo terminado.
+
+## Continuación
+
+1. Revisar y pulir el resto de los componentes de sala, chat, feed, invitaciones y estados secundarios.
+2. Revisar la vista completa en escritorio y luego adaptar tablet/móvil.
+3. Revisar tema claro y oscuro, foco, teclado, contraste y movimiento reducido.
+4. Ejecutar pruebas disponibles con `pnpm` si el entorno local autorizado está disponible.
+5. Registrar los resultados reales y cerrar la documentación cuando termine la implementación.
+
+## Reversión
+
+Los cambios están separados en commits pequeños sobre `kyan/newcmleague`. Para revertir la tanda completa, revertir los commits de esta guía en orden inverso, sin tocar `main`. No se realizó PR, merge ni despliegue.
