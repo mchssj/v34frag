@@ -46,9 +46,9 @@ export function VetoBoard({ lobby }: { lobby: MmLobby }) {
   const name = (t: 1 | 2) => sideLabel(lobby, t)
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-lg">Veto de mapas</CardTitle>
+    <Card className="overflow-hidden border-border/80 shadow-xs">
+      <CardHeader className="gap-3 border-b bg-muted/20 pb-4">
+        <CardTitle className="text-base font-semibold tracking-tight">Veto de mapas</CardTitle>
         <CardDescription>
           {veto.turn === null
             ? lobby.map
@@ -60,7 +60,7 @@ export function VetoBoard({ lobby }: { lobby: MmLobby }) {
                 : "Tu turno: banea un mapa."
               : `${picking ? "Elige" : "Banea"} ${turnCaptain?.nick ?? "el capitán"} (${name(veto.turn)}).`}
         </CardDescription>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border bg-card px-3 py-2.5 text-sm">
           {([1, 2] as const).map((t) => (
             <span
               key={t}
@@ -108,7 +108,7 @@ export function VetoBoard({ lobby }: { lobby: MmLobby }) {
             No hay mapas configurados para este modo. El veto no puede mostrar opciones.
           </p>
         ) : (
-          <ul className="flex flex-col gap-1">
+          <ul className="grid grid-cols-1 gap-2 xl:grid-cols-2">
             {pool.map((m) => (
             <MapTile
               key={m.name}
@@ -176,13 +176,13 @@ function MapTile({
                 : label
         }
         className={cn(
-          "flex h-8 w-full items-center gap-2.5 rounded-lg border bg-muted/40 pr-2.5 text-left text-[13px] transition-colors",
+          "flex min-h-11 w-full items-center gap-3 rounded-lg border bg-muted/40 pr-3 text-left text-[13px] transition-colors",
           canBan && "cursor-pointer hover:border-destructive hover:bg-muted",
           ban && "opacity-50",
           (picked || pick) && "border-primary bg-primary/10"
         )}
       >
-        <span className="h-full w-14 shrink-0 overflow-hidden rounded-l-[inherit] bg-muted">
+        <span className="h-11 w-20 shrink-0 overflow-hidden rounded-l-[inherit] bg-muted">
           {map.image_url && (
             <img
               src={map.image_url}
