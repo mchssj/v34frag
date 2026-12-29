@@ -188,7 +188,7 @@ function MapTile({
               src={map.image_url}
               alt=""
               aria-hidden
-              className={cn("size-full object-cover", ban && "grayscale")}
+              className={cn("size-full object-cover transition-transform", ban && "grayscale opacity-60")}
             />
           )}
         </span>
