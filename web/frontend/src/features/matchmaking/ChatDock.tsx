@@ -65,7 +65,7 @@ export function ChatDock({
     return (
       <Button
         onClick={() => toggle(true)}
-        className="fixed right-4 bottom-4 z-40 h-11 rounded-full px-4 shadow-lg"
+        className="fixed right-4 bottom-4 z-40 h-11 rounded-full border border-primary/25 px-4 shadow-xl shadow-black/15"
         aria-label={
           unread
             ? `Abrir el chat del grupo, ${unread} sin leer`
@@ -85,9 +85,9 @@ export function ChatDock({
   return (
     <section
       aria-label="Chat del grupo"
-      className="fixed right-4 bottom-4 z-40 flex h-[25rem] max-h-[calc(100dvh-2rem)] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-border/80 bg-card shadow-2xl"
+      className="fixed right-4 bottom-4 z-40 flex h-[25rem] max-h-[calc(100dvh-2rem)] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-border/80 bg-card shadow-2xl shadow-black/20"
     >
-      <div className="flex items-center gap-2 border-b bg-muted/30 py-2 pr-2 pl-3">
+      <div className="flex items-center gap-2 border-b border-border/70 bg-muted/35 py-2.5 pr-2 pl-3">
         <MessageSquareIcon aria-hidden className="size-3.5" />
         <h2 className="flex-1 text-sm font-semibold">
           Chat del grupo{" "}
