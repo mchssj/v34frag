@@ -91,7 +91,7 @@ export function RoomOverview({
   playerExtra?: (p: MmPlayer) => React.ReactNode
 }) {
   return (
-    <div className="grid items-start gap-5 2xl:grid-cols-[minmax(0,1fr)_minmax(340px,420px)_minmax(0,1fr)]">
+    <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(340px,420px)_minmax(0,1fr)]">
       <TeamColumn
         lobby={lobby}
         team={1}
