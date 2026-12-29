@@ -290,8 +290,9 @@ function GroupView({ state, socketUp }: { state: MmState; socketUp: boolean }) {
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-end justify-between gap-4 border-b pb-5">
         <div className="flex flex-col gap-1.5">
-          <span className="text-[11px] font-semibold tracking-[0.18em] text-primary uppercase">CMLeague · Matchmaking</span>
-        <div className="flex flex-col gap-1">
+          <span className="text-[11px] font-semibold tracking-[0.18em] text-primary uppercase">
+            CMLeague · Matchmaking
+          </span>
           <h1 className="text-3xl font-bold tracking-[-0.8px]">Jugar</h1>
           <p className="max-w-[72ch] text-sm leading-relaxed text-pretty text-muted-foreground">
             Entra solo o invita a un amigo. Equipos parejos por ELO, veto de
@@ -332,7 +333,7 @@ function GroupView({ state, socketUp }: { state: MmState; socketUp: boolean }) {
             autoAccept={state.auto_accept}
           />
         </div>
-      </header>
+      </header>>
       <Card
         variant="outline"
         className="grid items-stretch overflow-hidden border-border/80 bg-card shadow-sm xl:grid-cols-[minmax(0,1fr)_23rem]"
