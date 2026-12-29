@@ -138,7 +138,7 @@ export function GroupSlots({
           <li
             key={i}
             className={cn(
-              "xl:min-h-[300px]",
+              "xl:min-h-[320px]",
               slot.kind === "member" && slot.card.is_me
                 ? "col-span-full h-56 max-xl:order-first xl:col-span-1 xl:h-auto"
                 : "aspect-square sm:aspect-auto"
@@ -188,7 +188,7 @@ function MemberCard({
   return (
     <div
       className={cn(
-        "relative isolate flex size-full flex-col items-center justify-center gap-3 overflow-hidden rounded-xl border bg-card p-4 transition-[border-color,box-shadow] duration-200 hover:border-foreground/20",
+        "relative isolate flex size-full flex-col items-center justify-center gap-3 overflow-hidden rounded-xl border border-border/80 bg-card p-4 shadow-xs transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-md",
         bg ? "border-white/15 text-white" : "bg-card",
         // El borde de "tu tarjeta" va solo sin fondo de miniperfil: con fondo queda debajo y se asoma en los bordes
         // redondeados (bitácora 2026-11-14-inventario-de-lo-propio).
@@ -258,7 +258,7 @@ function MemberCard({
 }
 
 const dashed =
-  "flex size-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed bg-muted/20 text-muted-foreground transition-colors"
+  "flex size-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed bg-muted/25 text-muted-foreground transition-[border-color,background-color,color] duration-200"
 
 function EmptySlot() {
   return (
@@ -301,7 +301,7 @@ function InviteSlot({ disabled }: { disabled: boolean }) {
           aria-label="Invitar a un amigo"
           className={cn(
             dashed,
-            "border-foreground/20 transition hover:border-primary/60 hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
+            "border-border/80 transition-colors hover:border-primary/60 hover:bg-primary/5 hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
           )}
         >
           <UserPlusIcon aria-hidden className="size-5" />
