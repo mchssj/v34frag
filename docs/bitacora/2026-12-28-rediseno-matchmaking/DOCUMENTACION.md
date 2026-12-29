@@ -62,9 +62,10 @@ Sin cambios.
 | Página Jugar | `web/frontend/src/features/matchmaking/PlayPage.tsx` |
 | Panel de búsqueda | `web/frontend/src/features/matchmaking/PlayBar.tsx` |
 | Tarjetas de equipo | `web/frontend/src/features/matchmaking/GroupSlots.tsx` |
-| Confirmación | `web/frontend/src/features/matchmaking/AcceptDialog.tsx` |
+| Confirmación e invitaciones | `web/frontend/src/features/matchmaking/AcceptDialog.tsx`, `InviteDialog.tsx` |
 | Cabecera de sala | `web/frontend/src/features/matchmaking/room/RoomHeader.tsx` |
 | Navegación de sala | `web/frontend/src/features/matchmaking/room/MatchRoom.tsx` |
 | Equipos y centro de sala | `web/frontend/src/features/matchmaking/room/RoomOverview.tsx` |
 | Veto | `web/frontend/src/features/matchmaking/VetoBoard.tsx` |
+| Feed, chat y resumen postpartida | `PlayFeed.tsx`, `ChatDock.tsx`, `room/PostMatch.tsx` |
 | Tokens visuales | `web/frontend/src/index.css` |
