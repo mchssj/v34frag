@@ -28,7 +28,7 @@ export function PlayFeed({ state }: { state: MmState }) {
   if (isError) return null
   if (!data) return <Skeleton className="h-64 w-full rounded-xl" />
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <div className="grid items-stretch gap-4 lg:grid-cols-3">
         <FriendsPanel
           friends={state.friends}
@@ -60,10 +60,10 @@ function Panel({
     <Card
       variant="outline"
       asChild
-      className="overflow-hidden border-border/80 shadow-xs"
+      className="overflow-hidden border-border/80 bg-card shadow-sm transition-shadow duration-200 hover:shadow-md"
     >
       <section aria-label={title}>
-        <div className="flex items-center justify-between border-b bg-muted/20 px-4 py-3.5">
+        <div className="flex items-center justify-between border-b border-border/70 bg-muted/25 px-4 py-3.5">
           <h2 className="text-sm font-semibold">{title}</h2>
           {action}
         </div>
@@ -151,7 +151,7 @@ function Highlight({ item }: { item: MmFeed["highlight"] }) {
     <Card
       variant="outline"
       asChild
-      className="overflow-hidden shadow-[0_1px_2px_rgb(0_0_0/.04)]"
+      className="overflow-hidden border-border/80 shadow-sm"
     >
       <section aria-label="Jugada de la semana">
         <Link
