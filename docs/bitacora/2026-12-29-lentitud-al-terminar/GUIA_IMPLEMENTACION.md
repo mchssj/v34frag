@@ -2,7 +2,7 @@
 
 ## Estado
 
-Preparado y probado en local (2026-12-29). **Sin commit y sin desplegar.** La base local quedó sin el `202`.
+Preparado y probado en local (2026-12-29). **Sin desplegar.** La base local quedó sin el `202`.
 
 ## Archivos
 
@@ -74,7 +74,7 @@ Ninguno.
 
 ## Incidentes durante las pruebas
 
-**Aparte de este cambio, sin arreglar:** el replanteo `185` recreó la vista `event_list` sin `security_invoker`, y en producción está igual. El listado `GET /events` muestra a cualquiera los torneos en pruebas, pendientes o rechazados (el detalle sigue dando 404). El 2026-12-29 no había ninguno en pruebas en producción.
+**Aparte de este cambio** (arreglado en el replanteo `203`, [`2026-12-29-listado-de-torneos-ocultos`](../2026-12-29-listado-de-torneos-ocultos/)): el replanteo `185` recreó la vista `event_list` sin `security_invoker`, y en producción está igual. El listado `GET /events` muestra a cualquiera los torneos en pruebas, pendientes o rechazados (el detalle sigue dando 404). El 2026-12-29 no había ninguno en pruebas en producción.
 
 ## Cómo revertir
 

@@ -2,7 +2,7 @@
 
 Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-12-19** (cuenta de Steam, cola por juego y guantes desplegados).
 
-## La web se traba al terminar una partida (2026-12-29): preparado, sin commit ni desplegar
+## La web se traba al terminar una partida (2026-12-29): preparado, sin desplegar
 
 Replanteo `202`, API y web, probados en local ([guía](bitacora/2026-12-29-lentitud-al-terminar/GUIA_IMPLEMENTACION.md)). Falta:
 
@@ -11,7 +11,9 @@ Replanteo `202`, API y web, probados en local ([guía](bitacora/2026-12-29-lenti
 3. Ramas del matchmaking: `mm_player_card` en `feat/mm-claim-en-sala` es anterior a la separación por juego, así que el `202` no entra tal cual. Decidir si se adapta.
 4. Ponerle número al changelog y publicarlo.
 
-**Aparte, falla real en producción:** `event_list` perdió `security_invoker` en el replanteo `185`, y el listado de torneos muestra a cualquiera los que están en pruebas, pendientes o rechazados. Se arregla con `alter view public.event_list set (security_invoker = true)`, sin probar todavía.
+## El listado de torneos muestra los que no son públicos (2026-12-29): preparado, sin desplegar
+
+Replanteo `203`, probado en local ([guía](bitacora/2026-12-29-listado-de-torneos-ocultos/GUIA_IMPLEMENTACION.md)). Falta aplicarlo en producción: solo la base, mejor junto con el `202`. Aparte, `pcw_post_list` perdió la misma opción en la `185`; no muestra nada de más, pero conviene devolvérsela.
 
 ## Clips con la cámara en otro jugador (2026-12-26): commiteado, falta el portátil
 
