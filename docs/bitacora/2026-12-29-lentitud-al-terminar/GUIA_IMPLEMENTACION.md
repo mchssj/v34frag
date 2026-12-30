@@ -2,7 +2,7 @@
 
 ## Estado
 
-Preparado y probado en local (2026-12-29). **Sin desplegar.** La base local quedó sin el `202`.
+**Desplegado el 2026-12-30** (base a las 06:24 UTC; API y web `8df1f3c518e3`). Falta medir el próximo final de partida. La base local quedó sin el `202`.
 
 ## Archivos
 
@@ -15,7 +15,7 @@ Preparado y probado en local (2026-12-29). **Sin desplegar.** La base local qued
 | `web/frontend/src/features/mixes/lib/room.ts`, `components/MixHighlights.tsx` | La foto sale de la partida, sin pedir perfiles |
 | `web/backend/test/integration/mixes-perfil-ranking.test.ts`, `MixHighlights.test.tsx` | Pruebas de la foto y su privacidad |
 
-## Despliegue (pendiente)
+## Despliegue (hecho el 2026-12-30)
 
 Sin una sala terminando en ese momento. El orden importa solo entre la API y la web: con la API vieja, los destacados salen con las iniciales.
 
@@ -26,6 +26,14 @@ Sin una sala terminando en ese momento. El orden importa solo entre la API y la 
 5. En el próximo final de partida, comparar con la tabla de "Medición".
 
 No toca los servidores de juego (#1 a #4 ni el de CS:GO).
+
+Resultado:
+
+- Respaldo antes de empezar: `~/respaldos/antes_202_203_202612300622.sql.gz` en el VPS (`public` e `interno`, sin los registros del anticheat).
+- En producción, antes y después del `202` y el `203`: iguales los clutches (350 filas), el ELO de todas las fichas, 20 tarjetas y las partidas que ven un admin y alguien sin sesión.
+- `GET /players/{id}`: de unos 2 s a 0,04-0,06 s, medido en el VPS sin carga.
+- No había salas abiertas durante el reinicio de la API. El chequeo de justo antes falló por un error de comillas; se comprobó después, en la base.
+- `pg_stat_statements` en cero desde las 06:24 UTC.
 
 ## Medición
 

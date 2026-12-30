@@ -27,18 +27,17 @@ En `main` (`4a40e580`). Falta:
 5. **Probar con jugadores** el cambio de un jugador en una PCW de un equipo con más de 5.
 6. **Premium:** responder las 5 preguntas del [plan](bitacora/2026-12-28-premium/PLAN.md).
 
-## La web se traba al terminar una partida (2026-12-29): preparado, sin desplegar
+## La web se traba al terminar una partida (2026-12-29): desplegado el 2026-12-30, falta medir
 
-Replanteo `202`, API y web, probados en local ([guía](bitacora/2026-12-29-lentitud-al-terminar/GUIA_IMPLEMENTACION.md)). Falta:
+Replanteo `202`, API y web `8df1f3c518e3` en producción ([guía](bitacora/2026-12-29-lentitud-al-terminar/GUIA_IMPLEMENTACION.md)). Falta:
 
-1. Desplegar la base, la API y la web, en ese orden. No toca los servidores de juego.
-2. Medir en el próximo final de partida y decidir lo que sigue: mandar las estadísticas de la sala una sola vez, y guardar unos segundos en la API lo que es igual para todos.
-3. Ramas del matchmaking: `mm_player_card` en `feat/mm-claim-en-sala` es anterior a la separación por juego, así que el `202` no entra tal cual. Decidir si se adapta.
-4. Ponerle número al changelog y publicarlo.
+1. Medir en el próximo final de partida y decidir lo que sigue: mandar las estadísticas de la sala una sola vez, y guardar unos segundos en la API lo que es igual para todos.
+2. Ramas del matchmaking: `mm_player_card` en `feat/mm-claim-en-sala` es anterior a la separación por juego, así que el `202` no entra tal cual. Decidir si se adapta.
+3. Ponerle número al changelog y publicarlo.
 
-## El listado de torneos muestra los que no son públicos (2026-12-29): preparado, sin desplegar
+## `pcw_post_list` sin `security_invoker` (2026-12-29)
 
-Replanteo `203`, probado en local ([guía](bitacora/2026-12-29-listado-de-torneos-ocultos/GUIA_IMPLEMENTACION.md)). Falta aplicarlo en producción: solo la base, mejor junto con el `202`. Aparte, `pcw_post_list` perdió la misma opción en la `185`; no muestra nada de más, pero conviene devolvérsela.
+La `185` se lo quitó, igual que a `event_list` (arreglado en el `203`, en producción desde el 2026-12-30: [guía](bitacora/2026-12-29-listado-de-torneos-ocultos/GUIA_IMPLEMENTACION.md)). No muestra nada de más, pero conviene devolvérselo.
 
 ## Clips con la cámara en otro jugador (2026-12-26): commiteado, falta el portátil
 

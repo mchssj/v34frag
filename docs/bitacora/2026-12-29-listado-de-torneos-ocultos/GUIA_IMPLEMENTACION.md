@@ -2,7 +2,7 @@
 
 ## Estado
 
-Preparado y probado en local (2026-12-29). **Sin desplegar.** En producción los 5 torneos estaban aprobados ese día: no había nada oculto a la vista.
+**Desplegado en producción el 2026-12-30**, junto con el `202`. En producción los 5 torneos estaban aprobados ese día: no había nada oculto a la vista.
 
 ## Archivos
 
@@ -11,9 +11,9 @@ Preparado y probado en local (2026-12-29). **Sin desplegar.** En producción los
 | `supabase/replanteo/203_listado_de_torneos_ocultos.sql` | Nuevo: `security_invoker` en `event_list` |
 | `docs/bitacora/2026-10-14-replanteo-modelo-datos/reversas/203_listado_de_torneos_ocultos.sql` | Nuevo: la inversa |
 
-## Despliegue (pendiente)
+## Despliegue (hecho el 2026-12-30)
 
-Solo la base, por el túnel. No depende del `202`, pero conviene aplicarlos juntos por el costo del listado. Después, abrir Torneos sin sesión y ver los 5.
+Solo la base, por el túnel. No depende del `202`, pero conviene aplicarlos juntos por el costo del listado. Después: los 5 torneos se ven sin sesión y como admin.
 
 ## Pruebas
 
