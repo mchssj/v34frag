@@ -2,7 +2,7 @@
 
 ## Estado
 
-**Sin desplegar.** En la rama `feat/clips-perfil-publico`.
+**En producción desde el 2026-12-30** (web `4185210a`, antes `8df1f3c5`). Falta publicar el changelog.
 
 ## Despliegue
 
