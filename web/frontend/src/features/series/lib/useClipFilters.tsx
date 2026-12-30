@@ -1,9 +1,9 @@
 import { format, parseISO } from "date-fns"
-import { es } from "date-fns/locale"
 import { XIcon } from "lucide-react"
 import { useState } from "react"
 
 import type { Schemas } from "@/api/client"
+import { DayPicker } from "@/components/brand/DayPicker"
 import { FilterChips } from "@/components/brand/FilterChips"
 import { Button } from "@/components/ui/button"
 import {
@@ -25,8 +25,6 @@ const READ: Record<Field, (x: Item) => string | null> = {
   day: (x) =>
     x.match.played_at && format(parseISO(x.match.played_at), "yyyy-MM-dd"),
 }
-const dayLabel = (day: string) =>
-  format(parseISO(day), "d MMM yyyy", { locale: es })
 
 /**
  * Filtros de una lista de clips: tipo (ACE, 1v4…, del más valioso al menos), mapa y día. Cada uno ofrece solo lo que hay
@@ -53,26 +51,7 @@ export function useClipFilters(items: Item[]) {
     [...items].sort((a, b) => a.clip.priority - b.clip.priority)
   )
   const maps = [...optionsOf("map", items).keys()].sort()
-  const days = [...optionsOf("day", items).keys()].sort().reverse()
-  const pick = (f: Field, all: string, label: string, options: string[]) =>
-    (options.length > 1 || on[f]) && (
-      <Select
-        value={on[f] ?? ALL}
-        onValueChange={(v) => setOn({ ...on, [f]: v === ALL ? undefined : v })}
-      >
-        <SelectTrigger size="sm" aria-label={label} className="h-8 text-[13px]">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={ALL}>{all}</SelectItem>
-          {options.map((o) => (
-            <SelectItem key={o} value={o}>
-              {f === "day" ? dayLabel(o) : o}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    )
+  const days = optionsOf("day", items)
 
   return {
     listed: items.filter((x) => pass(x)),
@@ -94,8 +73,38 @@ export function useClipFilters(items: Item[]) {
             ]}
           />
         )}
-        {pick("map", "Todos los mapas", "Mapa", maps)}
-        {pick("day", "Todos los días", "Día", days)}
+        {(maps.length > 1 || on.map) && (
+          <Select
+            value={on.map ?? ALL}
+            onValueChange={(v) =>
+              setOn({ ...on, map: v === ALL ? undefined : v })
+            }
+          >
+            <SelectTrigger
+              size="sm"
+              aria-label="Mapa"
+              className="h-8 text-[13px]"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>Todos los mapas</SelectItem>
+              {maps.map((m) => (
+                <SelectItem key={m} value={m}>
+                  {m}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+        {(days.size > 1 || on.day) && (
+          <DayPicker
+            counts={days}
+            value={on.day}
+            onChange={(day) => setOn({ ...on, day })}
+            noun={["clip", "clips"]}
+          />
+        )}
         {fields.some((f) => on[f]) && (
           <Button variant="ghost" size="sm" onClick={() => setOn({})}>
             <XIcon aria-hidden />

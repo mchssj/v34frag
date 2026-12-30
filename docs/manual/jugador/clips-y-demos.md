@@ -37,7 +37,7 @@ Si en "Elijo yo" no marcas ninguno, tu ficha no muestra la pestaña Clips. Si de
 
 ## Filtrar los clips
 
-En la pestaña **Clips** de cualquier jugador y en **Mi perfil** › [Clips](/profile/clips) puedes filtrar por **tipo** (ACE, 1v4, 4K…), por **mapa** y por **día**, y combinarlos. **Quitar filtros** los saca todos. Si un filtro no aparece, es porque todos los clips son iguales en eso.
+En la pestaña **Clips** de cualquier jugador y en **Mi perfil** › [Clips](/profile/clips) puedes filtrar por **tipo** (ACE, 1v4, 4K…), por **mapa** y por **día**, y combinarlos. El día se elige en un calendario: los días con clips tienen un marco de color y son los únicos que puedes tocar. **Quitar filtros** los saca todos. Si un filtro no aparece, es porque todos los clips son iguales en eso.
 
 ## Tus clips favoritos (VIP)
 

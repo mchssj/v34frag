@@ -242,9 +242,25 @@ describe("Mi Perfil › Clips", () => {
     ])
     await user.click(screen.getByRole("option", { name: "de_nuke" }))
     expect(stars()).toHaveLength(2)
-    await user.click(screen.getByRole("combobox", { name: "Día" }))
-    expect(options()).toEqual(["Todos los días", "20 nov 2026", "2 nov 2026"])
-    await user.click(screen.getByRole("option", { name: "20 nov 2026" }))
+    await user.click(
+      screen.getByRole("button", { name: "Día: Todos los días" })
+    )
+    // Abre en el último mes con clips. Con de_nuke hay clips el 2 y el 20: los demás días no se pueden tocar.
+    expect(screen.getByText("noviembre 2026")).toBeInTheDocument()
+    expect(
+      screen
+        .getAllByRole("button", { name: / de noviembre, / })
+        .filter((b) => !b.hasAttribute("disabled"))
+        .map((b) => b.getAttribute("aria-label"))
+    ).toEqual(["2 de noviembre, 1 clip", "20 de noviembre, 1 clip"])
+    expect(screen.getByRole("button", { name: "Mes anterior" })).toBeDisabled()
+    expect(screen.getByRole("button", { name: "Mes siguiente" })).toBeDisabled()
+    await user.click(
+      screen.getByRole("button", { name: "20 de noviembre, 1 clip" })
+    )
+    expect(
+      screen.getByRole("button", { name: "Día: 20 nov 2026" })
+    ).toBeInTheDocument()
     expect(
       screen.getByRole("button", {
         name: "Marcar ACE en de_nuke como favorito",

@@ -2,4 +2,5 @@ CMLeague --  Changelog
 
 Clips
 - Ahora puedes filtrar los clips por tipo (ACE, 1v4, 4K...), por mapa y por día, en la ficha de cualquier jugador y en Mi perfil > Clips.
+- El día se elige en un calendario que te marca los días en los que hay clips.
 - Si eres VIP, también puedes marcar tus clips favoritos desde tu ficha pública. Los sigues viendo solo tú.
