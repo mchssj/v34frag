@@ -135,26 +135,50 @@ describe("MixHighlights", () => {
     ).toBeNull()
   })
 
-  it("pide la foto del perfil de los que tienen ficha (MVP y destacados), no de los invitados", async () => {
-    api({})
+  it("muestra la foto que trae la partida, sin pedir el perfil", async () => {
+    // El avatar muestra la foto cuando la imagen termina de cargar, y jsdom no carga imágenes.
+    vi.stubGlobal(
+      "Image",
+      class extends EventTarget {
+        complete = true
+        naturalWidth = 1
+        src = ""
+        onload: (() => void) | null = null
+        constructor() {
+          super()
+          setTimeout(() => {
+            this.onload?.()
+            this.dispatchEvent(new Event("load"))
+          })
+        }
+      }
+    )
     const pedidos: string[] = []
+    api({})
     server.use(
+      http.get(`${API}/api/v1/cosmetics`, () =>
+        HttpResponse.json({ items: [] })
+      ),
       http.get(`${API}/api/v1/players/:nick`, ({ params }) => {
         pedidos.push(String(params.nick))
-        return HttpResponse.json({
-          photo_url: "https://x.test/kyan.webp",
-          details: null,
-        })
+        return HttpResponse.json({}, { status: 503 })
       })
     )
+    const foto = "https://x.test/kyan.webp"
     const conFicha = {
       ...room,
-      side1: { players: [{ ...room.side1.players[0], alias: "kyan" }] },
+      side1: {
+        players: [{ ...room.side1.players[0], alias: "kyan", photo: foto }],
+      },
     } as unknown as Room
     const h = mixHighlights("m1", conFicha, "de_dust2")
-    renderWithQuery(<>{h.top}</>)
+    const { container } = renderWithQuery(<>{h.top}</>)
     await screen.findByRole("region", { name: "MVP" })
-    await vi.waitFor(() => expect(pedidos).toEqual(["kyan"]))
+    await vi.waitFor(() =>
+      expect(container.querySelector(`img[src="${foto}"]`)).not.toBeNull()
+    )
+    expect(pedidos).toEqual([])
+    vi.unstubAllGlobals()
   })
 
   it("con clips muestra 'Lo más destacado'", async () => {

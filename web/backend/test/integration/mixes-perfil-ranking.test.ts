@@ -173,6 +173,24 @@ describe('mixes', () => {
     expect((await get(`/api/v1/matches/${mixIds[0]}`)).body.demo_size).toBe(52_428_800);
     expect((await get(`/api/v1/matches/${mixIds[1]}`)).body.demo_size).toBeNull();
   });
+
+  it('el detalle trae la foto de cada jugador, con la privacidad del perfil', async () => {
+    const a = admin();
+    const ok = (r: { error: unknown }) => expect(r.error).toBeNull();
+    const fotoDe = async (i: number, token?: string) =>
+      (await get(`/api/v1/matches/${mixIds[0]}`, token)).body.players.find((p: { player_id: string }) => p.player_id === playerIds[i]).photo_url;
+    ok(await a.from('profile_details').upsert({ user_id: owner.id, avatar_url: 'https://x.test/storage/v1/object/public/avatars/cuenta.webp' }));
+    ok(await a.from('players').update({ photo_url: 'https://x.test/ficha.webp' }).eq('id', playerIds[1]));
+    expect(await fotoDe(0)).toBe('https://x.test/storage/v1/object/public/avatars/cuenta.webp');
+    expect(await fotoDe(1)).toBe('https://x.test/ficha.webp');
+    expect(await fotoDe(2)).toBeNull();
+    // Perfil privado: la foto de la cuenta solo la ve su dueño, como en /players/{id}.
+    ok(await a.from('players').update({ privacy: 'private' }).eq('id', playerIds[0]));
+    expect(await fotoDe(0)).toBeNull();
+    expect((await get(`/api/v1/players/${playerIds[0]}`)).body.photo_url).toBeNull();
+    expect(await fotoDe(0, owner.token)).toBe('https://x.test/storage/v1/object/public/avatars/cuenta.webp');
+    ok(await a.from('players').update({ privacy: 'public', photo_url: null }).eq('id', playerIds[0]));
+  });
 });
 
 describe('servidores: puerto de SourceTV', () => {

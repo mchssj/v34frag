@@ -1,0 +1,5 @@
+CMLeague X.Y.Z --  Changelog
+
+Rendimiento
+- La web responde más rápido al terminar una partida. Cuando volvían los 10 jugadores a la vez, la sala, el ranking y los perfiles tardaban varios segundos o daban error. Ahora cargan con mucho menos trabajo para el servidor.
+- El perfil de cada jugador abre más rápido en cualquier momento.

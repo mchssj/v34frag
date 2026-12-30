@@ -403,7 +403,13 @@ export const matches = createRouter()
 
     // Stats del mix (o de la serie) con el alias y el ELO actual de cada jugador (con ficha, el de su SteamID principal).
     const linked = [...stats, ...seriesStats].map((s) => s.player_id).filter((x): x is string => !!x);
-    const fichas = linked.length ? mustHave(await sb.from('players').select('id, nick, steam_id').in('id', linked)) : [];
+    const fichas = linked.length ? mustHave(await sb.from('players').select('id, nick, steam_id, photo_url, user_id').in('id', linked)) : [];
+    // La misma foto del perfil: la de la ficha o la de la cuenta, que la RLS oculta si el perfil es privado.
+    const users = fichas.filter((p) => !p.photo_url && p.user_id).map((p) => p.user_id!);
+    const avatars = new Map(
+      users.length ? mustHave(await sb.from('profile_details').select('user_id, avatar_url').in('user_id', users)).map((d) => [d.user_id, d.avatar_url]) : [],
+    );
+    const photos = new Map(fichas.map((p) => [p.id, p.photo_url ?? avatars.get(p.user_id ?? '') ?? null]));
     const aliases = new Map(fichas.map((p) => [p.id, p.nick]));
     const primary = new Map(fichas.map((p) => [p.id, p.steam_id]));
     const steamOf = (s: { player_id: string | null; steam_id: string }) => 
@@ -411,7 +417,8 @@ export const matches = createRouter()
       s.player_id && m.game !== 'csgo' ? primary.get(s.player_id) : s.steam_id;
     const elos = await eloBySteam(sb, [...stats, ...seriesStats].map(steamOf), m.game);
     const lineOf = (s: StatRow, clutches: z.infer<typeof PlayerLine>['clutches']): z.infer<typeof PlayerLine> => ({
-      player_id: s.player_id, alias: s.player_id ? (aliases.get(s.player_id) ?? null) : null, game_nick: s.nick, side: s.team,
+      player_id: s.player_id, alias: s.player_id ? (aliases.get(s.player_id) ?? null) : null,
+      photo_url: s.player_id ? (photos.get(s.player_id) ?? null) : null, game_nick: s.nick, side: s.team,
       // Sin ficha: el SteamID64 enlaza a su perfil sin reclamar (bots y NOSTEAM no tienen).
       steam_id: m.game !== 'csgo' && !s.player_id && STEAM64.test(s.steam_id) ? s.steam_id : null,
       kills: s.kills, deaths: s.deaths, assists: s.assists, headshots: s.headshots, damage: s.damage, rounds: s.rounds,

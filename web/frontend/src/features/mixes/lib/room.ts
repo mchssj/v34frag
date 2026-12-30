@@ -13,6 +13,8 @@ export type RoomPlayer = {
   nick: string
   /** Alias para el link al perfil (null: invitado sin ficha). */
   alias: string | null
+  /** La foto de su perfil. null en vivo, sin ficha o sin foto. */
+  photo?: string | null
   guest: boolean
   mvp: boolean
   me: boolean
@@ -67,6 +69,7 @@ export type Room = {
 type Line = {
   player_id: string | null
   alias: string | null
+  photo_url?: string | null
   game_nick: string | null
   steam_id: string | null
   side: number | null
@@ -129,6 +132,7 @@ function toPlayer(
     key,
     nick: nickOf(p),
     alias: p.player_id ? p.alias : null,
+    photo: p.photo_url ?? null,
     guest: p.player_id === null,
     mvp: opts.mvpKey !== null && key === opts.mvpKey,
     me: opts.me !== null && p.player_id === opts.me,

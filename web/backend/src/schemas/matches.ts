@@ -112,6 +112,7 @@ export const PlayerLine = z
   .object({
     player_id: z.uuid().nullable(),
     alias: z.string().nullable().openapi({ description: 'Alias si está vinculado; si no, null' }),
+    photo_url: z.string().nullable().openapi({ description: 'La foto de su perfil; null sin ficha, sin foto o si es un perfil privado sin foto de jugador' }),
     game_nick: z.string().nullable(),
     steam_id: z.string().nullable().openapi({ description: 'Solo si no tiene ficha: enlaza a `/api/v1/players/steam/{steamid}` (perfil sin reclamar)' }),
     side: z.number().int().nullable(),

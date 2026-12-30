@@ -43586,6 +43586,8 @@ export interface components {
             player_id: string | null;
             /** @description Alias si está vinculado; si no, null */
             alias: string | null;
+            /** @description La foto de su perfil; null sin ficha, sin foto o si es un perfil privado sin foto de jugador */
+            photo_url: string | null;
             game_nick: string | null;
             /** @description Solo si no tiene ficha: enlaza a `/api/v1/players/steam/{steamid}` (perfil sin reclamar) */
             steam_id: string | null;
