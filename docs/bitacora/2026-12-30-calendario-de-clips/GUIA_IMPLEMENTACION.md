@@ -2,7 +2,7 @@
 
 ## Estado
 
-**Sin desplegar.** En la rama `feat/clips-calendario`.
+**En producción desde el 2026-12-30** (web `db8b0425`, antes `4185210a`). Falta publicar el changelog, que está en `2026-12-30-filtros-de-clips`.
 
 ## Despliegue
 
