@@ -35,9 +35,15 @@ Tu ficha pública tiene una pestaña **Clips** con tus mejores jugadas: hasta {{
 
 Si en "Elijo yo" no marcas ninguno, tu ficha no muestra la pestaña Clips. Si dejas de ser VIP, no se borra nada: se ven los primeros {{clips.destacados}}.
 
+## Filtrar los clips
+
+En la pestaña **Clips** de cualquier jugador y en **Mi perfil** › [Clips](/profile/clips) puedes filtrar por **tipo** (ACE, 1v4, 4K…), por **mapa** y por **día**, y combinarlos. **Quitar filtros** los saca todos. Si un filtro no aparece, es porque todos los clips son iguales en eso.
+
 ## Tus clips favoritos (VIP)
 
 En **Mi perfil** › [Clips](/profile/clips), cada clip tuyo tiene una **estrella** arriba a la derecha. Tócala para guardarlo como favorito: se guarda en el momento. Con **Favoritos**, arriba de la lista, ves solo esos.
+
+También puedes marcarlos desde la pestaña **Clips** de tu ficha pública: la estrella está al lado del título del clip que estás viendo, y solo te aparece a ti.
 
 - Los favoritos los ves **solo tú**. Son otra cosa que los destacados: marcar uno no cambia tu ficha pública.
 - Guardar es para los **VIP** y no tiene límite. Si tu VIP vence, los sigues viendo y los puedes sacar, pero no puedes guardar otros hasta que lo renueves.
