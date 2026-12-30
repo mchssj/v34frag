@@ -46,6 +46,7 @@ import {
   Stickers,
   VipBadge,
 } from "@/features/shop/cosmetics"
+import { BanButton, BanNotice } from "../components/BanNotice"
 import { EloChart } from "../components/EloChart"
 import { FriendButton } from "../components/FriendButton"
 import {
@@ -124,6 +125,7 @@ export function PlayerProfile({ nick, search, onChange }: Props) {
         theme && [theme, "perfil-tema -m-3 rounded-2xl p-3 text-foreground"]
       )}
     >
+      <BanNotice playerId={p.id} />
       <PlayerHeader p={p} />
       <div className="grid items-stretch gap-4 md:grid-cols-[minmax(260px,320px)_minmax(0,1fr)]">
         <LevelCard p={p} />
@@ -383,6 +385,9 @@ function PlayerHeader({ p }: { p: PlayerDetail }) {
         <div className="flex flex-wrap items-center justify-end gap-2">
           <ProfileVotes playerId={p.id} />
           {me && canVerifyPlayers(me.role) && <VerifyDialog player={p} />}
+          {me && canSupport(me.role) && !owner && (
+            <BanButton player={p} role={me.role} />
+          )}
           {me?.role === "admin" && <LiveRecapButton nick={p.alias} />}
           {me && canSupport(me.role) && !owner && photo && (
             <RemoveImageButton

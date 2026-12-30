@@ -41,20 +41,26 @@ type SideOut = z.infer<typeof PcwPost>['side'];
 async function sidesOf(sb: Db, teamIds: string[]): Promise<Map<string, SideOut>> {
   const ids = [...new Set(teamIds)];
   if (!ids.length) return new Map();
-  const [teams, members] = await Promise.all([
-    sb.from('teams').select('id, name, guests, parent_team_id, game').in('id', ids).then(mustHave),
-    sb.from('team_members').select('team_id, player:players(id, nick, steam_id)').in('team_id', ids).is('left_at', null).then(mustHave),
-  ]);
+  const teams = mustHave(await sb.from('teams').select('id, name, guests, parent_team_id, game').in('id', ids));
   const parentIds = [...new Set(teams.map((t) => t.parent_team_id).filter((x): x is string => !!x))];
-  const csgo = teams.filter((t) => t.game === 'csgo').map((t) => t.id);
+  const members = mustHave(
+    await sb.from('team_members').select('team_id, player:players(id, nick, steam_id)').in('team_id', [...ids, ...parentIds]).is('left_at', null),
+  );
+  // (replanteo 199) Como equipo entra cualquiera: los del bando y, después, los demás del equipo oficial.
+  const rosterOf = (t: (typeof teams)[number]) => {
+    const own = members.filter((m) => m.team_id === t.id && m.player);
+    const has = new Set(own.map((m) => m.player!.id));
+    return [...own, ...members.filter((m) => t.parent_team_id && m.team_id === t.parent_team_id && m.player && !has.has(m.player.id))];
+  };
+  const csgo = teams.filter((t) => t.game === 'csgo').flatMap((t) => (t.parent_team_id ? [t.id, t.parent_team_id] : [t.id]));
   const [parents, ranks, elos, csgoElos] = await Promise.all([
     parentIds.length ? sb.from('teams').select('id, name, tag').in('id', parentIds).then(mustHave) : Promise.resolve([]),
     parentIds.length ? sb.from('team_ranking').select('team_id, total_position').in('team_id', parentIds).then(mustHave) : Promise.resolve([]),
     // (replanteo 185) el ELO del juego de cada bando
     Promise.all(
       [...new Set(teams.map((t) => t.game))].filter((g) => g !== 'csgo').map(async (g) => {
-        const inGame = new Set(teams.filter((t) => t.game === g).map((t) => t.id));
-        return [g, await eloBySteam(sb, members.filter((m) => inGame.has(m.team_id)).map((m) => m.player?.steam_id), g)] as const;
+        const steams = teams.filter((t) => t.game === g).flatMap((t) => rosterOf(t).map((m) => m.player?.steam_id));
+        return [g, await eloBySteam(sb, steams, g)] as const;
       }),
     ).then((xs) => new Map(xs)),
     // (replanteo 190) En CS:GO el ELO va con la cuenta de Steam, que no se lee desde acá: lo da la vista.
@@ -69,14 +75,12 @@ async function sidesOf(sb: Db, teamIds: string[]): Promise<Map<string, SideOut>>
         plays_as: parent ? { id: parent.id, name: parent.name ?? '', tag: parent.tag } : null,
         rank: (parent && ranks.find((r) => r.team_id === parent.id)?.total_position) ?? null,
         roster: [
-          ...members
-            .filter((m) => m.team_id === t.id && m.player)
-            .map((m) => ({
-              player_id: m.player!.id,
-              alias: m.player!.nick,
-              guest: false,
-              elo: t.game === 'csgo' ? (csgoElos.find((e) => e.player_id === m.player!.id)?.elo ?? null) : (m.player!.steam_id ? elos.get(t.game)?.get(m.player!.steam_id) : undefined) ?? null,
-            })),
+          ...rosterOf(t).map((m) => ({
+            player_id: m.player!.id,
+            alias: m.player!.nick,
+            guest: false,
+            elo: t.game === 'csgo' ? (csgoElos.find((e) => e.player_id === m.player!.id)?.elo ?? null) : (m.player!.steam_id ? elos.get(t.game)?.get(m.player!.steam_id) : undefined) ?? null,
+          })),
           ...((t.guests as string[] | null) ?? []).map((g) => ({ player_id: null, alias: g, guest: true, elo: null })),
         ],
       };
@@ -146,14 +150,20 @@ async function plantel(sb: Db, b: { team_id?: string; players: string[]; guests:
   return { players, guests: [], name: b.name || (t.name ?? '') };
 }
 
-/** Bandos de PCW donde está el usuario (capitán o en el roster). */
+/** Bandos de PCW donde está el usuario: capitán, en el roster o miembro del equipo oficial del bando (replanteo 199). */
 async function mySides(sb: Db, userId: string): Promise<string[]> {
   const mine = must(await sb.from('players').select('id').eq('user_id', userId).maybeSingle());
   const [captainOf, memberOf] = await Promise.all([
     sb.from('teams').select('id').eq('kind', 'pcw').eq('captain_id', userId).then(mustHave),
     mine ? sb.from('team_members').select('team_id, team:teams!inner(kind)').eq('player_id', mine.id).eq('team.kind', 'pcw').then(mustHave) : Promise.resolve([]),
   ]);
-  return [...new Set([...captainOf.map((t) => t.id), ...memberOf.map((m) => m.team_id)])];
+  const myTeams = mine
+    ? mustHave(await sb.from('team_members').select('team_id, team:teams!inner(kind)').eq('player_id', mine.id).is('left_at', null).eq('team.kind', 'official'))
+    : [];
+  const asTeam = myTeams.length
+    ? mustHave(await sb.from('teams').select('id').eq('kind', 'pcw').in('parent_team_id', myTeams.map((t) => t.team_id)))
+    : [];
+  return [...new Set([...captainOf.map((t) => t.id), ...memberOf.map((m) => m.team_id), ...asTeam.map((t) => t.id)])];
 }
 
 const MyPcwQuery = listQuery(['starts_at', 'played_at'], { sort: 'starts_at', order: 'desc' }).extend({

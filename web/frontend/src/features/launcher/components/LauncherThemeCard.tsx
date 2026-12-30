@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { toast } from "sonner"
 
 import { useMe } from "@/auth/queries"
+import { InfoTip } from "@/components/brand/InfoTip"
 import {
   Select,
   SelectContent,
@@ -51,20 +52,27 @@ export function LauncherThemeCard() {
           title="Tema del launcher"
           description="Uno de los temas de la tienda que tienes, solo en el launcher. No cambia tu perfil ni la web en el navegador."
         />
-        <Select value={value} onValueChange={(v) => void pick(v)}>
-          <SelectTrigger className="w-56" aria-label="Tema del launcher">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={OFF}>Sin tema</SelectItem>
-            <SelectItem value={PROFILE}>El de mi perfil</SelectItem>
-            {themes.map((t) => (
-              <SelectItem key={t.id} value={t.id}>
-                {t.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div className="flex items-center gap-2">
+          <Select value={value} onValueChange={(v) => void pick(v)}>
+            <SelectTrigger className="w-56" aria-label="Tema del launcher">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={OFF}>Sin tema</SelectItem>
+              <SelectItem value={PROFILE}>El de mi perfil</SelectItem>
+              {themes.map((t) => (
+                <SelectItem key={t.id} value={t.id}>
+                  {t.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <InfoTip>
+            Elige uno de los temas que ya tienes en la tienda, usa el de tu
+            perfil o deja el launcher sin tema propio. No cambia la apariencia
+            de la web en el navegador.
+          </InfoTip>
+        </div>
       </div>
     </SectionCard>
   )

@@ -1,0 +1,6 @@
+CMLeague --  Changelog
+
+PCW y torneos
+- Con el mapa en juego ya no se puede mirar la partida de tu propio equipo desde adentro del servidor: el que no juega sale, sin sanción.
+- Los cambios se hacen entre mapas, o cuando uno sale y entra otro (tienes 30 segundos para elegir tu lado).
+- El coach sí se queda: anótate con !coach antes de empezar. Ve solo a los suyos.

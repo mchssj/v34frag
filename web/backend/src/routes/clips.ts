@@ -171,6 +171,19 @@ const putMyClips = createRoute({
   request: { body: { required: true, ...json(MyClipsPut) } },
   responses: { 200: { description: 'Guardado', ...json(MyClips) }, ...errorResponses(400, 401, 409) },
 });
+const favoriteClip = createRoute({
+  method: 'put', path: '/api/v1/me/clips/{id}/favorite', tags: ['Perfil'], security: bearer, middleware: [requireUser] as const,
+  summary: 'Marcar un clip mío como favorito',
+  description: 'Solo VIP (403 `VIP_REQUIRED`). 404 si no es mío o no tiene video. Marcarlo dos veces no cambia nada.',
+  request: { params: ClipParam },
+  responses: { 204: { description: 'Hecho' }, ...errorResponses(400, 401, 403, 404) },
+});
+const unfavoriteClip = createRoute({
+  method: 'delete', path: '/api/v1/me/clips/{id}/favorite', tags: ['Perfil'], security: bearer, middleware: [requireUser] as const,
+  summary: 'Sacar un clip de mis favoritos', description: 'También con el VIP vencido. Si no estaba marcado, no cambia nada.',
+  request: { params: ClipParam },
+  responses: { 204: { description: 'Hecho' }, ...errorResponses(400, 401) },
+});
 const playerFeatured = createRoute({
   method: 'get', path: '/api/v1/players/{id}/clips/featured', tags: ['Jugadores'], middleware: [optionalUser] as const,
   summary: 'Clips destacados de un jugador',
@@ -256,8 +269,10 @@ async function toClips(c: C, rows: ClipRow[], admin: boolean) {
 }
 
 /** Clips de match_clip_list (en el orden de ids) con su partida, para Mi Perfil y la ficha. */
-export async function featuredItems(c: C, ids: string[], admin = false) {
+export async function featuredItems(c: C, ids: string[], admin = false): Promise<{ clip: z.infer<typeof Clip>; match: { id: string; map: string | null; played_at: string | null } }[]> {
   if (!ids.length) return [];
+  // Los ids van en la URL: con más de 200 pasa el largo que acepta la base y respondía 500.
+  if (ids.length > 100) return [...(await featuredItems(c, ids.slice(0, 100), admin)), ...(await featuredItems(c, ids.slice(100), admin))];
   const sb = c.var.sb;
   const rows = mustHave(await sb.from('match_clip_list').select(LIST_COLUMNS + ', match_id').in('id', ids)) as unknown as (ClipRow & { match_id: string })[];
   const matches = mustHave(await sb.from('matches').select('id, map, played_at').in('id', [...new Set(rows.map((r) => r.match_id))]));
@@ -276,6 +291,8 @@ type MyFeatured = { player_id: string | null; mode: 'auto' | 'manual'; vip: bool
 /** Mi Perfil › Clips: lo de clip_my_featured más mis clips con video, del más nuevo al más viejo. */
 async function myClipsState(c: C, f: MyFeatured) {
   let ids: string[] = [];
+  const favorites = (mustHave(await c.var.sb.from('clip_favorites' as never).select('clip_id').order('created_at', { ascending: false }).limit(500)) as unknown as { clip_id: string }[])
+    .map((r) => r.clip_id);
   if (f.player_id) {
     const rows = mustHave(
       await c.var.sb.from('match_clip_list').select('id').eq('player_id', f.player_id).eq('video_status', 'done')
@@ -283,8 +300,14 @@ async function myClipsState(c: C, f: MyFeatured) {
     ) as { id: string }[];
     ids = rows.map((r) => r.id);
   }
+  // Un favorito más viejo que los últimos 200 también se ve, al final, si sigue siendo mío y con video.
+  const old = (await featuredItems(c, favorites.filter((id) => !ids.includes(id))))
+    .filter((x) => x.clip.player?.id === f.player_id && x.clip.video.status === 'done')
+    .sort((a, b) => (b.match.played_at ?? '').localeCompare(a.match.played_at ?? ''));
+  const clips = [...(await featuredItems(c, ids)), ...old];
+  const listed = new Set(clips.map((x) => x.clip.id));
   const { player_id: _player, ...rest } = f;
-  return { ...rest, clips: await featuredItems(c, ids) };
+  return { ...rest, favorites: favorites.filter((id) => listed.has(id)), clips };
 }
 
 /** Uno por uno: una función de la base por clip; uno que falla no frena al resto. */
@@ -489,6 +512,14 @@ export const clips = createRouter()
     const { mode, ids } = c.req.valid('json');
     const f = mustHave(await c.var.sb.rpc('clip_featured_set' as never, { p_mode: mode, p_clips: ids } as never)) as unknown as MyFeatured;
     return c.json((await myClipsState(c, f)) as never, 200);
+  })
+  .openapi(favoriteClip, async (c) => {
+    must(await c.var.sb.rpc('clip_favorite_set' as never, { p_clip: c.req.valid('param').id, p_on: true } as never));
+    return c.body(null, 204);
+  })
+  .openapi(unfavoriteClip, async (c) => {
+    must(await c.var.sb.rpc('clip_favorite_set' as never, { p_clip: c.req.valid('param').id, p_on: false } as never));
+    return c.body(null, 204);
   })
   .openapi(playerFeatured, async (c) => {
     const { id } = c.req.valid('param');

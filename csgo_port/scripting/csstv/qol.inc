@@ -1489,6 +1489,12 @@ bool Recon_Place(int client)
 		AutoPause_OnReturn(client);
 		return false;
 	}
+	// (2.13.5) Torneo o PCW: alguien de su equipo entró en su lugar y ya son 5.
+	if (Link_SideFull(want, client))
+	{
+		QolChat(client, "%s Tu equipo ya está completo.", PREFIX);
+		return false;
+	}
 	MoveToTeam(client, want);
 	if (Mm_IsReplacement(client))
 		QolChatAll("%s {#amarillo}%N{#normal} entró de reemplazo en {#amarillo}%s{#normal}.", PREFIX, client, g_sTeam[want == g_iSideA ? 0 : 1]);

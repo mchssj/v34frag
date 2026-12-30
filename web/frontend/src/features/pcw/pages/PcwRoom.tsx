@@ -221,6 +221,12 @@ function SeriesCard({
             cuenta.
           </li>
           <li>
+            Como equipo puede jugar cualquiera del plantel, de a 5. Con el mapa
+            en juego no hay espectadores de los equipos: quien no juega sale del
+            servidor, salvo el coach (!coach). Los cambios, entre mapas o cuando
+            uno sale.
+          </li>
+          <li>
             El servidor queda reservado para toda la serie: 15 min para entrar
             al primer mapa y 5 a los siguientes.
           </li>

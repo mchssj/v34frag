@@ -29,6 +29,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
+import { MAX_POOL, poolChoices, poolError } from "@/features/maps/lib/pool"
 import {
   draftEligibleOptions,
   gameModesOptions,
@@ -149,7 +150,8 @@ export function EventForm({
     ? (eventGame as Game)
     : chosen
   const modes = useQuery(gameModesOptions(game)).data ?? []
-  const maps = useQuery(poolMapsOptions(game)).data ?? []
+  const mapsQuery = useQuery(poolMapsOptions(game))
+  const maps = mapsQuery.data ?? []
   const [name, setName] = useState(initial?.name ?? "")
   const [mode, setMode] = useState(
     initial?.game_mode ?? (game === "v34" ? "5v5" : `${game}_5v5`)
@@ -237,7 +239,12 @@ export function EventForm({
     )
   const maxBo = Math.max(...bos(config), ...bos(config.playoffs ?? {}), 1)
   const poolNames =
-    pool ?? maps.filter((m) => m.veto_default).map((m) => m.name)
+    pool ?? maps.filter((m) => m.active && m.veto_default).map((m) => m.name)
+  const poolProblem = mapsQuery.isPending
+    ? null
+    : mapsQuery.isError
+      ? errorMessage(mapsQuery.error)
+      : poolError(pool, maps, maxBo)
   // (replanteo 175) La base rechaza un cupo con el que el formato no se arma: se avisa antes, con la misma regla.
   const cupoMin = (): number => {
     if (template === "swiss") return swissCupo(template, config) ?? 2
@@ -275,8 +282,8 @@ export function EventForm({
                 ? "El cierre de inscripciones tiene que ser futuro."
                 : cupoProblem
                   ? cupoProblem
-                  : pool && pool.length < maxBo
-                    ? `El pool necesita al menos ${maxBo} mapas (el BO más alto).`
+                  : poolProblem
+                    ? poolProblem
                     : amountNum !== null && !(amountNum > 0)
                       ? "El monto del premio tiene que ser mayor que 0."
                       : amountNum !== null &&
@@ -692,13 +699,14 @@ export function EventForm({
           role="group"
           aria-label="Pool de mapas"
         >
-          {maps.map((m) => {
+          {poolChoices(maps, poolNames).map((m) => {
             const on = poolNames.includes(m.name)
             return (
               <button
                 key={m.name}
                 type="button"
                 aria-pressed={on}
+                disabled={!on && (!m.active || poolNames.length >= MAX_POOL)}
                 onClick={() =>
                   setPool(
                     on
@@ -714,6 +722,7 @@ export function EventForm({
                 )}
               >
                 {m.name}
+                {!m.active && " · retirado"}
               </button>
             )
           })}

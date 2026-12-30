@@ -57,6 +57,7 @@ const DATA: Schemas["MyClips"] = {
   max_vip: 10,
   picked: [],
   shown: [ids[0]!, ids[2]!],
+  favorites: [ids[1]!],
   clips: [
     item(ids[0]!, "ace", "de_dust2"),
     item(ids[1]!, "3k", "de_nuke"),
@@ -151,8 +152,51 @@ describe("Mi Perfil › Clips", () => {
     )
   })
 
+  it.each([true, false])(
+    "favoritos: filtra y guarda al tocar la estrella (VIP: %s)",
+    async (vip) => {
+      const calls: string[] = []
+      serve(DATA)
+      server.use(
+        http.get(`${API}/api/v1/me/profile`, () =>
+          HttpResponse.json({ player: { nick: "kyan" }, vip: { active: vip } })
+        ),
+        http.all(
+          `${API}/api/v1/me/clips/:id/favorite`,
+          ({ request, params }) => {
+            calls.push(`${request.method} ${String(params.id)}`)
+            return new HttpResponse(null, { status: 204 })
+          }
+        )
+      )
+      const { user } = renderWithQuery(<ClipsSection />)
+      const marcar = await screen.findByRole("button", {
+        name: "Marcar ACE en de_dust2 como favorito",
+      })
+      await vi.waitFor(() => expect(marcar).toBeEnabled())
+      await user.click(marcar)
+      if (vip) {
+        await vi.waitFor(() => expect(calls).toEqual([`PUT ${ids[0]}`]))
+        expect(screen.getByText("Favoritos (2)")).toBeInTheDocument()
+      } else {
+        // Sin VIP no se guarda: explica cómo serlo. Sacar uno ya marcado sí se puede.
+        expect(await screen.findByText("Cómo ser VIP")).toBeInTheDocument()
+        expect(calls).toEqual([])
+        await user.click(screen.getAllByRole("button", { name: "Cerrar" })[0]!)
+      }
+      await user.click(screen.getByRole("button", { name: /^Favoritos/ }))
+      expect(
+        screen.queryByRole("button", { name: /4K en de_train.*favorito/ })
+      ).not.toBeInTheDocument()
+      await user.click(
+        screen.getByRole("button", { name: "Sacar 3K en de_nuke de favoritos" })
+      )
+      await vi.waitFor(() => expect(calls.at(-1)).toBe(`DELETE ${ids[1]}`))
+    }
+  )
+
   it("sin clips con video lo dice", async () => {
-    serve({ ...DATA, shown: [], clips: [] })
+    serve({ ...DATA, shown: [], favorites: [], clips: [] })
     renderWithQuery(<ClipsSection />)
     expect(
       await screen.findByText(/Todavía no tienes clips con video/)

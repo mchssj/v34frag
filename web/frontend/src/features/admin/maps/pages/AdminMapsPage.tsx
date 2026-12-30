@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useBlocker } from "@tanstack/react-router"
 import { cn } from "cn"
 import { ChevronDownIcon, ChevronUpIcon, PlusIcon } from "lucide-react"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
 
 import { errorMessage } from "@/api/errors"
@@ -18,7 +18,12 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { mapsOptions } from "@/features/maps/api/queries"
-import { gameLabel, useGame, type Game } from "@/features/shell/lib/game"
+import {
+  gameLabel,
+  registerGameChangeGuard,
+  useGame,
+  type Game,
+} from "@/features/shell/lib/game"
 import { SearchBox } from "@/components/brand/SearchBox"
 import {
   AdminHeader,
@@ -92,6 +97,16 @@ function Catalog({
       !window.confirm("Hay cambios del catálogo sin guardar. ¿Salir igual?"),
     enableBeforeUnload: () => changes > 0,
   })
+
+  // El selector de juego no cambia la ruta: protege también este borrador de ese cambio.
+  useEffect(() => {
+    if (changes === 0) return
+    return registerGameChangeGuard(() =>
+      window.confirm(
+        "Hay cambios del catálogo sin guardar. ¿Cambiar de juego y descartarlos?"
+      )
+    )
+  }, [changes])
 
   const image = (name: string) =>
     catalog.data?.find((m) => m.name === name)?.image_url ?? null

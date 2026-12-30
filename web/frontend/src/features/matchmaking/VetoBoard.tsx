@@ -50,7 +50,7 @@ export function VetoBoard({ lobby }: { lobby: MmLobby }) {
         <CardTitle className="text-lg">Veto de mapas</CardTitle>
         <CardDescription>
           {veto.turn === null
-            ? `Se juega ${veto.pool.find((m) => m.name === lobby.map)?.label ?? lobby.map}.`
+            ? `Se juega ${veto.pool?.find((m) => m.name === lobby.map)?.label ?? lobby.map}.`
             : myTurn
               ? picking
                 ? "Tu turno: elige un mapa para jugar."
@@ -100,8 +100,13 @@ export function VetoBoard({ lobby }: { lobby: MmLobby }) {
             gana {suggestion.mine} %, ellos {suggestion.theirs} %.
           </p>
         )}
+        {!veto.pool?.length && (
+          <p className="text-sm text-muted-foreground">
+            Este modo no tiene mapas configurados.
+          </p>
+        )}
         <ul className="flex flex-col gap-1">
-          {veto.pool.map((m) => (
+          {veto.pool?.map((m) => (
             <MapTile
               key={m.name}
               map={m}

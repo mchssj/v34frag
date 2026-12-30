@@ -6,6 +6,7 @@ import { toast } from "sonner"
 
 import { errorMessage } from "@/api/errors"
 import { ErrorAlert } from "@/components/brand/ErrorAlert"
+import { InfoTip } from "@/components/brand/InfoTip"
 import { TeamCrest } from "@/components/brand/TeamCrest"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -420,7 +421,7 @@ function StaffDialog({
               className="flex flex-col gap-1.5 text-[13px] font-medium"
               htmlFor={`${id}-n`}
             >
-              Nombre
+              Nombre <InfoTip>Nombre público del equipo. Se aplican las reglas de cambio de nombre y el plazo indicado arriba.</InfoTip>
               <Input
                 id={`${id}-n`}
                 value={name}
@@ -432,7 +433,7 @@ function StaffDialog({
               className="flex flex-col gap-1.5 text-[13px] font-medium"
               htmlFor={`${id}-t`}
             >
-              Sigla
+              Sigla <InfoTip>Abreviatura de hasta 6 caracteres que identifica al equipo en tablas y tarjetas.</InfoTip>
               <Input
                 id={`${id}-t`}
                 value={tag}
@@ -451,7 +452,7 @@ function StaffDialog({
               className="flex flex-col gap-1.5 text-[13px] font-medium"
               htmlFor={`${id}-s`}
             >
-              Jugador
+              Jugador <InfoTip>Busca una cuenta para agregarla directamente al plantel. Debe tener Steam vinculado.</InfoTip>
               <Input
                 id={`${id}-s`}
                 value={search}
@@ -517,7 +518,7 @@ function StaffDialog({
           className="flex flex-col gap-1.5 text-[13px] font-medium"
           htmlFor={`${id}-r`}
         >
-          Motivo{" "}
+          Motivo <InfoTip>Motivo opcional que verá el líder y que quedará guardado en el historial de administración.</InfoTip>{" "}
           <span className="font-normal text-muted-foreground">
             (opcional: lo ve el líder y queda en el historial)
           </span>

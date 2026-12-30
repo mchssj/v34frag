@@ -58,6 +58,21 @@ export function playerOptions(nick: string, game: Game = "v34") {
   })
 }
 
+/** Los baneos vigentes en ese juego (los suyos y los de todos). Va bajo "player": es lo que se refresca al banear o levantar. */
+export function activeBansOptions(id: string, game: Game) {
+  return queryOptions({
+    queryKey: ["player", id, "active-bans", game] as const,
+    queryFn: ({ signal }) =>
+      unwrap(
+        api.GET("/api/v1/players/{id}/bans", {
+          params: { ...path(id), query: { status: "active", game } },
+          signal,
+        })
+      ),
+    staleTime: MINUTE,
+  })
+}
+
 /** Historial de ELO, del más viejo al más nuevo (la API lo manda al revés). */
 export function eloHistoryOptions(
   nick: string,

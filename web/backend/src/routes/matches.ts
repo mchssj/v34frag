@@ -335,7 +335,7 @@ export const matches = createRouter()
       series ? sb.rpc('match_map_pool', { p_match: id }).select('name, versions').then(mustHave) : Promise.resolve([]),
       m.server_id ? sb.from('game_servers_public').select('id, name').eq('id', m.server_id).maybeSingle().then(must) : Promise.resolve(null),
       series && (m.team1_id || m.team2_id)
-        ? sb.from('teams').select('id, captain_id, guests').in('id', [m.team1_id, m.team2_id].filter((x): x is string => !!x)).then(mustHave)
+        ? sb.from('teams').select('id, captain_id, guests, parent_team_id').in('id', [m.team1_id, m.team2_id].filter((x): x is string => !!x)).then(mustHave)
         : Promise.resolve([]),
       // Torneo o PCW: el juego vinculado con !match que se está jugando ahora (mixes en vivo, replanteo 16).
       series
@@ -343,7 +343,7 @@ export const matches = createRouter()
         : Promise.resolve(null),
     ]);
 
-    // Planteles: en torneo, los inscritos; en PCW, el roster del bando (con invitados).
+    // Planteles: en torneo, los inscritos; en PCW, el roster del bando (con invitados) y todo su equipo oficial (replanteo 199).
     const roster = async (team: string | null, guests: string[]): Promise<z.infer<typeof RosterPlayer>[]> => {
       if (!team) return [];
       // Torneo histórico: los jugadores sin ficha de la inscripción van como invitados (replanteo 113).
@@ -353,7 +353,10 @@ export const matches = createRouter()
       }
       const ids = m.event_id
         ? mustHave(await sb.from('tournament_registration_players').select('player_id').eq('event_id', m.event_id).eq('team_id', team)).map((r) => r.player_id)
-        : mustHave(await sb.from('team_members').select('player_id').eq('team_id', team).is('left_at', null)).map((r) => r.player_id);
+        : mustHave(
+            await sb.from('team_members').select('player_id')
+              .in('team_id', [team, caps.find((x) => x.id === team)?.parent_team_id].filter((x): x is string => !!x)).is('left_at', null),
+          ).map((r) => r.player_id);
       const [people, recent] = ids.length
         ? await Promise.all([
             sb.from('players').select('id, nick').in('id', ids).then(mustHave),

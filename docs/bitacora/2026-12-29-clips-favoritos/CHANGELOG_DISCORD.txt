@@ -1,0 +1,10 @@
+CMLeague --  Changelog
+
+Clips
+- Si eres VIP, ahora puedes guardar tus clips favoritos con una estrella en Mi perfil > Clips. Los ves solo tú.
+- Los clips que se ven en tu ficha ahora se eligen con el pin.
+
+PCW
+- La sala muestra cuántos hay en el lado de cada equipo y quién tiene el anticheat abierto de verdad.
+- Quitamos el chat de equipo de la sala de PCW, que no enviaba. Queda el general.
+- Con la serie en curso, las estadísticas ya no dicen "Empate".

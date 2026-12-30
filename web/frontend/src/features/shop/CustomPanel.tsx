@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 
 import { errorMessage } from "@/api/errors"
+import { InfoTip } from "@/components/brand/InfoTip"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -544,7 +545,7 @@ function PayDialog({
           >
             Tengo derecho a usar esta imagen: es mía o tengo permiso de quien la
             hizo. Sé que si la denuncian y no respeta las reglas, se saca sin
-            devolver lo que pagué.
+            devolver lo que pagué. <InfoTip>Confirmas que tienes autorización para subir el contenido y aceptas las condiciones de moderación.</InfoTip>
           </Label>
         </div>
         <DialogFooter>

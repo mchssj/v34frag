@@ -281,6 +281,7 @@ export function seriesToMatch(
         : null,
     map_no: b?.map_no ?? 1,
     present: [b?.side_n1 ?? 0, b?.side_n2 ?? 0],
+    anticheat: mb.anticheat ?? [],
     scores: games,
     abandoned_by:
       b?.abandoned_side === 1 ? "us" : b?.abandoned_side === 2 ? "them" : null,

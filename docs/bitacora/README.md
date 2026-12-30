@@ -17,6 +17,8 @@ Lo que quedó sin terminar o sin desplegar está resumido en [`../PENDIENTES.md`
 
 | Fecha | Requerimiento | Estado |
 |---|---|---|
+| 2026-12-28 | [Auditoría integral de frontend](2026-12-28-auditoria-integral-frontend/) | En curso en `kyan/newcmleague`: robustez, navegación y ayudas contextuales parciales; falta completar cobertura y ejecutar QA visual/automatizado |
+| 2026-12-28 | [Rediseño de matchmaking](2026-12-28-rediseno-matchmaking/) | De Kyan. **Descartado por Daniel** (Jugar, sala y veto); solo quedó el arreglo del modo sin mapas |
 | 2026-10-11 | [ELO de jugadores (TrueSkill + niveles FACEIT)](2026-10-11-elo-jugadores/) | Desplegado (incluidas las migraciones `20261011200000` y `20261011220000`) |
 | 2026-10-11 | [Mejoras de calidad de vida en el servidor](2026-10-11-qol-servidor/) | 1.2.0 en el servidor real (reemplazada por la 1.3.0); probado con bots; falta probar con jugadores reales |
 | 2026-10-11 | [ELO configurable desde la web](2026-10-11-elo-configurable/) | Desplegado (2026-10-11) |
@@ -352,6 +354,14 @@ Lo que quedó sin terminar o sin desplegar está resumido en [`../PENDIENTES.md`
 | 2026-12-19 | [Versión mínima del anticheat por juego](2026-12-19-anticheat-version-por-juego/) | Pedido por Daniel: CS:S v34 sigue aceptando la 0.7.1 y CS:GO exige la 0.7.3. La cola avisa antes de buscar. **Base, API y web en producción; falta publicar la 0.7.3** |
 | 2026-12-19 | [Filtrar los stickers de CS:GO por torneo o cápsula](2026-12-19-csgo-filtro-stickers/) | Pedido por Daniel: 20 torneos (equipos o autógrafos), 30 cápsulas y los sueltos. **En producción** |
 | 2026-12-26 | [La cámara del clip con un jugador que se reconecta al empezar la ronda](2026-12-26-render-reconectado-al-empezar/) | El ACE de nachyz salió con la cámara de un compañero. Solo `render/`. Probado sin el juego; **falta el portátil y reprocesar el clip** |
+| 2026-12-28 | [Marcos de la tienda que no cargan](2026-12-28-marcos-no-cargan/) | Pedido por Daniel: el límite de pedidos de Cloudflare cortaba las imágenes de la tienda. **Arreglado el 2026-12-29**; falta el `Caddyfile` |
+| 2026-12-28 | [PCW: el plantel entero y la serie bien mostrada](2026-12-28-pcw-plantel-y-serie/) | Pedido por Daniel: un BO3 se veía como BO5 y con más de 5 no podían cambiar jugadores. Replanteo `199`, API, web y reporter 2.13.5 **en producción** (2026-12-29) |
+| 2026-12-28 | [El baneo en el perfil y banear desde ahí](2026-12-28-baneo-en-el-perfil/) | Pedido por Daniel: hasta cuándo y por qué, y el botón Banear para el staff. **En producción** (2026-12-29) |
+| 2026-12-28 | [Un segundo tier de VIP (Premium)](2026-12-28-premium/PLAN.md) | Pedido por Daniel. **Solo el plan, por aprobar** |
+| 2026-12-28 | [Robustez de salas y listas del frontend](2026-12-28-robustez-frontend/) | De Kyan. Integrado en `feat/marcos-pcw-baneos`, con las pruebas corridas. **En producción** (2026-12-29) |
+| 2026-12-29 | [Clips favoritos](2026-12-29-clips-favoritos/) | Pedido por Daniel: la estrella en Mi perfil › Clips, privada y VIP; los destacados pasan a un pin. Replanteo `200`, API y web. **En producción** (2026-12-29) |
+| 2026-12-29 | [La sala de una PCW muestra solo lo que sabe](2026-12-29-sala-pcw-datos-reales/) | Cuatro errores vistos en la prueba completa. Replanteo `201`, API y web. **En producción** (2026-12-29) |
+| 2026-12-29 | [PCW y torneo sin espectadores de los equipos](2026-12-29-pcw-sin-espectadores/) | Pedido por Daniel: el que sobra no se queda mirando a los dos equipos. Reporter 2.13.6. **En producción** (2026-12-29) |
 | 2026-12-29 | [La web se traba al terminar una partida](2026-12-29-lentitud-al-terminar/) | Pedido por Daniel: clutches del perfil, tarjeta de la sala y permiso de las partidas con mucho menos CPU (replanteo `202`), y las fotos de los destacados sin pedir perfiles. En la simulación, de 22,5 a unos 7,5 s. **Probado en local; sin desplegar** |
 | 2026-12-29 | [El listado de torneos muestra los que no son públicos](2026-12-29-listado-de-torneos-ocultos/) | Encontrado al probar el `202`: la `185` le quitó `security_invoker` a `event_list` y cualquiera veía los torneos en pruebas, pendientes o rechazados. Replanteo `203`. **Probado en local; sin desplegar** |
 | 2026-12-30 | [Nadie escribe en los servidores por una vista pública](2026-12-30-vistas-sin-escritura-publica/) | Sin sesión se podían cambiar los servidores por `game_servers_public`. Replanteo `204`. **Desplegado (2026-12-30)** |

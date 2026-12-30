@@ -1,4 +1,5 @@
 import type { Schemas } from "@/api/client"
+import { mapKey } from "@/features/maps/lib/catalog"
 import type { matchDetailOptions } from "@/features/shell/api/queries"
 
 // Página de una serie de torneo o PCW (bitácora 2026-11-01-pagina-serie). Funciones puras sobre
@@ -55,25 +56,47 @@ function withDefaults(g: Game): Game {
   }
 }
 
-/** Los mapas de la serie: los jugados (o a mano), el que está en vivo y los que faltan del veto. */
+const sameMap = (a: string | null, b: string | null) =>
+  !!a && !!b && mapKey(a) === mapKey(b)
+
+/**
+ * Los mapas de la serie: los jugados (o a mano), el que está en vivo y los que faltan del veto. El servidor manda el
+ * jugado sin prefijo y con su versión ("inferno_classic"); el veto, como en el catálogo ("de_inferno").
+ */
 export function seriesMaps(d: SeriesDetail): SeriesMap[] {
   const planned = d.veto?.maps_to_play ?? []
   const played = d.maps_detail.filter((x) => x.r1 != null || x.r2 != null)
-  const names: (string | null)[] = played.map((x) => x.map)
-  for (const p of planned) if (!names.includes(p.map)) names.push(p.map)
-  if (d.live?.map && !names.includes(d.live.map)) names.push(d.live.map)
+  type Plan = (typeof planned)[number]
+  const isPlan = (p: Plan, map: string | null) =>
+    sameMap(p.map, map) || sameMap(p.version, map)
+  const rows: {
+    map: string | null
+    detail: (typeof played)[number] | null
+    plan: Plan | null
+  }[] = played.map((detail) => {
+    const plan = planned.find((p) => isPlan(p, detail.map)) ?? null
+    return { map: plan?.map ?? detail.map, detail, plan }
+  })
+  for (const plan of planned)
+    if (!rows.some((r) => r.plan === plan))
+      rows.push({ map: plan.map, detail: null, plan })
+  const liveMap = d.live?.map ?? null
+  const isLive = (r: (typeof rows)[number]) =>
+    r.plan ? isPlan(r.plan, liveMap) : sameMap(r.map, liveMap)
+  if (liveMap && !rows.some(isLive))
+    rows.push({ map: liveMap, detail: null, plan: null })
   const decided = d.status === "finished" || d.status === "cancelled"
 
-  return names.map((map, i) => {
-    const detail = played.find((x) => x.map === map) ?? null
+  return rows.map((row, i) => {
+    const { map, detail, plan } = row
     const found = detail?.game_id
       ? d.games.find((g) => g.id === detail.game_id)
       : undefined
     const game = found ? withDefaults(found) : null
     const pickAction = d.veto?.actions.find(
-      (a) => a.action === "pick" && a.map === map
+      (a) => a.action === "pick" && sameMap(a.map, map)
     )
-    const live = !detail && !!d.live && d.live.map === map
+    const live = !detail && !!d.live && isLive(row)
     // En vivo, el marcador de rondas del mapa que se está jugando.
     const r1 = detail?.r1 ?? (live ? d.live!.score1 : null)
     const r2 = detail?.r2 ?? (live ? d.live!.score2 : null)
@@ -83,7 +106,7 @@ export function seriesMaps(d: SeriesDetail): SeriesMap[] {
       r1,
       r2,
       pick: pickAction ? sideOfTeam(d, pickAction.team_id) : null,
-      decider: planned.some((p) => p.map === map && p.decider),
+      decider: !!plan?.decider,
       winner:
         !live && r1 != null && r2 != null && r1 !== r2
           ? r1 > r2

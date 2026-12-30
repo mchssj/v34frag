@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { Controller, type Control } from "react-hook-form"
 
 import { BrandTile, type Brand } from "@/components/brand/BrandTile"
+import { InfoTip } from "@/components/brand/InfoTip"
 import { Card } from "@/components/ui/card"
 import { FieldDescription } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
@@ -75,7 +76,7 @@ function InlineRow({ row, control }: { row: Row; control: ContactControl }) {
           <>
             <span className="flex min-w-40 flex-1 flex-col gap-0.5">
               <label htmlFor={row.name} className="text-sm font-medium">
-                {row.label}
+                {row.label} <InfoTip>{row.help}</InfoTip>
               </label>
               <Help id={helpId}>{row.help}</Help>
             </span>

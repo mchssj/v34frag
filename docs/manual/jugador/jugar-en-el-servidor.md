@@ -62,4 +62,6 @@ Si alguien hace trampa, insulta o hay un problema que necesita a alguien ya, esc
 
 Durante la partida, los espectadores no escriben en el chat general y los jugadores no los escuchan. Los nombres tampoco se cambian (ver "Tu nombre en el servidor").
 
+En una **PCW** o un **torneo**, los de los dos equipos que no juegan no se pueden quedar mirando: el servidor los saca, sin sanción. Para ver la partida está **Ver en TV**.
+
 Los modos aparte (deathmatch, retake y 2v2) están en [Deathmatch, retake y 2v2](/help/jugador/otros-modos).

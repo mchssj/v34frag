@@ -54,6 +54,7 @@ void Match_Init()
 {
 	RegConsoleCmd("sm_match", Cmd_Match, "Vincular este mix a una partida de torneo o PCW: !match <código>. Sin código: desvincular.");
 	AddCommandListener(Cmd_MatchJoinTeam, "jointeam");
+	CreateTimer(1.0, Timer_LinkSpectators, _, TIMER_REPEAT);
 }
 
 /** Lo que vive solo durante una partida (lo llama ResetMatch). El vínculo en sí sigue. */
@@ -121,6 +122,12 @@ int Link_SideCount(int side, int except = 0, bool standins = false)
 			n++;
 	}
 	return n;
+}
+
+/** (2.13.5) Partida de torneo o PCW: ¿ese lado ya está completo sin contar a client? Las salas del matchmaking no pasan por acá. */
+bool Link_SideFull(int side, int client)
+{
+	return g_LinkState == Link_Active && Mm_LiveSide(client) == -1 && Link_SideCount(side, client) >= LINK_MAX_SIDE;
 }
 
 // ---------------------------------------------------------------------------
@@ -294,7 +301,7 @@ public void Link_OnLookup(bool success, const char[] error, System2HTTPRequest r
 	{
 		LogError("csstv_match_lookup: %s %s", status ? "HTTP" : "sin conexión", status ? text : error);
 		if (client)
-			QolReply(client, "[%s] No se pudo consultar la web (%s). Probá de nuevo.", g_sTag, status ? "error del servidor" : "sin conexión");
+			QolChat(client, "%s No se pudo consultar la web (%s). Probá de nuevo.", PREFIX, status ? "error del servidor" : "sin conexión");
 		return;
 	}
 	Link_UnescapeJsonString(text);
@@ -315,7 +322,7 @@ public void Link_OnLookup(bool success, const char[] error, System2HTTPRequest r
 			return;
 		}
 		if (client)
-			QolReply(client, "[%s] %s.", g_sTag, err[0] ? err : "No se encontró la partida");
+			QolChat(client, "%s %s.", PREFIX, err[0] ? err : "No se encontró la partida");
 		return;
 	}
 
@@ -370,7 +377,7 @@ void Link_OnProposal(int client, const char[] text)
 {
 	if (g_State != State_Warmup)
 	{
-		QolReply(client, "[%s] La partida ya empezó: solo se puede vincular antes.", g_sTag);
+		QolChat(client, "%s La partida ya empezó: solo se puede vincular antes.", PREFIX);
 		return;
 	}
 	char code[8];
@@ -402,9 +409,9 @@ void Link_OnProposal(int client, const char[] text)
 			return;
 		}
 		if (!k)
-			QolReply(client, "[%s] Solo puede confirmar un jugador inscrito en {#amarillo}%s{#normal}.", g_sTag, g_sLinkTeamName[2 - g_iLinkProposer]);
+			QolChat(client, "%s Solo puede confirmar un jugador inscrito en {#amarillo}%s{#normal}.", PREFIX, g_sLinkTeamName[2 - g_iLinkProposer]);
 		else
-			QolReply(client, "[%s] Ya lo propuso tu equipo: falta que confirme alguien de {#amarillo}%s{#normal} con !match %s.", g_sTag,
+			QolChat(client, "%s Ya lo propuso tu equipo: falta que confirme alguien de {#amarillo}%s{#normal} con !match %s.", PREFIX,
 				g_sLinkTeamName[2 - g_iLinkProposer], g_sLinkCode);
 		return;
 	}
@@ -415,7 +422,7 @@ void Link_OnProposal(int client, const char[] text)
 		char n1[48], n2[48];
 		Link_Field(text, "team1", n1, sizeof(n1));
 		Link_Field(text, "team2", n2, sizeof(n2));
-		QolReply(client, "[%s] Solo pueden vincular jugadores inscritos en %s o en %s (o un admin).", g_sTag, n1, n2);
+		QolChat(client, "%s Solo pueden vincular jugadores inscritos en %s o en %s (o un admin).", PREFIX, n1, n2);
 		return;
 	}
 	Link_Store(text);
@@ -455,36 +462,58 @@ void Link_AnnounceSides()
 }
 
 /**
- * Pone a cada inscrito en el lado de su equipo. Los demás van a espectador; con keepStandins
- * (mapa siguiente de una serie) se quedan si ya están en un lado y entran en sus cupos.
+ * Pone a los inscritos en el lado de su equipo, hasta LINK_MAX_SIDE por equipo (2.13.5): con un plantel más grande, primero
+ * quedan los que ya están en su lado, después los que están en el otro y al final los espectadores. Los demás van a
+ * espectador; con keepStandins (mapa siguiente de una serie) se quedan si ya están en un lado y entran en sus cupos.
  */
 void Link_Arrange(bool keepStandins = false)
 {
 	bool moved;
-	for (int i = 1; i <= MaxClients; i++)
+	int placed[2];
+	for (int pass = 0; pass < 3; pass++)
 	{
-		if (!IsClientInGame(i) || IsClientSourceTV(i))
-			continue;
-		int team = GetClientTeam(i);
-		int k = Link_TeamOf(i);
-		if (k)
+		for (int i = 1; i <= MaxClients; i++)
 		{
-			int want = Link_SideOf(k);
-			if (team != want)
-			{
-				MoveToTeam(i, want);
-				moved = true;
-			}
-		}
-		else if (team == TEAM_T || team == TEAM_CT)
-		{
-			if (keepStandins && g_iLinkMaxStandins > 0 && Link_SideCount(team, i, true) < g_iLinkMaxStandins
-				&& Link_SideCount(team, i) < LINK_MAX_SIDE)
+			if (!IsClientInGame(i) || IsClientSourceTV(i))
 				continue;
-			ChangeClientTeam(i, TEAM_SPEC);
-			g_bReady[i] = false;
+			int k = Link_TeamOf(i), team = GetClientTeam(i);
+			if (!k)
+				continue;
+			int want = Link_SideOf(k);
+			bool playing = team == TEAM_T || team == TEAM_CT;
+			if (pass != (team == want ? 0 : (playing ? 1 : 2)))
+				continue;
+			if (placed[k - 1] < LINK_MAX_SIDE)
+			{
+				placed[k - 1]++;
+				if (team == want)
+					continue;
+				MoveToTeam(i, want);
+			}
+			else if (playing)
+			{
+				ChangeClientTeam(i, TEAM_SPEC);
+				g_bReady[i] = false;
+				QolChat(i, "%s Tu equipo ya tiene %d jugadores en su lado: quedás de espectador.", PREFIX, LINK_MAX_SIDE);
+			}
+			else
+				continue;
 			moved = true;
 		}
+	}
+	for (int i = 1; i <= MaxClients; i++)
+	{
+		if (!IsClientInGame(i) || IsClientSourceTV(i) || Link_TeamOf(i))
+			continue;
+		int team = GetClientTeam(i);
+		if (team != TEAM_T && team != TEAM_CT)
+			continue;
+		if (keepStandins && g_iLinkMaxStandins > 0 && Link_SideCount(team, i, true) < g_iLinkMaxStandins
+			&& Link_SideCount(team, i) < LINK_MAX_SIDE)
+			continue;
+		ChangeClientTeam(i, TEAM_SPEC);
+		g_bReady[i] = false;
+		moved = true;
 	}
 	if (moved)
 		ServerCommand("mp_restartgame 1");   // para que todos aparezcan en su lado
@@ -553,10 +582,16 @@ public Action Timer_LinkPlace(Handle timer)
 	return Plugin_Stop;
 }
 
-/** En el calentamiento con vínculo: cada inscrito solo a su lado; stand-ins dentro de los cupos. */
+/**
+ * Con vínculo: cada inscrito solo a su lado; stand-ins dentro de los cupos y hasta LINK_MAX_SIDE por lado. En el
+ * calentamiento y, desde la 2.13.5, también con el mapa en juego para quien entra desde espectador (el cambio de un jugador
+ * cuando otro sale). Quien ya juega no cambia de lado (Cmd_JoinTeam) y las salas del matchmaking tienen su regla (Mm_LiveSide).
+ */
 public Action Cmd_MatchJoinTeam(int client, const char[] command, int argc)
 {
-	if (client <= 0 || !IsClientInGame(client) || g_LinkState != Link_Active || g_State != State_Warmup)
+	if (client <= 0 || !IsClientInGame(client) || g_LinkState != Link_Active)
+		return Plugin_Continue;
+	if (g_State != State_Warmup && (!MatchInProgress() || IsTeamSide(GetClientTeam(client)) || Mm_LiveSide(client) != -1))
 		return Plugin_Continue;
 	char arg[8];
 	GetCmdArg(1, arg, sizeof(arg));
@@ -568,7 +603,11 @@ public Action Cmd_MatchJoinTeam(int client, const char[] command, int argc)
 	if (to != TEAM_T && to != TEAM_CT)
 	{
 		// Selección automática: el inscrito va a su lado; el resto tiene que elegir.
-		if (k && GetClientTeam(client) != Link_SideOf(k))
+		if (k && Link_SideCount(Link_SideOf(k), client) >= LINK_MAX_SIDE)
+			QolChat(client, "%s El lado de {#amarillo}%s{#normal} ya tiene %d jugadores.", PREFIX, g_sLinkTeamName[k - 1], LINK_MAX_SIDE);
+		else if (k && g_State != State_Warmup)
+			QolChat(client, "%s Tu equipo juega de %s: elegí ese lado.", PREFIX, Link_SideOf(k) == TEAM_CT ? "{#ct}CT{#normal}" : "{#t}T{#normal}");   // en vivo lo hace entrar el motor
+		else if (k && GetClientTeam(client) != Link_SideOf(k))
 			MoveToTeam(client, Link_SideOf(k));
 		else if (!k)
 			QolChat(client, "%s Partida vinculada: elegí el lado de tu equipo ({#ct}CT{#normal} %s, {#t}T{#normal} %s).", PREFIX,
@@ -600,6 +639,70 @@ public Action Cmd_MatchJoinTeam(int client, const char[] command, int argc)
 			QolChat(client, "%s {#amarillo}%s{#normal} ya tiene sus %d stand-ins.", PREFIX, g_sLinkTeamName[sideTeam - 1], g_iLinkMaxStandins);
 			return Plugin_Handled;
 		}
+	}
+	return Plugin_Continue;
+}
+
+// ---------------------------------------------------------------------------
+// Sin espectadores de los equipos (2.13.6)
+// ---------------------------------------------------------------------------
+
+#define LINK_SPEC_FULL 5     // segundos para salir si su equipo ya tiene LINK_MAX_SIDE
+#define LINK_SPEC_ROOM 30    // segundos para entrar a su lado si hay lugar
+
+int g_iSpecSince[MAXPLAYERS + 1];   // GetTime() desde que está de espectador; 0 = no cuenta
+
+/**
+ * Torneo o PCW: quien no juega no se queda de espectador con el mapa en juego, porque ve a los dos equipos y le puede pasar
+ * información al suyo (Daniel, 2026-12-29). Se quedan el coach (solo ve a los suyos), un admin que no es de los equipos y, en
+ * un torneo, la gente de afuera (la organización). En el calentamiento pueden estar todos, para hacer cambios, salvo con el
+ * servidor lleno: los que sobran le ocupan el lugar al rival.
+ */
+bool Link_SpecWatched(int client, int k)
+{
+	if (g_LinkState != Link_Active || !IsClientInGame(client) || IsClientSourceTV(client) || IsTeamSide(GetClientTeam(client)))
+		return false;
+#if !defined CSSTV_DEBUG
+	if (IsFakeClient(client))
+		return false;
+#endif
+	if (Mm_LiveSide(client) != -1 || StrEqual(g_sLinkKind, "mm") || CoachSide(client))
+		return false;
+	return k != 0 || (StrEqual(g_sLinkKind, "pcw") && !Link_IsAdmin(client));
+}
+
+public Action Timer_LinkSpectators(Handle timer)
+{
+	bool playing = MatchInProgress(), full = GetClientCount(false) >= MaxClients;
+	for (int i = 1; i <= MaxClients; i++)
+	{
+		if (!IsClientConnected(i) || (!playing && !full))
+		{
+			g_iSpecSince[i] = 0;
+			continue;
+		}
+		int k = IsClientInGame(i) ? Link_TeamOf(i) : 0;
+		bool noRoom = k ? Link_SideCount(Link_SideOf(k)) >= LINK_MAX_SIDE
+			: Link_SideCount(TEAM_CT) >= LINK_MAX_SIDE && Link_SideCount(TEAM_T) >= LINK_MAX_SIDE;
+		if (!Link_SpecWatched(i, k) || (!playing && !noRoom))
+		{
+			g_iSpecSince[i] = 0;
+			continue;
+		}
+		if (!g_iSpecSince[i])
+		{
+			g_iSpecSince[i] = GetTime();
+			if (noRoom)
+				QolChat(i, "%s Ya hay %d jugadores en tu lado y no se puede mirar la partida: vas a salir del servidor.", PREFIX, LINK_MAX_SIDE);
+			else
+				QolChat(i, "%s Entrá al lado de tu equipo: con el mapa en juego no se puede mirar y en %d segundos salís del servidor.", PREFIX, LINK_SPEC_ROOM);
+			continue;
+		}
+		if (GetTime() - g_iSpecSince[i] < (noRoom ? LINK_SPEC_FULL : LINK_SPEC_ROOM))
+			continue;
+		g_iSpecSince[i] = 0;
+		LogMessage("Partida vinculada: %L estaba de espectador y sale del servidor.", i);
+		KickClient(i, "En una PCW o un torneo no hay espectadores de los equipos. Podes volver cuando salga un companero o entre mapas");
 	}
 	return Plugin_Continue;
 }
@@ -750,7 +853,10 @@ void Match_ApplyTeamNames()
 	}
 }
 
-/** !swap del admin en el calentamiento: los equipos de la partida cambian de lado. */
+/**
+ * Los equipos cambiaron de lado (SwapTeams: cuchillo, medio tiempo, prórroga o !swap). Hasta la 2.13.4 solo se anotaba con
+ * !swap: en la segunda mitad se contaban los jugadores del rival y la web podía dar por abandonado al equipo equivocado.
+ */
 void Match_OnSwap()
 {
 	if (g_LinkState == Link_Active)

@@ -9,13 +9,42 @@ import { VipDialog } from "@/features/vip/VipDialog"
 import { useVip } from "@/features/vip/useVip"
 import { useFavorite } from "../api/queries"
 
-/**
- * Marca o saca una partida de las favoritas (bitácora 2026-11-24-comparador-y-favoritas-vip). Marcar es VIP: sin VIP abre
- * "Cómo ser VIP". Sacar una ya marcada se puede siempre.
- */
+/** La estrella de una partida (bitácora 2026-11-24-comparador-y-favoritas-vip). */
 export function FavoriteStar({ id, on }: { id: string; on: boolean }) {
-  const { vip, ready } = useVip()
   const favorite = useFavorite()
+  return (
+    <VipStar
+      on={on}
+      label={on ? "Sacar de favoritas" : "Marcar como favorita"}
+      pending={favorite.isPending}
+      onToggle={() =>
+        favorite.mutate(
+          { id, on: !on },
+          { onError: (e) => toast.error(errorMessage(e)) }
+        )
+      }
+    />
+  )
+}
+
+/**
+ * Estrella de favorito. Marcar es VIP: sin VIP abre "Cómo ser VIP". Sacar uno ya marcado se puede siempre. La usan las
+ * partidas y los clips propios.
+ */
+export function VipStar({
+  on,
+  label,
+  pending,
+  onToggle,
+  className,
+}: {
+  on: boolean
+  label: string
+  pending: boolean
+  onToggle: () => void
+  className?: string
+}) {
+  const { vip, ready } = useVip()
   const [dialog, setDialog] = useState(false)
   return (
     // La fila abre la partida: el clic y Enter en la estrella no llegan a ella.
@@ -27,16 +56,11 @@ export function FavoriteStar({ id, on }: { id: string; on: boolean }) {
         variant="ghost"
         size="icon-sm"
         aria-pressed={on}
-        aria-label={on ? "Sacar de favoritas" : "Marcar como favorita"}
-        title={on ? "Sacar de favoritas" : "Marcar como favorita"}
-        disabled={!ready || favorite.isPending}
-        onClick={() => {
-          if (!on && !vip) return setDialog(true)
-          favorite.mutate(
-            { id, on: !on },
-            { onError: (e) => toast.error(errorMessage(e)) }
-          )
-        }}
+        aria-label={label}
+        title={label}
+        disabled={!ready || pending}
+        className={className}
+        onClick={() => (!on && !vip ? setDialog(true) : onToggle())}
       >
         <StarIcon
           aria-hidden

@@ -5,6 +5,7 @@ import { errorMessage } from "@/api/errors"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ErrorAlert } from "@/components/brand/ErrorAlert"
+import { InfoTip } from "@/components/brand/InfoTip"
 import { gameLabel, useGame } from "@/features/shell/lib/game"
 import { useCreateTeam } from "../api/queries"
 import { useLogoPicker } from "../components/TeamLogo"
@@ -89,7 +90,7 @@ export function CreateTeam({
         </p>
         <div className="grid w-full grid-cols-[1fr_110px] gap-2.5">
           <label className="flex flex-col gap-1.5 text-[13px] font-medium">
-            Nombre
+            Nombre <InfoTip>Nombre público del equipo. Tiene que tener entre 2 y 40 caracteres.</InfoTip>
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -99,7 +100,7 @@ export function CreateTeam({
             />
           </label>
           <label className="flex flex-col gap-1.5 text-[13px] font-medium">
-            Sigla
+            Sigla <InfoTip>Abreviatura de hasta 6 caracteres que aparece junto al escudo y en las tablas.</InfoTip>
             <Input
               value={tag}
               onChange={(e) =>

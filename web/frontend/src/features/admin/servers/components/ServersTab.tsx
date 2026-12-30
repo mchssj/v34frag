@@ -461,13 +461,28 @@ function ServerForm({
     )
   }
 
+  const fieldHelp: Record<Exclude<keyof Draft, "listed">, string> = {
+    name: "Nombre público que ven los jugadores en el inicio, las salas y los avisos.",
+    internal_name: "Identificador interno para reconocer el servidor dentro de Administración; no lo ven los jugadores.",
+    connect_address: "Dirección y puerto que usan los jugadores para conectarse, por ejemplo host:27015.",
+    mode: "Tipo de servidor. Determina para qué clase de partidas puede asignarse.",
+    game: "Las salas solo toman servidores de su juego, y el servidor solo acepta partidas de ese juego. No se puede cambiar si ya tiene partidas de otro juego o una sala abierta.",
+    region: "Región o ubicación aproximada del servidor, visible en sus datos públicos.",
+    tv_port: "Puerto UDP de SourceTV, usado para conectarse a la transmisión y obtener demos.",
+    license_date: "Fecha hasta la que está vigente la licencia del servidor.",
+    panel_server_id: "ID con el que el panel de hosting identifica este servidor; se usa para descargar demos.",
+    allowed_ip: "Si se completa, limita las conexiones válidas del servidor a esa IP. Vacío permite cualquier IP.",
+  }
   const field = (
     key: Exclude<keyof Draft, "listed">,
     label: string,
     props: React.ComponentProps<typeof Input> = {}
   ) => (
     <div className="flex flex-col gap-1.5">
-      <Label htmlFor={`${id}-${key}`}>{label}</Label>
+      <div className="flex items-center gap-1.5">
+        <Label htmlFor={`${id}-${key}`}>{label}</Label>
+        <InfoTip>{fieldHelp[key]}</InfoTip>
+      </div>
       <Input
         id={`${id}-${key}`}
         value={d[key]}
@@ -536,7 +551,10 @@ function ServerForm({
             htmlFor={`${id}-listed`}
             className="flex flex-col items-start gap-0.5"
           >
-            <span>Mostrar en el inicio</span>
+            <span className="flex items-center gap-1.5">
+              Mostrar en el inicio
+              <InfoTip>Define si este servidor aparece en la sección pública «Ahora en los servidores». Desactívalo cuando ya no esté en uso.</InfoTip>
+            </span>
             <span className="text-xs font-normal text-muted-foreground">
               Sale en "Ahora en los servidores". Apágalo en los servidores que
               ya no se usan.
@@ -555,7 +573,10 @@ function ServerForm({
           })}
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${id}-mode`}>Modo</Label>
+          <div className="flex items-center gap-1.5">
+            <Label htmlFor={`${id}-mode`}>Modo</Label>
+            <InfoTip>{fieldHelp.mode}</InfoTip>
+          </div>
           <Select value={d.mode} onValueChange={(v) => set("mode")(v)}>
             <SelectTrigger id={`${id}-mode`} className="w-full">
               <SelectValue placeholder="Sin modo" />
@@ -572,11 +593,7 @@ function ServerForm({
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center gap-1">
             <Label htmlFor={`${id}-game`}>Juego</Label>
-            <InfoTip label="Para qué sirve: Juego">
-              Las salas solo toman servidores de su juego, y el servidor solo
-              acepta partidas de su juego. No se puede cambiar si ya tiene
-              partidas de otro juego o una sala abierta.
-            </InfoTip>
+            <InfoTip>{fieldHelp.game}</InfoTip>
           </div>
           <Select
             value={d.game}
@@ -613,7 +630,10 @@ function ServerForm({
           })}
         </div>
         <div className="col-span-2 flex flex-col gap-1.5">
-          <Label htmlFor={`${id}-allowed_ip`}>IP permitida</Label>
+          <div className="flex items-center gap-1.5">
+            <Label htmlFor={`${id}-allowed_ip`}>IP permitida</Label>
+            <InfoTip>Si se completa, limita las conexiones válidas del servidor a esa IP. Vacío permite cualquier IP.</InfoTip>
+          </div>
           <div className="flex gap-2">
             <Input
               id={`${id}-allowed_ip`}

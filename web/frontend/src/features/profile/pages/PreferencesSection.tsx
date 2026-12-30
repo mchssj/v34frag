@@ -1,6 +1,7 @@
 import { TriangleAlertIcon } from "lucide-react"
 import { toast } from "sonner"
 
+import { InfoTip } from "@/components/brand/InfoTip"
 import { Segmented } from "@/components/brand/Segmented"
 import { THEME_MODES } from "@/components/brand/ThemeSwitch"
 import { useTheme } from "@/components/theme-provider"
@@ -41,14 +42,21 @@ export function PreferencesSection() {
             title="Tema"
             description="Apariencia de la web en este dispositivo."
           />
-          <Segmented
-            size="lg"
-            className="flex-wrap"
-            label="Tema"
-            value={theme}
-            options={THEME_MODES}
-            onChange={setTheme}
-          />
+          <div className="flex items-center gap-2">
+            <Segmented
+              size="lg"
+              className="flex-wrap"
+              label="Tema"
+              value={theme}
+              options={THEME_MODES}
+              onChange={setTheme}
+            />
+            <InfoTip>
+              Claro usa la apariencia clara, Oscuro la oscura y Sistema sigue
+              la preferencia de tu dispositivo. Solo cambia cómo se ve la web
+              en este dispositivo.
+            </InfoTip>
+          </div>
         </div>
         <div className="flex flex-col gap-3 py-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
@@ -57,16 +65,23 @@ export function PreferencesSection() {
               title="Efectos al cambiar de tema"
               description="Flashbang al pasar a claro, smoke al pasar a oscuro."
             />
-            <Segmented
-              size="lg"
-              className="flex-wrap"
-              label="Efectos al cambiar de tema"
-              // Sin preferencia guardada se marca "Con sonido", sin guardarlo.
-              value={fx ?? "full"}
-              options={THEME_FX_OPTIONS}
-              onChange={(v) => void pickFx(v)}
-              disabled={reduced}
-            />
+            <div className="flex items-center gap-2">
+              <Segmented
+                size="lg"
+                className="flex-wrap"
+                label="Efectos al cambiar de tema"
+                // Sin preferencia guardada se marca "Con sonido", sin guardarlo.
+                value={fx ?? "full"}
+                options={THEME_FX_OPTIONS}
+                onChange={(v) => void pickFx(v)}
+                disabled={reduced}
+              />
+              <InfoTip>
+                Controla los efectos visuales y el sonido al pasar de tema
+                claro a oscuro o al revés. Puedes desactivarlos si te molestan
+                los destellos.
+              </InfoTip>
+            </div>
           </div>
           {reduced && (
             <p className="text-[13px] text-muted-foreground">

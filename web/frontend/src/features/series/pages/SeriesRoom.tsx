@@ -217,6 +217,7 @@ export function SeriesRoom({
                       scores: [d.side1.score ?? 0, d.side2.score ?? 0],
                       winner: d.winner_side,
                       me,
+                      playing: d.status === "live" || d.status === "upcoming",
                     })
               }
               tab={tab}

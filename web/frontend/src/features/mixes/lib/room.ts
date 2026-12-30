@@ -268,6 +268,8 @@ export function statsRoomFromLines(
     scores: [number, number]
     winner: number | null
     me: string | null
+    /** La serie sigue: sin ganador todavía no es un empate. */
+    playing?: boolean
   }
 ): Pick<Room, "status" | "clutchData" | "side1" | "side2"> {
   const mvp = lines
@@ -275,7 +277,7 @@ export function statsRoomFromLines(
     .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))[0]
   const [side1, side2] = split(
     lines,
-    "finished",
+    opts.playing ? "live" : "finished",
     opts.winner,
     opts.names,
     opts.scores,

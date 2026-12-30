@@ -28,17 +28,21 @@ vi.mock("@tanstack/react-router", async (orig) => ({
   Link: ({
     to,
     params,
+    search,
     children,
   }: {
     to: string
     params?: Record<string, string>
+    search?: Record<string, string>
     children: ReactNode
   }) => (
     <a
-      href={Object.entries(params ?? {}).reduce(
-        (url, [k, v]) => url.replace(`$${k}`, v),
-        to
-      )}
+      href={
+        Object.entries(params ?? {}).reduce(
+          (url, [k, v]) => url.replace(`$${k}`, v),
+          to
+        ) + (search ? `?${new URLSearchParams(search)}` : "")
+      }
     >
       {children}
     </a>
@@ -165,6 +169,25 @@ describe("NowBar", () => {
     renderBar()
     expect(await screen.findByText("GO TO KNOW vs STRIX")).toBeInTheDocument()
     expect(screen.queryByText(/Equipo Kai/)).not.toBeInTheDocument()
+  })
+
+  it.each([
+    [1, "/pcw?sala=m-1"],
+    [0, "/match/m-1"],
+  ])("una PCW: con my_side %s, Ver sala lleva a %s", async (my_side, href) => {
+    answer([{ ...official, kind: "pcw", event: null }], [])
+    server.use(
+      http.get(`${API}/api/v1/matches/:id/booking`, () =>
+        HttpResponse.json({ kind: "pcw", my_side, booking: null })
+      )
+    )
+    renderBar()
+    await vi.waitFor(() =>
+      expect(screen.getByRole("link", { name: /Ver sala/ })).toHaveAttribute(
+        "href",
+        href
+      )
+    )
   })
 
   it("se oculta dentro de la sala del mix", async () => {

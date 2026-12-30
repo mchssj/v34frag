@@ -42,6 +42,7 @@ Si se termina la espera y falta gente, la partida no se cancela sola: decide el 
 
 - En los torneos hay fuego amigo, no hay charla con alltalk en el medio tiempo y no se puede rendir con `!gg`.
 - El coach del equipo puede entrar como coach con `!coach`.
+- Con el mapa en juego, los demás inscritos no pueden quedarse de espectadores: el servidor los saca (no es una sanción). Pueden volver para jugar cuando sale uno de los suyos, o entre mapas.
 - Las pausas (`!pause`, `!tech`) son las de siempre.
 
 ## 5. Entre mapas de una serie

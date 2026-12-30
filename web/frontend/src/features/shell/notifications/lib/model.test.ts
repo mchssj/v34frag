@@ -50,6 +50,7 @@ const TYPES: [string, Notification["category"]][] = [
   ["event_registration", "tournament"],
   ["event_fixture", "tournament"],
   ["match_scheduled", "tournament"],
+  ["match_soon", "tournament"],
   ["veto_turn", "tournament"],
   ["veto_done", "tournament"],
   ["veto_reset", "tournament"],
@@ -99,6 +100,7 @@ const TYPES: [string, Notification["category"]][] = [
   ["admin_demo_failed", "admin"],
   ["admin_elo_recompute_failed", "admin"],
   ["admin_season_delayed", "admin"],
+  ["match_no_result", "admin"],
   ["event_reviewed", "tournament"],
   ["game_reviewed", "tournament"],
   ["admin_event_review", "admin"],
@@ -246,6 +248,71 @@ group("notificaciones", () => {
         })
       ).title
     ).toBe("Un admin te ajustó el ELO: −20")
+  })
+
+  it("los avisos programados explican las partidas y el estado del ranking", () => {
+    const soon = describe(
+      base({
+        type: "match_soon",
+        category: "tournament",
+        data: { match },
+      })
+    )
+    expect(soon).toMatchObject({
+      kind: "tournament",
+      title: "Tu partida empieza en menos de una hora",
+      body: expect.stringContaining("Furia Sur vs RBK"),
+      link: { to: "/match/$id", params: { id: "m1" } },
+    })
+
+    const pcw = describe(
+      base({ type: "pcw_soon", category: "pcw", data: { match } })
+    )
+    expect(pcw).toMatchObject({
+      kind: "pcw",
+      title: "Tu PCW empieza en menos de una hora",
+      body: expect.stringContaining("Furia Sur vs RBK"),
+      link: { to: "/match/$id", params: { id: "m1" } },
+    })
+
+    const missing = describe(
+      base({ type: "match_no_result", category: "admin", data: { match } })
+    )
+    expect(missing).toMatchObject({
+      kind: "admin",
+      title: "Sigue sin resultado: Furia Sur vs RBK",
+      body: expect.stringContaining("Copa CM"),
+      link: { to: "/match/$id", params: { id: "m1" } },
+    })
+
+    const ranked = describe(
+      base({
+        type: "season_ending",
+        category: "news",
+        data: {
+          season: { name: "BETA" },
+          position: 4,
+          matches: 10,
+          min_matches: 10,
+          ends_at: "2026-10-26T21:00:00Z",
+        },
+      })
+    )
+    expect(ranked.body).toContain("Vas 4.º en el ranking")
+
+    const notRanked = describe(
+      base({
+        type: "season_ending",
+        category: "news",
+        data: {
+          season: { name: "BETA" },
+          position: null,
+          matches: 8,
+          min_matches: 10,
+        },
+      })
+    )
+    expect(notRanked.body).toContain("faltan 2 partidas para entrar al ranking")
   })
 
   it("los avisos de ELO de otro juego dicen cuál (replanteo 186)", () => {

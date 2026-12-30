@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react"
 import { toast } from "sonner"
 
 import { errorMessage } from "@/api/errors"
+import { InfoTip } from "@/components/brand/InfoTip"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Medal } from "@/features/medals/Medal"
@@ -396,7 +397,7 @@ export function MedalEditor({
             <div className="flex flex-wrap gap-4">
               {t.editable.label && (
                 <label className="flex flex-col gap-1.5 text-sm font-medium">
-                  Etiqueta
+                  Etiqueta <InfoTip>Texto corto que aparece en la medalla, por ejemplo una abreviatura de la categoría.</InfoTip>
                   <Input
                     className="w-52 uppercase"
                     value={d.label}
@@ -409,7 +410,7 @@ export function MedalEditor({
               )}
               {t.editable.band && (
                 <label className="flex flex-col gap-1.5 text-sm font-medium">
-                  Texto de la banda
+                  Texto de la banda <InfoTip>Texto breve que aparece sobre la cinta de la medalla.</InfoTip>
                   <Input
                     className="w-52 uppercase"
                     value={d.band}

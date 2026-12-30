@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react"
 import { toast } from "sonner"
 
 import { errorMessage } from "@/api/errors"
+import { InfoTip } from "@/components/brand/InfoTip"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -170,7 +171,13 @@ export function EditTeamSheet({
           <div className="flex flex-col gap-2">
             {/* leading-5: con un alto de línea fraccionario los botones caen en medio píxel y el
                 ícono se ve más bajo que el texto. */}
-            <span className="text-[13px] leading-5 font-medium">Logo</span>
+            <span className="flex items-center gap-1.5 text-[13px] leading-5 font-medium">
+              Logo
+              <InfoTip>
+                Imagen cuadrada que identifica al equipo. Se recorta antes de
+                guardarse; puedes cambiarla o eliminarla cuando quieras.
+              </InfoTip>
+            </span>
             <div className="flex items-center gap-3.5">
               <TeamCrest
                 team={team}
@@ -263,8 +270,15 @@ function RenameFields({ team }: { team: TeamDetail }) {
     <div className="flex flex-col gap-2.5">
       <div className="grid grid-cols-[minmax(0,1fr)_110px] gap-2.5">
         <label className="flex flex-col gap-1.5 text-[13px] leading-5 font-medium">
-          Nombre
+          <span className="flex items-center gap-1.5">
+            Nombre
+            <InfoTip>
+              Nombre público del equipo, de 2 a 40 caracteres. El capitán puede
+              cambiarlo cuando vence el plazo de espera.
+            </InfoTip>
+          </span>
           <Input
+            aria-label="Nombre"
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={40}
@@ -273,8 +287,15 @@ function RenameFields({ team }: { team: TeamDetail }) {
           />
         </label>
         <label className="flex flex-col gap-1.5 text-[13px] leading-5 font-medium">
-          Sigla
+          <span className="flex items-center gap-1.5">
+            Sigla
+            <InfoTip>
+              Identificador corto del equipo, de 1 a 6 caracteres. Se muestra
+              en el escudo cuando no hay logo.
+            </InfoTip>
+          </span>
           <Input
+            aria-label="Sigla"
             value={tag}
             onChange={(e) =>
               setTag(e.target.value.toUpperCase().replace(/\s/g, ""))

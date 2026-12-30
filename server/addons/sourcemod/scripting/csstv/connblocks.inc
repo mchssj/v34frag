@@ -397,7 +397,10 @@ public void ConnBlocks_OnList(bool success, const char[] error, System2HTTPReque
 	int status = Bans_Read(success, response, out, sizeof(out));
 	if (status == 0 || status >= 500)
 	{
+		// Llega después de la consulta: sin esto, la respuesta iría a la consola.
+		ReplySource old = SetCmdReplySource(SM_REPLY_TO_CHAT);
 		ConnBlocks_LocalOrDeny(client, 0);
+		SetCmdReplySource(old);
 		return;
 	}
 	if (status != 200)

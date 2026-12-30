@@ -1,13 +1,37 @@
 import { screen, waitFor } from "@testing-library/react"
 import { http, HttpResponse } from "msw"
 import { setupServer } from "msw/node"
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest"
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest"
 
 import { renderWithQuery } from "@/test/render"
 import type { SeriesDetail } from "../lib/series"
 import { booking } from "../lib/booking.fixture"
 import type { MatchBooking } from "../types/booking"
 import { ServerPanel } from "./ServerPanel"
+
+// Sin router en la prueba: el link "Ir a la sala" muestra a dónde va.
+vi.mock("@tanstack/react-router", async (orig) => ({
+  ...(await orig<typeof import("@tanstack/react-router")>()),
+  Link: ({
+    to,
+    search,
+    children,
+  }: {
+    to: string
+    search?: Record<string, string>
+    children: React.ReactNode
+  }) => (
+    <a href={`${to}?${new URLSearchParams(search).toString()}`}>{children}</a>
+  ),
+}))
 
 const API = "http://api.test"
 const T1 = "11111111-1111-4111-8111-111111111111"
@@ -218,6 +242,20 @@ describe("ServerPanel", () => {
     await waitFor(() => expect(sent).toEqual({ action: "allow_four", side: 2 }))
   })
 
+  it("PCW en vivo: a quien la juega le da el link a su sala", async () => {
+    serve(
+      mb({
+        kind: "pcw",
+        my_side: 1,
+        booking: booking({ kind: "pcw", status: "live" }),
+      })
+    )
+    renderWithQuery(<ServerPanel d={d({ kind: "pcw" })} names={names} />)
+    expect(
+      await screen.findByRole("link", { name: "Ir a la sala" })
+    ).toHaveAttribute("href", "/pcw?sala=m1")
+  })
+
   it("PCW: el equipo se marca listo y ve la sanción del abandono", async () => {
     let state = mb({ kind: "pcw", my_side: 2, can_ready: true })
     let hit = false
@@ -252,6 +290,8 @@ describe("ServerPanel", () => {
     expect(
       await screen.findByText("Falta que Alfa se marque listo.")
     ).toBeInTheDocument()
+    // Con un solo equipo listo todavía no hay sala.
+    expect(screen.queryByText("Ir a la sala")).not.toBeInTheDocument()
     expect(
       screen.getByRole("button", { name: "Ya no estamos listos" })
     ).toBeInTheDocument()

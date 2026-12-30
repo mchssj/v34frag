@@ -39,7 +39,7 @@ export function MatchRoom({
   extra?: React.ReactNode
 }) {
   const [tab, setTab] = useState<Tab>(initialTab)
-  const map = lobby.veto?.pool.find((m) => m.name === lobby.map) ?? null
+  const map = lobby.veto?.pool?.find((m) => m.name === lobby.map) ?? null
   const backdrop = map?.image_url ?? heroImage
   // Las estadísticas son postpartido: con la partida en vivo solo se ve el marcador.
   const hasStats = lobby.status === "finished" && !!lobby.match

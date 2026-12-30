@@ -248,6 +248,7 @@ export function BanPanel({
         ban.player &&
         ban.status === "active" && (
           <BanIpsSection
+            key={ban.id}
             banId={ban.id}
             playerId={ban.player.id}
             playerAlias={ban.player.alias}
@@ -269,7 +270,11 @@ export function BanPanel({
             Es el único.
           </span>
         ) : (
-          <ul className="flex flex-col gap-1.5">
+          <ul
+            aria-label="Otros baneos"
+            tabIndex={0}
+            className="flex max-h-[min(45dvh,28rem)] flex-col gap-1.5 overflow-y-auto overscroll-contain pr-1"
+          >
             {rest.map((b) => (
               <li key={b.id}>
                 <button

@@ -1779,7 +1779,10 @@ function WornEditorBody({
           <div className="grid gap-3 rounded-lg border bg-muted/30 p-3 sm:grid-cols-[1fr_auto]">
             <label className="flex flex-col gap-1 text-xs font-medium">
               <span className="flex items-baseline justify-between">
-                Nombre
+                <span className="flex items-center gap-1.5">
+                  Nombre
+                  <InfoTip>Nombre personalizado que se muestra en esta skin dentro del servidor. Hasta 20 caracteres; no admite comillas, barras, signos menor o mayor, porcentaje ni punto y coma.</InfoTip>
+                </span>
                 <span
                   className={cn(
                     "font-mono text-[10px] tabular-nums",
@@ -1814,7 +1817,10 @@ function WornEditorBody({
                 aria-label="StatTrak"
               />
               <span>
-                StatTrak™
+                <span className="flex items-center gap-1.5">
+                  StatTrak™
+                  <InfoTip>Activa o desactiva el contador de bajas de esta arma. Si lo apagas, el contador se conserva.</InfoTip>
+                </span>
                 <span className="block font-mono text-[10px] font-normal text-muted-foreground tabular-nums">
                   {num(entry.kills)} kills
                 </span>
@@ -1897,7 +1903,10 @@ function WornEditorBody({
         {canStick && (
           <section aria-label="Stickers" className="flex flex-col gap-2">
             <div className="flex items-baseline justify-between text-xs">
-              <span className="font-medium">Stickers</span>
+              <span className="flex items-center gap-1.5 font-medium">
+                Stickers
+                <InfoTip>Puedes colocar hasta cuatro stickers en esta skin. El orden de los espacios se corresponde con su posición de izquierda a derecha en el juego.</InfoTip>
+              </span>
               <span className="text-muted-foreground">
                 Hasta 4 · un sticker comprado va en todas tus skins
               </span>

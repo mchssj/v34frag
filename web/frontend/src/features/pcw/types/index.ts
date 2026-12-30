@@ -132,6 +132,8 @@ export type PcwBooking = {
   map_no: number
   /** Jugadores adentro del servidor: nosotros y ellos. */
   present: [number, number]
+  /** Fichas con el anticheat abierto ahora; sin esto, no se muestra ninguno. */
+  anticheat?: string[]
   /** Rondas de cada mapa jugado: nosotros y ellos. */
   scores: [number, number][]
   abandoned_by: "us" | "them" | null

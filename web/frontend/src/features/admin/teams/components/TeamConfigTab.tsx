@@ -4,6 +4,7 @@ import { useId, useState } from "react"
 import { toast } from "sonner"
 
 import { errorMessage } from "@/api/errors"
+import { InfoTip } from "@/components/brand/InfoTip"
 import { Card } from "@/components/ui/card"
 import {
   Field,
@@ -151,8 +152,9 @@ function NumberField({
       className="gap-3 has-[>[data-slot=field-content]]:items-center"
     >
       <FieldContent className="leading-normal">
-        <FieldLabel htmlFor={id} className="text-sm leading-none">
+        <FieldLabel htmlFor={id} className="flex items-center gap-1.5 text-sm leading-none">
           {label}
+          <InfoTip>{help}</InfoTip>
         </FieldLabel>
         <FieldDescription>{help}</FieldDescription>
       </FieldContent>

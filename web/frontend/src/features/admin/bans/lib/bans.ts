@@ -1,6 +1,7 @@
 import type { Tone } from "../../lib/format"
 import type { Ban, BanStatus } from "../types"
 import { endOfDayIso } from "../../lib/format"
+import { BAN_REASONS } from "./ban-reasons"
 
 // Reglas de la sección Baneos que no dependen de React.
 
@@ -13,6 +14,19 @@ export const BAN_STATUS: Record<BanStatus, { label: string; tone: Tone }> = {
 /** Nombre a mostrar: el alias de la ficha, el último nick del SteamID o el SteamID. */
 export const banLabel = (b: Ban) =>
   b.player?.alias ?? b.nick ?? b.steam_id ?? "—"
+
+/**
+ * El motivo que ve cualquiera en el perfil: solo el de la lista. La descripción y el texto libre de los baneos viejos se
+ * escribieron para el staff.
+ */
+export function publicBanReason(
+  b: Pick<Ban, "reason_code" | "source">
+): string {
+  if (b.reason_code) return BAN_REASONS[b.reason_code].label
+  if (b.source === "anticheat") return BAN_REASONS.cheats.label
+  if (b.source === "evasion") return BAN_REASONS.ban_evasion.label
+  return BAN_REASONS.other.label
+}
 
 const AC_NAME = "CMLeague Anticheat"
 

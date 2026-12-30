@@ -1,4 +1,5 @@
 import { screen, waitFor, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { http, HttpResponse } from "msw"
 import { setupServer } from "msw/node"
 import type { AnchorHTMLAttributes, ReactNode } from "react"
@@ -12,7 +13,9 @@ import {
   vi,
 } from "vitest"
 
+import { tokenStore } from "@/auth/tokenStore"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { session } from "@/test/fakes"
 import { renderWithQuery } from "@/test/render"
 import { PlayerProfile } from "./PlayerProfile"
 import type { PlayerSearch } from "../lib/search"
@@ -176,6 +179,10 @@ function api(
     ),
     http.get(`${API}/api/v1/players/Zeta`, () =>
       HttpResponse.json(o.detail ?? detail())
+    ),
+    // Baneos vigentes (2026-12-28): ninguno, salvo que el caso los pida.
+    http.get(`${API}/api/v1/players/:id/bans`, () =>
+      HttpResponse.json(page([]))
     ),
     // Comentarios y votos (replanteo 91).
     http.get(`${API}/api/v1/players/:id/wall`, () =>
@@ -664,4 +671,93 @@ describe("Perfil público: mapas", () => {
     )
     expect(photoOf("de_cbble")).toBe("")
   })
+})
+
+describe("Baneo en el perfil (2026-12-28)", () => {
+  const ban = (o: Record<string, unknown>) => ({
+    id: "b1",
+    game: "v34",
+    reason: "Trolear / sabotaje: nota del staff",
+    reason_code: "trolling",
+    description: "nota del staff",
+    expires_at: "2030-01-05T18:30:00Z",
+    permanent: false,
+    status: "active",
+    source: "web",
+    created_by: { id: "m1", alias: "elmod" },
+    ...o,
+  })
+  const withBan = (o: Record<string, unknown> = {}) =>
+    api({
+      extra: [
+        http.get(`${API}/api/v1/players/:id/bans`, () =>
+          HttpResponse.json(page([ban(o)]))
+        ),
+      ],
+    })
+
+  it("dice hasta cuándo y el motivo de la lista, sin la nota ni quién lo puso", async () => {
+    withBan()
+    renderProfile()
+    const notice = await screen.findByRole("alert")
+    expect(notice).toHaveTextContent(/Baneado hasta el .*2030/)
+    expect(notice).toHaveTextContent("Motivo: Trolear / sabotaje.")
+    expect(notice).not.toHaveTextContent(/nota del staff|elmod/)
+  })
+
+  it("permanente y con texto libre viejo: no publica el texto", async () => {
+    withBan({
+      permanent: true,
+      expires_at: null,
+      reason_code: null,
+      reason: "texto libre",
+      game: null,
+    })
+    renderProfile()
+    const notice = await screen.findByRole("alert")
+    expect(notice).toHaveTextContent("Baneado de forma permanente")
+    expect(notice).toHaveTextContent("Motivo: Otros. Vale en todos los juegos.")
+    expect(notice).not.toHaveTextContent("texto libre")
+  })
+
+  it("sin sesión no hay botón Banear", async () => {
+    api()
+    renderProfile()
+    await screen.findByRole("heading", { name: "Zeta" })
+    expect(
+      screen.queryByRole("button", { name: "Banear" })
+    ).not.toBeInTheDocument()
+  })
+
+  it.each(["support", "moderator", "admin"])(
+    "%s abre la ventana de Baneos con el jugador elegido y lo suyo",
+    async (role) => {
+      const user = userEvent.setup()
+      tokenStore.setSession(session(1))
+      api({
+        extra: [
+          http.get(`${API}/auth/me`, () =>
+            HttpResponse.json({ id: "u1", tag: "staff", role })
+          ),
+          http.get(`${API}/api/v1/admin/bans/limits`, () =>
+            HttpResponse.json({ max_minutes: 120, max_bans: 3, window_days: 7 })
+          ),
+          http.get(`${API}/api/v1/admin/bans/support-quota`, () =>
+            HttpResponse.json({ banned: false, remaining: 3, used: 0 })
+          ),
+          http.post(
+            `${API}/api/v1/players/:id/visit`,
+            () => new HttpResponse(null, { status: 204 })
+          ),
+        ],
+      })
+      renderProfile()
+      await user.click(await screen.findByRole("button", { name: "Banear" }))
+      const dialog = await screen.findByRole("dialog")
+      expect(dialog).toHaveTextContent("Zeta")
+      expect(within(dialog).queryByText("Permanente") !== null).toBe(
+        role === "admin"
+      )
+    }
+  )
 })

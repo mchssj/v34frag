@@ -9,6 +9,7 @@ import { PlusIcon } from "lucide-react"
 import { useEffect, useId, useState } from "react"
 
 import { errorMessage } from "@/api/errors"
+import { InfoTip } from "@/components/brand/InfoTip"
 import { FilterChips } from "@/components/brand/FilterChips"
 import { HEAD_CELL as headCell } from "@/components/data-table/DataTable"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -304,8 +305,9 @@ function Settings({
                   d.min_matches === 0 && "opacity-60"
                 )}
               >
-                <label htmlFor={`${id}-n`} className="font-medium">
+                <label htmlFor={`${id}-n`} className="flex items-center gap-1.5 font-medium">
                   Cuentas nuevas
+                  <InfoTip>Aplica el requisito a las cuentas que todavía no alcanzaron el mínimo de partidas jugadas. El número de abajo define cuántas partidas deben completar.</InfoTip>
                 </label>
                 <span className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                   Hasta completar
@@ -349,8 +351,9 @@ function Settings({
                   !d.ip_enabled && "opacity-60"
                 )}
               >
-                <label htmlFor={`${id}-d`} className="font-medium">
+                <label htmlFor={`${id}-d`} className="flex items-center gap-1.5 font-medium">
                   Comparten IP con un baneado
+                  <InfoTip>Aplica el requisito a cuentas que compartieron una IP con una ficha que tuvo un baneo activo dentro del período indicado.</InfoTip>
                 </label>
                 <span className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                   La misma IP que una ficha con un baneo activo, en los últimos
@@ -672,8 +675,9 @@ function AddForm({
         </div>
       ) : (
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${id}-q`} className="text-sm font-medium">
+          <label htmlFor={`${id}-q`} className="flex items-center gap-1.5 text-sm font-medium">
             Cuenta
+            <InfoTip>Busca la cuenta que quieres agregar manualmente a la lista seleccionada, por nick, correo o SteamID.</InfoTip>
           </label>
           <Input
             id={`${id}-q`}
@@ -723,8 +727,9 @@ function AddForm({
         </div>
       )}
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${id}-note`} className="text-sm font-medium">
+        <label htmlFor={`${id}-note`} className="flex items-center gap-1.5 text-sm font-medium">
           Nota
+          <InfoTip>Motivo interno para el staff. No se muestra al jugador.</InfoTip>
         </label>
         <Textarea
           id={`${id}-note`}
@@ -736,8 +741,9 @@ function AddForm({
         />
       </div>
       <div className="flex flex-col gap-1.5">
-        <span id={`${id}-exp`} className="text-sm font-medium">
+        <span id={`${id}-exp`} className="flex items-center gap-1.5 text-sm font-medium">
           Hasta
+          <InfoTip>Fecha o duración durante la que se mantiene esta excepción o requisito manual.</InfoTip>
         </span>
         <Select value={expires} onValueChange={setExpires}>
           <SelectTrigger aria-labelledby={`${id}-exp`} className="w-full">

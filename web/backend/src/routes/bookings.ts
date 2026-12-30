@@ -26,6 +26,7 @@ const Booking = z
     veto_turn_seconds: z.number().int(),
     maps: z.array(z.string()),
     my_side: z.number().int().openapi({ description: '1 o 2 si la cuenta es de un plantel; 0 si no' }),
+    anticheat: z.array(Id).nullable().openapi({ description: 'PCW: las fichas de los dos bandos con el anticheat abierto ahora (replanteo 201). Solo para los planteles y el staff; si no, null' }),
     can_manage: z.boolean(),
     can_start: z.boolean(),
     can_ready: z.boolean(),

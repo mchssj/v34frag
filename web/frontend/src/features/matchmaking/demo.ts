@@ -668,7 +668,7 @@ export function createDemoSource({
     const veto = lobby?.veto
     if (!veto) return []
     const banned = new Set(veto.bans.map((b) => b.map))
-    return veto.pool.map((m) => m.name).filter((m) => !banned.has(m))
+    return (veto.pool ?? []).map((m) => m.name).filter((m) => !banned.has(m))
   }
   const randomMap = () => {
     const left = remaining()
