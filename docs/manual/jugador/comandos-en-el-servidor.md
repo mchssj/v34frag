@@ -62,8 +62,9 @@ Para pedirle un arma a un compañero no hay comando: se hace con la **R** y la *
 | `!knife` | Elige tu cuchillo entre los que tienes, o vuelve al de siempre. El menú sigue abierto después de elegir (igual en `!gloves` y `!ws`) |
 | `!gloves` | Elige tus guantes entre los que tienes: primero el tipo y después el acabado. También vuelves a los de siempre. Son VIP |
 | `!ws` | Elige la skin de cada arma entre las que tienes. La de un cuchillo solo se ve con ese cuchillo puesto: el menú te dice si no lo tienes o no lo llevas |
-| `!usp` · `!p2000` | Elige tu pistola de CT. Queda guardada. En el freezetime se cambia en el momento |
-| `!m4a1` · `!m4a4` | Elige si juegas con la M4A1-S o la M4A4. Queda guardada y te toca desde tu próxima compra |
+| `!usp` · `!p2000` | Elige tu pistola de CT. Queda guardada. Solo en el calentamiento y en la primera ronda de cada mitad |
+| `!m4a1` · `!m4a4` | Elige si juegas con la M4A1-S o la M4A4. Queda guardada. Solo en el calentamiento y en la primera ronda de cada mitad |
+| `!m4` | Compra la M4A1-S por $2900, si tienes elegido `!m4a1`. Sirve cuando no te alcanza para el menú, que pide $3100 |
 
 Los cuchillos, los guantes y las skins se compran en la tienda. Ver [Jugar en CS:GO](/help/jugador/jugar-en-csgo).
 

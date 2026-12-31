@@ -17,6 +17,8 @@ flowchart TD
 
 El servidor ya estaba en competitivo. Los colores salen de `m_iCompTeammateColor`, que en nuestros servidores queda en -1. `csstv_qol` 1.6.1-juegos le da a cada jugador un color distinto dentro de su equipo, y lo conserva al cambiar de lado. Con más de 5 por equipo, los que sobran quedan sin color.
 
+Hace falta `sv_competitive_official_5v5 1` (en `gamemode_competitive*_server.cfg`): el juego solo los muestra en un servidor de 10 lugares o menos, y hay 12. Efecto aparte: quien está en el **equipo de espectadores** ve a los jugadores a través de las paredes. Los muertos no (comprobado en el juego).
+
 ## El TAB
 
 - **Bajas y muertes:** en CS:GO son siempre las de las estadísticas del reporter, las mismas de la web. Se revisan cada segundo y cada corrección queda en el log como `[TAB]` (60 por partida como máximo). Por eso una baja a un compañero ya no resta en el TAB.
@@ -35,10 +37,12 @@ El servidor ya estaba en competitivo. Los colores salen de `m_iCompTeammateColor
 
 ## USP-S o P2000, M4A1-S o M4A4
 
-- `!usp`, `!p2000`, `!m4a1` y `!m4a4`. Para todos, sin VIP ni compra.
-- La pistola se cambia al aparecer, al comprarla y, durante el freezetime, en el momento. La M4, desde la próxima compra.
+- `!usp`, `!p2000`, `!m4a1` y `!m4a4`, para todos. **Solo en el calentamiento y en la primera ronda de cada mitad**, también en la prórroga (`csstv_first_round`, que publica el reporter); fuera de eso, el chat lo avisa.
+- La pistola se cambia al aparecer, al comprarla y, durante el freezetime, en el momento. La M4, al comprarla y, en el calentamiento, en el momento.
+- **El menú del juego sigue mostrando la P2000 y la M4A4.** Sale del inventario de Valve, y desde el servidor no se puede cambiar.
+- **Precio:** `CS_OnGetWeaponPrice` cobra lo de la que te toca (M4A1-S 2900, M4A4 3100).
+- **`!m4`** compra la M4A1-S con $2900, solo con `!m4a1` elegido: con menos de 3100 el menú no deja. Pasa por la compra del juego, que revisa la zona, el tiempo y la ronda de cuchillo.
 - Un arma levantada del piso o de otro jugador no se cambia.
-- La M4A1-S cuesta 2900 y la M4A4 3100. El juego cobra la M4A4 y el plugin devuelve los 200. Con entre 2900 y 3099 el juego no deja comprarla.
 - Se guarda en el servidor (`clientprefs`, cookies `cml_pistola` y `cml_m4`), no en la base. Con más de un servidor de CS:GO habría que pasarlo a la base.
 
 ## La skin es del primer dueño (`cml_skins` 1.4.1)

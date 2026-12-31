@@ -23,6 +23,8 @@
  *   y después el acabado. cml_gloves "0" apaga solo los guantes.
  * - Desde la 1.4.0 (bitácora 2026-12-31-csgo-primeras-partidas): !usp / !p2000 y !m4a1 / !m4a4 eligen la variante. La
  *   pistola se cambia al aparecer y las dos al comprarlas. No es de la tienda: sirve a todos, también con cml_skins "0".
+ *   Desde la 1.5.0 (Daniel, 2026-12-31) solo se eligen en el calentamiento y en la primera ronda de cada mitad, el juego
+ *   cobra el precio de la que te toca, y !m4 compra la M4A1-S con $2900 (el menú del juego muestra la M4A4 y pide 3100).
  * - Desde la 1.4.1 (Daniel, 2026-12-31) un arma queda para siempre con la skin de su primer dueño (o sin skin, si no
  *   tenía), también en las rondas siguientes: así se le puede pasar una skin a un compañero.
  *
@@ -49,9 +51,10 @@
 #pragma newdecls required
 #pragma dynamic 262144   // la respuesta de un VIP con muchas skins puede tener unos 100 KB
 
-#define PLUGIN_VERSION "1.4.1"
+#define PLUGIN_VERSION "1.5.0"
 #define MAX_ENT 2048
-#define M4_REFUND 200   // la M4A1-S cuesta 2900 y la M4A4 3100 (items_game.txt); la USP-S y la P2000, lo mismo
+#define PRICE_M4A4 3100   // items_game.txt; la USP-S y la P2000 cuestan lo mismo
+#define PRICE_M4A1S 2900
 #define REOPEN_NONE  0
 #define REOPEN_KNIFE 1
 #define REOPEN_SKINS 2
@@ -125,6 +128,7 @@ public void OnPluginStart()
 	RegConsoleCmd("sm_p2000", Cmd_Variant, "Jugar con la P2000 en lugar de la USP-S (queda guardado)");
 	RegConsoleCmd("sm_m4a1", Cmd_Variant, "Jugar con la M4A1-S en lugar de la M4A4 (queda guardado)");
 	RegConsoleCmd("sm_m4a4", Cmd_Variant, "Jugar con la M4A4 en lugar de la M4A1-S (queda guardado)");
+	RegConsoleCmd("sm_m4", Cmd_BuyM4, "Comprar la M4A1-S por $2900 (con !m4a1 elegido)");
 	g_hCookiePistol = new Cookie("cml_pistola", "CS:GO: 1 USP-S, 2 P2000", CookieAccess_Private);
 	g_hCookieRifle = new Cookie("cml_m4", "CS:GO: 1 M4A1-S, 2 M4A4", CookieAccess_Private);
 	RegServerCmd("cml_skins_fake", Cmd_Fake, "Solo pruebas: cml_skins_fake <userid> \"<línea>;<línea>…\" (como si la base respondiera eso).");
@@ -655,6 +659,13 @@ public Action Cmd_Variant(int client, int args)
 {
 	if (!client || !Game_IsCSGO())
 		return Plugin_Handled;
+	bool warmup = InWarmup();
+	ConVar first = FindConVar("csstv_first_round");
+	if (!warmup && first != null && !first.BoolValue)
+	{
+		PrintToChat(client, " \x04[CMLeague]\x01 Ese comando solo se puede usar en el \x04calentamiento\x01 y en la \x04primera ronda de cada mitad\x01.");
+		return Plugin_Handled;
+	}
 	char cmd[16];
 	GetCmdArg(0, cmd, sizeof(cmd));
 	bool usp = StrEqual(cmd, "sm_usp", false), m4a1 = StrEqual(cmd, "sm_m4a1", false);
@@ -669,12 +680,75 @@ public Action Cmd_Variant(int client, int args)
 		(pistol ? g_hCookiePistol : g_hCookieRifle).SetInt(client, want);
 	PrintToChat(client, " \x04[CMLeague]\x01 %s \x04%s\x01. %s", pistol ? "Tu pistola de CT:" : "Tu M4:",
 	            pistol ? (usp ? "USP-S" : "P2000") : (m4a1 ? "M4A1-S" : "M4A4"),
-	            !saved ? "Vale hasta que salgas: todavía no se pudo guardar."
-	            : (pistol ? "Queda guardada." : "Queda guardada y te toca desde tu próxima compra."));
-	// Cuestan lo mismo: mientras están todos quietos, la pistola se cambia ya.
-	if (pistol && IsPlayerAlive(client) && GameRules_GetProp("m_bFreezePeriod"))
+	            saved ? "Queda guardada." : "Vale hasta que salgas: todavía no se pudo guardar.");
+	if (usp)
+		PrintToChat(client, " \x04[CMLeague]\x01 El menú de compra sigue mostrando la P2000: cómprala y te damos la USP-S.");
+	else if (m4a1)
+		PrintToChat(client, " \x04[CMLeague]\x01 El menú de compra sigue mostrando la M4A4: cómprala y te damos la M4A1-S por $%d. Si no te alcanza para el menú, escribe \x04!m4\x01.", PRICE_M4A1S);
+	// Se cambia ya: en el calentamiento las dos (son gratis); en la partida, solo la pistola y mientras están todos quietos.
+	if (IsPlayerAlive(client) && (warmup || GameRules_GetProp("m_bFreezePeriod")))
+	{
 		PreferPistol(client);
+		if (warmup)
+			PreferSlot(client, CS_SLOT_PRIMARY);
+	}
 	return Plugin_Handled;
+}
+
+bool InWarmup()
+{
+	ConVar cv = FindConVar("csstv_state");
+	char state[32];
+	if (cv != null)
+		cv.GetString(state, sizeof(state));
+	return cv == null || StrEqual(state, "calentamiento");   // sin el reporter no hay partida
+}
+
+/** !m4: la compra de siempre (el juego revisa la zona, el tiempo, la plata y la ronda de cuchillo) sin pasar por el menú. */
+public Action Cmd_BuyM4(int client, int args)
+{
+	if (!client || !Game_IsCSGO())
+		return Plugin_Handled;
+	if (g_iRifle[client] != 1)
+	{
+		PrintToChat(client, " \x04[CMLeague]\x01 \x04!m4\x01 compra la M4A1-S, y no la tienes elegida. Escribe \x04!m4a1\x01 en el calentamiento o en la primera ronda de cada mitad.");
+		return Plugin_Handled;
+	}
+	if (GetClientTeam(client) != CS_TEAM_CT || !IsPlayerAlive(client))
+	{
+		PrintToChat(client, " \x04[CMLeague]\x01 La M4A1-S solo la compran los CT vivos.");
+		return Plugin_Handled;
+	}
+	if (GetEntProp(client, Prop_Send, "m_iAccount") < PRICE_M4A1S)
+	{
+		PrintToChat(client, " \x04[CMLeague]\x01 No te alcanza: la M4A1-S cuesta $%d.", PRICE_M4A1S);
+		return Plugin_Handled;
+	}
+	int had = GetPlayerWeaponSlot(client, CS_SLOT_PRIMARY);
+	char cls[48];
+	if (had != -1)
+	{
+		Game_WeaponClass(had, cls, sizeof(cls));
+		if (StrEqual(cls, "weapon_m4a1_silencer"))
+		{
+			PrintToChat(client, " \x04[CMLeague]\x01 Ya tienes una M4A1-S.");
+			return Plugin_Handled;
+		}
+	}
+	int before = GetEntProp(client, Prop_Send, "m_iAccount");
+	FakeClientCommand(client, "buy m4a1");
+	if (GetEntProp(client, Prop_Send, "m_iAccount") == before)
+		PrintToChat(client, " \x04[CMLeague]\x01 Ahora no se puede comprar: tienes que estar en la zona y en el tiempo de compra, y no tener ya una M4.");
+	return Plugin_Handled;
+}
+
+/** El menú muestra siempre la M4A4: se cobra lo que cuesta la que le va a tocar. */
+public Action CS_OnGetWeaponPrice(int client, const char[] weapon, int &price)
+{
+	if (!Game_IsCSGO() || client < 1 || client > MaxClients || StrContains(weapon, "m4a1") == -1 || !g_iRifle[client])
+		return Plugin_Continue;
+	price = g_iRifle[client] == 1 ? PRICE_M4A1S : PRICE_M4A4;
+	return Plugin_Changed;
 }
 
 /** La clase que prefiere en lugar de esa. false: se queda con la que tiene. */
@@ -720,7 +794,12 @@ bool IsFirstOwner(int client, int weapon)
 /** Al aparecer, si la pistola se la dio el juego. La que le sacó a otro queda como está. */
 void PreferPistol(int client)
 {
-	int w = GetPlayerWeaponSlot(client, CS_SLOT_SECONDARY);
+	PreferSlot(client, CS_SLOT_SECONDARY);
+}
+
+void PreferSlot(int client, int slot)
+{
+	int w = GetPlayerWeaponSlot(client, slot);
 	if (w != -1 && IsFirstOwner(client, w))
 		Prefer(client, w);
 }
@@ -731,19 +810,6 @@ public Action CS_OnBuyCommand(int client, const char[] weapon)
 	return Plugin_Continue;
 }
 
-/** Recién comprada: la variante que prefiere, y la diferencia de precio de las M4. */
-int PreferBought(int client, int weapon)
-{
-	char cls[48];
-	Game_WeaponClass(weapon, cls, sizeof(cls));
-	int nw = Prefer(client, weapon);
-	if (nw == weapon || nw == -1)
-		return nw;
-	int diff = StrEqual(cls, "weapon_m4a1") ? M4_REFUND : (StrEqual(cls, "weapon_m4a1_silencer") ? -M4_REFUND : 0);
-	int money = GetEntProp(client, Prop_Send, "m_iAccount") + diff;
-	SetEntProp(client, Prop_Send, "m_iAccount", money < 0 ? 0 : money);
-	return nw;
-}
 
 void ApplyAll(int client)
 {
@@ -1036,7 +1102,7 @@ public void OnWeaponEquipPost(int client, int weapon)
 	IsFirstOwner(client, weapon);   // se anota al recibirla, aunque todavía no haya llegado lo suyo de la web
 	if (g_bGiving[client])
 		return;
-	bool bought = g_iBuyTick[client] == GetGameTickCount();
+	bool bought = g_iBuyTick[client] == GetGameTickCount() || (g_iRifle[client] && InWarmup());   // en el calentamiento, también el arma gratis
 	if (!bought && (!Active() || !g_bLoaded[client]))
 		return;
 	DataPack dp = new DataPack();
@@ -1057,8 +1123,8 @@ public void F_Equip(DataPack dp)
 		return;
 	if (GetEntPropEnt(weapon, Prop_Send, "m_hOwnerEntity") != client)
 		return;
-	if (bought)
-		weapon = PreferBought(client, weapon);
+	if (bought && IsFirstOwner(client, weapon))
+		weapon = Prefer(client, weapon);
 	if (weapon != -1 && Active() && g_bLoaded[client])
 		ApplySkin(client, weapon);
 }

@@ -5,7 +5,8 @@ CS:GO
 - La tabla ya no pierde bajas, muertes, asistencias ni MVP al cambiar de lado.
 - Tienes 20 segundos para comprar después de que arranca la ronda.
 - Las rondas del 5v5 duran 1:55, como en el competitivo oficial.
-- Elige tus armas: !usp o !p2000, y !m4a1 o !m4a4. Queda guardado.
+- Elige tus armas: !usp o !p2000, y !m4a1 o !m4a4. Queda guardado. Se usan en el calentamiento y en la primera ronda de cada mitad.
+- El menú de compra sigue mostrando la P2000 y la M4A4: cómpralas y te damos la que elegiste. Con $2900 usa !m4 para la M4A1-S.
 - Llega !sell: vende lo que compraste en la ronda. !sell all vende todo.
 - Las armas conservan la skin de su dueño: tírale la tuya a un compañero y la juega con tu skin.
 - ¿Sin plata? Aprieta R al empezar la ronda, pide un arma y un compañero te la compra con la E.

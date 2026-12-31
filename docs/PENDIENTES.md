@@ -14,9 +14,9 @@ Cada jugador se lleva al mismo volumen y la voz se reproduce a 44,1 kHz (a 48 kH
 
 Colores, TAB al cambiar de lado, compra de 20 s, ronda de 1:55, `!usp`/`!p2000`/`!m4a1`/`!m4a4`, `!sell` y pedir con la R ([guía](bitacora/2026-12-31-csgo-primeras-partidas/GUIA_IMPLEMENTACION.md)). Falta:
 
-1. Verlo con jugadores: los colores en pantalla (lo menos seguro), que `!usp`/`!m4a1` queden guardados y la R con dos personas.
+1. Verlo con jugadores: la R con dos personas, el TAB en una partida entera y los colores en el 2 vs 2. Los colores del 5 vs 5 y que la elección quede guardada, vistos por Daniel el 2026-12-31.
 2. ~~Subirlo al CS:GO #1~~ Hecho el 2026-12-31 (06:42 UTC): reporter `2.14.3-juegos` (incluye la `2.14.1` y la `2.14.2`), `csstv_qol`, `cml_skins`, `csstv_sell`, `csstv_pedir`, el Bridge `1.4.3-juegos` y los cfg.
-3. ~~La web (manual y privacidad)~~ hecha el 2026-12-31 (`6f53afd2`). Falta publicar el changelog.
+3. ~~La web (manual y privacidad)~~ hecha el 2026-12-31 (`6f53afd2`). Falta publicar el changelog, y volver a desplegar la API por el manual (`!m4` y cuándo se eligen las armas).
 4. **Demos del CS:GO #1:** ~~Worker de demos y `PTERO_KEY_38935e89`~~ hecho el 2026-12-31. Las 4 de ese día subieron completas.
 5. **Tarjeta y alerta de presupuesto** en la cuenta de Cloudflare de Daniel (`f9aab74b…`): ahí van las demos que no son de v34, con tope de 60 GB (unos 0,90 USD al mes).
 6. Aparte: el Bridge de v34 (`server/`) tiene el mismo error que se corrigió en el de CS:GO (avisarle a quien todavía está cargando el mapa).

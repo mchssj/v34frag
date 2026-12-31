@@ -52,12 +52,18 @@ Compilados con `spcomp` 1.12.0.7264, sin avisos.
 
 Pedido por Daniel después del despliegue. Con la `1.4.0`, soltar un arma ajena y volver a agarrarla le ponía la skin propia, y un arma ajena sin skin la recibía en la ronda siguiente. Con la `1.4.1` no pasa en ninguno de los casos, y las armas propias se siguen actualizando (`pruebas/skin.test.py` y `skin2.test.py`).
 
+### Colores, `!m4` y cuándo se eligen (2026-12-31, 17:31 UTC, en el CS:GO #1)
+
+`cml_skins` 1.5.0, reporter `2.14.4-juegos` y `sv_competitive_official_5v5 1`. Respaldo en `respaldo-csgo1-2026-12-31\b`.
+
+- Con bots, `pruebas/m4.test.py`: 19 comprobaciones (compra con 2900 y 2899, `!sell`, precio por el menú, rechazo en la segunda ronda, primera ronda de la segunda mitad).
+- Daniel, en el servidor local: con la variable se ven los colores; muerto no se ve a través de las paredes. En el CS:GO #1, la elección sigue guardada al volver a entrar.
+- El CS:GO #1 arranca con `-nobots`: ahí no se pueden agregar bots.
+
 ### Falta, con jugadores
 
-1. **Colores:** que el juego los muestre en el radar y el TAB. Es lo menos seguro.
-2. Que `!usp` y `!m4a1` sigan elegidos al volver a entrar (los bots no guardan).
-3. La **R** y la **E** con dos personas (los bots no aprietan teclas), y los menús.
-4. No se probaron el TAB al explotar o desactivar la bomba, el 2 vs 2 ni el Bridge.
+1. La **R** y la **E** con dos personas (los bots no aprietan teclas).
+2. El TAB en una partida entera, con la bomba, y el 2 vs 2 (colores incluidos).
 
 ## Despliegue (hecho el 2026-12-31 en el CS:GO #1)
 

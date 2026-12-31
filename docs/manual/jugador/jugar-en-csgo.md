@@ -116,7 +116,7 @@ Lo que cambias en la web se ve en el juego desde la ronda siguiente, sin reconec
 
 Con **CS:GO** elegido arriba, el perfil de cada jugador tiene la pestaña **Inventario**:
 
-- **Lo que tiene puesto:** su cuchillo, sus guantes y la skin de cada arma, con sus stickers, su nombre y su StatTrak, como se ve en los servidores. Lo que no puede usar (por ejemplo, una skin sin VIP) no aparece.
+- **Lo que tiene puesto:** su cuchillo, sus guantes y la skin de cada arma, con sus stickers, su nombre y su StatTrak, como se ve en los servidores, de a 10. Lo que no puede usar (por ejemplo, una skin sin VIP) no aparece.
 - **Todo lo que compró:** sus **Skins**, sus **Cuchillos**, sus **Guantes** y sus **Stickers**, de lo más raro a lo menos, de a 30. **Puesto** marca lo que tiene puesto.
 
 Lo ve cualquiera, también sin iniciar sesión. Un jugador sin cuenta en la web no tiene inventario y no muestra la pestaña.
@@ -152,10 +152,11 @@ Los comandos de siempre funcionan igual. En los servidores de CS:GO hay algunos 
 | `!knife` | Elige el cuchillo entre los que tienes, o vuelve al de siempre. El menú sigue abierto después de elegir (igual en `!gloves` y `!ws`) |
 | `!gloves` | Elige tus guantes entre los que tienes: primero el tipo y después el acabado. También vuelves a los de siempre. Son VIP |
 | `!ws` | Elige la skin de cada arma entre las que tienes. La de un cuchillo solo se ve con ese cuchillo puesto: el menú te dice si no lo tienes o no lo llevas |
-| `!usp` · `!p2000` | Elige tu pistola de CT. Queda guardada. En el freezetime se cambia en el momento |
-| `!m4a1` · `!m4a4` | Elige si juegas con la M4A1-S o la M4A4. Queda guardada y te toca desde tu próxima compra |
+| `!usp` · `!p2000` | Elige tu pistola de CT. Queda guardada. Solo en el calentamiento y en la primera ronda de cada mitad |
+| `!m4a1` · `!m4a4` | Elige si juegas con la M4A1-S o la M4A4. Queda guardada. Solo en el calentamiento y en la primera ronda de cada mitad |
+| `!m4` | Compra la M4A1-S por $2900, si tienes elegido `!m4a1`. Sirve cuando no te alcanza para el menú, que pide $3100 |
 
-Las variantes son para todos, sin VIP ni compra. La M4A1-S cuesta $2900 y la M4A4 $3100: con la M4A1-S elegida, el juego te cobra $3100 y te devuelve $200 en el momento, así que necesitas tener los $3100. Un arma que levantas del piso no cambia.
+Las variantes son para todos, sin VIP ni compra. **El menú de compra del juego sigue mostrando la P2000 y la M4A4:** cómpralas y te damos la que elegiste. La M4A1-S te cuesta $2900, aunque el menú diga $3100; si tienes menos de $3100, cómprala con `!m4`. Un arma que levantas del piso no cambia.
 
 Un arma conserva la skin de su primer dueño, también en las rondas siguientes: si le tiras la tuya a un compañero, la juega con tu skin. Tu StatTrak no suma mientras la usa otro.
 

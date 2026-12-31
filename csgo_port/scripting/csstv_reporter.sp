@@ -39,7 +39,7 @@
 #include <adminmenu>
 #define REQUIRE_PLUGIN
 
-#define PLUGIN_VERSION "2.14.3-juegos"
+#define PLUGIN_VERSION "2.14.4-juegos"
 // Prefijo de los mensajes: [<csstv_chat_tag>] en verde. Se usa siempre como argumento "%s".
 char g_sTag[32] = "CMLeague";
 char g_sPrefix[48] = "\x04[CMLeague]\x01";
@@ -102,6 +102,7 @@ ConVar g_cvEndDelay;
 // Estado para los otros plugins (csstv_qol, csstv_coach, csstv_pedir…): leer esta ConVar no imprime
 // nada en la consola, a diferencia de sm_csstv_status con ServerCommandEx.
 ConVar g_cvStateOut;
+ConVar g_cvFirstRound;
 char g_sStateNames[][] = { "calentamiento", "iniciando (LO3)", "en vivo", "medio tiempo", "terminada", "ronda de cuchillo" };
 
 // Estado de la partida
@@ -198,6 +199,7 @@ public void OnPluginStart()
 	g_cvEndDelay     = CreateConVar("csstv_end_delay", "15", "Segundos entre el fin de la partida y la vuelta al calentamiento.", _, true, 1.0, true, 60.0);
 	CreateConVar("csstv_reporter_version", PLUGIN_VERSION, "Versión de CSSTV Match Reporter.", FCVAR_NOTIFY | FCVAR_DONTRECORD);
 	g_cvStateOut     = CreateConVar("csstv_state", "calentamiento", "Solo lectura: estado de la partida para los otros plugins (se actualiza cada segundo).", FCVAR_DONTRECORD);
+	g_cvFirstRound   = CreateConVar("csstv_first_round", "0", "Solo lectura: 1 en la primera ronda de cada mitad (también en la prórroga), para los otros plugins.", FCVAR_DONTRECORD);
 	Wm_OnPluginStart();
 	AutoExecConfig(true, "csstv_reporter");
 
@@ -1094,9 +1096,15 @@ void CancelMatch(const char[] reason, const char[] by)
  * durante csstv_abandon_seconds seguidos, se cancela sola (motivo "abandoned"). Así nunca queda una
  * partida "en vivo" para siempre con SourceTV grabando un servidor vacío.
  */
-public Action Timer_AbandonCheck(Handle timer)
+void State_Publish()
 {
 	g_cvStateOut.SetString(g_sStateNames[view_as<int>(g_State)]);
+	g_cvFirstRound.BoolValue = g_State == State_Live && (g_iSegRound == 0 || g_iSegRound == g_iSegLen / 2);
+}
+
+public Action Timer_AbandonCheck(Handle timer)
+{
+	State_Publish();
 	Titles_Update();
 	int min = Mm_AbandonMin(g_cvAbandonPlayers.IntValue);
 	if (min <= 0 || !(g_State == State_Starting || g_State == State_Live || g_State == State_Halftime || g_State == State_Knife))
@@ -1224,6 +1232,7 @@ public void Event_RoundStart(Event event, const char[] name, bool dontBroadcast)
 		g_bRestarting = false;
 		OnRestartsDone();
 	}
+	State_Publish();
 	if (g_State == State_Live)
 		Qol_OnLiveRoundStart();
 }
