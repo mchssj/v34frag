@@ -54,6 +54,15 @@ En `main` (`4a40e580`). Falta:
 5. **Probar con jugadores** el cambio de un jugador en una PCW de un equipo con más de 5.
 6. **Premium:** responder las 5 preguntas del [plan](bitacora/2026-12-28-premium/PLAN.md).
 
+## Agente de rendimiento (2026-12-30): primer reporte listo
+
+[Reporte](qa/reportes/2026-12-30-rendimiento.md) y [guía del agente](bitacora/2026-12-30-agente-rendimiento/GUIA_IMPLEMENTACION.md). Seis propuestas, en orden:
+
+1. **Pool de conexiones de Auth:** en producción desde el 2026-12-31 (18:17 UTC): de 0,142 a 0,006 s por consulta ([guía](bitacora/2026-12-31-pool-de-auth/GUIA_IMPLEMENTACION.md)). Falta medir una hora pico y publicar el changelog.
+2. Guardar 30 s en la API el token ya verificado. Con el 1 aplicado gana mucho menos: decidirlo después de medir la hora pico.
+3. **`ac_user_matches`:** replanteo `207` en producción desde el 2026-12-31 (22:20 UTC): `mm_my_live` sin sala, de 34 a 14 ms. Falta medir una hora pico ([guía](bitacora/2026-12-31-partidas-de-la-cuenta/GUIA_IMPLEMENTACION.md)).
+4. Del 4 al 6 (refrescos de Jugar, `mm_tick` y conteos del menú): sin empezar.
+
 ## La web se traba al terminar una partida (2026-12-29): desplegado el 2026-12-30, falta medir
 
 Replanteo `202`, API y web `8df1f3c518e3` en producción ([guía](bitacora/2026-12-29-lentitud-al-terminar/GUIA_IMPLEMENTACION.md)). Falta:
