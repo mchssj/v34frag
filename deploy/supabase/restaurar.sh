@@ -75,7 +75,8 @@ echo "== 4. Permisos exactos ($(wc -l < "$dir/permisos.sql") sentencias)"
 { echo 'begin;'; cat "$dir/permisos.sql"; echo 'commit;'; } | admin
 
 echo "== 5. Archivos de Storage"
-rm -rf "$vol/storage"
+# La evidencia del anticheat no viene en el respaldo (2026-12-31): si hay en el disco, se conserva.
+[[ ! -d "$vol/storage/stub/stub" ]] || find "$vol/storage/stub/stub" -mindepth 1 -maxdepth 1 ! -name ac-evidence -exec rm -rf {} +
 tar -C "$vol" -xzf "$dir/storage.tar.gz"
 admin -c 'analyze'
 sb restart >/dev/null

@@ -87,10 +87,11 @@ deploy/supabase/migrar.sh --desde-cero
 ## Respaldos
 
 - **Cuándo:** todos los días a las 09:00 UTC (`systemctl list-timers cmleague-respaldo.timer`). A mano: `sudo cmleague-respaldar`.
+- **Qué no se guarda:** los archivos de evidencia del anticheat (`ac-evidence`), desde el 2026-12-31. Lo que está en la base (`ac_evidence`, sanciones) sí.
 - **Qué se guarda:** `base.dump` (`pg_dump -Fc` de toda la base), `permisos.sql` (desde el 2026-11-26), `storage.tar.gz` y `SHA256SUMS`, en `/srv/supabase/respaldos/<fecha>/`. Quedan los últimos 7.
 - **Copia afuera:** con `/etc/cmleague/respaldo.env` completo (ver `respaldo.env.example`), sube también a R2. Hacen falta:
   - el bucket `cmleague-respaldos`;
-  - una regla de ciclo de vida de 14 días;
+  - una regla de ciclo de vida de 7 días (14 hasta el 2026-12-31);
   - un token de R2 solo para ese bucket.
 
   Los crea Daniel en Cloudflare.
