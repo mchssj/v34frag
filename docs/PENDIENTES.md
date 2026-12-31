@@ -14,6 +14,14 @@ Cada jugador se lleva al mismo volumen y la voz se reproduce a 44,1 kHz (a 48 kH
 
 Reporter **2.13.6** subido a #1, #2, #3 y #4. Falta confirmarlo en `mm_server_state.plugin_version`, subir la `2.14.2-juegos` al CS:GO #1 y publicar el changelog ([guía](bitacora/2026-12-29-pcw-sin-espectadores/GUIA_IMPLEMENTACION.md)). Aparte: los servidores tienen 12 lugares (uno del SourceTV); preguntar a los hostings por más.
 
+## Calendario para filtrar los clips por día: en producción desde el 2026-12-30
+
+Solo la web. Falta publicar el changelog ([guía](bitacora/2026-12-30-calendario-de-clips/GUIA_IMPLEMENTACION.md)).
+
+## Filtros de clips y la estrella en la ficha pública: en producción desde el 2026-12-30
+
+Solo la web. Falta publicar el changelog ([guía](bitacora/2026-12-30-filtros-de-clips/GUIA_IMPLEMENTACION.md)).
+
 ## Clips favoritos y la sala de PCW con datos reales: en producción desde el 2026-12-29
 
 Replanteos `200` y `201`, API y web. Falta publicar el changelog ([clips](bitacora/2026-12-29-clips-favoritos/GUIA_IMPLEMENTACION.md), [sala](bitacora/2026-12-29-sala-pcw-datos-reales/GUIA_IMPLEMENTACION.md)).

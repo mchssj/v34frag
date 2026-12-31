@@ -195,6 +195,83 @@ describe("Mi Perfil › Clips", () => {
     }
   )
 
+  it("filtra por tipo, solo o junto con favoritos", async () => {
+    serve(DATA)
+    server.use(
+      http.delete(
+        `${API}/api/v1/me/clips/:id/favorite`,
+        () => new HttpResponse(null, { status: 204 })
+      )
+    )
+    const { user } = renderWithQuery(<ClipsSection />)
+    const star = () =>
+      screen
+        .getAllByRole("button", { name: /favorito/ })
+        .map((b) => b.getAttribute("aria-label"))
+    await user.click(await screen.findByRole("radio", { name: /^3K ?2$/ }))
+    expect(star()).toEqual([
+      "Sacar 3K en de_nuke de favoritos",
+      "Marcar 3K en de_aztec como favorito",
+    ])
+    await user.click(screen.getByRole("button", { name: /^Favoritos/ }))
+    expect(star()).toEqual(["Sacar 3K en de_nuke de favoritos"])
+    await user.click(
+      screen.getByRole("button", { name: "Sacar 3K en de_nuke de favoritos" })
+    )
+    // Se queda sin ninguno, pero el filtro sigue a la vista para poder sacarlo.
+    expect(
+      await screen.findByText(/Todavía no tienes clips favoritos/)
+    ).toBeInTheDocument()
+    expect(screen.getByRole("radio", { name: /^3K ?0$/ })).toBeInTheDocument()
+  })
+
+  it("mapa y día se combinan, ofrecen solo lo que hay y se quitan juntos", async () => {
+    const other = item(ids[3]!, "ace", "de_nuke")
+    other.match.played_at = "2026-11-20T20:00:00Z"
+    serve({ ...DATA, clips: [...DATA.clips.slice(0, 3), other] })
+    const { user } = renderWithQuery(<ClipsSection />)
+    const stars = () => screen.getAllByRole("button", { name: /favorito/ })
+    const options = () =>
+      screen.getAllByRole("option").map((o) => o.textContent)
+    await user.click(await screen.findByRole("combobox", { name: "Mapa" }))
+    expect(options()).toEqual([
+      "Todos los mapas",
+      "de_dust2",
+      "de_nuke",
+      "de_train",
+    ])
+    await user.click(screen.getByRole("option", { name: "de_nuke" }))
+    expect(stars()).toHaveLength(2)
+    await user.click(
+      screen.getByRole("button", { name: "Día: Todos los días" })
+    )
+    // Abre en el último mes con clips. Con de_nuke hay clips el 2 y el 20: los demás días no se pueden tocar.
+    expect(screen.getByText("noviembre 2026")).toBeInTheDocument()
+    expect(
+      screen
+        .getAllByRole("button", { name: / de noviembre, / })
+        .filter((b) => !b.hasAttribute("disabled"))
+        .map((b) => b.getAttribute("aria-label"))
+    ).toEqual(["2 de noviembre, 1 clip", "20 de noviembre, 1 clip"])
+    expect(screen.getByRole("button", { name: "Mes anterior" })).toBeDisabled()
+    expect(screen.getByRole("button", { name: "Mes siguiente" })).toBeDisabled()
+    await user.click(
+      screen.getByRole("button", { name: "20 de noviembre, 1 clip" })
+    )
+    expect(
+      screen.getByRole("button", { name: "Día: 20 nov 2026" })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("button", {
+        name: "Marcar ACE en de_nuke como favorito",
+      })
+    ).toBeInTheDocument()
+    // Con ese mapa y ese día solo hay un ACE: los demás tipos no se ofrecen.
+    expect(screen.queryByRole("radio", { name: /^4K/ })).not.toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Quitar filtros" }))
+    expect(stars()).toHaveLength(4)
+  })
+
   it("sin clips con video lo dice", async () => {
     serve({ ...DATA, shown: [], favorites: [], clips: [] })
     renderWithQuery(<ClipsSection />)

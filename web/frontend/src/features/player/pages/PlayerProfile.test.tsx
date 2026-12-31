@@ -334,37 +334,37 @@ function renderProfile(search: PlayerSearch = {}) {
 }
 
 describe("Perfil público", () => {
-  it("la pestaña Clips aparece solo con destacados y muestra el primero", async () => {
-    const featured = {
-      clip: {
-        id: "c1",
-        position: 1,
-        type: "ace",
-        priority: 1,
-        round: 14,
-        round_seconds: 20,
-        round_won: true,
-        player: null,
-        game_nick: "Zeta",
-        steam_id: null,
-        kills: 5,
-        kill_ticks: [],
-        clutch_vs: null,
-        clutch_start_tick: null,
-        end_tick: null,
-        tickrate: 66,
-        demo_seconds: 1,
-        video: {
-          status: "done",
-          url: "https://clips.test/a.mp4",
-          embed_url: null,
-          seconds: 21,
-        },
-        vip: false,
-        review: null,
+  const featured = {
+    clip: {
+      id: "c1",
+      position: 1,
+      type: "ace",
+      priority: 1,
+      round: 14,
+      round_seconds: 20,
+      round_won: true,
+      player: null,
+      game_nick: "Zeta",
+      steam_id: null,
+      kills: 5,
+      kill_ticks: [],
+      clutch_vs: null,
+      clutch_start_tick: null,
+      end_tick: null,
+      tickrate: 66,
+      demo_seconds: 1,
+      video: {
+        status: "done",
+        url: "https://clips.test/a.mp4",
+        embed_url: null,
+        seconds: 21,
       },
-      match: { id: "m1", map: "de_dust2", played_at: "2026-11-02T20:00:00Z" },
-    }
+      vip: false,
+      review: null,
+    },
+    match: { id: "m1", map: "de_dust2", played_at: "2026-11-02T20:00:00Z" },
+  }
+  it("la pestaña Clips aparece solo con destacados y muestra el primero", async () => {
     api({
       extra: [
         http.get(`${API}/api/v1/players/:id/clips/featured`, () =>
@@ -381,6 +381,59 @@ describe("Perfil público", () => {
     ).toBeInTheDocument()
     expect(screen.getByText("Destacado 1 de 1")).toBeInTheDocument()
   })
+
+  it.each([true, false])(
+    "Clips: filtra por tipo y la estrella es solo del dueño (dueño: %s)",
+    async (owner) => {
+      const other = {
+        clip: { ...featured.clip, id: "c2", type: "clutch_4", priority: 3 },
+        match: { ...featured.match, map: "de_nuke" },
+      }
+      const calls: string[] = []
+      api({
+        me: owner ? "p1" : "otro",
+        extra: [
+          http.get(`${API}/api/v1/players/:id/clips/featured`, () =>
+            HttpResponse.json({ items: [featured, other] })
+          ),
+          ...(owner
+            ? [
+                http.get(`${API}/api/v1/me/clips`, () =>
+                  HttpResponse.json({ favorites: ["c2"], clips: [] })
+                ),
+                http.delete(
+                  `${API}/api/v1/me/clips/:id/favorite`,
+                  ({ params }) => {
+                    calls.push(String(params.id))
+                    return new HttpResponse(null, { status: 204 })
+                  }
+                ),
+              ]
+            : []),
+        ],
+      })
+      const { user } = renderProfile({ tab: "clips" })
+      await user.click(await screen.findByRole("radio", { name: /^1v4 ?1$/ }))
+      expect(
+        screen.getByRole("heading", { name: "1v4 en de_nuke" })
+      ).toBeInTheDocument()
+      expect(
+        screen.queryByRole("button", { name: "Ver ACE en de_dust2" })
+      ).not.toBeInTheDocument()
+      if (!owner) {
+        expect(
+          screen.queryByRole("button", { name: /favorito/ })
+        ).not.toBeInTheDocument()
+        return
+      }
+      const star = await screen.findByRole("button", {
+        name: "Sacar 1v4 en de_nuke de favoritos",
+      })
+      await vi.waitFor(() => expect(star).toBeEnabled())
+      await user.click(star)
+      await vi.waitFor(() => expect(calls).toEqual(["c2"]))
+    }
+  )
 
   it("sin destacados no hay pestaña Clips", async () => {
     api()
