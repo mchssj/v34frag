@@ -26,6 +26,9 @@ R2_TARGET_BYTES = "9500000000"
 DELETE_AFTER_UPLOAD = "true"
 PTERO_PANEL_URL = "https://panel.extremehost.com.ar"
 DEMO_DIR = "/cstrike/csstv_demos"
+# Los servidores que no son de v34 los atiende el otro Worker (wrangler.csgo.toml). Uno nuevo se agrega acá y allá.
+SKIP_SERVERS = "38935e89"
+OTHER_DEMOS_URL = "https://v34frag-demos-csgo.cmleague.workers.dev"
 SUPABASE_URL = "https://db.cmleague.lat"
 # Clave pública (la misma que usa la web en config.js).
 SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndtemZ3c2l6YXNocHN6eGx2cGViIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTExNjU2NzQsImV4cCI6MjEwNjc0MTY3NH0.QO9osfgwKAXTi9wzOHb68JjGYYHFbHRejtu9b3ZUEP4"

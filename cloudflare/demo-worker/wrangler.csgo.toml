@@ -1,0 +1,31 @@
+# Worker de las demos de los juegos que no son v34: el mismo código que wrangler.toml, con su bucket en la cuenta de Daniel
+# (2026-12-31). Hoy, solo CS:GO; si se suman CS:S de Steam o CSSO, van acá y comparten el tope. Un servidor nuevo: su
+# panel_server_id en ONLY_SERVERS (y en SKIP_SERVERS de wrangler.toml), DEMO_DIR_<id> y el secreto PTERO_KEY_<id>.
+# Desplegar: pnpm exec wrangler deploy -c wrangler.csgo.toml
+name = "v34frag-demos-csgo"
+main = "src/index.js"
+compatibility_date = "2026-09-01"
+account_id = "f9aab74b3e17be485adeade51fa2f32e"
+
+[[r2_buckets]]
+binding = "DEMOS"
+bucket_name = "csstv-demos-csgo"
+preview_bucket_name = "csstv-demos-csgo"
+
+[triggers]
+# Como en wrangler.toml. No vence demos (EXPIRE_CRON): demo_expire es para las de los dos y lo corre el otro.
+crons = ["*/10 * * * *", "51 5,17 * * *"]
+
+[vars]
+TRIM_CRON = "51 5,17 * * *"
+# Tope de gasto, compartido entre esos juegos (Daniel, 2026-12-31): 60 GB son unos 0,90 USD por mes (0,015 USD por GB; los
+# 10 GB gratis de la cuenta los usan los clips, que tienen su propio tope).
+R2_MAX_BYTES = "60000000000"
+R2_TARGET_BYTES = "59500000000"
+DELETE_AFTER_UPLOAD = "true"
+ONLY_SERVERS = "38935e89"
+DEMO_DIR = "/csgo/csstv_demos"
+SUPABASE_URL = "https://db.cmleague.lat"
+SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndtemZ3c2l6YXNocHN6eGx2cGViIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTExNjU2NzQsImV4cCI6MjEwNjc0MTY3NH0.QO9osfgwKAXTi9wzOHb68JjGYYHFbHRejtu9b3ZUEP4"
+
+# Secretos: DEMO_WORKER_TOKEN (el mismo del otro Worker), ADMIN_KEY y PTERO_KEY_38935e89 (SFTP_CSS_API_KEY del .env).

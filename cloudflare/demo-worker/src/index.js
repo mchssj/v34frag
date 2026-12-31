@@ -13,6 +13,10 @@
  * más viejos hasta quedar en R2_TARGET_BYTES; las partidas pasan antes a vencidas con demo_evict
  * (ver docs/bitacora/2026-11-10-r2-tope-10gb).
  *
+ * Hay dos Workers con este código (docs/bitacora/2026-12-31-csgo-primeras-partidas): el de v34 (wrangler.toml, cuenta
+ * de Agus) y el de los demás juegos, hoy solo CS:GO (wrangler.csgo.toml, cuenta de Daniel), cada uno con su bucket y su tope. ONLY_SERVERS y
+ * SKIP_SERVERS (panel_server_id separados por comas) dicen qué servidores atiende cada uno.
+ *
  * Rutas:
  *   GET /demo/<match_uid>      descarga pública, con un nombre legible
  *   GET /run?key=<ADMIN_KEY>   corre el cron a mano (para probar) y devuelve lo que hizo
@@ -62,7 +66,8 @@ export default {
 
 async function uploadPending(env) {
   const out = { pending: 0, results: [] };
-  const pending = await supabase(env, 'demo_pending', { p_limit: 10 });
+  // Se piden 50 y se toman 10 propias: las del otro Worker no tapan a las de este.
+  const pending = (await supabase(env, 'demo_pending', { p_limit: 50 })).filter((m) => isMine(env, m)).slice(0, 10);
   out.pending = pending.length;
   if (!pending.length) return out;
 
@@ -112,7 +117,7 @@ async function uploadPending(env) {
       r.key = key;
       r.size = size;
       if (env.DELETE_AFTER_UPLOAD === 'true') {
-        await ptero(panel, '/files/delete', { root: env.DEMO_DIR, files: [file.name] });
+        await ptero(panel, '/files/delete', { root: panel.dir, files: [file.name] });
         r.deleted = true;
       }
     } catch (e) {
@@ -127,6 +132,12 @@ async function uploadPending(env) {
   return out;
 }
 
+/** Si este Worker atiende al servidor de esa partida. */
+function isMine(env, m) {
+  const has = (list) => list.split(',').includes(m.panel_server_id);
+  return env.ONLY_SERVERS ? has(env.ONLY_SERVERS) : !has(env.SKIP_SERVERS || '');
+}
+
 /** La API no sirve para esta demo: a la cola de SFTP (sin gastar intento). */
 async function toSftp(env, m, r, reason) {
   r.fallback = reason;
@@ -135,7 +146,7 @@ async function toSftp(env, m, r, reason) {
 
 /** Demos del servidor: Map nombre -> { name, size }. */
 async function listDemos(env, panel) {
-  const list = await ptero(panel, `/files/list?directory=${encodeURIComponent(env.DEMO_DIR)}`);
+  const list = await ptero(panel, `/files/list?directory=${encodeURIComponent(panel.dir)}`);
   const map = new Map();
   for (const { attributes: f } of list.data) if (f.is_file && f.name.endsWith('.dem')) map.set(f.name, { name: f.name, size: f.size });
   return map;
@@ -168,7 +179,7 @@ async function saveCrash(env, request) {
 
 /** Baja la demo del nodo y la sube a R2 en stream. Devuelve el tamaño subido; falla si no coincide. */
 async function copyToR2(env, panel, file, key) {
-  const dl = await ptero(panel, `/files/download?file=${encodeURIComponent(`${env.DEMO_DIR}/${file.name}`)}`);
+  const dl = await ptero(panel, `/files/download?file=${encodeURIComponent(`${panel.dir}/${file.name}`)}`);
   const resp = await fetch(dl.attributes.url, { headers: { 'User-Agent': 'v34frag-demos' } });
   if (!resp.ok || !resp.body) throw new Error(`el nodo respondió ${resp.status}`);
   const len = Number(resp.headers.get('content-length'));
@@ -266,10 +277,12 @@ export function pickOldest(candidates, total, target) {
 // ---------------------------------------------------------------------------------------------
 
 async function download(env, uid, method) {
-  const q = `matches?select=demo_key,demo_status,map,score1,score2,status,played_at&external_id=eq.${encodeURIComponent(uid)}`;
+  const q = `matches?select=game,demo_key,demo_status,map,score1,score2,status,played_at&external_id=eq.${encodeURIComponent(uid)}`;
   const rows = await rest(env, q);
   const m = rows[0];
   if (!m) return text('Esa partida no existe.', 404);
+  // Las de los demás juegos están en el otro Worker: la web usa un solo link para todas.
+  if (m.game !== 'v34' && env.OTHER_DEMOS_URL) return Response.redirect(`${env.OTHER_DEMOS_URL}/demo/${uid}`, 302);
   if (m.demo_status === 'expired') return text('La demo de esta partida ya venció.', 410);
   if (m.demo_status !== 'uploaded' || !m.demo_key) return text('La demo de esta partida todavía no está disponible.', 404);
 
@@ -304,12 +317,14 @@ function friendlyName(m) {
  *   - URL: game_servers.panel_url o, si está vacía, PTERO_PANEL_URL (Extreme Host).
  *   - Key: PTERO_KEY_<panel_server_id> si existe (otra cuenta, como RBK) y, si no, PTERO_PANEL_API_KEY (la de
  *     nuestra cuenta), pero solo en nuestro panel: nunca se manda a otro. Sin key, la demo va por SFTP.
+ *   - Carpeta: DEMO_DIR_<panel_server_id> si existe (los de CS:GO las guardan en /csgo) y, si no, DEMO_DIR.
  */
 function panelFor(env, m) {
   return {
     server: m.panel_server_id,
     url: m.panel_url || env.PTERO_PANEL_URL,
     key: env[`PTERO_KEY_${m.panel_server_id}`] || (m.panel_url ? null : env.PTERO_PANEL_API_KEY),
+    dir: env[`DEMO_DIR_${m.panel_server_id}`] || env.DEMO_DIR,
   };
 }
 
