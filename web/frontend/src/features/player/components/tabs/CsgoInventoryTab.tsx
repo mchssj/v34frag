@@ -42,6 +42,7 @@ import { VipDialog } from "@/features/vip/VipDialog"
 // páginas. Los VIP lo copian como preset; el dueño lo puede ocultar.
 
 const PER = 30
+const PER_WORN = 10
 const KINDS: { value: GameKind; label: string }[] = [
   { value: "skin", label: "Skins" },
   { value: "knife", label: "Cuchillos" },
@@ -265,7 +266,8 @@ export function CsgoInventory({
           }
           title="Equipo"
           listLabel={inv.mine ? "Tu equipo" : `El equipo de ${alias}`}
-          limit={rows.length}
+          limit={PER_WORN}
+          paged
         />
       </section>
 

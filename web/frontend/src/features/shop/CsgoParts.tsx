@@ -143,6 +143,7 @@ export function LoadoutShowcase({
   listLabel,
   onClear,
   limit = 6,
+  paged = false,
 }: {
   rows: PreviewRow[]
   empty: ReactNode
@@ -150,7 +151,13 @@ export function LoadoutShowcase({
   listLabel: string
   onClear?: () => void
   limit?: number
+  /** Con paginador, de a `limit`; si no, solo los primeros y "y N más". */
+  paged?: boolean
 }) {
+  const [wanted, setPage] = useState(1)
+  const pages = Math.max(1, Math.ceil(rows.length / limit))
+  // Lo puesto puede achicarse al recargarse.
+  const page = paged ? Math.min(wanted, pages) : 1
   const knifeRow = rows.find((r) => r.slot === "knife") ?? null
   // Primero el cuchillo, después su skin, los guantes y las armas.
   const rank = (r: PreviewRow) =>
@@ -276,7 +283,7 @@ export function LoadoutShowcase({
           </p>
         ) : (
           <ul aria-label={listLabel} className="flex flex-col gap-1.5">
-            {rows.slice(0, limit).map((row) => {
+            {rows.slice((page - 1) * limit, page * limit).map((row) => {
               const c = rarityColor(row.rarity, row.knife)
               const [b, s] = splitName(row.name)
               return (
@@ -331,12 +338,21 @@ export function LoadoutShowcase({
                 </li>
               )
             })}
-            {rows.length > limit && (
+            {!paged && rows.length > limit && (
               <li className="text-[11px] text-muted-foreground">
                 y {rows.length - limit} más
               </li>
             )}
           </ul>
+        )}
+        {paged && pages > 1 && (
+          <Pager
+            page={page}
+            pages={pages}
+            busy={false}
+            onPage={setPage}
+            className="justify-center"
+          />
         )}
       </div>
     </div>

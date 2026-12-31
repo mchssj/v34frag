@@ -184,6 +184,30 @@ describe("Perfil › Inventario (CS:GO)", () => {
     expect(screen.queryByRole("switch")).toBeNull()
   })
 
+  it("lo puesto va de a 10, con su paginador", async () => {
+    current = inv({
+      loadout: Array.from({ length: 12 }, (_, i) => ({
+        ...ak,
+        slot: `weapon_${i}`,
+        name: `Arma | Skin ${i}`,
+      })),
+      total: 1,
+    })
+    const { user } = await show()
+    const equipo = await screen.findByRole("list", {
+      name: "El equipo de inv_a",
+    })
+    const nombres = () =>
+      within(equipo)
+        .getAllByText(/^Skin \d+$/)
+        .map((e) => e.textContent)
+    expect(nombres()).toHaveLength(10)
+    await user.click(screen.getByRole("button", { name: "Siguiente" }))
+    expect(nombres()).toEqual(["Skin 10", "Skin 11"])
+    expect(screen.getByText("Página 2 de 2")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Siguiente" })).toBeDisabled()
+  })
+
   it("un VIP lo copia como preset con un nombre", async () => {
     const { user } = await show()
     await user.click(
