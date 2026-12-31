@@ -2,7 +2,7 @@
 
 ## Estado
 
-**Desplegado en el CS:GO #1 el 2026-12-31 (06:42 UTC), probado antes con bots.** Faltan la web y el changelog. Falta verlo con jugadores (colores en pantalla, preferencia guardada, la R).
+**Desplegado en el CS:GO #1 el 2026-12-31 (06:42 UTC), probado antes con bots.** API (manual) y web, `6f53afd2`, el mismo día a las 17:06 UTC. Falta el changelog. Falta verlo con jugadores (colores en pantalla, preferencia guardada, la R).
 
 ## Archivos
 
@@ -61,7 +61,7 @@ Pedido por Daniel después del despliegue. Con la `1.4.0`, soltar un arma ajena 
 
 ## Despliegue (hecho el 2026-12-31 en el CS:GO #1)
 
-Por la API del panel, vacío y sin sala, con la confirmación de Daniel. Los 10 archivos se verificaron byte a byte y se cargaron con `changelevel`, sin reiniciar. Cargaron las versiones nuevas, sin errores. Respaldo de lo anterior: `E:\csgo_ds\respaldo-csgo1-2026-12-31`. **Falta el paso 5.**
+Por la API del panel, vacío y sin sala, con la confirmación de Daniel. Los 10 archivos se verificaron byte a byte y se cargaron con `changelevel`, sin reiniciar. Cargaron las versiones nuevas, sin errores. Respaldo de lo anterior: `E:\csgo_ds\respaldo-csgo1-2026-12-31`. La web, después; falta el changelog.
 
 Solo CS:GO #1 (`38935e89`), por la API del panel. La raíz de la API ahora es `/`, con el juego en `/csgo/`. Los de v34 (#1 a #4) no llevan nada de esto.
 
@@ -100,7 +100,7 @@ Probado sin subir nada: con el código nuevo y la key del panel lista las 4 y la
 
 ## En qué se apartó del plan
 
-Se sumó el arreglo del Bridge. Quedan pendientes la web y el changelog.
+Se sumó el arreglo del Bridge. Queda pendiente el changelog.
 
 ## Incidentes durante las pruebas
 
