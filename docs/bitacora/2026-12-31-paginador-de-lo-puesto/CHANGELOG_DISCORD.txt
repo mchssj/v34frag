@@ -1,0 +1,3 @@
+CMLeague X.Y.Z --  Changelog
+
+- En tu perfil, en Inventario de CS:GO, lo que tienes puesto ahora se muestra de a 10, con páginas, en lugar de una sola lista larga.
