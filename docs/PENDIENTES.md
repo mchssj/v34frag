@@ -2,6 +2,14 @@
 
 Todo lo que se planteó o se empezó y todavía no está terminado o desplegado. Actualizado el **2026-12-28** (auditoría y correcciones de frontend en `kyan/newcmleague`; todavía sin desplegar).
 
+## Las voces de los clips automáticos, más fuertes y con su tono (2026-12-31): commiteado, falta el portátil
+
+Cada jugador se lleva al mismo volumen y la voz se reproduce a 44,1 kHz (a 48 kHz sonaba aguda). Solo `render/` ([guía](bitacora/2026-12-31-clips-voz-volumen-y-tono/GUIA_IMPLEMENTACION.md)). Falta:
+
+1. Que Daniel escuche `D:\CMLeague_Render\videos\prueba_voces_nuevas_cbble_spr.mp4`.
+2. Push y `git pull` en el portátil, con la tarea "CMLeague clips" sin una corrida a mitad, y escuchar el primer clip.
+3. El changelog.
+
 ## PCW y torneo sin espectadores de los equipos (2026-12-29): subido, falta que cargue
 
 Reporter **2.13.6** subido a #1, #2, #3 y #4. Falta confirmarlo en `mm_server_state.plugin_version`, subir la `2.14.2-juegos` al CS:GO #1 y publicar el changelog ([guía](bitacora/2026-12-29-pcw-sin-espectadores/GUIA_IMPLEMENTACION.md)). Aparte: los servidores tienen 12 lugares (uno del SourceTV); preguntar a los hostings por más.

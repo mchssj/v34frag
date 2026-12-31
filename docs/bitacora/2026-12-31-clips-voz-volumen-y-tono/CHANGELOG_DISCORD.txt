@@ -1,0 +1,6 @@
+CMLeague --  Changelog
+
+CLIPS
+- Las voces de los clips automáticos ahora se escuchan claras: todos los jugadores suenan a un volumen parejo, tengan el micrófono que tengan.
+- Corregimos que las voces sonaran más agudas de lo normal.
+- Vale para los clips nuevos.

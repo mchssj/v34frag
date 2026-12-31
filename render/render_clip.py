@@ -524,7 +524,7 @@ def count_frames(prefix):
 def ffmpeg_segment(cfg, prefix, frames, out, skip=0, hold=0, voices=None):
     """Un tramo: los TGA y el WAV de startmovie a H.264 y AAC. skip: cuadros del principio que se descartan (los
     primeros cuadros después de un salto salen sin el arma: la cámara todavía no está en primera persona). hold:
-    cuadros que se repite el último al final (el tramo llega al final de la demo), con silencio. voices: un .wav con
+    cuadros que se repite el último al final (el tramo llega al final de la demo), con silencio. voices: el audio con
     las voces del tramo (voces.track, con el v34), que se mezcla con el sonido del juego con un limitador."""
     tgas = sorted(glob.glob(prefix + "*.tga"))
     first = tgas[0][len(prefix):-4]
@@ -548,7 +548,8 @@ def ffmpeg_segment(cfg, prefix, frames, out, skip=0, hold=0, voices=None):
     if has_audio:
         cmd += ["-ss", f"{skip / cfg['fps'] + advance:.3f}", "-i", wav]
     if voices:
-        cmd += ["-i", voices]  # ya empieza en el primer cuadro del tramo: sin -ss
+        # Ya empieza en el primer cuadro del tramo: sin -ss.
+        cmd += ["-f", "f32le", "-ar", str(voces.SR), "-ac", "1", "-i", voices]
     vf = f"scale={cfg['width']}:{cfg['height']}"
     if hold:
         # Se cortan los cuadros del tramo antes de repetir el último: el cuadro congelado es el del último tick.
@@ -556,11 +557,11 @@ def ffmpeg_segment(cfg, prefix, frames, out, skip=0, hold=0, voices=None):
     cmd += ["-frames:v", str(frames + hold), "-vf", vf, "-c:v", "libx264",
             "-crf", str(cfg["crf"]), "-preset", cfg["preset"], "-pix_fmt", "yuv420p"]
     if voices:
-        # Las voces (48 kHz, mono) al formato del sonido del juego (44,1 kHz, estéreo): sin esto, amix tomaba el de
+        # Las voces (mono) al formato del sonido del juego (44,1 kHz, estéreo): sin esto, amix tomaba el de
         # las voces y el video salía mono.
         fmt = "aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo"
         mix = (f"[1:a]{fmt}[g];[2:a]{fmt}[v];[g][v]amix=inputs=2:duration=longest:normalize=0,"
-               "alimiter=limit=0.95,apad[a]" if has_audio else f"[1:a]{fmt},apad[a]")
+               "alimiter=limit=0.95,apad[a]" if has_audio else f"[1:a]{fmt},alimiter=limit=0.95,apad[a]")
         cmd += ["-filter_complex", mix, "-map", "0:v", "-map", "[a]", "-c:a", "aac", "-b:a", "128k", "-shortest"]
     elif has_audio:
         # apad también con el adelanto: el sonido queda más corto que el video y -shortest lo cortaría.
@@ -789,7 +790,7 @@ def encode(cfg, prefixes, segs, tick_interval, out, last_tick=None, voice=None):
     last_tick: el último tick de la demo; el tramo que llega a él termina con el último cuadro congelado.
     voice: los paquetes de voz de la demo (leer_demo.Demo.voice). Con el v34 se decodifican y se mezclan en cada
     tramo (voces.py); con ClientMod no hace falta, porque los reproduce el juego."""
-    parts, voice_wavs = [], []
+    parts, voice_files = [], []
     base = os.path.splitext(out)[0]
     use_voice = cfg.get("client") == "v34" and voice
     if use_voice and not voces.is_opus(voice):
@@ -799,18 +800,18 @@ def encode(cfg, prefixes, segs, tick_interval, out, last_tick=None, voice=None):
         for i, (prefix, seg) in enumerate(zip(prefixes, segs)):
             part = f"{base}.tramo{i}.mp4"
             frames, hold = segment_frames(seg, tick_interval, cfg), hold_frames(cfg, seg, last_tick)
-            voices_wav = None
+            voices_file = None
             if use_voice:
-                voices_wav = f"{base}.voces{i}.wav"
-                voice_wavs.append(voices_wav)
+                voices_file = f"{base}.voces{i}.f32"
+                voice_files.append(voices_file)
                 try:
                     if not voces.track(cfg["ffmpeg"], voice, tick_interval, seg[0], (frames + hold) / cfg["fps"],
-                                       voices_wav, delay=cfg.get("voice_delay", voces.DELAY)):
-                        voices_wav = None  # nadie habla en el tramo
+                                       voices_file, delay=cfg.get("voice_delay", voces.DELAY)):
+                        voices_file = None  # nadie habla en el tramo
                 except Exception as e:  # noqa: BLE001 — sin voces, pero la jugada se graba igual
                     log(f"Aviso: {os.path.basename(prefix)} sin voces: {e}")
-                    voices_wav = None
-            ffmpeg_segment(cfg, prefix, frames, part, skip=lead_frames(cfg), hold=hold, voices=voices_wav)
+                    voices_file = None
+            ffmpeg_segment(cfg, prefix, frames, part, skip=lead_frames(cfg), hold=hold, voices=voices_file)
             parts.append(part)
         if len(parts) == 1:
             subprocess.run([cfg["ffmpeg"], "-y", "-loglevel", "error", "-i", parts[0], "-c", "copy",
@@ -822,7 +823,7 @@ def encode(cfg, prefixes, segs, tick_interval, out, last_tick=None, voice=None):
                             "-c", "copy", "-movflags", "+faststart", out], check=True)
             os.remove(lst)
     finally:
-        for p in parts + voice_wavs:
+        for p in parts + voice_files:
             if os.path.exists(p):
                 os.remove(p)
         for prefix in prefixes:
