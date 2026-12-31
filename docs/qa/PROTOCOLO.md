@@ -62,6 +62,10 @@ El port de CS:GO (`csgo_port/`, rama `feat/csgo-port`) no está en `main`: se pr
 - **Cuentas:** `csgo_sinvip` (sin VIP, con puntos) y `csgo_prueba` (VIP, con skins, stickers y lo puesto; su ficha es `STEAM_1:0:0`, que es como aparece cualquier jugador en un servidor LAN). Se entra con `sesion.sh <tag>`.
 - **Regresión de CM:** los cinco subagentes de rol se pueden correr contra este mismo ambiente, para ver que los parches de CS:GO no rompieron nada de v34.
 
+## Rendimiento (`rendimiento`)
+
+No es de un rol: mide producción y busca cuellos de botella. Es el **único** subagente que mira producción, y solo con `bash deploy/vps/medir.sh [horas]`, que lee y no escribe nada en el VPS (Daniel, 2026-12-30, [bitácora](../bitacora/2026-12-30-agente-rendimiento/)). Todo lo demás de "Límites" también vale para él: nada de SSH, `PG_*` ni consultas a producción por su cuenta, y las pruebas de carga y los `EXPLAIN` van en la copia local. Su reporte tiene otro formato, el que está en su archivo.
+
 ## Qué cuenta como hallazgo
 
 - **Permisos:** el rol ve o puede hacer algo que no le corresponde (en la web o llamando a la API), o no puede hacer algo que sí le corresponde. La regla está en `web/frontend/src/auth/permissions.ts`, en la API (`web/backend/src/routes/`) y en el manual del rol (`docs/manual/<rol>/`).
