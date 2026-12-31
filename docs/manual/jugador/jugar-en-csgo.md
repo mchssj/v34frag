@@ -145,13 +145,23 @@ En **Presets** también puedes **Guardar lo que tengo puesto**, **Renombrar** y 
 
 ## En el servidor
 
-Los comandos de siempre funcionan igual. En los servidores de CS:GO hay tres más, para elegir sin salir del juego:
+Los comandos de siempre funcionan igual. En los servidores de CS:GO hay algunos más, para elegir sin salir del juego:
 
 | Comando | Qué hace |
 |---|---|
 | `!knife` | Elige el cuchillo entre los que tienes, o vuelve al de siempre. El menú sigue abierto después de elegir (igual en `!gloves` y `!ws`) |
 | `!gloves` | Elige tus guantes entre los que tienes: primero el tipo y después el acabado. También vuelves a los de siempre. Son VIP |
 | `!ws` | Elige la skin de cada arma entre las que tienes. La de un cuchillo solo se ve con ese cuchillo puesto: el menú te dice si no lo tienes o no lo llevas |
+| `!usp` · `!p2000` | Elige tu pistola de CT. Queda guardada. En el freezetime se cambia en el momento |
+| `!m4a1` · `!m4a4` | Elige si juegas con la M4A1-S o la M4A4. Queda guardada y te toca desde tu próxima compra |
+
+Las variantes son para todos, sin VIP ni compra. La M4A1-S cuesta $2900 y la M4A4 $3100: con la M4A1-S elegida, el juego te cobra $3100 y te devuelve $200 en el momento, así que necesitas tener los $3100. Un arma que levantas del piso no cambia.
+
+Un arma conserva la skin de su primer dueño, también en las rondas siguientes: si le tiras la tuya a un compañero, la juega con tu skin. Tu StatTrak no suma mientras la usa otro.
+
+`!sell` y pedir un arma con la **R** funcionan igual que en v34. Ver [Comandos del jugador en el servidor](/help/jugador/comandos-en-el-servidor) y [Jugar en el servidor](/help/jugador/jugar-en-el-servidor).
+
+En el 5v5 cada ronda dura **1:55**, y puedes comprar hasta **20 segundos** después de que arranca. Cada compañero tiene un color distinto en el radar y en la tabla.
 
 ## El anticheat
 

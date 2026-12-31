@@ -1,0 +1,18 @@
+import sys,re,time; src=open(sys.argv[1]+'/tab.test.py',encoding='utf8').read(); exec(src[:src.index("r('sm_csstv_license')")])
+r('sm_cancelmatch'); time.sleep(1); r('sm_live mr6')
+while est()[0]!='en vivo': time.sleep(.4)
+print('mp_buytime',re.search(r'= "([^"]*)"',r('mp_buytime'))[1],'freeze',re.search(r'= "([^"]*)"',r('mp_freezetime'))[1],'defuse',re.search(r'= "([^"]*)"',r('mp_roundtime_defuse'))[1])
+def J(n): return tab()[1][n]
+def cmd(p,c,w=.25): r('p_cmd %s %s'%(p['uid'],c)); time.sleep(w)
+def ver(t,n): j=J(n); print('%-34s $%s | %s'%(t,j['plata'],j['armas'])); return int(j['plata'])
+_,d=tab(); ct=[k for k in d if d[k]['eq']=='3']; te=[k for k in d if d[k]['eq']=='2']; a,b,c2=ct[0],ct[1],ct[2]; A,B=d[a],d[b]
+print(r('p_zona '+A['uid']).split('\n')[0])
+ver('CT inicial',a); cmd(A,'sm_usp'); ver('!usp en freezetime',a)
+cmd(A,'sm_m4a1'); r('p_plata %s 10000'%A['uid']); cmd(A,'buy m4a1'); ver('!m4a1 + compra (espera 7100)',a)
+for i in ('vesthelm','defuser','hegrenade','flashbang','smokegrenade','incgrenade'): cmd(A,'buy '+i,.1)
+ver('+ equipo (espera 4700)',a); print(r('csstv_sell_dump '+A['uid']).split('\n')[0])
+cmd(A,'sm_sell all',.4); ver('!sell all (espera 10000)',a); print(r('csstv_sell_dump '+A['uid']).split('\n')[0])
+r('p_plata %s 10000'%B['uid']); cmd(B,'buy m4a1'); ver('sin preferencia: M4A4 (6900)',b); cmd(B,'sm_sell all',.4); ver('vendida (10000)',b)
+r('p_plata %s 10000'%A['uid']); cmd(A,'sm_m4a4'); cmd(A,'buy m4a1'); ver('!m4a4 + compra (6900)',a); cmd(A,'sm_p2000'); ver('!p2000',a)
+r('p_plata %s 9000'%d[c2]['uid']); print(r('sm_pedir_fake "%s" awp'%b).split('\n')[0]); r('sm_pedir_fakeuse "%s"'%c2); time.sleep(.3); ver('pidio AWP',b); ver('la pago (4250)',c2)
+print('quedan de freezetime',desde())

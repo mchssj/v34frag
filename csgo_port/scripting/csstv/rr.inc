@@ -24,6 +24,7 @@ int g_iRrStats[MAX_REC][ST_COUNT];
 int g_iRrBoardFrags[MAX_REC];
 int g_iRrBoardDeaths[MAX_REC];
 bool g_bRrBoardSaved[MAX_REC];
+int g_iRrBoardExtra[MAX_REC][3];   // CS:GO: asistencias, MVP y puntos
 
 // Equipamiento por registro de jugador
 bool g_bRrHas[MAX_REC];
@@ -74,6 +75,8 @@ void Rr_Snapshot()
 		g_iRrBoardFrags[r] = g_iBoardFrags[r];
 		g_iRrBoardDeaths[r] = g_iBoardDeaths[r];
 		g_bRrBoardSaved[r] = g_bBoardSaved[r];
+		for (int x = 0; x < 3; x++)
+			g_iRrBoardExtra[r][x] = g_iBoardExtra[r][x];
 		g_bRrHas[r] = false;
 	}
 	for (int i = 1; i <= MaxClients; i++)
@@ -200,6 +203,8 @@ public Action Cmd_Rr(int client, int args)
 		g_iBoardFrags[r] = g_iRrBoardFrags[r];
 		g_iBoardDeaths[r] = g_iRrBoardDeaths[r];
 		g_bBoardSaved[r] = g_bRrBoardSaved[r];
+		for (int x = 0; x < 3; x++)
+			g_iBoardExtra[r][x] = g_iRrBoardExtra[r][x];
 	}
 	g_bRrValid = false;
 

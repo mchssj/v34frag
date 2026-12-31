@@ -83,6 +83,8 @@ Handle g_hCreditsTimer;
 int g_iBoardFrags[MAX_REC];
 int g_iBoardDeaths[MAX_REC];
 bool g_bBoardSaved[MAX_REC];
+int g_iBoardExtra[MAX_REC][3];          // CS:GO: asistencias, MVP y puntos del TAB
+int g_iBoardFixes;                      // CS:GO: correcciones anotadas en el log en esta partida
 bool g_bBoardPending[MAXPLAYERS + 1];   // se reconectó: restaurar al reaparecer
 
 // Equipo de cada jugador en la partida (por registro, es decir por SteamID): 0 = ninguno, 1 = A, 2 = B
@@ -114,6 +116,8 @@ void Qol_Init()
 	g_cvCreditsInterval.AddChangeHook(OnCreditsIntervalChanged);
 	g_hAliveSync = CreateHudSynchronizer();
 	CreateTimer(1.0, Timer_AliveShow, _, TIMER_REPEAT);
+	if (Game_IsCSGO())
+		CreateTimer(1.0, Timer_BoardSyncGO, _, TIMER_REPEAT);
 	Credits_Schedule();
 
 	AddCommandListener(Cmd_JoinTeam, "jointeam");
@@ -338,6 +342,10 @@ public Action Timer_ScoreSync(Handle timer)
  * los valores del scoreboard (no los del plugin, que no restan teamkills) al
  * terminar cada ronda, antes de cada reinicio y al desconectarse, y se devuelven
  * después del reinicio o cuando el que se reconectó reaparece.
+ *
+ * En CS:GO eso no alcanza (2.14.3, bitácora 2026-12-31-csgo-primeras-partidas): después del cambio de lado unos
+ * quedaban sin sus kills y otros sin sus muertes. Ahí las kills y muertes salen de las estadísticas del plugin, las
+ * mismas de la web, y se revisan cada segundo.
  */
 
 bool MatchRunning()
@@ -348,13 +356,65 @@ bool MatchRunning()
 void Board_Reset()
 {
 	for (int r = 0; r < MAX_REC; r++)
+	{
 		g_bBoardSaved[r] = false;
+		for (int x = 0; x < 3; x++)
+			g_iBoardExtra[r][x] = 0;
+	}
+	g_iBoardFixes = 0;
 	for (int i = 0; i <= MaxClients; i++)
 		g_bBoardPending[i] = false;
 }
 
+/** CS:GO: deja el TAB del jugador como las estadísticas del plugin. */
+void Board_SyncGO(int client)
+{
+	int rec = Stats_FindRec(client);
+	if (rec < 0 || !IsTeamSide(GetClientTeam(client)))
+		return;
+	int kills = g_Stats[rec][ST_KILLS], deaths = g_Stats[rec][ST_DEATHS];
+	int hadKills = GetClientFrags(client), hadDeaths = GetClientDeaths(client);
+	if (hadKills != kills || hadDeaths != deaths)
+	{
+		SetEntProp(client, Prop_Data, "m_iFrags", kills);
+		SetEntProp(client, Prop_Data, "m_iDeaths", deaths);
+		if (++g_iBoardFixes <= 60)
+			LogMessage("[TAB] %N: %d/%d pasa a %d/%d.", client, hadKills, hadDeaths, kills, deaths);
+	}
+	// Asistencias, MVP y puntos los cuenta el juego. Durante la partida solo suben, así que si bajaron fue un reinicio.
+	int now[3];
+	now[0] = CS_GetClientAssists(client);
+	now[1] = CS_GetMVPCount(client);
+	now[2] = CS_GetClientContributionScore(client);
+	for (int x = 0; x < 3; x++)
+	{
+		if (now[x] >= g_iBoardExtra[rec][x])
+		{
+			g_iBoardExtra[rec][x] = now[x];
+			continue;
+		}
+		switch (x)
+		{
+			case 0: CS_SetClientAssists(client, g_iBoardExtra[rec][x]);
+			case 1: CS_SetMVPCount(client, g_iBoardExtra[rec][x]);
+			case 2: CS_SetClientContributionScore(client, g_iBoardExtra[rec][x]);
+		}
+	}
+}
+
+public Action Timer_BoardSyncGO(Handle timer)
+{
+	if (MatchRunning() && !g_bRestarting)
+		for (int i = 1; i <= MaxClients; i++)
+			if (IsClientInGame(i))
+				Board_SyncGO(i);
+	return Plugin_Continue;
+}
+
 void Board_SaveClient(int client)
 {
+	if (Game_IsCSGO())
+		return;   // Board_SyncGO
 	// Quien se reconectó y todavía no reapareció tiene 0: no pisar lo guardado.
 	if (!MatchRunning() || g_bBoardPending[client] || !IsClientInGame(client) || !IsTeamSide(GetClientTeam(client)))
 		return;
@@ -375,6 +435,11 @@ void Board_SaveAll()
 void Board_Restore(int client)
 {
 	g_bBoardPending[client] = false;
+	if (Game_IsCSGO())
+	{
+		Board_SyncGO(client);
+		return;
+	}
 	int rec = Stats_GetRec(client);
 	if (rec < 0 || !g_bBoardSaved[rec])
 		return;
@@ -1581,6 +1646,12 @@ public Action Timer_BombFrags(Handle timer, DataPack pack)
 #endif
 	if (client <= 0 || !IsClientInGame(client))
 		return Plugin_Stop;
+	if (Game_IsCSGO())
+	{
+		if (MatchRunning() && !g_bRestarting)
+			Board_SyncGO(client);
+		return Plugin_Stop;
+	}
 	int frags = GetClientFrags(client);
 	SetEntProp(client, Prop_Data, "m_iFrags", frags - g_cvBombFrags.IntValue);
 	Board_SaveClient(client);   // el fin de ronda ya pudo guardar el TAB con los puntos

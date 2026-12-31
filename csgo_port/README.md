@@ -10,7 +10,7 @@ Puesto al día con el `main` del 2026-12-06 ([`2026-12-06-csgo-al-dia`](../docs/
 
 - **Replanteos renumerados:** 168 → `178`, 169 → `179`, 170 → `180`, 171 → `181`, 172 → `182` (`main` usa del 167 al 175). Probados sobre el esquema de hoy, con las pruebas de Kyan y la ida y vuelta con las inversas.
 - **Versiones:** la de `main` de la que parte cada uno más `-juegos`, para no chocar con las próximas de `main`: reporter `2.13.3-juegos` (con los arreglos de la 2.13.2 y la 2.13.3), Bridge `1.4.1-juegos`, hud `1.1.0-juegos`, qol `1.6.0-juegos`, allchat `1.0.2-juegos`, calladmin `1.1.0-juegos`, aimstats `1.0.1-juegos` y password `1.1.0-juegos`. `cml_skins` sigue en 1.2.0 (no existe en `main`). Agente del anticheat: `0.7.3` (sobre el 0.7.2 de `main`).
-- **Cuando `main` cambie un plugin,** se le aplica el mismo cambio a la copia de `scripting/` y se le cambia la versión base (`2.14.0-juegos`, que suma a la `2.13.4` el 2 vs 2 en modo Wingman; `2.14.1-juegos`, lo de la `2.13.5`; `2.14.2-juegos`, lo de la `2.13.6`).
+- **Cuando `main` cambie un plugin,** se le aplica el mismo cambio a la copia de `scripting/` y se le cambia la versión base (`2.14.0-juegos`, que suma a la `2.13.4` el 2 vs 2 en modo Wingman; `2.14.1-juegos`, lo de la `2.13.5`; `2.14.2-juegos`, lo de la `2.13.6`; `2.14.3-juegos`, el TAB de CS:GO).
 
 ### Orden para aplicar
 
@@ -63,7 +63,7 @@ Web, launcher y HUD, desde la raíz con `git apply`, en este orden:
 
 | Carpeta | Qué es |
 |---|---|
-| `scripting/` | Los 10 plugins. `csstv/game.inc` detecta el juego por la carpeta: `cstrike` (v34), `csso` o `csgo`. El mismo código compila para los tres |
+| `scripting/` | Los 12 plugins (desde el 2026-12-31, `csstv_sell` y `csstv_pedir`, solo para CS:GO). `csstv/game.inc` detecta el juego por la carpeta: `cstrike` (v34), `csso` o `csgo`. El mismo código compila para los tres |
 | `plugins/` | Los `.smx`, compilados con el `spcomp` del SourceMod 1.12 oficial. **Son los de Kyan del 2026-12-04:** hay que volver a compilarlos con los fuentes al día (ver "Falta") |
 | `extensions/windows/` | System2 3.3.2 y Socket 3.0.2 (JoinedSenses), de sus releases oficiales. En CS:GO sirven tal cual, no hace falta compilarlas. Las de Linux no van en el repo (ver `servidor/README.md`) |
 | `cfg/` | `cfg/csstv/*.cfg` y `cfg/sourcemod/*.cfg` de plantilla, y `cfg/gamemode_competitive_server.cfg` (obligatorio, ver abajo) |
@@ -142,7 +142,7 @@ Después de ese archivo ejecuta `gamemode_competitive_server.cfg`, que es donde 
   - El chat de todos (`csstv_allchat`) lee y escribe `SayText2` en protobuf.
   - El menú de modelos (`Msg_VguiMenu`) no se toca.
   - El chat con colores RGB de `calladmin`, `password` y `qol` usa `PrintToChat`, con los colores de CS:GO.
-- **`mp_buytime` en segundos** (en CS:S son minutos) y `mp_roundtime_defuse`/`_hostage`, porque CS:GO usa esos y no `mp_roundtime`.
+- **`mp_buytime` en segundos** (en CS:S son minutos; `live.cfg` tuvo `0.25` hasta el 2026-12-31 y no se podía comprar) y `mp_roundtime_defuse`/`_hostage`, porque CS:GO usa esos y no `mp_roundtime`.
 - **Cvars que no existen en CS:GO,** sacadas de las cfg: `mp_flashlight`, `mp_footsteps`, `mp_fadetoblack` y `mp_winlimit`.
 - **`m_iClass`** existe, como en v34: el cambio de lado usa el camino de siempre.
 - **Anticheat:** desde el agente 0.7.3 y el Bridge 1.4.1-juegos (replanteo 181, [`2026-12-03-anticheat-csgo-y-csso`](../docs/bitacora/2026-12-03-anticheat-csgo-y-csso/)) se exige el agente también en CS:GO: reconoce `csgo.exe` junto a su carpeta `csgo`.

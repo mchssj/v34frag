@@ -21,6 +21,10 @@
  *   Al aparecer, después del cuchillo y las armas, se crea un wearable_item con el tipo, el acabado, el desgaste y la
  *   semilla, se vacía el modelo de brazos del mapa (con él no se ven) y se vuelve a sacar el arma. !gloves: elegir el tipo
  *   y después el acabado. cml_gloves "0" apaga solo los guantes.
+ * - Desde la 1.4.0 (bitácora 2026-12-31-csgo-primeras-partidas): !usp / !p2000 y !m4a1 / !m4a4 eligen la variante. La
+ *   pistola se cambia al aparecer y las dos al comprarlas. No es de la tienda: sirve a todos, también con cml_skins "0".
+ * - Desde la 1.4.1 (Daniel, 2026-12-31) un arma queda para siempre con la skin de su primer dueño (o sin skin, si no
+ *   tenía), también en las rondas siguientes: así se le puede pasar una skin a un compañero.
  *
  * Solo CS:GO, con FollowCSGOServerGuidelines "no" en addons/sourcemod/configs/core.cfg (si no, SourceMod no deja
  * dar otros cuchillos). Con csstv_send "0" no le pide nada a la base (igual que el reporter).
@@ -34,6 +38,7 @@
 #include <sdktools>
 #include <sdkhooks>
 #include <cstrike>
+#include <clientprefs>
 #include <system2>
 #undef REQUIRE_EXTENSIONS
 #include <PTaH>
@@ -44,8 +49,9 @@
 #pragma newdecls required
 #pragma dynamic 262144   // la respuesta de un VIP con muchas skins puede tener unos 100 KB
 
-#define PLUGIN_VERSION "1.3.0"
+#define PLUGIN_VERSION "1.4.1"
 #define MAX_ENT 2048
+#define M4_REFUND 200   // la M4A1-S cuesta 2900 y la M4A4 3100 (items_game.txt); la USP-S y la P2000, lo mismo
 #define REOPEN_NONE  0
 #define REOPEN_KNIFE 1
 #define REOPEN_SKINS 2
@@ -85,6 +91,8 @@ StringMap g_hPending[MAXPLAYERS + 1];               // clase → kills todavía 
 int g_iSig[MAX_ENT + 1];                           // lo que se le puso a cada arma dada (firma) …
 int g_iSigRef[MAX_ENT + 1];                        // … para esa entidad (y no otra con el mismo índice) …
 int g_iSigOwner[MAX_ENT + 1];                      // … y para ese jugador (userid)
+int g_iFirstRef[MAX_ENT + 1];                      // el arma (y no otra con el mismo índice) …
+int g_iFirstOwner[MAX_ENT + 1];                    // … y el userid del primero que la tuvo (1.4.1)
 // Guantes (1.3.0)
 int g_iGloveDef[MAXPLAYERS + 1];                   // el tipo elegido; 0: los de siempre
 int g_iGloveKit[MAXPLAYERS + 1];
@@ -96,6 +104,11 @@ int g_iGloveEnt[MAXPLAYERS + 1] = { INVALID_ENT_REFERENCE, ... };   // los que t
 char g_sGloveSig[MAXPLAYERS + 1][48];              // … y qué son: si no cambió nada, no se vuelven a crear
 char g_sArms[MAXPLAYERS + 1][PLATFORM_MAX_PATH];   // los brazos del mapa, para devolverlos
 bool g_bGloveBody[MAXPLAYERS + 1];                 // se le cambió el cuerpo (m_nBody) y hay que devolverlo
+// Variantes (1.4.0): 0 sin elegir (la que dé el juego), 1 la de silenciador, 2 la otra
+// shortcut: se guarda en cada servidor (clientprefs), pasarlo a la base cuando haya más de un servidor de CS:GO
+Cookie g_hCookiePistol, g_hCookieRifle;
+int g_iPistol[MAXPLAYERS + 1], g_iRifle[MAXPLAYERS + 1];
+int g_iBuyTick[MAXPLAYERS + 1];                    // el tick de su última compra
 
 public void OnPluginStart()
 {
@@ -108,6 +121,12 @@ public void OnPluginStart()
 	RegConsoleCmd("sm_knife", Cmd_Knife, "Elegir uno de tus cuchillos de la tienda");
 	RegConsoleCmd("sm_ws", Cmd_Ws, "Elegir las skins de tus armas (VIP)");
 	RegConsoleCmd("sm_gloves", Cmd_Gloves, "Elegir tus guantes de la tienda (VIP)");
+	RegConsoleCmd("sm_usp", Cmd_Variant, "Jugar con la USP-S en lugar de la P2000 (queda guardado)");
+	RegConsoleCmd("sm_p2000", Cmd_Variant, "Jugar con la P2000 en lugar de la USP-S (queda guardado)");
+	RegConsoleCmd("sm_m4a1", Cmd_Variant, "Jugar con la M4A1-S en lugar de la M4A4 (queda guardado)");
+	RegConsoleCmd("sm_m4a4", Cmd_Variant, "Jugar con la M4A4 en lugar de la M4A1-S (queda guardado)");
+	g_hCookiePistol = new Cookie("cml_pistola", "CS:GO: 1 USP-S, 2 P2000", CookieAccess_Private);
+	g_hCookieRifle = new Cookie("cml_m4", "CS:GO: 1 M4A1-S, 2 M4A4", CookieAccess_Private);
 	RegServerCmd("cml_skins_fake", Cmd_Fake, "Solo pruebas: cml_skins_fake <userid> \"<línea>;<línea>…\" (como si la base respondiera eso).");
 	RegServerCmd("cml_skins_estado", Cmd_Estado, "Solo pruebas: cml_skins_estado <userid> (las armas que tiene, con su índice y su skin).");
 	RegServerCmd("cml_skins_pedir", Cmd_Pedir, "Solo pruebas: cml_skins_pedir <userid> <SteamID> (pide a la base lo de ese SteamID).");
@@ -134,6 +153,8 @@ public void OnPluginStart()
 		if (IsClientInGame(c))
 		{
 			OnClientPutInServer(c);
+			if (AreClientCookiesCached(c))
+				OnClientCookiesCached(c);
 			Request(c, "");
 		}
 	}
@@ -597,7 +618,7 @@ public void Event_PlayerSpawn(Event event, const char[] name, bool dontBroadcast
 		return;
 	RemoveGloves(client, false);   // al aparecer el juego vuelve a poner los brazos del mapa: se arman de nuevo
 	g_sArms[client][0] = '\0';
-	if (Active())
+	if (Game_IsCSGO())
 		CreateTimer(0.2, T_Apply, GetClientUserId(client), TIMER_FLAG_NO_MAPCHANGE);
 }
 
@@ -605,8 +626,123 @@ public Action T_Apply(Handle t, int userid)
 {
 	int client = GetClientOfUserId(userid);
 	if (client && IsClientInGame(client) && IsPlayerAlive(client))
-		ApplyAll(client);
+	{
+		PreferPistol(client);
+		if (Active())
+			ApplyAll(client);
+	}
 	return Plugin_Stop;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// USP-S o P2000, M4A1-S o M4A4 (1.4.0)
+// ---------------------------------------------------------------------------------------------------------------
+
+public void OnClientConnected(int client)
+{
+	g_iPistol[client] = 0;
+	g_iRifle[client] = 0;
+	g_iBuyTick[client] = -1;
+}
+
+public void OnClientCookiesCached(int client)
+{
+	g_iPistol[client] = g_hCookiePistol.GetInt(client);
+	g_iRifle[client] = g_hCookieRifle.GetInt(client);
+}
+
+public Action Cmd_Variant(int client, int args)
+{
+	if (!client || !Game_IsCSGO())
+		return Plugin_Handled;
+	char cmd[16];
+	GetCmdArg(0, cmd, sizeof(cmd));
+	bool usp = StrEqual(cmd, "sm_usp", false), m4a1 = StrEqual(cmd, "sm_m4a1", false);
+	bool pistol = usp || StrEqual(cmd, "sm_p2000", false);
+	int want = usp || m4a1 ? 1 : 2;
+	if (pistol)
+		g_iPistol[client] = want;
+	else
+		g_iRifle[client] = want;
+	bool saved = AreClientCookiesCached(client);
+	if (saved)
+		(pistol ? g_hCookiePistol : g_hCookieRifle).SetInt(client, want);
+	PrintToChat(client, " \x04[CMLeague]\x01 %s \x04%s\x01. %s", pistol ? "Tu pistola de CT:" : "Tu M4:",
+	            pistol ? (usp ? "USP-S" : "P2000") : (m4a1 ? "M4A1-S" : "M4A4"),
+	            !saved ? "Vale hasta que salgas: todavía no se pudo guardar."
+	            : (pistol ? "Queda guardada." : "Queda guardada y te toca desde tu próxima compra."));
+	// Cuestan lo mismo: mientras están todos quietos, la pistola se cambia ya.
+	if (pistol && IsPlayerAlive(client) && GameRules_GetProp("m_bFreezePeriod"))
+		PreferPistol(client);
+	return Plugin_Handled;
+}
+
+/** La clase que prefiere en lugar de esa. false: se queda con la que tiene. */
+bool Preferred(int client, const char[] cls, char[] out, int len)
+{
+	if (StrEqual(cls, "weapon_hkp2000") && g_iPistol[client] == 1)
+		strcopy(out, len, "weapon_usp_silencer");
+	else if (StrEqual(cls, "weapon_usp_silencer") && g_iPistol[client] == 2)
+		strcopy(out, len, "weapon_hkp2000");
+	else if (StrEqual(cls, "weapon_m4a1") && g_iRifle[client] == 1)
+		strcopy(out, len, "weapon_m4a1_silencer");
+	else if (StrEqual(cls, "weapon_m4a1_silencer") && g_iRifle[client] == 2)
+		strcopy(out, len, "weapon_m4a1");
+	else
+		return false;
+	return true;
+}
+
+/** La cambia por la que prefiere, con las balas de la nueva. Devuelve el arma que le quedó. */
+int Prefer(int client, int weapon)
+{
+	char cls[48], want[48];
+	Game_WeaponClass(weapon, cls, sizeof(cls));
+	if (!Preferred(client, cls, want, sizeof(want)))
+		return weapon;
+	return Regive(client, weapon, want, false);
+}
+
+/** true si es el primero que tuvo el arma. Si todavía no tenía dueño, queda para él. */
+bool IsFirstOwner(int client, int weapon)
+{
+	if (weapon > MAX_ENT)
+		return false;
+	int ref = EntIndexToEntRef(weapon);
+	if (g_iFirstRef[weapon] != ref)
+	{
+		g_iFirstRef[weapon] = ref;
+		g_iFirstOwner[weapon] = GetClientUserId(client);
+	}
+	return g_iFirstOwner[weapon] == GetClientUserId(client);
+}
+
+/** Al aparecer, si la pistola se la dio el juego. La que le sacó a otro queda como está. */
+void PreferPistol(int client)
+{
+	int w = GetPlayerWeaponSlot(client, CS_SLOT_SECONDARY);
+	if (w != -1 && IsFirstOwner(client, w))
+		Prefer(client, w);
+}
+
+public Action CS_OnBuyCommand(int client, const char[] weapon)
+{
+	g_iBuyTick[client] = GetGameTickCount();
+	return Plugin_Continue;
+}
+
+/** Recién comprada: la variante que prefiere, y la diferencia de precio de las M4. */
+int PreferBought(int client, int weapon)
+{
+	char cls[48];
+	Game_WeaponClass(weapon, cls, sizeof(cls));
+	int nw = Prefer(client, weapon);
+	if (nw == weapon || nw == -1)
+		return nw;
+	int diff = StrEqual(cls, "weapon_m4a1") ? M4_REFUND : (StrEqual(cls, "weapon_m4a1_silencer") ? -M4_REFUND : 0);
+	int money = GetEntProp(client, Prop_Send, "m_iAccount") + diff;
+	SetEntProp(client, Prop_Send, "m_iAccount", money < 0 ? 0 : money);
+	return nw;
 }
 
 void ApplyAll(int client)
@@ -620,7 +756,7 @@ void ApplyAll(int client)
 		int w = GetEntPropEnt(client, Prop_Send, "m_hMyWeapons", i);
 		if (w <= MaxClients || !IsValidEntity(w))
 			continue;
-		ApplySkin(client, w, true);
+		ApplySkin(client, w);
 		w = GetEntPropEnt(client, Prop_Send, "m_hMyWeapons", i);
 		char cls[48];
 		int kills;
@@ -895,11 +1031,18 @@ void PutSkin(int client, int weapon, const char[] cls)
 /** Un arma que agarra: si es nueva (nadie la tuvo) y tiene skin para esa clase, se la vuelve a dar con la skin. */
 public void OnWeaponEquipPost(int client, int weapon)
 {
-	if (!Active() || g_bGiving[client] || !g_bLoaded[client] || weapon <= MaxClients)
+	if (!Game_IsCSGO() || weapon <= MaxClients)
+		return;
+	IsFirstOwner(client, weapon);   // se anota al recibirla, aunque todavía no haya llegado lo suyo de la web
+	if (g_bGiving[client])
+		return;
+	bool bought = g_iBuyTick[client] == GetGameTickCount();
+	if (!bought && (!Active() || !g_bLoaded[client]))
 		return;
 	DataPack dp = new DataPack();
 	dp.WriteCell(GetClientUserId(client));
 	dp.WriteCell(EntIndexToEntRef(weapon));
+	dp.WriteCell(bought);
 	RequestFrame(F_Equip, dp);
 }
 
@@ -908,39 +1051,33 @@ public void F_Equip(DataPack dp)
 	dp.Reset();
 	int client = GetClientOfUserId(dp.ReadCell());
 	int weapon = EntRefToEntIndex(dp.ReadCell());
+	bool bought = dp.ReadCell();
 	delete dp;
 	if (!client || weapon == INVALID_ENT_REFERENCE || !IsPlayerAlive(client))
 		return;
 	if (GetEntPropEnt(weapon, Prop_Send, "m_hOwnerEntity") != client)
 		return;
-	ApplySkin(client, weapon, false);
+	if (bought)
+		weapon = PreferBought(client, weapon);
+	if (weapon != -1 && Active() && g_bLoaded[client])
+		ApplySkin(client, weapon);
 }
 
-void ApplySkin(int client, int weapon, bool spawn)
+void ApplySkin(int client, int weapon)
 {
 	char cls[48];
 	Game_WeaponClass(weapon, cls, sizeof(cls));
 	if (IsKnife(cls) || StrEqual(cls, "weapon_c4")
 	    || Game_IsGrenadeClass(cls) || StrEqual(cls, "weapon_taser") || StrEqual(cls, "weapon_healthshot"))
 		return;   // el cuchillo va aparte (ApplyKnife)
-	if (!NeedsSkin(client, weapon, cls))
-		return;
-	if (Mine(client, weapon))   // ya era suya, de este plugin: cambió algo en la web
-	{
+	// Un arma que fue de otro (tirada o de un muerto) queda con la skin de su dueño, como en CS:GO. No sirve m_hPrevOwner:
+	// en la ronda siguiente ya no dice quién era.
+	if (IsFirstOwner(client, weapon) && NeedsSkin(client, weapon, cls))
 		Regive(client, weapon, cls);
-		return;
-	}
-	// Un arma que ya fue de otro (tirada o de un muerto) queda con la skin de su dueño, como en CS:GO.
-	int prev = HasEntProp(weapon, Prop_Send, "m_hPrevOwner") ? GetEntPropEnt(weapon, Prop_Send, "m_hPrevOwner") : -1;
-	if (!spawn && prev != -1 && prev != client)
-		return;
-	if (GetEntProp(weapon, Prop_Send, "m_nFallbackPaintKit") != 0 && prev != client)
-		return;
-	Regive(client, weapon, cls);
 }
 
-/** Vuelve a dar el arma con la skin, con las mismas balas. */
-void Regive(int client, int weapon, const char[] cls)
+/** Vuelve a dar el arma con la skin y, si es la misma, con las mismas balas. Devuelve la nueva (-1 si no se pudo). */
+int Regive(int client, int weapon, const char[] cls, bool ammo = true)
 {
 	int clip = GetEntProp(weapon, Prop_Send, "m_iClip1");
 	int reserve = HasEntProp(weapon, Prop_Send, "m_iPrimaryReserveAmmoCount") ? GetEntProp(weapon, Prop_Send, "m_iPrimaryReserveAmmoCount") : -1;
@@ -951,15 +1088,21 @@ void Regive(int client, int weapon, const char[] cls)
 	int nw = GivePlayerItem(client, cls);
 	if (nw != -1)
 	{
-		PutSkin(client, nw, cls);
-		if (clip >= 0)
+		if (Active())
+			PutSkin(client, nw, cls);
+		if (ammo && clip >= 0)
 			SetEntProp(nw, Prop_Send, "m_iClip1", clip);
-		if (reserve >= 0)
+		if (ammo && reserve >= 0)
 			SetEntProp(nw, Prop_Send, "m_iPrimaryReserveAmmoCount", reserve);
 		if (active)
-			FakeClientCommandEx(client, "use %s", cls);
+		{
+			char ent[48];
+			GetEntityClassname(nw, ent, sizeof(ent));   // "use" busca por la clase de la entidad (la USP-S es weapon_hkp2000)
+			FakeClientCommandEx(client, "use %s", ent);
+		}
 	}
 	g_bGiving[client] = false;
+	return nw;
 }
 
 // ---------------------------------------------------------------------------------------------------------------

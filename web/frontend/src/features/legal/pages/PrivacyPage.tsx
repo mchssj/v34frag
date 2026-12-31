@@ -354,6 +354,11 @@ const SECTIONS: LegalSection[] = [
             skins y los stickers VIP solo se ven mientras eres VIP.
           </li>
           <li>
+            En CS:GO, la pistola (USP-S o P2000) y la M4 (M4A1-S o M4A4) que
+            elegiste con los comandos del chat, con tu SteamID. Se guardan en el
+            servidor de juego.
+          </li>
+          <li>
             En CS:GO, tu inventario (lo que tienes puesto y todo lo que
             compraste: cuchillos, guantes, skins y stickers, con su nombre, su
             StatTrak y sus stickers) se ve en tu perfil, para cualquiera,

@@ -15,7 +15,7 @@ Necesita `curl`, `unzip` (o `tar` en Linux) y `sed`; en Windows, Git Bash. `serv
 | Metamod | `addons/metamod/`, `addons/metamod.vdf` | 1.11.0 oficial (git1163 en Windows, git1156 en Linux), bajado por el script |
 | SourceMod | `addons/sourcemod/` | 1.12.0.7264 oficial, bajado por el script. El script pone `FollowCSGOServerGuidelines "no"` en `configs/core.cfg` (si no, no deja dar otros cuchillos) |
 | Extensiones nuestras | `addons/sourcemod/extensions/` | `csgo_port/extensions/windows/`: System2, Socket y PTaH 1.1.4 (con `gamedata/PTaH.games.txt`) |
-| Plugins nuestros | `addons/sourcemod/plugins/` | Los 10 de `csgo_port/plugins/`, con `cml_skins` 1.2.0. El Bridge 1.4.1-juegos va en `disabled/` (ver abajo) |
+| Plugins nuestros | `addons/sourcemod/plugins/` | Los 12 de `csgo_port/plugins/`, con `cml_skins` 1.4.0. El Bridge 1.4.1-juegos va en `disabled/` (ver abajo) |
 | Cfg | `cfg/` | `servidor/csgo/cfg/`: `server.cfg`, `gamemode_competitive_server.cfg`, `csstv/` (calentamiento, en vivo y fin por tipo de partida) y `sourcemod/` (los de nuestros plugins) |
 
 Los cfg de SourceMod que no están (`sourcemod.cfg`, `basevotes.cfg`…) los crea SourceMod la primera vez.

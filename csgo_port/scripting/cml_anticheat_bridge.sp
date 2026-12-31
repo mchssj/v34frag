@@ -25,7 +25,7 @@
 #include <system2>
 #include "csstv/game.inc"
 
-#define PLUGIN_VERSION "1.4.2-juegos"
+#define PLUGIN_VERSION "1.4.3-juegos"
 #define KICK_GRACE     20.0
 #define RECHECK        60.0
 #define STALE_SECONDS  300
@@ -295,6 +295,12 @@ void Enforce(int client, const char[] why, const char[] code = "AC-1", bool alwa
 {
 	if (MixesOpen() && !always)
 		return;
+	if (!IsClientInGame(client))
+	{
+		// Todavía está cargando el mapa: no puede leer el aviso. Se lo vuelve a mirar cuando entre, con su plazo completo.
+		CreateTimer(5.0, Timer_Recheck, GetClientUserId(client), TIMER_FLAG_NO_MAPCHANGE);
+		return;
+	}
 	if (!g_bWarned[client])
 	{
 		g_bWarned[client] = true;
@@ -329,7 +335,7 @@ void EnforceClaim(int client)
 	int left = GraceLeft(client, CLAIM_GRACE);
 	if (left > 0)
 	{
-		if (!g_bClaimNoticed[client])
+		if (!g_bClaimNoticed[client] && IsClientInGame(client))
 		{
 			g_bClaimNoticed[client] = true;
 			PrintToChat(client, "[CMLeague] Vincula tu cuenta de Steam en cmleague.lat: Mi perfil > Vinculación, con CS:GO elegido arriba. Tienes %d segundos.", left);

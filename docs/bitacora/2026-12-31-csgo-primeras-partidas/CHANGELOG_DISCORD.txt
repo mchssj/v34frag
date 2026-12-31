@@ -1,0 +1,11 @@
+CMLeague --  Changelog
+
+CS:GO
+- Cada compañero tiene su color en el radar y en la tabla.
+- La tabla ya no pierde bajas, muertes, asistencias ni MVP al cambiar de lado.
+- Tienes 20 segundos para comprar después de que arranca la ronda.
+- Las rondas del 5v5 duran 1:55, como en el competitivo oficial.
+- Elige tus armas: !usp o !p2000, y !m4a1 o !m4a4. Queda guardado.
+- Llega !sell: vende lo que compraste en la ronda. !sell all vende todo.
+- Las armas conservan la skin de su dueño: tírale la tuya a un compañero y la juega con tu skin.
+- ¿Sin plata? Aprieta R al empezar la ronda, pide un arma y un compañero te la compra con la E.

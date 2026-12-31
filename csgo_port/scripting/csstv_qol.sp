@@ -29,6 +29,7 @@
  *   - 1.3.0: el calentamiento como deathmatch: al aparecer, un arma gratis (!armas) y chaleco con casco.
  *   - 1.3.2: sin el menú de modelos al entrar o cambiar de equipo: se elige uno al azar (csstv_qol_auto_class).
  *   - 1.5.0 (plan docs/bitacora/2026-11-25-sin-silencio-en-el-clutch): se saca el silencio del clutch y !voz.
+ *   - 1.6.1-juegos (bitácora 2026-12-31-csgo-primeras-partidas): en CS:GO, el color de cada compañero (radar y TAB).
  *
  * El estado del mix se lee de la ConVar csstv_state del reporter (2.7.7 o más nuevo) y el de los otros
  * modos de sm_retake_on, sm_2v2_on y sm_dm_on. Si no existen, de las respuestas de sm_csstv_status y de
@@ -46,7 +47,7 @@
 #include <sdkhooks>
 #include "csstv/game.inc"
 
-#define PLUGIN_VERSION "1.6.0-juegos"
+#define PLUGIN_VERSION "1.6.1-juegos"
 // Lugares de m_iAmmo de cada granada: 11/12/13 en v34 y CSSO, 14/15/16 en CS:GO (csstv/game.inc).
 #define AMMO_HE      Game_AmmoHE()
 #define AMMO_FLASH   Game_AmmoFlash()
@@ -193,7 +194,55 @@ public Action Cmd_Status(int client, int args)
 public Action Timer_State(Handle timer)
 {
 	State_Refresh();
+	if (Game_IsCSGO())
+		Colors_Assign();
 	return Plugin_Continue;
+}
+
+// ---------------------------------------------------------------------------
+// CS:GO: el color de cada compañero (amarillo, morado, verde, azul y naranja). El juego solo los reparte en el
+// matchmaking de Valve: en los demás servidores quedan todos en -1, sin color, aunque el modo sea competitivo.
+// ---------------------------------------------------------------------------
+
+#define COLORS 5
+int g_iColor[MAXPLAYERS + 1] = { -1, ... };
+
+/** Cada jugador conserva el suyo mientras no se repita en su equipo; a los demás, el primero libre (-1 si no quedan). */
+void Colors_Assign()
+{
+	bool used[4][COLORS];
+	for (int pass = 0; pass < 2; pass++)
+		for (int i = 1; i <= MaxClients; i++)
+		{
+			int team = IsClientInGame(i) ? GetClientTeam(i) : 0;
+			if (team != CS_TEAM_T && team != CS_TEAM_CT)
+			{
+				g_iColor[i] = -1;
+				continue;
+			}
+			if (pass == 0)
+			{
+				if (g_iColor[i] != -1 && used[team][g_iColor[i]])
+					g_iColor[i] = -1;
+				if (g_iColor[i] != -1)
+					used[team][g_iColor[i]] = true;
+				continue;
+			}
+			for (int c = 0; c < COLORS && g_iColor[i] == -1; c++)
+				if (!used[team][c])
+				{
+					g_iColor[i] = c;
+					used[team][c] = true;
+				}
+		}
+}
+
+/** El juego reescribe esta entidad varias veces por segundo: se pone después de cada una. */
+public void OnResourceThink(int entity)
+{
+	for (int i = 1; i <= MaxClients; i++)
+		if (GetEntProp(entity, Prop_Send, "m_iCompTeammateColor", _, i) != g_iColor[i])
+			SetEntProp(entity, Prop_Send, "m_iCompTeammateColor", g_iColor[i], _, i);
 }
 
 /** Desde la 1.3.1 el estado se lee apenas cambia csstv_state, no hasta un segundo después: la ronda de cuchillo empezaba con las armas del calentamiento. */
@@ -235,12 +284,16 @@ public void OnMapStart()
 {
 	g_iBeam = PrecacheModel("materials/sprites/laser.vmt");
 	g_iHalo = PrecacheModel("materials/sprites/halo01.vmt");
+	int resource = Game_IsCSGO() ? GetPlayerResourceEntity() : -1;
+	if (resource != -1 && HasEntProp(resource, Prop_Send, "m_iCompTeammateColor"))
+		SDKHook(resource, SDKHook_ThinkPost, OnResourceThink);
 }
 
 public void OnClientDisconnect(int client)
 {
 	Restore_Save(client);
 	g_iWarmGun[client] = 0;
+	g_iColor[client] = -1;
 	for (int i = 1; i <= MaxClients; i++)
 		g_bSpecMuted[client][i] = g_bSpecMuted[i][client] = false;   // el slot que sigue empieza sin overrides
 	g_bNades[client] = false;
