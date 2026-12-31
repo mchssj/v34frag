@@ -1,0 +1,4 @@
+CMLeague X.Y.Z --  Changelog
+
+Rendimiento
+- La web responde más rápido cuando tienes la sesión iniciada: Jugar, el ranking, las partidas y los perfiles cargan con menos espera.
