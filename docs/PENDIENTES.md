@@ -61,7 +61,7 @@ En `main` (`4a40e580`). Falta:
 1. **Pool de conexiones de Auth:** en producción desde el 2026-12-31 (18:17 UTC): de 0,142 a 0,006 s por consulta ([guía](bitacora/2026-12-31-pool-de-auth/GUIA_IMPLEMENTACION.md)). Falta medir una hora pico y publicar el changelog.
 2. Guardar 30 s en la API el token ya verificado. Con el 1 aplicado gana mucho menos: decidirlo después de medir la hora pico.
 3. **`ac_user_matches`:** replanteo `207` en producción desde el 2026-12-31 (22:20 UTC): `mm_my_live` sin sala, de 34 a 14 ms. Falta medir una hora pico ([guía](bitacora/2026-12-31-partidas-de-la-cuenta/GUIA_IMPLEMENTACION.md)).
-4. Del 4 al 6 (refrescos de Jugar, `mm_tick` y conteos del menú): probados en local, sin commit. Falta desplegar: replanteo `208`, API y web ([guía](bitacora/2027-01-01-menos-consultas/GUIA_IMPLEMENTACION.md)).
+4. Del 4 al 6 (refrescos de Jugar, `mm_tick` y conteos del menú): en producción desde el 2027-01-01. Falta medir una hora pico ([guía](bitacora/2027-01-01-menos-consultas/GUIA_IMPLEMENTACION.md)).
 5. **Primera carga y estado de los servidores** (2027-01-01): en producción. Falta publicar el changelog y preguntarle a Garrys por qué el #4 no le responde al VPS ([guía](bitacora/2027-01-01-primera-carga/GUIA_IMPLEMENTACION.md)).
 
 ## La web se traba al terminar una partida (2026-12-29): desplegado el 2026-12-30, falta medir

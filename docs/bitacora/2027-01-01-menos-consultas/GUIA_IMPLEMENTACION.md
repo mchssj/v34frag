@@ -2,7 +2,7 @@
 
 ## Estado
 
-**Hecho y probado en local el 2027-01-01**, sin commit y sin desplegar. La base local quedó sin el `208`.
+**En producción desde el 2027-01-01** (`53501cb9`): el `208`, la API (20:20 UTC) y la web. La base local quedó sin el `208`. Falta medir una hora pico.
 
 ## Qué se ahorra
 
@@ -19,7 +19,7 @@ Según el reporte del 2026-12-30, los contadores eran el 3,5 % del trabajo de la
 ## Pruebas
 
 - API: 890 unitarias, bien. Nueva: `GET /matches` hace una sola consulta.
-- Web: 253 de matchmaking, PCW, partidas, portada y menú, bien. Nueva: cuándo se refresca cada parte del panel. Antes de desplegar, correr todas.
+- Web: 1034 unitarias, bien. Nueva: cuándo se refresca cada parte del panel.
 - Tipos y lint: bien.
 - Integración (`pendientes-frontend` y `vip-extras`): 21, bien. Una esperaba un equipo sin `game`, que se devuelve desde CS:GO: era de antes y se corrigió.
 - `pruebas/c208.sh` (termina en rollback): usa el índice, borra las 40 vencidas y ninguna más, y la inversa lo saca.
@@ -30,10 +30,12 @@ Según el reporte del 2026-12-30, los contadores eran el 3,5 % del trabajo de la
 
 `mm_tick` no se toca: un índice logra lo mismo que limpiar una vez por hora, sin cambiar la función de la que dependen los plazos.
 
-## Despliegue (pendiente)
+## Despliegue (hecho)
 
 1. Base: el `208`. Crea el índice en una tabla de unas 16.000 filas.
 2. API y web, en cualquier orden. Las pestañas abiertas con la web vieja no usan `counts`.
+
+En producción, la limpieza pasó de 6,1 a 0,03 ms. Sin salas abiertas; las 7 personas en cola siguieron en cola. Un solo 502 al reiniciar la API.
 
 ## Cómo revertir
 
