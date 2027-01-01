@@ -595,11 +595,23 @@ export function useMmAdminMutation<A, R>(fn: (arg: A) => Promise<R>) {
   })
 }
 
-export function feedOptions(source: MmSource) {
+/** Mixes en vivo del panel de Jugar: lo único que cambia de un momento a otro. */
+export function liveOptions(source: MmSource) {
   return queryOptions({
-    queryKey: ["mm", "feed"] as const,
-    queryFn: ({ signal }) => source.feed(signal),
+    queryKey: ["mm", "live"] as const,
+    queryFn: ({ signal }) => source.live(signal),
     staleTime: 20_000,
     refetchInterval: 30_000,
+  })
+}
+
+/** Mis partidas y el ranking. `rev` es el de la última sala propia: al terminar una partida se piden de nuevo. */
+export function feedOptions(source: MmSource, rev: string | undefined) {
+  return queryOptions({
+    queryKey: ["mm", "feed", rev ?? ""] as const,
+    queryFn: ({ signal }) => source.feed(signal),
+    placeholderData: keepPreviousData,
+    staleTime: 5 * 60_000,
+    refetchInterval: 5 * 60_000,
   })
 }

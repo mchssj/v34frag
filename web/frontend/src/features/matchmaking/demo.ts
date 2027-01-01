@@ -1146,6 +1146,9 @@ export function createDemoSource({
       const last = lobby?.status === "finished" ? lobby : lastLobby
       return structuredClone(last?.match ?? lobby?.match ?? null)
     },
+    async live() {
+      return DEMO_FEED().live
+    },
     async feed() {
       return DEMO_FEED()
     },

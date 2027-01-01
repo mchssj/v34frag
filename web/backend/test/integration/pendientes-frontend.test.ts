@@ -71,19 +71,17 @@ describe('partidas (E14 a E18)', () => {
     );
   });
 
-  it('status con varios valores, mine, contadores y MVP', async () => {
+  it('status con varios valores, mine y MVP', async () => {
     const both = await req('GET', '/api/v1/matches?status=finished,cancelled&mine=true', { token: p.token });
     expect(both.status).toBe(200);
     expect(both.body.items.map((m: { id: string }) => m.id).sort()).toEqual([finished, cancelled].sort());
-    expect(both.body.counts).toEqual({ all: 2, mix: 2, pcw: 0, official: 0 });
     const fin = both.body.items.find((m: { id: string }) => m.id === finished);
     expect(fin.mvp).toMatchObject({ player_id: p.playerId, game_nick: gameNick, rating: 1.5 });
 
     const onlyFinished = await req('GET', '/api/v1/matches?status=finished&mine=true', { token: p.token });
     expect(onlyFinished.body.items.map((m: { id: string }) => m.id)).toEqual([finished]);
-    // kind no cambia los contadores; el total sí.
     const pcw = await req('GET', '/api/v1/matches?status=finished,cancelled&mine=true&kind=pcw', { token: p.token });
-    expect(pcw.body).toMatchObject({ total: 0, items: [], counts: { all: 2, mix: 2, pcw: 0, official: 0 } });
+    expect(pcw.body).toMatchObject({ total: 0, items: [] });
   });
 
   it('errores y casos sin ficha', async () => {
@@ -91,7 +89,7 @@ describe('partidas (E14 a E18)', () => {
     expect((await req('GET', '/api/v1/matches?mine=true')).status).toBe(401);
     const noPlayer = await createUser();
     const empty = await req('GET', '/api/v1/matches?mine=true', { token: noPlayer.token });
-    expect(empty.body).toMatchObject({ items: [], total: 0, counts: { all: 0, mix: 0, pcw: 0, official: 0 } });
+    expect(empty.body).toMatchObject({ items: [], total: 0 });
   });
 
   it('q busca por el nick de los que jugaron', async () => {
@@ -153,7 +151,7 @@ describe('equipo: nombre, disolver y logos (E10, E11 y E13)', () => {
 
     // E13: el historial del jugador trae el logo (null: sin logo).
     const hist = (await req('GET', `/api/v1/players/${member.playerId}/teams`)).body.items;
-    expect(hist).toEqual([expect.objectContaining({ team: { id: team, name, tag, logo_url: null } })]);
+    expect(hist).toEqual([expect.objectContaining({ team: { game: 'v34', id: team, name, tag, logo_url: null } })]);
 
     expect((await req('POST', `/api/v1/teams/${team}/dissolve`, { token: member.token })).status).toBe(403);
     expect((await req('POST', `/api/v1/teams/${team}/dissolve`, { token: cap.token })).status).toBe(204);

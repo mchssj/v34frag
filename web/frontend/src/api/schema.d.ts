@@ -43529,7 +43529,6 @@ export interface components {
             sort: string;
             /** @enum {string} */
             order: "asc" | "desc";
-            counts: components["schemas"]["MatchCounts"];
         };
         MatchListItem: components["schemas"]["MatchSummary"] & {
             mvp: components["schemas"]["MixMvp"];
@@ -43600,13 +43599,6 @@ export interface components {
              * @enum {string}
              */
             game: "v34" | "csso" | "csgo";
-        };
-        /** @description Partidas por tipo con los filtros de la consulta salvo `kind` (para los chips) */
-        MatchCounts: {
-            all: number;
-            mix: number;
-            pcw: number;
-            official: number;
         };
         MatchDetail: components["schemas"]["MatchSummary"] & {
             stage: string | null;

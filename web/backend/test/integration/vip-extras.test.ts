@@ -102,7 +102,7 @@ describe('partidas favoritas', () => {
     expect((await req('PUT', `/api/v1/me/favorites/${M[0]}`, vip.token)).status).toBe(204);
 
     const fav = await req('GET', '/api/v1/matches?favorites=true', vip.token);
-    expect(fav.body).toMatchObject({ total: 1, counts: { all: 1, mix: 1, pcw: 0, official: 0 } });
+    expect(fav.body).toMatchObject({ total: 1 });
     expect(fav.body.items[0]).toMatchObject({ id: M[0], favorite: true, mvp: { player_id: P[0]!.id } });
     expect(code(await req('GET', '/api/v1/matches?favorites=true'))).toEqual([401, 'UNAUTHORIZED']);
     expect((await req('GET', '/api/v1/matches?favorites=true', common.token)).body.total).toBe(0);

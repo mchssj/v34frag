@@ -88,14 +88,7 @@ export const MatchListItem = MatchSummary.extend({
   favorite: z.boolean().openapi({ description: 'Si la marcó como favorita quien consulta (`false` sin sesión; replanteo 140)' }),
 }).openapi('MatchListItem');
 
-// (E16) Cuántas hay de cada tipo con los mismos filtros, salvo `kind`.
-export const MatchCounts = z
-  .object({ all: z.number().int(), mix: z.number().int(), pcw: z.number().int(), official: z.number().int() })
-  .openapi('MatchCounts');
-
-export const MatchList = Envelope(MatchListItem)
-  .extend({ counts: MatchCounts.openapi({ description: 'Partidas por tipo con los filtros de la consulta salvo `kind` (para los chips)' }) })
-  .openapi('MatchList');
+export const MatchList = Envelope(MatchListItem).openapi('MatchList');
 
 export const RosterPlayer = z
   .object({

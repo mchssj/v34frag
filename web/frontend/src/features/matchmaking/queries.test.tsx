@@ -1,4 +1,8 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import {
+  QueryClient,
+  QueryClientProvider,
+  useQuery,
+} from "@tanstack/react-query"
 import { act, renderHook, waitFor } from "@testing-library/react"
 import type { ReactNode } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -8,6 +12,8 @@ import {
   acceptOptimistic,
   applyMmEvent,
   banOptimistic,
+  feedOptions,
+  liveOptions,
   MM_EVENT_COALESCE_MS,
   mmStateOptions,
   type MmNeeds,
@@ -517,5 +523,40 @@ describe("useLastLobby (replanteo 115)", () => {
     rerender({ s: { last_lobby: { id: "L0" } } as unknown as MmState })
     expect(result.current).toMatchObject({ id: "L0" })
     expect(lastLobby).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe("el panel de Jugar", () => {
+  beforeEach(() => void vi.useFakeTimers())
+  afterEach(() => void vi.useRealTimers())
+
+  it("en vivo cada 30 s; ranking y mis partidas, cada 5 minutos o al terminar una partida", async () => {
+    const source = {
+      live: vi.fn(async () => []),
+      feed: vi.fn(async () => ({ highlight: null, recent: [], top: [] })),
+    } as unknown as MmSource
+    const client = new QueryClient()
+    const { rerender, unmount } = renderHook(
+      ({ rev }: { rev: string }) => {
+        useQuery(liveOptions(source))
+        return useQuery(feedOptions(source, rev)).data
+      },
+      {
+        initialProps: { rev: "a" },
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        ),
+      }
+    )
+    await act(() => vi.advanceTimersByTimeAsync(2 * 60_000 + 1_000))
+    expect(source.live).toHaveBeenCalledTimes(5)
+    expect(source.feed).toHaveBeenCalledTimes(1)
+    rerender({ rev: "b" })
+    await act(() => vi.advanceTimersByTimeAsync(1_000))
+    expect(source.feed).toHaveBeenCalledTimes(2)
+    await act(() => vi.advanceTimersByTimeAsync(5 * 60_000))
+    expect(source.feed).toHaveBeenCalledTimes(3)
+    unmount()
+    client.clear()
   })
 })

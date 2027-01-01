@@ -15,7 +15,7 @@ import { LiveChip } from "@/features/mixes/components/parts"
 import { BlockPanel } from "./BlockPanel"
 import { FriendsPanel } from "./FriendsPanel"
 import { fmtDateTime, mapLabel } from "./labels"
-import { feedOptions } from "./queries"
+import { feedOptions, liveOptions } from "./queries"
 import { useMmSource } from "./source"
 import type { MmFeed, MmSanction, MmState } from "./types"
 
@@ -24,9 +24,12 @@ import type { MmFeed, MmSanction, MmState } from "./types"
 
 export function PlayFeed({ state }: { state: MmState }) {
   const source = useMmSource()
-  const { data, isError } = useQuery(feedOptions(source))
+  const { data, isError } = useQuery(
+    feedOptions(source, state.last_lobby_ref?.rev)
+  )
+  const live = useQuery(liveOptions(source)).data
   if (isError) return null
-  if (!data) return <Skeleton className="h-64 w-full rounded-xl" />
+  if (!data || !live) return <Skeleton className="h-64 w-full rounded-xl" />
   return (
     <div className="flex flex-col gap-4">
       <div className="grid items-stretch gap-4 lg:grid-cols-3">
@@ -39,7 +42,7 @@ export function PlayFeed({ state }: { state: MmState }) {
       </div>
       <Highlight item={data.highlight} />
       <div className="grid items-start gap-4 lg:grid-cols-3">
-        <LiveNow items={data.live} />
+        <LiveNow items={live} />
         <RecentMatches items={data.recent} />
         <TopPlayers items={data.top} />
       </div>

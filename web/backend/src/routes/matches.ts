@@ -233,7 +233,7 @@ export const matches = createRouter()
       const user = currentUser(c);
       if (!user) throw new AppError(401, 'UNAUTHORIZED', 'Para ver tus partidas tienes que iniciar sesión.');
       me = must(await sb.from('players').select('id').eq('user_id', user.id).maybeSingle())?.id ?? null;
-      if (!me) return c.json({ ...envelope([], 0, p), counts: { all: 0, mix: 0, pcw: 0, official: 0 } }, 200);
+      if (!me) return c.json(envelope([], 0, p), 200);
     }
     // (replanteo 141) Lo que no sale filtrando match_list lo busca match_search. Los filtros avanzados son para VIP.
     const vipSort = p.sort === 'round_diff' || p.sort === 'mvp_rating';
@@ -255,15 +255,14 @@ export const matches = createRouter()
       };
       const found = mustHave(
         await sb.rpc('match_search' as never, { p: filters, p_sort: p.sort, p_order: p.order, p_limit: p.per, p_offset: (p.page - 1) * p.per } as never),
-      ) as unknown as { ids: string[]; total: number; counts: { all: number; mix: number; pcw: number; official: number } };
+      ) as unknown as { ids: string[]; total: number };
       const rows = found.ids.length
         ? (mustHave(await sb.from('match_list').select(MATCH_LIST).in('id', found.ids)) as unknown as MatchRow[])
         : [];
       const at = new Map(found.ids.map((id, i) => [id, i]));
       rows.sort((x, y) => at.get(x.id)! - at.get(y.id)!);
-      return c.json({ ...envelope(await listItems(sb, rows, !!currentUser(c)), found.total, p), counts: found.counts }, 200);
+      return c.json(envelope(await listItems(sb, rows, !!currentUser(c)), found.total, p), 200);
     }
-    // Los mismos filtros para la página y para los contadores por tipo (E16), que no filtran por `kind`.
     const filtered = <Q extends Filters<Q>>(q: Q): Q => {
       let r = q.eq('bye', false);
       if (p.game) r = r.eq('game', p.game);
@@ -284,23 +283,8 @@ export const matches = createRouter()
     };
     let q = filtered(sb.from('match_list').select(MATCH_LIST, { count: 'exact' }));
     if (p.kind) q = q.eq('kind', p.kind);
-    const countOf = async (kind?: 'mix' | 'pcw' | 'official') => {
-      let cq = filtered(sb.from('match_list').select('id', { count: 'exact', head: true }));
-      if (kind) cq = cq.eq('kind', kind);
-      const r = await cq;
-      if (r.error) throw fromPostgrest(r.error);
-      return r.count ?? 0;
-    };
-    // El total de la página ya es uno de los contadores: ese no se vuelve a pedir.
-    const [{ rows, total }, all, mix, pcw, official] = await Promise.all([
-      runList<MatchRow, typeof q>(q, p, {}),
-      p.kind ? countOf() : null,
-      p.kind === 'mix' ? null : countOf('mix'),
-      p.kind === 'pcw' ? null : countOf('pcw'),
-      p.kind === 'official' ? null : countOf('official'),
-    ]);
-    const counts = { all: all ?? total, mix: mix ?? total, pcw: pcw ?? total, official: official ?? total };
-    return c.json({ ...envelope(await listItems(sb, rows, !!currentUser(c)), total, p), counts }, 200);
+    const { rows, total } = await runList<MatchRow, typeof q>(q, p, {});
+    return c.json(envelope(await listItems(sb, rows, !!currentUser(c)), total, p), 200);
   })
   .openapi(detail, async (c) => {
     const { id } = c.req.valid('param');

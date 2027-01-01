@@ -52,7 +52,8 @@ export type MmSource = {
   lobbyMatch(lobbyId: string, signal?: AbortSignal): Promise<MmMatch | null>
   /** La última sala terminada, sin las estadísticas (replanteo 115). */
   lastLobby(signal?: AbortSignal): Promise<MmLobby | null>
-  feed(signal?: AbortSignal): Promise<MmFeed>
+  live(signal?: AbortSignal): Promise<MmFeed["live"]>
+  feed(signal?: AbortSignal): Promise<Omit<MmFeed, "live">>
   join(mode: string, region: string | null): Promise<MmState>
   setInvitePref(pref: InvitePref): Promise<MmState>
   leave(): Promise<MmState>
@@ -206,6 +207,18 @@ export const fetchMvpImage = (signal?: AbortSignal) =>
     (r) => r.url
   )
 
+/** La lista de una ruta, o vacía si falla: en el panel de Jugar cada parte puede faltar sola. */
+const items = <T>(path: string, signal?: AbortSignal) =>
+  call<{ items: T[] }>(path, { signal })
+    .then((r) => r.items)
+    .catch(() => [] as T[])
+
+const mapCatalog = (game: string, signal?: AbortSignal) =>
+  items<MapEntry>(
+    `/api/v1/maps?include_inactive=true&per=100&game=${game}`,
+    signal
+  )
+
 export function createApiSource(openSocket: MmSocketFactory): MmSource {
   return {
     uploadMvpImage: (file) => {
@@ -217,35 +230,40 @@ export function createApiSource(openSocket: MmSocketFactory): MmSource {
       call("/api/v1/admin/mm/mvp-image", { method: "DELETE" }),
     state: (signal) => call("/api/v1/mm/state", { signal }),
     // Rutas que ya existen. Cada una puede fallar sola (sin sesión no hay "mis partidas").
+    live: async (signal) => {
+      const game = currentGame()
+      const live = await items<Schemas["LiveMixSummary"]>(
+        `/api/v1/mixes/live?per=4&game=${game}`,
+        signal
+      )
+      const maps = live.length ? await mapCatalog(game, signal) : []
+      return live.map((m) => ({
+        uid: m.uid,
+        map: m.map,
+        image_url: mapImage(maps, m.map),
+        side1_name: m.side1.name ?? "Equipo A",
+        side2_name: m.side2.name ?? "Equipo B",
+        score1: m.side1.score ?? 0,
+        score2: m.side2.score ?? 0,
+        round: m.rounds_played,
+      }))
+    },
     feed: async (signal) => {
       const game = currentGame()
-      const get = <T>(path: string) =>
-        call<{ items: T[] }>(path, { signal })
-          .then((r) => r.items)
-          .catch(() => [] as T[])
-      const [live, mine, top, maps] = await Promise.all([
-        get<Schemas["LiveMixSummary"]>(`/api/v1/mixes/live?per=4&game=${game}`),
-        get<Schemas["PlayerMatch"]>(`/api/v1/me/matches?per=5&game=${game}`),
-        get<Schemas["RankingPlayer"]>(
-          `/api/v1/ranking/players?per=5&game=${game}`
+      const [mine, top, maps] = await Promise.all([
+        items<Schemas["PlayerMatch"]>(
+          `/api/v1/me/matches?per=5&game=${game}`,
+          signal
         ),
-        get<MapEntry>(
-          `/api/v1/maps?include_inactive=true&per=100&game=${game}`
+        items<Schemas["RankingPlayer"]>(
+          `/api/v1/ranking/players?per=5&game=${game}`,
+          signal
         ),
+        mapCatalog(game, signal),
       ])
       return {
         // La jugada de la semana todavía no tiene ruta.
         highlight: null,
-        live: live.map((m) => ({
-          uid: m.uid,
-          map: m.map,
-          image_url: mapImage(maps, m.map),
-          side1_name: m.side1.name ?? "Equipo A",
-          side2_name: m.side2.name ?? "Equipo B",
-          score1: m.side1.score ?? 0,
-          score2: m.side2.score ?? 0,
-          round: m.rounds_played,
-        })),
         recent: mine.map((m) => ({
           match_id: m.match_id,
           map: m.map,
