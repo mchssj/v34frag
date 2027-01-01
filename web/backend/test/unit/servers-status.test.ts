@@ -92,7 +92,7 @@ type ServerRow = { id: string; name: string; connect_address: string | null; mod
  * Supabase simulado: game_servers_public (solo con el filtro listed, replanteo 83), los server_id de live_match_list (ya
  * filtrados por stale = false) y la cola (mm_public_counts).
  */
-function db(rows: ServerRow[], live: { server_id: string }[] = [], counts: { open: boolean; in_queue: number } = { open: true, in_queue: 4 }) {
+function db(rows: ServerRow[], live: { server_id: string }[] = [], counts: { open: boolean; in_queue: number } = { open: true, in_queue: 4 }, polls: { server_id: string }[] | null = []) {
   const fetch = vi.fn(async (input: RequestInfo | URL) => {
     const url = String(input instanceof Request ? input.url : input);
     if (url.includes('/rest/v1/game_servers_public')) {
@@ -104,6 +104,10 @@ function db(rows: ServerRow[], live: { server_id: string }[] = [], counts: { ope
     if (url.includes('/rest/v1/live_match_list')) {
       if (!url.includes('stale=eq.false')) return new Response('falta el filtro stale', { status: 599 });
       return Response.json(live);
+    }
+    if (url.includes('/rest/v1/mm_server_state')) {
+      if (!url.includes('last_poll_at=gte.')) return new Response('falta el filtro last_poll_at', { status: 599 });
+      return polls ? Response.json(polls) : Response.json({ code: '42501', message: 'permission denied' }, { status: 401 });
     }
     return new Response('no simulado: ' + url, { status: 599 });
   });
@@ -150,6 +154,22 @@ describe('GET /api/v1/servers/status', () => {
     expect(calls).toHaveLength(2); // al de sin dirección no se le pregunta
     // (replanteo 177) La dirección no sale en la respuesta: solo se usa para la consulta.
     expect(JSON.stringify(body)).not.toMatch(/10\.0\.0\./);
+  });
+
+  it('sin respuesta pero con su plugin consultando la base: en línea, sin mapa ni jugadores', async () => {
+    db(ROWS, [], undefined, [{ server_id: B }]);
+    const body = await json(await get(createApp({ udp: servers().udp })));
+    expect(body.servers[0]).toMatchObject({ online: true, players: 10 });
+    expect(body.servers[1]).toMatchObject({ online: true, map: null, players: null, max_players: null, ping_ms: null });
+    expect(body.servers[2].online).toBe(false);
+    expect(body.totals).toMatchObject({ online: 2, players: 10 });
+  });
+
+  it('si no puede leer la última consulta del plugin, queda lo que diga A2S', async () => {
+    db(ROWS, [], undefined, null);
+    const res = await get(createApp({ udp: servers().udp }));
+    expect(res.status).toBe(200);
+    expect((await json(res)).totals.online).toBe(1);
   });
 
   it('guarda la respuesta 20 s y responde 304 con el mismo ETag', async () => {

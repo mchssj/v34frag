@@ -4,7 +4,6 @@ import { gameLabel, useGame } from "@/features/shell/lib/game"
 import { useNavigate } from "@tanstack/react-router"
 import { cn } from "cn"
 import { HistoryIcon, PlusIcon } from "lucide-react"
-import { z } from "zod"
 
 import {
   canCreateEvent,
@@ -36,22 +35,7 @@ import {
   TEMPLATE_LABEL,
   type EventStatus,
 } from "../lib/model"
-
-const MARKS = ["pending", "games", "historic", "testing", "rejected"] as const
-type Mark = (typeof MARKS)[number]
-
-export const adminEventsSearch = z.object({
-  status: z
-    .enum(["registration", "in_progress", "finished", "cancelled"])
-    .optional()
-    .catch(undefined),
-  mark: z.enum(MARKS).optional().catch(undefined),
-  // `?approval=pending` (el link que se comparte a mano) vale como el filtro Pendientes.
-  approval: z.enum(["pending", "rejected"]).optional().catch(undefined),
-  q: z.string().max(60).optional().catch(undefined),
-  page: z.number().int().min(1).optional().catch(undefined),
-})
-export type AdminEventsSearch = z.infer<typeof adminEventsSearch>
+import type { AdminEventsSearch, Mark } from "../lib/search"
 
 const STATUS_TONE: Record<EventStatus, BadgeVariant> = {
   registration: "primary",

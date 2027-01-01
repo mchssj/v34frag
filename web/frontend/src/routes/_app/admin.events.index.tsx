@@ -1,9 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 
-import {
-  AdminEventsPage,
-  adminEventsSearch,
-} from "@/features/admin/events/pages/AdminEventsPage"
+import { adminEventsSearch } from "@/features/admin/events/lib/search"
+import { AdminEventsPage } from "@/features/admin/events/pages/AdminEventsPage"
 
 export const Route = createFileRoute("/_app/admin/events/")({
   validateSearch: adminEventsSearch,

@@ -45665,7 +45665,7 @@ export interface components {
             totals: {
                 /** @description Servidores activos con licencia vigente */
                 servers: number;
-                /** @description Los que respondieron */
+                /** @description Los que están en línea */
                 online: number;
                 /** @description Jugadores conectados entre todos */
                 players: number;
@@ -45695,7 +45695,7 @@ export interface components {
             game: "v34" | "csso" | "csgo";
             /** @description Región (texto libre). null si no está cargada */
             region: string | null;
-            /** @description Respondió a la consulta en 1,5 s */
+            /** @description Respondió a la consulta, o su plugin consultó la base hace menos de un minuto (entonces sin mapa ni jugadores) */
             online: boolean;
             /** @description Latencia de la consulta desde el backend hasta el servidor, en ms. No es el ping del jugador. null si no respondió */
             ping_ms: number | null;

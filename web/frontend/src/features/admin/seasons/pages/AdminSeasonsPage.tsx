@@ -43,9 +43,7 @@ import {
   toConfig,
   type SeasonForm,
 } from "../lib/seasons"
-
-export const SEASON_TABS = ["active", "preview", "next", "history"] as const
-export type SeasonTab = (typeof SEASON_TABS)[number]
+import type { SeasonTab } from "../lib/search"
 
 export function AdminSeasonsPage({
   tab,

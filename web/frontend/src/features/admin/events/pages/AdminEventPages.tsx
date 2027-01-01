@@ -4,7 +4,6 @@ import { gameLabel } from "@/features/shell/lib/game"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { BackButton } from "@/components/brand/BackButton"
 import { toast } from "sonner"
-import { z } from "zod"
 
 import {
   canCreateDraftEvent,
@@ -33,6 +32,7 @@ import { EventMarks } from "@/features/events/components/EventMarks"
 import { DraftAdmin } from "@/features/events/components/DraftTab"
 import { ReviewPanel } from "../components/ReviewPanel"
 import { STATUS_LABEL, TEMPLATE_LABEL } from "../lib/model"
+import type { ManageTab } from "../lib/search"
 
 /** Crear un torneo (normal o histórico): el formulario y, al guardar, a gestionarlo. */
 export function AdminEventNewPage({
@@ -106,19 +106,6 @@ export function AdminEventNewPage({
     </section>
   )
 }
-
-export const MANAGE_TABS = [
-  "summary",
-  "draft",
-  "regs",
-  "seed",
-  "matches",
-  "config",
-] as const
-export type ManageTab = (typeof MANAGE_TABS)[number]
-export const adminEventSearch = z.object({
-  tab: z.enum(MANAGE_TABS).optional().catch(undefined),
-})
 
 /** Gestionar un torneo: Resumen, Inscripciones, Siembra, Partidas y Configuración. */
 export function AdminEventPage({

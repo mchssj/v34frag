@@ -1,0 +1,7 @@
+CMLeague X.Y.Z --  Changelog
+
+Rendimiento
+- La web abre más rápido la primera vez que entras, sobre todo desde el celular: descarga la mitad del código que antes.
+
+Arreglos
+- El servidor CM League #4 aparecía "Fuera de línea" en el inicio aunque estuviera prendido.

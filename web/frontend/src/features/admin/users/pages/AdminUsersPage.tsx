@@ -8,15 +8,7 @@ import { emailAccountsOptions, hitsOptions } from "../api/queries"
 import { EmailDomainsTab } from "../components/EmailDomainsTab"
 import { VpnTab } from "../components/VpnTab"
 import { WordsTab } from "../components/WordsTab"
-
-export const USER_TABS = [
-  "accounts",
-  "words",
-  "emails",
-  "vpn",
-  "login",
-] as const
-export type UserTab = (typeof USER_TABS)[number]
+import type { UserTab } from "../lib/search"
 
 export function AdminUsersPage({
   tab,

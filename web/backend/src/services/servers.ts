@@ -2,7 +2,10 @@ import { a2sInfo, parseAddress, type UdpExchange } from '../lib/a2s';
 import type { Db } from '../lib/supabase';
 import type { SERVER_MODES } from '../schemas/servers';
 
-export const STATUS_TIMEOUT_MS = 1500;
+// Los que responden tardan unos 40 ms por envío (2027-01-01): más espera solo demora a todos por el que no responde.
+export const STATUS_TIMEOUT_MS = 600;
+/** Con una consulta del plugin a la base hace menos que esto, el servidor está prendido aunque no responda A2S. */
+const POLL_FRESH_MS = 60_000;
 export const STATUS_CACHE_MS = 20_000;
 
 export type ServerStatusItem = {
@@ -34,20 +37,25 @@ type Row = {
  * Los servidores activos con licencia vigente que salen en el inicio (`listed`, replanteo 83), consultados a la vez. Uno que no responde no frena a los demás.
  * Sin la dirección (replanteo 177): solo la usa para la consulta UDP. `sb` tiene que ser el cliente de servicio, porque
  * game_servers_public solo le da la dirección a la API, al moderador y al admin.
+ * Si no responde pero su plugin consultó la base hace menos de un minuto, sale en línea sin mapa ni jugadores: Garrys (#4)
+ * no le contesta al VPS (docs/bitacora/2027-01-01-primera-carga).
  * live_matches: mixes con foto en los últimos 10 minutos (los mismos que GET /api/v1/mixes/live muestra en curso).
  */
 export async function serversStatus(sb: Db, udp: UdpExchange, timeoutMs = STATUS_TIMEOUT_MS): Promise<ServersStatus> {
-  const [srv, games, live, mm] = await Promise.all([
+  const [srv, games, live, mm, polls] = await Promise.all([
     sb.from('game_servers_public').select('id, name, connect_address, mode, region').eq('listed', true).order('name'),
     // El juego no está en la vista pública (replanteo 183): se lee de la tabla.
     sb.from('game_servers').select('id, game').eq('listed', true),
     sb.from('live_match_list').select('server_id').eq('stale', false),
     sb.rpc('mm_public_counts'),
+    sb.from('mm_server_state').select('server_id').gte('last_poll_at', new Date(Date.now() - POLL_FRESH_MS).toISOString()),
   ]);
   if (srv.error) throw srv.error;
   if (games.error) throw games.error;
   if (live.error) throw live.error;
   if (mm.error) throw mm.error;
+  // Sin la clave de servicio no se puede leer: queda solo lo que diga A2S.
+  const polling = new Set((polls.data ?? []).map((p) => p.server_id));
   const counts = (mm.data ?? {}) as { open?: boolean; in_queue?: number };
   const rows = (srv.data ?? []) as Row[];
   const gameOf = new Map((games.data ?? []).map((g) => [g.id, g.game as ServerStatusItem['game']]));
@@ -63,7 +71,7 @@ export async function serversStatus(sb: Db, udp: UdpExchange, timeoutMs = STATUS
         region: r.region,
         live_matches: liveBy.get(r.id!) ?? 0,
       };
-      const off = { ...base, online: false, ping_ms: null, map: null, players: null, max_players: null, bots: null };
+      const off = { ...base, online: polling.has(r.id!), ping_ms: null, map: null, players: null, max_players: null, bots: null };
       const addr = parseAddress(r.connect_address);
       if (!addr) return off;
       try {

@@ -15,7 +15,7 @@ const ServerStatusItem = z
     mode: ServerMode.nullable().openapi({ description: 'Modo de juego. null si no está cargado' }),
     game: z.enum(GAMES).openapi({ description: 'El juego del servidor (replanteo 183)' }),
     region: z.string().nullable().openapi({ description: 'Región (texto libre). null si no está cargada' }),
-    online: z.boolean().openapi({ description: 'Respondió a la consulta en 1,5 s' }),
+    online: z.boolean().openapi({ description: 'Respondió a la consulta, o su plugin consultó la base hace menos de un minuto (entonces sin mapa ni jugadores)' }),
     ping_ms: z.number().int().nullable().openapi({
       description: 'Latencia de la consulta desde el backend hasta el servidor, en ms. No es el ping del jugador. null si no respondió',
     }),
@@ -32,7 +32,7 @@ const ServersStatus = z
     servers: z.array(ServerStatusItem),
     totals: z.object({
       servers: z.number().int().openapi({ description: 'Servidores activos con licencia vigente' }),
-      online: z.number().int().openapi({ description: 'Los que respondieron' }),
+      online: z.number().int().openapi({ description: 'Los que están en línea' }),
       players: z.number().int().openapi({ description: 'Jugadores conectados entre todos' }),
       live_matches: z.number().int().openapi({ description: 'Mixes en vivo entre todos' }),
       in_queue: z.number().int().openapi({ description: 'Jugadores en la cola del matchmaking, de cualquier modo (replanteo 83)' }),

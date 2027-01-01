@@ -1,10 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { z } from "zod"
 
-import {
-  AdminSeasonsPage,
-  SEASON_TABS,
-} from "@/features/admin/seasons/pages/AdminSeasonsPage"
+import { SEASON_TABS } from "@/features/admin/seasons/lib/search"
+import { AdminSeasonsPage } from "@/features/admin/seasons/pages/AdminSeasonsPage"
 
 export const Route = createFileRoute("/_app/admin/seasons")({
   validateSearch: z.object({

@@ -18,16 +18,7 @@ import { ReviewTab } from "../components/ReviewTab"
 import { ServersTab } from "../components/ServersTab"
 import { RecomputeStatus } from "../components/RecomputeStatus"
 import { useGame } from "@/features/shell/lib/game"
-
-export const SERVER_TABS = [
-  "servers",
-  "demos",
-  "elo",
-  "adjustments",
-  "review",
-  "games",
-] as const
-export type ServerTab = (typeof SERVER_TABS)[number]
+import type { ServerTab } from "../lib/search"
 
 export function AdminServersPage({
   tab,
